@@ -1,0 +1,99 @@
+{
+  "version": "cloud-experiment-1",
+  "effectiveFrom": "2026-12-30",
+  "currency": "USD",
+  "experimental": true,
+  "trialDays": 14,
+  "graceDays": 3,
+  "trialPlan": "creator",
+  "plans": {
+    "community": {
+      "monthlyCents": 0,
+      "annualCents": null,
+      "limits": {
+        "channels": null,
+        "aiText": 0,
+        "aiImages": 0,
+        "aiVideo": 0
+      }
+    },
+    "creator": {
+      "monthlyCents": 1500,
+      "annualCents": null,
+      "limits": {
+        "channels": 5,
+        "members": 1,
+        "storageGiB": 2,
+        "scheduled": 300,
+        "apiRequests": 5000,
+        "retentionDays": 30,
+        "automations": 30,
+        "processingMinutes": 30,
+        "aiText": 0,
+        "aiImages": 0,
+        "aiVideo": 0
+      }
+    },
+    "professional": {
+      "monthlyCents": 2900,
+      "annualCents": null,
+      "limits": {
+        "channels": 15,
+        "members": 3,
+        "storageGiB": 5,
+        "scheduled": 900,
+        "apiRequests": 15000,
+        "retentionDays": 90,
+        "automations": 100,
+        "processingMinutes": 90,
+        "aiText": 0,
+        "aiImages": 0,
+        "aiVideo": 0
+      }
+    },
+    "business": {
+      "monthlyCents": 5900,
+      "annualCents": null,
+      "limits": {
+        "channels": 40,
+        "members": 8,
+        "storageGiB": 15,
+        "scheduled": 2500,
+        "apiRequests": 40000,
+        "retentionDays": 180,
+        "automations": 300,
+        "processingMinutes": 180,
+        "aiText": 0,
+        "aiImages": 0,
+        "aiVideo": 0
+      }
+    },
+    "agency": {
+      "monthlyCents": 9900,
+      "annualCents": null,
+      "limits": {
+        "channels": 100,
+        "members": 15,
+        "storageGiB": 30,
+        "scheduled": 5000,
+        "apiRequests": 100000,
+        "retentionDays": 365,
+        "automations": 500,
+        "processingMinutes": 300,
+        "aiText": 0,
+        "aiImages": 0,
+        "aiVideo": 0
+      }
+    },
+    "enterprise": {
+      "monthlyCents": null,
+      "annualCents": null,
+      "limits": {
+        "channels": null,
+        "aiText": 0,
+        "aiImages": 0,
+        "aiVideo": 0
+      }
+    }
+  }
+}

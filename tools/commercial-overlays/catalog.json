@@ -1,0 +1,8 @@
+{
+  "tsconfig.base.json": [
+    {
+      "old": "    \"moduleResolution\": \"node\",",
+      "new": "    \"moduleResolution\": \"node\",\n    \"resolveJsonModule\": true,"
+    }
+  ]
+}

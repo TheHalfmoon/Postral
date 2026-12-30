@@ -1,0 +1,710 @@
+{
+  "observed": "2026-12-30",
+  "index": "https://docs.postiz.com/llms.txt",
+  "pages": [
+    {
+      "topic": "Introduction",
+      "path": "general/introduction.md"
+    },
+    {
+      "topic": "Schedule your first post",
+      "path": "general/quickstart.md"
+    },
+    {
+      "topic": "How Postiz works",
+      "path": "general/concepts.md"
+    },
+    {
+      "topic": "Finding your way around",
+      "path": "general/where-things-live.md"
+    },
+    {
+      "topic": "Connect a channel",
+      "path": "general/channels/connect.md"
+    },
+    {
+      "topic": "Manage a channel",
+      "path": "general/channels/manage.md"
+    },
+    {
+      "topic": "Posting time slots",
+      "path": "general/channels/time-slots.md"
+    },
+    {
+      "topic": "Client groups and invite links",
+      "path": "general/channels/customers.md"
+    },
+    {
+      "topic": "The post composer",
+      "path": "general/composer/overview.md"
+    },
+    {
+      "topic": "Global vs per-channel content",
+      "path": "general/composer/global-vs-per-channel.md"
+    },
+    {
+      "topic": "Writing the post",
+      "path": "general/composer/writing.md"
+    },
+    {
+      "topic": "Threads and comments",
+      "path": "general/composer/threads-and-comments.md"
+    },
+    {
+      "topic": "Images and video",
+      "path": "general/composer/media.md"
+    },
+    {
+      "topic": "AI generation",
+      "path": "general/composer/ai-and-imports.md"
+    },
+    {
+      "topic": "Scheduling and publishing",
+      "path": "general/composer/scheduling.md"
+    },
+    {
+      "topic": "Links and validation errors",
+      "path": "general/composer/links-and-validation.md"
+    },
+    {
+      "topic": "The calendar",
+      "path": "general/calendar/overview.md"
+    },
+    {
+      "topic": "Moving and rescheduling posts",
+      "path": "general/calendar/moving-posts.md"
+    },
+    {
+      "topic": "Post actions and statistics",
+      "path": "general/posts/actions-and-stats.md"
+    },
+    {
+      "topic": "Sharing a post for approval",
+      "path": "general/approvals.md"
+    },
+    {
+      "topic": "Analytics",
+      "path": "general/analytics.md"
+    },
+    {
+      "topic": "Media library",
+      "path": "general/media-library.md"
+    },
+    {
+      "topic": "Plugs",
+      "path": "general/automations/plugs.md"
+    },
+    {
+      "topic": "RSS auto-posting",
+      "path": "general/automations/auto-post-rss.md"
+    },
+    {
+      "topic": "Webhooks",
+      "path": "general/automations/webhooks.md"
+    },
+    {
+      "topic": "Third-party integrations",
+      "path": "general/automations/third-party.md"
+    },
+    {
+      "topic": "The AI agent",
+      "path": "general/agents.md"
+    },
+    {
+      "topic": "Video clipping",
+      "path": "general/clipping.md"
+    },
+    {
+      "topic": "Settings",
+      "path": "general/settings/overview.md"
+    },
+    {
+      "topic": "Team members",
+      "path": "general/settings/team.md"
+    },
+    {
+      "topic": "Sets and signatures",
+      "path": "general/settings/reusables.md"
+    },
+    {
+      "topic": "Developer settings",
+      "path": "general/settings/developers.md"
+    },
+    {
+      "topic": "Posting rules by platform",
+      "path": "general/platforms/overview.md"
+    },
+    {
+      "topic": "Troubleshooting",
+      "path": "general/troubleshooting/overview.md"
+    },
+    {
+      "topic": "OAuth & Channel Connect Errors",
+      "path": "general/troubleshooting/oauth-connect.md"
+    },
+    {
+      "topic": "Uploads & Media",
+      "path": "general/troubleshooting/uploads.md"
+    },
+    {
+      "topic": "Activation and login",
+      "path": "general/troubleshooting/activation-and-login.md"
+    },
+    {
+      "topic": "Known Issues",
+      "path": "general/troubleshooting/known-issues.md"
+    },
+    {
+      "topic": "Support",
+      "path": "general/support.md"
+    },
+    {
+      "topic": "Postiz Cloud",
+      "path": "cloud/overview.md"
+    },
+    {
+      "topic": "Plans and limits",
+      "path": "cloud/plans.md"
+    },
+    {
+      "topic": "The free trial",
+      "path": "cloud/trial.md"
+    },
+    {
+      "topic": "Managing your subscription",
+      "path": "cloud/subscription.md"
+    },
+    {
+      "topic": "Limits and what happens when you hit them",
+      "path": "cloud/limits.md"
+    },
+    {
+      "topic": "Downgrades and cancellation",
+      "path": "cloud/downgrades.md"
+    },
+    {
+      "topic": "Codes, offers and affiliates",
+      "path": "cloud/codes-and-offers.md"
+    },
+    {
+      "topic": "Refunds and support",
+      "path": "cloud/refunds-and-support.md"
+    },
+    {
+      "topic": "Installation options",
+      "path": "self-host/installation/overview.md"
+    },
+    {
+      "topic": "System Requirements",
+      "path": "self-host/installation/system-requirements.md"
+    },
+    {
+      "topic": "How it works",
+      "path": "self-host/architecture.md"
+    },
+    {
+      "topic": "Docker Compose",
+      "path": "self-host/installation/docker-compose.md"
+    },
+    {
+      "topic": "Docker",
+      "path": "self-host/installation/docker.md"
+    },
+    {
+      "topic": "Helm",
+      "path": "self-host/installation/kubernetes-helm.md"
+    },
+    {
+      "topic": "Dev Container",
+      "path": "self-host/installation/devcontainer.md"
+    },
+    {
+      "topic": "Development Environment",
+      "path": "self-host/installation/development.md"
+    },
+    {
+      "topic": "Migration to Temporal",
+      "path": "self-host/installation/migration.md"
+    },
+    {
+      "topic": "Configuration Reference",
+      "path": "self-host/configuration/reference.md"
+    },
+    {
+      "topic": "Docker Compose Configuration",
+      "path": "self-host/configuration/docker.md"
+    },
+    {
+      "topic": "Email Notifications",
+      "path": "self-host/configuration/emails.md"
+    },
+    {
+      "topic": "Uploads & Storage",
+      "path": "self-host/configuration/uploads.md"
+    },
+    {
+      "topic": "R2 Configuration",
+      "path": "self-host/configuration/r2.md"
+    },
+    {
+      "topic": "OIDC Configuration",
+      "path": "self-host/configuration/oauth.md"
+    },
+    {
+      "topic": "Token Encryption",
+      "path": "self-host/configuration/token-encryption.md"
+    },
+    {
+      "topic": "Image and video editing (Polotno)",
+      "path": "self-host/configuration/polotno.md"
+    },
+    {
+      "topic": "Video clipping",
+      "path": "self-host/configuration/clipping.md"
+    },
+    {
+      "topic": "Browser extension",
+      "path": "self-host/configuration/chrome-extension.md"
+    },
+    {
+      "topic": "Caddy",
+      "path": "self-host/reverse-proxies/caddy.md"
+    },
+    {
+      "topic": "Nginx",
+      "path": "self-host/reverse-proxies/nginx.md"
+    },
+    {
+      "topic": "Traefik + Docker Compose",
+      "path": "self-host/reverse-proxies/traefik.md"
+    },
+    {
+      "topic": "WebSockets, HMR, and Dev Tunnels",
+      "path": "self-host/reverse-proxies/websockets-and-dev.md"
+    },
+    {
+      "topic": "Provider API keys",
+      "path": "self-host/providers/overview.md"
+    },
+    {
+      "topic": "X (Twitter)",
+      "path": "self-host/providers/x-twitter.md"
+    },
+    {
+      "topic": "LinkedIn",
+      "path": "self-host/providers/linkedin.md"
+    },
+    {
+      "topic": "LinkedIn Page",
+      "path": "self-host/providers/linkedin-page.md"
+    },
+    {
+      "topic": "Facebook",
+      "path": "self-host/providers/facebook.md"
+    },
+    {
+      "topic": "Instagram",
+      "path": "self-host/providers/instagram.md"
+    },
+    {
+      "topic": "Threads",
+      "path": "self-host/providers/threads.md"
+    },
+    {
+      "topic": "Bluesky",
+      "path": "self-host/providers/bluesky.md"
+    },
+    {
+      "topic": "Mastodon",
+      "path": "self-host/providers/mastodon.md"
+    },
+    {
+      "topic": "Google My Business",
+      "path": "self-host/providers/google-my-business.md"
+    },
+    {
+      "topic": "MeWe",
+      "path": "self-host/providers/mewe.md"
+    },
+    {
+      "topic": "Farcaster",
+      "path": "self-host/providers/farcaster.md"
+    },
+    {
+      "topic": "YouTube",
+      "path": "self-host/providers/youtube.md"
+    },
+    {
+      "topic": "TikTok",
+      "path": "self-host/providers/tiktok.md"
+    },
+    {
+      "topic": "Reddit",
+      "path": "self-host/providers/reddit.md"
+    },
+    {
+      "topic": "Pinterest",
+      "path": "self-host/providers/pinterest.md"
+    },
+    {
+      "topic": "Discord",
+      "path": "self-host/providers/discord.md"
+    },
+    {
+      "topic": "Slack",
+      "path": "self-host/providers/slack.md"
+    },
+    {
+      "topic": "Telegram",
+      "path": "self-host/providers/telegram.md"
+    },
+    {
+      "topic": "Dribbble",
+      "path": "self-host/providers/dribbble.md"
+    },
+    {
+      "topic": "Skool",
+      "path": "self-host/providers/skool.md"
+    },
+    {
+      "topic": "Whop",
+      "path": "self-host/providers/whop.md"
+    },
+    {
+      "topic": "Tumblr",
+      "path": "self-host/providers/tumblr.md"
+    },
+    {
+      "topic": "Self-Host Gotchas",
+      "path": "self-host/troubleshooting.md"
+    },
+    {
+      "topic": "API Overview",
+      "path": "public-api/introduction.md"
+    },
+    {
+      "topic": "List Integrations",
+      "path": "public-api/integrations/list.md"
+    },
+    {
+      "topic": "List Groups (Customers)",
+      "path": "public-api/integrations/groups.md"
+    },
+    {
+      "topic": "Connect Channel (OAuth)",
+      "path": "public-api/integrations/connect.md"
+    },
+    {
+      "topic": "Connect Channel (Link)",
+      "path": "public-api/integrations/connect-link.md"
+    },
+    {
+      "topic": "Get Settings & Tools",
+      "path": "public-api/integrations/settings.md"
+    },
+    {
+      "topic": "Trigger a Tool",
+      "path": "public-api/integrations/trigger.md"
+    },
+    {
+      "topic": "Delete Channel",
+      "path": "public-api/integrations/delete.md"
+    },
+    {
+      "topic": "Check Connection",
+      "path": "public-api/integrations/is-connected.md"
+    },
+    {
+      "topic": "Get Connected Account",
+      "path": "public-api/integrations/me.md"
+    },
+    {
+      "topic": "Find Available Slot",
+      "path": "public-api/integrations/find-slot.md"
+    },
+    {
+      "topic": "List Posts",
+      "path": "public-api/posts/list.md"
+    },
+    {
+      "topic": "Create Post",
+      "path": "public-api/posts/create.md"
+    },
+    {
+      "topic": "Delete Post",
+      "path": "public-api/posts/delete.md"
+    },
+    {
+      "topic": "Delete Post by Group",
+      "path": "public-api/posts/delete-by-group.md"
+    },
+    {
+      "topic": "Get Missing Content",
+      "path": "public-api/posts/missing-content.md"
+    },
+    {
+      "topic": "Update Release ID",
+      "path": "public-api/posts/update-release-id.md"
+    },
+    {
+      "topic": "Change Post Status",
+      "path": "public-api/posts/change-status.md"
+    },
+    {
+      "topic": "Update Post Settings",
+      "path": "public-api/posts/settings.md"
+    },
+    {
+      "topic": "Update Post Attachments",
+      "path": "public-api/posts/attachments.md"
+    },
+    {
+      "topic": "Platform Analytics",
+      "path": "public-api/analytics/platform.md"
+    },
+    {
+      "topic": "Post Analytics",
+      "path": "public-api/analytics/post.md"
+    },
+    {
+      "topic": "List Notifications",
+      "path": "public-api/notifications/list.md"
+    },
+    {
+      "topic": "Upload File",
+      "path": "public-api/uploads/upload-file.md"
+    },
+    {
+      "topic": "Upload from URL",
+      "path": "public-api/uploads/upload-from-url.md"
+    },
+    {
+      "topic": "Media Status",
+      "path": "public-api/uploads/media-status.md"
+    },
+    {
+      "topic": "List Media",
+      "path": "public-api/uploads/list-media.md"
+    },
+    {
+      "topic": "Generate Video",
+      "path": "public-api/video/generate.md"
+    },
+    {
+      "topic": "Video Function",
+      "path": "public-api/video/function.md"
+    },
+    {
+      "topic": "Start a Clipping",
+      "path": "public-api/clipping/create.md"
+    },
+    {
+      "topic": "Get a Clipping",
+      "path": "public-api/clipping/get.md"
+    },
+    {
+      "topic": "List Clippings",
+      "path": "public-api/clipping/list.md"
+    },
+    {
+      "topic": "X (Twitter) Settings",
+      "path": "public-api/providers/x.md"
+    },
+    {
+      "topic": "LinkedIn Settings",
+      "path": "public-api/providers/linkedin.md"
+    },
+    {
+      "topic": "LinkedIn Page Settings",
+      "path": "public-api/providers/linkedin-page.md"
+    },
+    {
+      "topic": "Facebook Settings",
+      "path": "public-api/providers/facebook.md"
+    },
+    {
+      "topic": "Instagram Settings",
+      "path": "public-api/providers/instagram.md"
+    },
+    {
+      "topic": "Instagram Standalone Settings",
+      "path": "public-api/providers/instagram-standalone.md"
+    },
+    {
+      "topic": "Threads Settings",
+      "path": "public-api/providers/threads.md"
+    },
+    {
+      "topic": "Bluesky Settings",
+      "path": "public-api/providers/bluesky.md"
+    },
+    {
+      "topic": "Mastodon Settings",
+      "path": "public-api/providers/mastodon.md"
+    },
+    {
+      "topic": "Warpcast (Farcaster) Settings",
+      "path": "public-api/providers/warpcast.md"
+    },
+    {
+      "topic": "Nostr Settings",
+      "path": "public-api/providers/nostr.md"
+    },
+    {
+      "topic": "VK Settings",
+      "path": "public-api/providers/vk.md"
+    },
+    {
+      "topic": "YouTube Settings",
+      "path": "public-api/providers/youtube.md"
+    },
+    {
+      "topic": "TikTok Settings",
+      "path": "public-api/providers/tiktok.md"
+    },
+    {
+      "topic": "Reddit Settings",
+      "path": "public-api/providers/reddit.md"
+    },
+    {
+      "topic": "Lemmy Settings",
+      "path": "public-api/providers/lemmy.md"
+    },
+    {
+      "topic": "Pinterest Settings",
+      "path": "public-api/providers/pinterest.md"
+    },
+    {
+      "topic": "Discord Settings",
+      "path": "public-api/providers/discord.md"
+    },
+    {
+      "topic": "Slack Settings",
+      "path": "public-api/providers/slack.md"
+    },
+    {
+      "topic": "Telegram Settings",
+      "path": "public-api/providers/telegram.md"
+    },
+    {
+      "topic": "Dribbble Settings",
+      "path": "public-api/providers/dribbble.md"
+    },
+    {
+      "topic": "Medium Settings",
+      "path": "public-api/providers/medium.md"
+    },
+    {
+      "topic": "Dev.to Settings",
+      "path": "public-api/providers/devto.md"
+    },
+    {
+      "topic": "Hashnode Settings",
+      "path": "public-api/providers/hashnode.md"
+    },
+    {
+      "topic": "WordPress Settings",
+      "path": "public-api/providers/wordpress.md"
+    },
+    {
+      "topic": "Listmonk Settings",
+      "path": "public-api/providers/listmonk.md"
+    },
+    {
+      "topic": "Google My Business Settings",
+      "path": "public-api/providers/gmb.md"
+    },
+    {
+      "topic": "Whop Settings",
+      "path": "public-api/providers/whop.md"
+    },
+    {
+      "topic": "Skool Settings",
+      "path": "public-api/providers/skool.md"
+    },
+    {
+      "topic": "Kick Settings",
+      "path": "public-api/providers/kick.md"
+    },
+    {
+      "topic": "Twitch Settings",
+      "path": "public-api/providers/twitch.md"
+    },
+    {
+      "topic": "Moltbook Settings",
+      "path": "public-api/providers/moltbook.md"
+    },
+    {
+      "topic": "MeWe Settings",
+      "path": "public-api/providers/mewe.md"
+    },
+    {
+      "topic": "Tumblr Settings",
+      "path": "public-api/providers/tumblr.md"
+    },
+    {
+      "topic": "Introduction",
+      "path": "cli/introduction.md"
+    },
+    {
+      "topic": "Authentication",
+      "path": "cli/authentication.md"
+    },
+    {
+      "topic": "Managing Posts",
+      "path": "cli/managing-posts.md"
+    },
+    {
+      "topic": "Integrations",
+      "path": "cli/integrations.md"
+    },
+    {
+      "topic": "Analytics",
+      "path": "cli/analytics.md"
+    },
+    {
+      "topic": "Media Upload",
+      "path": "cli/media-upload.md"
+    },
+    {
+      "topic": "Clipping",
+      "path": "cli/clipping.md"
+    },
+    {
+      "topic": "Platform Examples",
+      "path": "cli/platform-examples.md"
+    },
+    {
+      "topic": "Self-hosting the CLI auth server",
+      "path": "self-host/cli-auth-server.md"
+    },
+    {
+      "topic": "Introduction",
+      "path": "mcp/introduction.md"
+    },
+    {
+      "topic": "Client Setup",
+      "path": "mcp/setup.md"
+    },
+    {
+      "topic": "Tools Reference",
+      "path": "mcp/tools.md"
+    },
+    {
+      "topic": "Examples",
+      "path": "mcp/examples.md"
+    },
+    {
+      "topic": "OAuth2 Authentication",
+      "path": "oauth.md"
+    },
+    {
+      "topic": "Developer Guide",
+      "path": "contributing/developer-guide.md"
+    },
+    {
+      "topic": "How to add a new provider",
+      "path": "contributing/create-provider.md"
+    }
+  ]
+}

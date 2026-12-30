@@ -555,7 +555,19 @@ Confirm that the sign-in address belongs to your installation before authorizing
 """
 
 
+def commercial_overlays():
+    """Replay reviewed commerce edits after the original Postral transformation."""
+    overlays = {}
+    for file in sorted(Path(__file__).with_name('commercial-overlays').glob('*.json')):
+        for name, edits in json.loads(file.read_bytes()).items():
+            if name in overlays or not edits:
+                raise ValueError('Duplicate or empty overlay: ' + name)
+            overlays[name] = edits
+    return overlays
+
+
 def plan():
+    overlays = commercial_overlays()
     source = dict(pinned())
     changes = {}
     for name, data in source.items():
@@ -563,8 +575,15 @@ def plan():
             changes[name] = None
         elif name in ROOTS or name == WEB + 'app/global.scss' or name.endswith(('.ts', '.tsx', '.json', '.md', '.js', '.mjs', '.swcrc', '.example', '.yaml')):
             after = rewrite(name, data.decode()).encode()
+            for change in overlays.pop(name, []):
+                old, new = change['old'].encode(), change['new'].encode()
+                if not old or after.count(old) != 1:
+                    raise ValueError('Commercial source drift: ' + name)
+                after = after.replace(old, new)
             if data != after:
                 changes[name] = after
+    if overlays:
+        raise ValueError('Unapplied commercial overlays: ' + ', '.join(overlays))
     for path, data in artwork():
         changes[ASSETS + path] = data
     changes[ASSETS + 'postral-help.html'] = HELP.encode()
