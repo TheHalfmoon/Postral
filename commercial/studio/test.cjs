@@ -1,0 +1,260 @@
+// Run with node --test commercial/studio/test.cjs after installing workspace dependencies.
+// The real client component runs in memory. There is no network or model dependency.
+const { test, after, afterEach } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { compileFunction } = require('node:vm');
+const { JSDOM } = require('jsdom');
+const ts = require('typescript');
+const React = require('react');
+
+const dom = new JSDOM('<!doctype html><html lang="en"><body></body></html>', {
+  url: 'https://postral.example/studio',
+});
+const win = dom.window;
+// Testing Library's screen binds to the document at import time.
+Object.assign(globalThis, {
+  window: win,
+  document: win.document,
+  HTMLElement: win.HTMLElement,
+  Node: win.Node,
+});
+const {
+  render,
+  fireEvent,
+  screen,
+  waitFor,
+  cleanup,
+} = require('@testing-library/react');
+afterEach(cleanup);
+after(() => win.close());
+
+function loadComponent(relativePath, overrides, globals = {}) {
+  const fileName = path.resolve(
+    __dirname,
+    '../../apps/frontend/src',
+    relativePath
+  );
+  const js = ts.transpileModule(fs.readFileSync(fileName, 'utf8'), {
+    fileName,
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2020,
+      esModuleInterop: true,
+      jsx: ts.JsxEmit.ReactJSX,
+    },
+    reportDiagnostics: true,
+  });
+  assert.equal(js.diagnostics.length, 0);
+  const exports = {};
+  const load = (name) => {
+    if (Object.hasOwn(overrides, name)) return overrides[name];
+    assert.ok(
+      ['react', 'react/jsx-runtime'].includes(name),
+      'Unexpected import ' + name
+    );
+    return require(name);
+  };
+  compileFunction(
+    js.outputText,
+    ['exports', 'require', ...Object.keys(globals)],
+    { filename: fileName }
+  )(exports, load, ...Object.values(globals));
+  return exports;
+}
+
+const owner = { id: 'owner-space', role: 'owner', name: 'Studio' };
+const reader = { id: 'read-only', role: 'reader', name: 'Hidden' };
+
+function mount({
+  role = 'SUPERADMIN',
+  spaces = [owner, reader],
+  available = true,
+  reply = () => ({
+    ok: true,
+    json: async () => ({ draft: '<b>Review</b>', remaining: 0 }),
+  }),
+  clipboard,
+} = {}) {
+  const posts = [];
+  const reads = [];
+  const request = async (url, options) => {
+    if (options.method === 'POST') {
+      posts.push({ url, options });
+      return reply(posts.length);
+    }
+    reads.push(url);
+    if (url === '/commercial/overview') {
+      return { ok: true, json: async () => ({ role, spaces, orgId: 'org1' }) };
+    }
+    if (url === '/commercial/studio') {
+      return {
+        ok: true,
+        json: async () => ({
+          available,
+          model: available ? 'local-model' : null,
+        }),
+      };
+    }
+    throw Error('Unexpected route');
+  };
+  const { WritingStudio } = loadComponent(
+    'components/commercial/studio.tsx',
+    {
+      '@postral/helpers/utils/custom.fetch': { useFetch: () => request },
+      './studio.module.css': {},
+    },
+    { navigator: { clipboard } }
+  );
+  render(React.createElement(WritingStudio));
+  return { posts, reads };
+}
+
+const change = (field, value) => fireEvent.change(field, { target: { value } });
+const button = (name) => screen.getByRole('button', { name });
+
+test('the preview gate rejects a disabled server and renders the studio when enabled', () => {
+  function WritingStudio() {
+    return null;
+  }
+  const env = {};
+  const page = loadComponent(
+    'app/(app)/(site)/studio/page.tsx',
+    {
+      'next/navigation': {
+        notFound() {
+          throw Error('not found');
+        },
+      },
+      '@postral/frontend/components/commercial/studio': { WritingStudio },
+    },
+    { process: { env } }
+  );
+  assert.throws(() => page.default(), /not found/);
+  env.POSTRAL_CLOUD_PREVIEW = '1';
+  assert.equal(page.default().type, WritingStudio);
+});
+
+test('organization and workspace ownership are both required', async () => {
+  for (const config of [
+    { role: 'USER' },
+    { spaces: [reader] },
+    { spaces: [] },
+  ]) {
+    const { posts, reads } = mount(config);
+    await screen.findByText('Owner access required');
+    assert.equal(document.querySelector('form'), null);
+    assert.deepEqual(reads, ['/commercial/overview']);
+    assert.deepEqual(posts, []);
+    cleanup();
+  }
+});
+
+test('edits and failures require fresh consent, and each send has a unique request ID', async () => {
+  const { posts, reads } = mount({
+    reply: (attempt) =>
+      attempt === 1
+        ? { ok: false, status: 503 }
+        : {
+            ok: true,
+            json: async () => ({ draft: '<b>Review</b>', remaining: 0 }),
+          },
+  });
+  const brief = await screen.findByLabelText(/Source text/);
+  assert.deepEqual(reads, ['/commercial/overview', '/commercial/studio']);
+  assert.equal(screen.queryByText(reader.name), null);
+  assert.equal(screen.getByLabelText('Workspace').value, owner.id);
+  assert.equal(screen.getByLabelText('Task').options.length, 7);
+  const check = screen.getByRole('checkbox');
+  const send = button('Generate draft');
+  assert.equal(send.disabled, true);
+  change(brief, '   ');
+  assert.equal(check.disabled, true);
+  change(brief, 'Hello');
+  fireEvent.click(check);
+  assert.equal(send.disabled, false);
+  change(screen.getByLabelText(/Brand voice/), 'Direct');
+  assert.equal(check.checked, false);
+  change(screen.getByLabelText('Task'), 'thread');
+  change(screen.getByLabelText('Output language'), 'ar');
+  assert.equal(posts.length, 0);
+  fireEvent.click(check);
+  fireEvent.click(send);
+  await screen.findByRole('alert');
+  assert.equal(check.checked, false);
+  assert.equal(send.disabled, true);
+  assert.equal(posts.length, 1);
+  const { url, options } = posts[0];
+  assert.equal(url, '/commercial/studio');
+  assert.equal(options.headers['x-postral-action'], 'draft');
+  assert.equal(options.headers['Content-Type'], 'application/json');
+  assert.equal(options.cache, 'no-store');
+  const body = JSON.parse(options.body);
+  assert.match(
+    body.requestId,
+    /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/
+  );
+  assert.deepEqual(
+    { ...body, requestId: 'x' },
+    {
+      expectedOrg: 'org1',
+      spaceId: owner.id,
+      requestId: 'x',
+      task: 'thread',
+      language: 'ar',
+      text: 'Hello',
+      voice: 'Direct',
+      platform: '',
+      consent: true,
+    }
+  );
+  fireEvent.click(check);
+  fireEvent.click(send);
+  const draft = screen.getByLabelText('Editable draft');
+  await waitFor(() => assert.equal(draft.value, '<b>Review</b>'));
+  assert.equal(posts.length, 2);
+  assert.notEqual(JSON.parse(posts[1].options.body).requestId, body.requestId);
+  assert.equal(check.checked, false);
+  assert.equal(check.disabled, true);
+  assert.equal(document.querySelector('b'), null);
+  assert.match(screen.getByText(/Attempts remaining/).textContent, /0/);
+});
+
+test('manual copy fallback and language switch preserve edits in this tab', async () => {
+  const { posts } = mount();
+  const draft = await screen.findByLabelText('Editable draft');
+  change(draft, 'Keep this');
+  assert.equal(screen.getByLabelText('Workspace').disabled, true);
+  fireEvent.click(button('Copy draft'));
+  await screen.findByText(/Copy the selected text/);
+  assert.equal(draft.selectionEnd - draft.selectionStart, draft.value.length);
+  const link = screen.getByRole('link');
+  assert.equal(link.getAttribute('href'), '/launches');
+  assert.equal(link.getAttribute('target'), '_blank');
+  assert.match(link.rel, /noopener/);
+  fireEvent.click(button('العربية'));
+  assert.equal(screen.getByRole('main').dir, 'rtl');
+  assert.equal(screen.getByLabelText('مسودة قابلة للتحرير').value, 'Keep this');
+  assert.equal(win.localStorage.length + win.sessionStorage.length, 0);
+  assert.equal(posts.length, 0);
+});
+
+test('disabled model still permits a manual draft and explicit clipboard action', async () => {
+  const copied = [];
+  const { posts } = mount({
+    available: false,
+    clipboard: { writeText: async (value) => copied.push(value) },
+  });
+  await screen.findByText(/AI is off/);
+  assert.equal(screen.getByRole('checkbox').disabled, true);
+  assert.equal(button('Generate draft').disabled, true);
+  const draft = screen.getByLabelText('Editable draft');
+  assert.equal(draft.readOnly, false);
+  change(draft, 'مسودة تجريبية');
+  assert.deepEqual(copied, []);
+  fireEvent.click(button('Copy draft'));
+  await screen.findByText('Draft copied.');
+  assert.deepEqual(copied, ['مسودة تجريبية']);
+  assert.equal(posts.length, 0);
+});

@@ -5,5 +5,5 @@ export default async function Layout({
 }: {
   children: React.ReactNode;
 }) {
-  return <LayoutComponent>{children}</LayoutComponent>;
+  return <LayoutComponent cloudPreview={process.env.POSTRAL_CLOUD_PREVIEW === '1'}>{children}</LayoutComponent>;
 }

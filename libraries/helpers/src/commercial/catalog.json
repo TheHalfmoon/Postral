@@ -1,5 +1,5 @@
 {
-  "version": "cloud-experiment-1",
+  "version": "cloud-experiment-2",
   "effectiveFrom": "2026-12-30",
   "currency": "USD",
   "experimental": true,
@@ -14,7 +14,8 @@
         "channels": null,
         "aiText": 0,
         "aiImages": 0,
-        "aiVideo": 0
+        "aiVideo": 0,
+        "localDrafts": 0
       }
     },
     "creator": {
@@ -31,7 +32,8 @@
         "processingMinutes": 30,
         "aiText": 0,
         "aiImages": 0,
-        "aiVideo": 0
+        "aiVideo": 0,
+        "localDrafts": 5
       }
     },
     "professional": {
@@ -48,7 +50,8 @@
         "processingMinutes": 90,
         "aiText": 0,
         "aiImages": 0,
-        "aiVideo": 0
+        "aiVideo": 0,
+        "localDrafts": 5
       }
     },
     "business": {
@@ -65,7 +68,8 @@
         "processingMinutes": 180,
         "aiText": 0,
         "aiImages": 0,
-        "aiVideo": 0
+        "aiVideo": 0,
+        "localDrafts": 5
       }
     },
     "agency": {
@@ -82,7 +86,8 @@
         "processingMinutes": 300,
         "aiText": 0,
         "aiImages": 0,
-        "aiVideo": 0
+        "aiVideo": 0,
+        "localDrafts": 5
       }
     },
     "enterprise": {
@@ -92,7 +97,8 @@
         "channels": null,
         "aiText": 0,
         "aiImages": 0,
-        "aiVideo": 0
+        "aiVideo": 0,
+        "localDrafts": 0
       }
     }
   }

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useFetch } from '@postral/helpers/utils/custom.fetch';
 import catalog from '@postral/helpers/commercial/catalog.json';
 import styles from './console.module.css';
@@ -29,6 +29,7 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
   const [failure,setFailure] = useState(false);
   const [saving,setSaving] = useState(false);
   const [name,setName] = useState('');
+  const previousOrg = useRef<string | undefined>(undefined);
   const t = (en: string, arabic: string) => ar ? arabic : en;
   const date = (iso: string) => new Date(iso).toLocaleDateString(ar ? 'ar' : 'en',{dateStyle:'medium', timeZone:'UTC'});
   const num = (n: number) => n.toLocaleString(ar ? 'ar' : 'en');
@@ -43,7 +44,11 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
       const res = await request(operator ? '/commercial/operations' : '/commercial/overview',{cache:'no-store'});
       if (!res.ok) throw Error();
       const result = await res.json();
-      if (active) setData(result);
+      if (active) {
+        if (previousOrg.current !== result.orgId) setName('');
+        previousOrg.current = result.orgId;
+        setData(result);
+      }
     })().catch(() => { if (active) setFailure(true); });
     return () => { active = false; };
   },[operator,refresh,request]);
@@ -58,6 +63,7 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
         body:JSON.stringify({name:name.trim(),expectedOrg:data.orgId}),
       });
       if (!response.ok) throw Error();
+      setName('');
       setRefresh(r=>r+1);
     } catch { setFailure(true); }
     finally { setSaving(false); }
@@ -100,7 +106,7 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
         {metric(t('Drafts','المسودات'),data.posts?.DRAFT??0)}
         {metric(t('Published','المنشور'),data.posts?.PUBLISHED??0)}
       </div>
-      <nav><a href="/launches">{t('Open calendar','فتح التقويم')}</a><a href="/media">{t('Media library','مكتبة الوسائط')}</a>
+      <nav><a href="/studio">{t('AI Studio','استوديو الذكاء الاصطناعي')}</a><a href="/launches">{t('Open calendar','فتح التقويم')}</a><a href="/media">{t('Media library','مكتبة الوسائط')}</a>
         <a href="/analytics">{t('Analytics','التحليلات')}</a><a href="/settings">{t('Team settings','إعدادات الفريق')}</a></nav>
       <section><h2>{t('Workspaces','مساحات العمل')}</h2>
         {data.spaces.map(s=><div className={styles.row} key={s.id}><bdi>{s.name}</bdi><span>{t('Brands','العلامات')} · {num(s.brands)}</span></div>)}

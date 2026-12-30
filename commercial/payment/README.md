@@ -4,7 +4,7 @@
 
 ## Customer behavior
 
-- The tier query serves display quotes from [the shared catalog](../../libraries/helpers/src/commercial/catalog.json). It returns the catalog version, monthly and yearly price lists, trial terms and `checkoutEnabled: false`. Free, custom and unset prices are excluded. Legacy tier identifiers remain readable on existing subscriptions. The inherited billing screen has its own legacy price table and still needs migration before customers can use it.
+- The tier query serves display quotes from [the shared catalog](../../libraries/helpers/src/commercial/catalog.json). It returns the catalog version, monthly and yearly price lists, trial terms and `checkoutEnabled: false`. Free, custom and unset prices are excluded. Legacy tier identifiers remain readable on existing subscriptions. Cloud preview serves the organization and trial console at /billing. There is no checkout there. The inherited screen outside Cloud still has its legacy price table.
 - Trials have no card collection, authorization hold or automatic conversion. The old automatic product and price creation paths were removed. The adapter rejects both unmatched tiers and catalog entries without a verified provider price. The [payment boundary](../../libraries/nestjs-libraries/src/services/payment/payment.boundary.ts) supplies no such mapping.
 - Switching an account sends no payment-provider email updates. An unbilled organization can pass the cancellation step before deletion. A Stripe customer reference or a non-lifetime Stripe subscription without a customer reference requires reconciliation before deletion. Existing app-store subscriptions still require cancellation by their owner in the store. Local account deletion does not cancel store renewal.
 

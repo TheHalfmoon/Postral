@@ -163,6 +163,7 @@ def owner(tag, messages):
 
 
 def trial(a, b):
+    assert api("/commercial/studio", cookie=a[0]) == {"available": False, "model": None}
     before = api("/commercial/overview", cookie=a[0])
     assert before["orgId"] == a[1] and before["contract"] is None and before["spaces"] == []
 

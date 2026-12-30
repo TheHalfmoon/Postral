@@ -29,7 +29,7 @@ export class CommercialRoutes {
       SELECT jsonb_build_object(
         'orgId',o.id, 'name',o.name, 'role',m.role,
         'contract',CASE WHEN c.org IS NULL THEN NULL ELSE jsonb_build_object(
-          'plan',c.plan,'state',CASE WHEN c.ends <= clock_timestamp() THEN 'expired' ELSE c.state END,
+          'plan',c.plan,'state',CASE WHEN c.state='cancelled' THEN c.state WHEN c.ends <= clock_timestamp() THEN 'expired' ELSE c.state END,
           'ends',c.ends,'trialEnd',c.trial_end,'version',c.version,
           'channels',postral.capacity(o.id,'channels'),'scheduled',postral.capacity(o.id,'scheduled')) END,
         'spaces',coalesce((SELECT jsonb_agg(jsonb_build_object('id',s.id,'name',s.name,'role',sm.level,

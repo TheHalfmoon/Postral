@@ -40,8 +40,10 @@ start
 sql(){ psql -XqAt -v ON_ERROR_STOP=1 "$@"; }
 sql -f "$lab/schema.sql"
 sql -f commercial/db/001.sql
+sql -f commercial/db/002.sql
 python3 -B commercial/db/seed.py | sql
 sql -f commercial/db/cases.sql
+sql -f commercial/db/ai.sql
 # Keep the first transaction open until PostgreSQL confirms the second
 # session is waiting on it. Do not infer contention from two process IDs.
 wait_for(){
@@ -54,22 +56,32 @@ wait_for(){
  echo 'Expected overlapping quota transactions' >&2
  return 1
 }
+last_slot(){
+ local kind=$1 first=$2 second=$3 reason=$4 a b
+ mkfifo "$lab/feed-$kind"
+ PGAPPNAME=cloud-east sql <"$lab/feed-$kind" >"$lab/east" 2>&1 & a=$!
+ exec 3>"$lab/feed-$kind"
+ printf '%s\n' 'BEGIN;' "$first;" >&3
+ wait_for "SELECT EXISTS(SELECT FROM pg_stat_activity WHERE application_name='cloud-east' AND state='idle in transaction' AND query NOT LIKE 'BEGIN%')"
+ PGAPPNAME=cloud-west sql -c "$second" 3>&- >"$lab/west" 2>&1 & b=$!
+ wait_for "SELECT EXISTS(SELECT FROM pg_stat_activity w JOIN pg_stat_activity e ON e.pid=ANY(pg_blocking_pids(w.pid)) WHERE e.application_name='cloud-east' AND w.application_name='cloud-west')"
+ printf '%s\n' 'COMMIT;' >&3
+ exec 3>&-
+ wait "$a" || { cat "$lab/east"; exit 1; }
+ if wait "$b"; then echo 'Second writer exceeded quota' >&2; exit 1; fi
+ grep -Fq "$reason" "$lab/west" || { cat "$lab/west"; exit 1; }
+ echo "PASS concurrent final $kind · observed lock wait, one commit and one capacity denial"
+}
 insert='INSERT INTO "Integration"(id,"internalId","organizationId",name,"providerIdentifier",type,token)'
-mkfifo "$lab/feed"
-PGAPPNAME=cloud-east sql <"$lab/feed" >"$lab/east" 2>&1 & a=$!
-exec 3>"$lab/feed"
-printf '%s\n' 'BEGIN;' "$insert VALUES ('east','east','a','east','demo','social','fixture');" >&3
-wait_for "SELECT EXISTS(SELECT FROM pg_stat_activity WHERE application_name='cloud-east' AND state='idle in transaction' AND query LIKE 'INSERT%')"
-PGAPPNAME=cloud-west sql -c "$insert VALUES ('west','west','a','west','demo','social','fixture')" 3>&- >"$lab/west" 2>&1 & b=$!
-wait_for "SELECT EXISTS(SELECT FROM pg_stat_activity w JOIN pg_stat_activity e ON e.pid=ANY(pg_blocking_pids(w.pid)) WHERE e.application_name='cloud-east' AND w.application_name='cloud-west')"
-printf '%s\n' 'COMMIT;' >&3
-exec 3>&-
-wait "$a" || { cat "$lab/east"; exit 1; }
-if wait "$b"; then echo 'Second writer exceeded quota' >&2; exit 1; fi
-grep -q 'channel limit reached' "$lab/west" || { cat "$lab/west"; exit 1; }
-echo "PASS concurrent final channel · observed lock wait, one commit and one capacity denial"
+last_slot channel "$insert VALUES ('east','east','a','east','demo','social','fixture')" \
+  "$insert VALUES ('west','west','a','west','demo','social','fixture')" 'channel limit reached'
+reserve="SELECT postral.reserve_draft('a','owner',(SELECT id FROM postral.space WHERE org='a'),"
+last_slot draft "$reserve '10000000-0000-4000-8000-000000000005')" \
+  "$reserve '10000000-0000-4000-8000-000000000006')" 'local draft limit reached'
+grep -qx '0' "$lab/east"
 pg_ctl -D "$lab/db" -m fast -w stop >/dev/null
 start
+sql -v after_restart=1 -f commercial/db/ai.sql
 sql -f commercial/db/events.sql
 echo "PASS subscription transactions after PostgreSQL restart"
 (
@@ -78,3 +90,4 @@ echo "PASS subscription transactions after PostgreSQL restart"
     CHECKPOINT_DISABLE=1 PRISMA_QUERY_ENGINE_LIBRARY="$library" \
     node "$root/commercial/db/console-test.cjs"
 )
+bash commercial/db/restore.sh "$lab"

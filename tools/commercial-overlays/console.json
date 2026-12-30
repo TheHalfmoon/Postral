@@ -2,7 +2,7 @@
   "apps/backend/src/api/api.module.ts": [
     {
       "old": "const authenticatedController = [",
-      "new": "import { CommercialRoutes } from './routes/commercial.routes';\n\nconst authenticatedController = [\n  ...(process.env.POSTRAL_CLOUD_PREVIEW === '1' ? [CommercialRoutes] : []),"
+      "new": "import { CommercialRoutes } from './routes/commercial.routes';\n\nimport { StudioRoutes } from './routes/studio.routes';\n\nconst authenticatedController = [\n  ...(process.env.POSTRAL_CLOUD_PREVIEW === '1' ? [CommercialRoutes, StudioRoutes] : []),"
     }
   ],
   "apps/backend/src/main.ts": [
@@ -19,6 +19,44 @@
     {
       "old": "export default async function Page() {",
       "new": "export default async function Page() {\n  if (process.env.POSTRAL_CLOUD_PREVIEW === '1') return <AccountConsole />;"
+    }
+  ],
+  "apps/frontend/src/app/(app)/(site)/layout.tsx": [
+    {
+      "old": "<LayoutComponent>",
+      "new": "<LayoutComponent cloudPreview={process.env.POSTRAL_CLOUD_PREVIEW === '1'}>"
+    }
+  ],
+  "apps/frontend/src/components/new-layout/layout.component.tsx": [
+    {
+      "old": "({ children }: { children: ReactNode }) => {",
+      "new": "({ children, cloudPreview = false }: { children: ReactNode; cloudPreview?: boolean }) => {"
+    },
+    {
+      "old": "{user.tier === 'FREE' && isGeneral && billingEnabled ?",
+      "new": "{!cloudPreview && user.tier === 'FREE' && isGeneral && billingEnabled ?"
+    },
+    {
+      "old": "<TopMenu />",
+      "new": "<TopMenu cloudPreview={cloudPreview} />"
+    }
+  ],
+  "apps/frontend/src/components/layout/top.menu.tsx": [
+    {
+      "old": "import { FC, ReactNode } from 'react';",
+      "new": "import { FC, ReactNode } from 'react';\nimport { useTranslation } from 'react-i18next';"
+    },
+    {
+      "old": "export const TopMenu: FC = () => {",
+      "new": "export const TopMenu: FC<{ cloudPreview?: boolean }> = ({ cloudPreview = false }) => {\n  const { i18n } = useTranslation();\n  const ar = i18n.language?.startsWith('ar');"
+    },
+    {
+      "old": "(user.tier !== 'FREE' || !isGeneral || !billingEnabled)",
+      "new": "(cloudPreview || user.tier !== 'FREE' || !isGeneral || !billingEnabled)"
+    },
+    {
+      "old": "        {secondMenu\n          .filter((f) => {",
+      "new": "        {cloudPreview && user?.isSuperAdmin && (\n          <MenuItem path=\"/admin/operations\" label={ar ? 'العمليات' : 'Operations'}\n            icon={<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\"\n              strokeWidth=\"1.7\" aria-hidden=\"true\"><path d=\"M2 12h5l3-8 4 16 3-8h5\" /></svg>} />\n        )}\n        {secondMenu\n          .map(f => cloudPreview && f.path === '/billing'\n            ? { ...f, name: ar ? 'المؤسسة' : 'Organization', requireBilling: false, role: undefined }\n            : f)\n          .filter((f) => {"
     }
   ]
 }

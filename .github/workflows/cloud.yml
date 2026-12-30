@@ -10,7 +10,7 @@ jobs:
   retained-stack:
     if: github.repository == 'TheHalfmoon/Postral' && github.ref == 'refs/heads/main' && !github.event.repository.private
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 80
     env:
       CHECKPOINT_DISABLE: 1
       NEXT_TELEMETRY_DISABLED: 1

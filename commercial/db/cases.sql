@@ -6,13 +6,13 @@ INSERT INTO "UserOrganization"(id,"userId","organizationId","updatedAt",role)
 DO $$
 DECLARE sid uuid; other_space uuid;
 BEGIN
- BEGIN PERFORM postral.start_trial('a','reader','cloud-experiment-1','wrong');
+ BEGIN PERFORM postral.start_trial('a','reader','cloud-experiment-2','wrong');
  RAISE EXCEPTION 'reader started a trial'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
- BEGIN PERFORM postral.start_trial('a','other','cloud-experiment-1','wrong');
+ BEGIN PERFORM postral.start_trial('a','other','cloud-experiment-2','wrong');
  RAISE EXCEPTION 'cross-tenant trial'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
- sid:=postral.start_trial('a','owner','cloud-experiment-1','مساحة');
- IF sid<>postral.start_trial('a','owner','cloud-experiment-1','retry') THEN RAISE EXCEPTION 'trial replay'; END IF;
- other_space:=postral.start_trial('b','other','cloud-experiment-1','Second');
+ sid:=postral.start_trial('a','owner','cloud-experiment-2','مساحة');
+ IF sid<>postral.start_trial('a','owner','cloud-experiment-2','retry') THEN RAISE EXCEPTION 'trial replay'; END IF;
+ other_space:=postral.start_trial('b','other','cloud-experiment-2','Second');
  IF (SELECT count(*) FROM postral.history WHERE org='a')<>1 OR
  (SELECT trial_end-starts FROM postral.contract WHERE org='a')<>interval '14 days'
  THEN RAISE EXCEPTION 'duration or replay'; END IF;

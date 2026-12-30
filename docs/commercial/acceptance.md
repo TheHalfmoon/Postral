@@ -1,0 +1,17 @@
+# Commercial acceptance review
+
+**Hold public launch and payment collection.** This source review covers the public website, the retained Cloud workflow and payment controls in the working tree based on `b32a87e3`. It uses existing evidence. No build, hosted run or external request was performed for this review. Later corrections require a fresh check on their exact revision.
+
+## Release blockers
+
+| Finding | Evidence and required check |
+| --- | --- |
+| The account can show the wrong plan and allowance. | [Cloud configuration](../../commercial/stack/check.py#L108) supplies no Stripe keys. [The profile](../../apps/backend/src/api/routes/users.controller.ts#L105) then reports 10,000 channels, an Ultimate fallback and no trial. [The journey](../../commercial/stack/journey.py#L155) checks identity there but checks the five-channel Creator trial only in the overview. Derive Cloud display values from the same contract. Compare both responses before enrollment, after a retry and after expiry. Preserve Community behavior separately. |
+| The language selected on the website can change during registration. | [Both localized links](../../marketing/site.mjs#L100) target identical app paths. [The app](../../apps/frontend/src/proxy.ts#L18) chooses a cookie or browser language. [The site test](../../marketing/test.mjs#L199) checks the destination URL. [The stack request](../../commercial/stack/journey.py#L71) forces English and later forwards a cookie manually. Carry the selected locale into the app and follow both language paths through activation, trial and first draft in a browser with a different default language. |
+| Paid enrollment remains unavailable. | [Payment evidence](../../commercial/payment/evidence.json) records 195 denials and zero observed side effects with synthetic dependencies. [Hosted quote checks](../../commercial/stack/journey.py#L114) verify catalog values and disabled checkout. Add authenticated HTTP denial checks for mutations and webhook entry points. Before any sandbox purchase, qualify a merchant test account, map exact catalog terms and reconcile purchase, invoice, cancellation and refund. Keep live transport closed. |
+
+## Evidence limits
+
+- [Website QA](../../marketing/QA.md) records 58 pages and 116 renders with manual Edge cleanup. [The workflow harness](../../commercial/stack/check.py#L195) omits the browser flag, so its marketing stage covers HTTP only. Verify unattended shutdown, accessibility, legal notices, private support and service status before launch.
+- [The hosted workflow](../../.github/workflows/cloud.yml#L13) allows 45 minutes. [Three sequential builds](../../commercial/stack/check.py#L204) allow 55 minutes combined before service checks. Budget the stages against measured runner times and retain sanitized results per commit. The worker check delivers local email. The draft uses a disabled channel. Neither qualifies social delivery.
+- [The Cloud billing page](../../apps/frontend/src/app/%28app%29/%28site%29/billing/page.tsx#L11) selects the account console in preview. Clarify [the payment guide](../../commercial/payment/README.md#L7) so its legacy price-table warning applies to the other branch. Test rendered plan labels in both modes.

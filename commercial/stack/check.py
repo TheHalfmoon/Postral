@@ -135,6 +135,7 @@ def database():
     run("schema", ["psql", "-Xq", "-v", "ON_ERROR_STOP=1", "-1", "-f", LAB / "schema.sql"])
     assert sql('SELECT count(*) FROM "Organization";') == "0"
     run("commercial-schema", ["psql", "-Xq", "-v", "ON_ERROR_STOP=1", "-f", "commercial/db/001.sql"])
+    run("studio-schema", ["psql", "-Xq", "-v", "ON_ERROR_STOP=1", "-f", "commercial/db/002.sql"])
     seed = sp.check_output(["python3", "-B", "commercial/db/seed.py"], stderr=sp.DEVNULL,
                            timeout=30, text=True)
     sql(seed)
@@ -199,6 +200,10 @@ def main():
           ["python3", "-B", "commercial/economics/model.py", "--check"], env=test_env))
     stage("offline payment controls", lambda: run("payments",
           ["node", "commercial/payment/verify.cjs"], env=test_env))
+    stage("Cloud UI and analytics tests", lambda: run("ui-tests", [
+        "node", "--experimental-strip-types", "--test", "--test-concurrency=1",
+        "commercial/analytics/report.test.mjs", "commercial/studio/test.cjs", "commercial/console/test.cjs"
+    ], env=test_env))
     builds = {}
     for name in ("backend", "orchestrator", "frontend"):
         command = [BIN / "next", "build", "--webpack"] if name == "frontend" else [BIN / "nest", "build"]

@@ -1,6 +1,7 @@
 'use client';
 
 import { FC, ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useUser } from '@postral/frontend/components/layout/user.context';
 import { useVariables } from '@postral/react/helpers/variable.context';
 import { useT } from '@postral/react/translation/get.transation.service.client';
@@ -247,7 +248,9 @@ export const useMenuItem = () => {
   };
 };
 
-export const TopMenu: FC = () => {
+export const TopMenu: FC<{ cloudPreview?: boolean }> = ({ cloudPreview = false }) => {
+  const { i18n } = useTranslation();
+  const ar = i18n.language?.startsWith('ar');
   const user = useUser();
   const { firstMenu, secondMenu } = useMenuItem();
   const { isGeneral, billingEnabled } = useVariables();
@@ -258,7 +261,7 @@ export const TopMenu: FC = () => {
           // @ts-ignore
           user?.orgId &&
             // @ts-ignore
-            (user.tier !== 'FREE' || !isGeneral || !billingEnabled) &&
+            (cloudPreview || user.tier !== 'FREE' || !isGeneral || !billingEnabled) &&
             firstMenu
               .filter((f) => {
                 if (f.hide) {
@@ -287,7 +290,15 @@ export const TopMenu: FC = () => {
         }
       </div>
       <div className="flex flex-col minCustom:gap-[20px] custom:gap-[8px] blurMe">
+        {cloudPreview && user?.isSuperAdmin && (
+          <MenuItem path="/admin/operations" label={ar ? 'العمليات' : 'Operations'}
+            icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.7" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5" /></svg>} />
+        )}
         {secondMenu
+          .map(f => cloudPreview && f.path === '/billing'
+            ? { ...f, name: ar ? 'المؤسسة' : 'Organization', requireBilling: false, role: undefined }
+            : f)
           .filter((f) => {
             if (f.hide) {
               return false;

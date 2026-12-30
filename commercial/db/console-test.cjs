@@ -19,8 +19,8 @@ assert.equal(process.env.PGPORT, '59652');
 assert.equal(process.env.DATABASE_URL, undefined);
 assert(fs.statSync('.s.PGSQL.59652').isSocket());
 
-function controllerClass() {
-  const fileName = path.resolve(__dirname, '../../apps/backend/src/api/routes/commercial.routes.ts');
+function controllerClass(name='commercial', transport) {
+  const fileName = path.resolve(__dirname, '../../apps/backend/src/api/routes/' + name + '.routes.ts');
   const { outputText, diagnostics } = ts.transpileModule(fs.readFileSync(fileName, 'utf8'), {
     fileName, reportDiagnostics: true,
     compilerOptions: {
@@ -33,7 +33,10 @@ function controllerClass() {
   assert.deepEqual(diagnostics, []);
   const decorator = () => () => {};
   const modules = new Map([
+    ['zod', require('zod')],
     ['@nestjs/common', {
+      ...require('@nestjs/common/exceptions/http.exception'),
+      ...require('@nestjs/common/exceptions/service-unavailable.exception'),
       ...require('@nestjs/common/exceptions/bad-request.exception'),
       ...require('@nestjs/common/exceptions/conflict.exception'),
       ...require('@nestjs/common/exceptions/forbidden.exception'),
@@ -46,11 +49,11 @@ function controllerClass() {
     ['@postral/helpers/commercial/catalog.json', catalog],
   ]);
   const exported = {};
-  vm.compileFunction(outputText, ['exports', 'require'], { filename: fileName })(exported, (name) => {
+  vm.compileFunction(outputText, ['exports', 'require', 'fetch'], { filename: fileName })(exported, (name) => {
     assert(modules.has(name), 'Unexpected controller import ' + name);
     return modules.get(name);
-  });
-  return exported.CommercialRoutes;
+  }, transport);
+  return name === 'commercial' ? exported.CommercialRoutes : exported.StudioRoutes;
 }
 
 async function rejected(status, operation) {
@@ -58,6 +61,56 @@ async function rejected(status, operation) {
     assert.equal(error.getStatus?.(), status, error.stack);
     return true;
   });
+}
+
+async function studioChecks(db,org,owner,member,spaceId) {
+  let calls = 0;
+  let mode = 'valid';
+  const handler = controllerClass('studio', async (url, init) => {
+    calls++;
+    assert.equal(url, 'http://127.0.0.1:11434/api/chat');
+    assert.equal(init.redirect, 'error');
+    const payload = JSON.parse(init.body);
+    assert.equal(payload.model, 'fixture:v1');
+    assert.equal(payload.stream, false);
+    assert.deepEqual(JSON.parse(payload.messages[1].content), {text:'نص',voice:'',platform:'test'});
+    assert.doesNotMatch(init.body,/console-|expectedOrg|requestId/);
+    if (mode === 'timeout') throw Error('discard this error');
+    if (mode === 'oversize') return new Response('x'.repeat(65537));
+    if (mode === 'partial') return Response.json({done:false,message:{role:'assistant',content:'incomplete'}});
+    return Response.json({done:true,message:{role:'assistant',content:'مراجعة'}});
+  });
+  const api = new handler(db);
+  const uuid = require('node:crypto').randomUUID;
+  const base = {expectedOrg:org.id,spaceId,requestId:uuid(),task:'rewrite',
+                text:'نص',voice:'',platform:'test',consent:true,language:'ar'};
+  const invoke = (changes={},actor=owner) => () => api.draft(org,actor,'draft',{...base,...changes});
+  assert.deepEqual(await api.configuration(org,owner),{available:false,model:null});
+  await rejected(503,invoke());
+  process.env.POSTRAL_STUDIO_MODEL='remote:cloud';
+  process.env.POSTRAL_STUDIO_OFFLINE='1';
+  await rejected(503,invoke());
+  process.env.POSTRAL_STUDIO_MODEL='fixture:v1';
+  assert.deepEqual(await api.configuration(org,owner),{available:true,model:'fixture:v1'});
+  for (const bad of [{consent:false},{text:' '},{task:'publish'},{endpoint:'elsewhere'}])
+    await rejected(400,invoke(bad));
+  await rejected(409,invoke({expectedOrg:'other'}));
+  await rejected(403,invoke({},member));
+  await rejected(403,invoke({spaceId:uuid()}));
+  assert.equal(calls,0);
+  assert.deepEqual(await invoke()(),{draft:'مراجعة',remaining:4});
+  await rejected(409,invoke());
+  for (mode of ['timeout','oversize','partial']) await rejected(503,invoke({requestId:uuid()}));
+  mode='valid';
+  const settled=await Promise.allSettled([invoke({requestId:uuid()})(),invoke({requestId:uuid()})()]);
+  assert.equal(settled.filter(r=>r.status==='fulfilled' && r.value.remaining===0).length,1);
+  assert.equal(settled.filter(r=>r.status==='rejected' && r.reason.getStatus()===429).length,1);
+  assert.equal(calls,5);
+  const [row]=await db.$queryRaw`SELECT count(completed_at)::int AS ok,count(failed_at)::int AS failed
+    FROM postral.draft_attempt WHERE org=${org.id}`;
+  assert.deepEqual(row,{ok:2,failed:3});
+  assert.equal(await db.post.count({where:{organizationId:org.id}}),0);
+  console.log('PASS Studio controller + Prisma · synthetic model only, consent, owner, duplicate, failure metering, final slot race and zero posts');
 }
 
 async function run(db) {
@@ -121,12 +174,21 @@ async function run(db) {
   assert.deepEqual(replay, created);
   assert.match(created.spaceId, /^[a-f0-9-]{36}$/);
   const overview = await routes.overview(org, owner);
+  await studioChecks(db,org,owner,member,created.spaceId);
   assert.equal(overview.orgId, org.id);
   assert.equal(overview.role, 'SUPERADMIN');
   assert.equal(overview.contract.plan, catalog.trialPlan);
   assert.equal(overview.contract.state, 'trial');
   assert.equal(overview.contract.version, catalog.version);
   assert.equal(overview.contract.ends, overview.contract.trialEnd);
+  await db.$transaction(async (session) => {
+    const view = new CommercialRoutes(session);
+    await session.$executeRaw`UPDATE postral.contract SET ends=starts WHERE org='console-org'`;
+    assert.equal((await view.overview(org,owner)).contract.state,'expired');
+    await session.$executeRaw`UPDATE postral.contract SET state='cancelled' WHERE org='console-org'`;
+    assert.equal((await view.overview(org,owner)).contract.state,'cancelled');
+    await session.$executeRaw`UPDATE postral.contract SET state='trial',ends=trial_end WHERE org='console-org'`;
+  });
   const limits = catalog.plans[catalog.trialPlan].limits;
   assert.equal(overview.contract.channels, limits.channels);
   assert.equal(overview.contract.scheduled, limits.scheduled);
