@@ -328,6 +328,7 @@ import { PreviewLocale } from '@postral/frontend/components/preview/preview.comm
             s = s.replace('    <PreviewCommentsProvider', '    <PreviewLocale language={language} messages={messages}>\n    <PreviewCommentsProvider')
             s = s.replace('    </PreviewCommentsProvider>', '    </PreviewCommentsProvider>\n    </PreviewLocale>')
         if name.endswith('/preview/preview.comments.context.tsx'):
+            s = s.replace('  useContext,', '  useContext,\n  useMemo,')
             s = s.replace('export interface PreviewComment {', """import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
 
@@ -355,14 +356,17 @@ export interface PreviewComment {""")
 
 import { FC } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fromUtc, getTimezone } from '@postral/frontend/components/layout/set.timezone';
+import { fromUtc, getTimezone, isTimezone } from '@postral/frontend/components/layout/set.timezone';
+import { useUser } from '@postral/frontend/components/layout/user.context';
 
 export const RenderPreviewDate: FC<{ date: string }> = ({ date }) => {
   const { i18n } = useTranslation();
+  const profileZone = useUser()?.timezoneName;
   const instant = fromUtc(date);
   if (!instant.isValid()) return <span>—</span>;
   const formatted = new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en', {
-    calendar: 'gregory', dateStyle: 'long', timeStyle: 'short', timeZone: getTimezone(),
+    calendar: 'gregory', dateStyle: 'long', timeStyle: 'short',
+    timeZone: profileZone && isTimezone(profileZone) ? profileZone : getTimezone(),
   }).format(instant.valueOf());
   return <bdi>{formatted}</bdi>;
 };
