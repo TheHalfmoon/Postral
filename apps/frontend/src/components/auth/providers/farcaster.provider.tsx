@@ -1,14 +1,14 @@
 'use client';
 
 import { FC, useCallback, useEffect, useRef, useState } from 'react';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { timer } from '@gitroom/helpers/utils/timer';
-import { useToaster } from '@gitroom/react/toaster/toaster';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { Button } from '@gitroom/react/form/button';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { timer } from '@postral/helpers/utils/timer';
+import { useToaster } from '@postral/react/toaster/toaster';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
+import { Button } from '@postral/react/form/button';
 import copy from 'copy-to-clipboard';
-import Loading from '@gitroom/frontend/components/layout/loading';
+import Loading from '@postral/frontend/components/layout/loading';
 export const FarcasterProvider = () => {
   const fetch = useFetch();
   const modal = useModals();
@@ -190,7 +190,7 @@ export const FarcasterApproval: FC<{
       <div className="max-w-[400px]">
         {t(
           'farcaster_scan_instructions',
-          'Scan the QR code with your phone, or copy the link and open it on your phone, then approve Postiz in the Farcaster app.'
+          'Scan the QR code with your phone, or copy the link and open it on your phone, then approve Postral in the Farcaster app.'
         )}
       </div>
       <Button onClick={copyLink}>

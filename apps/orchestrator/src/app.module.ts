@@ -1,16 +1,16 @@
 import { Module } from '@nestjs/common';
-import { PostActivity } from '@gitroom/orchestrator/activities/post.activity';
-import { getTemporalModule } from '@gitroom/nestjs-libraries/temporal/temporal.module';
-import { DatabaseModule } from '@gitroom/nestjs-libraries/database/prisma/database.module';
-import { AutopostActivity } from '@gitroom/orchestrator/activities/autopost.activity';
-import { EmailActivity } from '@gitroom/orchestrator/activities/email.activity';
-import { IntegrationsActivity } from '@gitroom/orchestrator/activities/integrations.activity';
-import { VideoActivity } from '@gitroom/orchestrator/activities/video.activity';
-import { MediaActivity } from '@gitroom/orchestrator/activities/media.activity';
-import { ClippingActivity } from '@gitroom/orchestrator/activities/clipping.activity';
-import { AutomationActivity } from '@gitroom/orchestrator/activities/automation.activity';
-import { VideoModule } from '@gitroom/nestjs-libraries/videos/video.module';
-import { HealthController } from '@gitroom/orchestrator/health.controller';
+import { PostActivity } from '@postral/orchestrator/activities/post.activity';
+import { getTemporalModule } from '@postral/nestjs-libraries/temporal/temporal.module';
+import { DatabaseModule } from '@postral/nestjs-libraries/database/prisma/database.module';
+import { AutopostActivity } from '@postral/orchestrator/activities/autopost.activity';
+import { EmailActivity } from '@postral/orchestrator/activities/email.activity';
+import { IntegrationsActivity } from '@postral/orchestrator/activities/integrations.activity';
+import { VideoActivity } from '@postral/orchestrator/activities/video.activity';
+import { MediaActivity } from '@postral/orchestrator/activities/media.activity';
+import { ClippingActivity } from '@postral/orchestrator/activities/clipping.activity';
+import { AutomationActivity } from '@postral/orchestrator/activities/automation.activity';
+import { VideoModule } from '@postral/nestjs-libraries/videos/video.module';
+import { HealthController } from '@postral/orchestrator/health.controller';
 
 const activities = [
   PostActivity,

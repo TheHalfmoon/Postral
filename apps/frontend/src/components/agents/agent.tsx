@@ -12,19 +12,19 @@ import clsx from 'clsx';
 import useCookie from 'react-use-cookie';
 import useSWR from 'swr';
 import { orderBy } from 'lodash';
-import { SVGLine } from '@gitroom/frontend/components/launches/launches.component';
-import ImageWithFallback from '@gitroom/react/helpers/image.with.fallback';
+import { SVGLine } from '@postral/frontend/components/launches/launches.component';
+import ImageWithFallback from '@postral/react/helpers/image.with.fallback';
 import {
   isBrandMark,
   PlatformIcon,
-} from '@gitroom/frontend/components/ui/platform.icon.component';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { useWaitForClass } from '@gitroom/helpers/utils/use.wait.for.class';
-import { MultiMediaComponent } from '@gitroom/frontend/components/media/media.component';
+} from '@postral/frontend/components/ui/platform.icon.component';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { useWaitForClass } from '@postral/helpers/utils/use.wait.for.class';
+import { MultiMediaComponent } from '@postral/frontend/components/media/media.component';
 import { Integration } from '@prisma/client';
 import Link from 'next/link';
 import { useParams, usePathname, useRouter } from 'next/navigation';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { useT } from '@postral/react/translation/get.transation.service.client';
 
 export const MediaPortal: FC<{
   media: { path: string; id: string }[];

@@ -3,17 +3,17 @@
 import {
   PostComment,
   withProvider,
-} from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
-import { Checkbox } from '@gitroom/react/form/checkbox';
-import { Input } from '@gitroom/react/form/input';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
-import { LinkedinDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/linkedin.dto';
-import { LinkedinPreview } from '@gitroom/frontend/components/new-launch/providers/linkedin/linkedin.preview';
+} from '@postral/frontend/components/new-launch/providers/high.order.provider';
+import { Checkbox } from '@postral/react/form/checkbox';
+import { Input } from '@postral/react/form/input';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { useSettings } from '@postral/frontend/components/launches/helpers/use.values';
+import { LinkedinDto } from '@postral/nestjs-libraries/dtos/posts/providers-settings/linkedin.dto';
+import { LinkedinPreview } from '@postral/frontend/components/new-launch/providers/linkedin/linkedin.preview';
 import {
   AutoLinkPreviewNote,
   useAutoLinkPreviewUrl,
-} from '@gitroom/frontend/components/new-launch/providers/link.preview.card';
+} from '@postral/frontend/components/new-launch/providers/link.preview.card';
 
 const LinkedInSettings = () => {
   const t = useT();

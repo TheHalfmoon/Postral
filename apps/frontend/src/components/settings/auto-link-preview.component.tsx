@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
 import useSWR from 'swr';
-import { Slider } from '@gitroom/react/form/slider';
-import { useToaster } from '@gitroom/react/toaster/toaster';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { Slider } from '@postral/react/form/slider';
+import { useToaster } from '@postral/react/toaster/toaster';
+import { useT } from '@postral/react/translation/get.transation.service.client';
 
 export const useAutoLinkPreview = () => {
   const fetch = useFetch();

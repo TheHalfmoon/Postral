@@ -4,11 +4,11 @@ import { FC, useEffect, useMemo, useRef } from 'react';
 import DrawChart from 'chart.js/auto';
 import dayjs from 'dayjs';
 import useCookie from 'react-use-cookie';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { useT } from '@postral/react/translation/get.transation.service.client';
 import {
   AnalyticsMetric,
   formatMetric,
-} from '@gitroom/frontend/components/platform-analytics/analytics.metric';
+} from '@postral/frontend/components/platform-analytics/analytics.metric';
 
 // The one large chart of the analytics page: the selected metric day by day,
 // with its axes, its average and its peak

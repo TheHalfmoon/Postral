@@ -3,16 +3,16 @@ import {
   PostDetails,
   PostResponse,
   SocialProvider,
-} from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
-import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
-import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
-import { SocialAbstract } from '@gitroom/nestjs-libraries/integrations/social.abstract';
+} from '@postral/nestjs-libraries/integrations/social/social.integrations.interface';
+import { makeId } from '@postral/nestjs-libraries/services/make.is';
+import { makeSecureId } from '@postral/nestjs-libraries/services/make.secure.id';
+import { SocialAbstract } from '@postral/nestjs-libraries/integrations/social.abstract';
 import dayjs from 'dayjs';
 import { Integration } from '@prisma/client';
-import { MeweDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/mewe.dto';
-import { Tool } from '@gitroom/nestjs-libraries/integrations/tool.decorator';
-import { hasExtension } from '@gitroom/helpers/utils/has.extension';
-import { getSsrfSafeDispatcher } from '@gitroom/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
+import { MeweDto } from '@postral/nestjs-libraries/dtos/posts/providers-settings/mewe.dto';
+import { Tool } from '@postral/nestjs-libraries/integrations/tool.decorator';
+import { hasExtension } from '@postral/helpers/utils/has.extension';
+import { getSsrfSafeDispatcher } from '@postral/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
 
 export class MeweProvider extends SocialAbstract implements SocialProvider {
   identifier = 'mewe';

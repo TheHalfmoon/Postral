@@ -7,7 +7,7 @@ import {
   sleep,
   workflowInfo,
 } from '@temporalio/workflow';
-import type { AutomationActivity } from '@gitroom/orchestrator/activities/automation.activity';
+import type { AutomationActivity } from '@postral/orchestrator/activities/automation.activity';
 
 // a run was queued on the channel, the runs themselves stay in the database
 export const newAutomationRun = defineSignal('newAutomationRun');

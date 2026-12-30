@@ -1,10 +1,10 @@
 'use client';
 
 import React, { ReactNode, useCallback, useEffect, useState } from 'react';
-import { Logo } from '@gitroom/frontend/components/new-layout/logo';
-import { jakartaSans } from '@gitroom/frontend/fonts/plus-jakarta-sans/plus.jakarta.sans.font';
+import { Logo } from '@postral/frontend/components/new-layout/logo';
+import { jakartaSans } from '@postral/frontend/fonts/plus-jakarta-sans/plus.jakarta.sans.font';
 const ModeComponent = dynamic(
-  () => import('@gitroom/frontend/components/layout/mode.component'),
+  () => import('@postral/frontend/components/layout/mode.component'),
   {
     ssr: false,
   }
@@ -12,38 +12,38 @@ const ModeComponent = dynamic(
 
 import clsx from 'clsx';
 import dynamic from 'next/dynamic';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { useVariables } from '@postral/react/helpers/variable.context';
 import { usePathname, useSearchParams } from 'next/navigation';
 import useSWR from 'swr';
-import { CheckPayment } from '@gitroom/frontend/components/layout/check.payment';
-import { ToolTip } from '@gitroom/frontend/components/layout/top.tip';
-import { ShowMediaBoxModal } from '@gitroom/frontend/components/media/media.component';
-import { ShowLinkedinCompany } from '@gitroom/frontend/components/launches/helpers/linkedin.component';
-import { MediaSettingsLayout } from '@gitroom/frontend/components/launches/helpers/media.settings.component';
-import { Toaster } from '@gitroom/react/toaster/toaster';
-import { ShowPostSelector } from '@gitroom/frontend/components/post-url-selector/post.url.selector';
-import { NewSubscription } from '@gitroom/frontend/components/layout/new.subscription';
-import { Support } from '@gitroom/frontend/components/layout/support';
-import { ContinueProvider } from '@gitroom/frontend/components/layout/continue.provider';
-import { ContextWrapper } from '@gitroom/frontend/components/layout/user.context';
+import { CheckPayment } from '@postral/frontend/components/layout/check.payment';
+import { ToolTip } from '@postral/frontend/components/layout/top.tip';
+import { ShowMediaBoxModal } from '@postral/frontend/components/media/media.component';
+import { ShowLinkedinCompany } from '@postral/frontend/components/launches/helpers/linkedin.component';
+import { MediaSettingsLayout } from '@postral/frontend/components/launches/helpers/media.settings.component';
+import { Toaster } from '@postral/react/toaster/toaster';
+import { ShowPostSelector } from '@postral/frontend/components/post-url-selector/post.url.selector';
+import { NewSubscription } from '@postral/frontend/components/layout/new.subscription';
+import { Support } from '@postral/frontend/components/layout/support';
+import { ContinueProvider } from '@postral/frontend/components/layout/continue.provider';
+import { ContextWrapper } from '@postral/frontend/components/layout/user.context';
 import { CopilotKit } from '@copilotkit/react-core';
-import { MantineWrapper } from '@gitroom/react/helpers/mantine.wrapper';
-import { Impersonate } from '@gitroom/frontend/components/layout/impersonate';
-import { AnnouncementBanner } from '@gitroom/frontend/components/layout/announcement.banner';
-import { Title } from '@gitroom/frontend/components/layout/title';
-import { TopMenu } from '@gitroom/frontend/components/layout/top.menu';
-import { LanguageComponent } from '@gitroom/frontend/components/layout/language.component';
-import { ChromeExtensionComponent } from '@gitroom/frontend/components/layout/chrome.extension.component';
-import NotificationComponent from '@gitroom/frontend/components/notifications/notification.component';
-import { OrganizationSelector } from '@gitroom/frontend/components/layout/organization.selector';
-import { StreakComponent } from '@gitroom/frontend/components/layout/streak.component';
-import { PreConditionComponent } from '@gitroom/frontend/components/layout/pre-condition.component';
-import { AttachToFeedbackIcon } from '@gitroom/frontend/components/new-layout/sentry.feedback.component';
-import { FirstBillingComponent } from '@gitroom/frontend/components/billing/first.billing.component';
-import { TrialTracker } from '@gitroom/frontend/components/layout/gtm.component';
-import { setSentryUser } from '@gitroom/react/sentry/initialize.sentry.client';
-import { setUserTimezone } from '@gitroom/frontend/components/layout/set.timezone';
+import { MantineWrapper } from '@postral/react/helpers/mantine.wrapper';
+import { Impersonate } from '@postral/frontend/components/layout/impersonate';
+import { AnnouncementBanner } from '@postral/frontend/components/layout/announcement.banner';
+import { Title } from '@postral/frontend/components/layout/title';
+import { TopMenu } from '@postral/frontend/components/layout/top.menu';
+import { LanguageComponent } from '@postral/frontend/components/layout/language.component';
+import { ChromeExtensionComponent } from '@postral/frontend/components/layout/chrome.extension.component';
+import NotificationComponent from '@postral/frontend/components/notifications/notification.component';
+import { OrganizationSelector } from '@postral/frontend/components/layout/organization.selector';
+import { StreakComponent } from '@postral/frontend/components/layout/streak.component';
+import { PreConditionComponent } from '@postral/frontend/components/layout/pre-condition.component';
+import { AttachToFeedbackIcon } from '@postral/frontend/components/new-layout/sentry.feedback.component';
+import { FirstBillingComponent } from '@postral/frontend/components/billing/first.billing.component';
+import { TrialTracker } from '@postral/frontend/components/layout/gtm.component';
+import { setSentryUser } from '@postral/react/sentry/initialize.sentry.client';
+import { setUserTimezone } from '@postral/frontend/components/layout/set.timezone';
 
 export const LayoutComponent = ({ children }: { children: ReactNode }) => {
   const fetch = useFetch();

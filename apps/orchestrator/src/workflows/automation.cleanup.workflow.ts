@@ -4,7 +4,7 @@ import {
   sleep,
   workflowInfo,
 } from '@temporalio/workflow';
-import type { AutomationActivity } from '@gitroom/orchestrator/activities/automation.activity';
+import type { AutomationActivity } from '@postral/orchestrator/activities/automation.activity';
 
 const { cleanupAutomationRuns, resubscribeAutomationChannels } =
   proxyActivities<AutomationActivity>({

@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { EmailInterface } from '@gitroom/nestjs-libraries/emails/email.interface';
-import { ResendProvider } from '@gitroom/nestjs-libraries/emails/resend.provider';
-import { EmptyProvider } from '@gitroom/nestjs-libraries/emails/empty.provider';
-import { NodeMailerProvider } from '@gitroom/nestjs-libraries/emails/node.mailer.provider';
-import { SesProvider } from '@gitroom/nestjs-libraries/emails/ses.provider';
+import { EmailInterface } from '@postral/nestjs-libraries/emails/email.interface';
+import { ResendProvider } from '@postral/nestjs-libraries/emails/resend.provider';
+import { EmptyProvider } from '@postral/nestjs-libraries/emails/empty.provider';
+import { NodeMailerProvider } from '@postral/nestjs-libraries/emails/node.mailer.provider';
+import { SesProvider } from '@postral/nestjs-libraries/emails/ses.provider';
 import { TemporalService } from 'nestjs-temporal-core';
-import { timer } from '@gitroom/helpers/utils/timer';
+import { timer } from '@postral/helpers/utils/timer';
 import { randomUUID } from 'crypto';
 
 @Injectable()

@@ -8,28 +8,28 @@ import {
   PostDetails,
   PostResponse,
   SocialProvider,
-} from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
+} from '@postral/nestjs-libraries/integrations/social/social.integrations.interface';
 import { lookup } from 'mime-types';
 import sharp from 'sharp';
-import { setHeartbeatDetails } from '@gitroom/nestjs-libraries/temporal/temporal.heartbeat';
+import { setHeartbeatDetails } from '@postral/nestjs-libraries/temporal/temporal.heartbeat';
 import {
   BadBody,
   RefreshToken,
   SocialAbstract,
   stripQuery,
-} from '@gitroom/nestjs-libraries/integrations/social.abstract';
-import { Plug } from '@gitroom/helpers/decorators/plug.decorator';
+} from '@postral/nestjs-libraries/integrations/social.abstract';
+import { Plug } from '@postral/helpers/decorators/plug.decorator';
 import { Integration } from '@prisma/client';
-import { timer } from '@gitroom/helpers/utils/timer';
-import { PostPlug } from '@gitroom/helpers/decorators/post.plug';
+import { timer } from '@postral/helpers/utils/timer';
+import { PostPlug } from '@postral/helpers/decorators/post.plug';
 import dayjs from 'dayjs';
 import { uniqBy } from 'lodash';
-import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validation';
-import { stripLinks as removeLinks } from '@gitroom/helpers/utils/strip.links';
-import { XDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/x.dto';
-import { Rules } from '@gitroom/nestjs-libraries/chat/rules.description.decorator';
-import { hasExtension } from '@gitroom/helpers/utils/has.extension';
-import { isAllowedUploadPath } from '@gitroom/helpers/utils/valid.url.path';
+import { stripHtmlValidation } from '@postral/helpers/utils/strip.html.validation';
+import { stripLinks as removeLinks } from '@postral/helpers/utils/strip.links';
+import { XDto } from '@postral/nestjs-libraries/dtos/posts/providers-settings/x.dto';
+import { Rules } from '@postral/nestjs-libraries/chat/rules.description.decorator';
+import { hasExtension } from '@postral/helpers/utils/has.extension';
+import { isAllowedUploadPath } from '@postral/helpers/utils/valid.url.path';
 
 const OAUTH2_TOKEN_PREFIX = 'oauth2:';
 const OAUTH2_SCOPES = [

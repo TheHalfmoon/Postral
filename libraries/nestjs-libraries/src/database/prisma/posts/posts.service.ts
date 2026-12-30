@@ -4,11 +4,11 @@ import {
   NotFoundException,
   ValidationPipe,
 } from '@nestjs/common';
-import { PostsRepository } from '@gitroom/nestjs-libraries/database/prisma/posts/posts.repository';
-import { CreatePostDto } from '@gitroom/nestjs-libraries/dtos/posts/create.post.dto';
-import { MediaDto } from '@gitroom/nestjs-libraries/dtos/media/media.dto';
+import { PostsRepository } from '@postral/nestjs-libraries/database/prisma/posts/posts.repository';
+import { CreatePostDto } from '@postral/nestjs-libraries/dtos/posts/create.post.dto';
+import { MediaDto } from '@postral/nestjs-libraries/dtos/media/media.dto';
 import dayjs from 'dayjs';
-import { IntegrationManager } from '@gitroom/nestjs-libraries/integrations/integration.manager';
+import { IntegrationManager } from '@postral/nestjs-libraries/integrations/integration.manager';
 import {
   Integration,
   Post,
@@ -17,29 +17,29 @@ import {
   CreationMethod,
   State,
 } from '@prisma/client';
-import { GetPostsDto } from '@gitroom/nestjs-libraries/dtos/posts/get.posts.dto';
-import { GetPostsListDto } from '@gitroom/nestjs-libraries/dtos/posts/get.posts.list.dto';
-import { SearchPostsDto } from '@gitroom/nestjs-libraries/dtos/posts/search.posts.dto';
+import { GetPostsDto } from '@postral/nestjs-libraries/dtos/posts/get.posts.dto';
+import { GetPostsListDto } from '@postral/nestjs-libraries/dtos/posts/get.posts.list.dto';
+import { SearchPostsDto } from '@postral/nestjs-libraries/dtos/posts/search.posts.dto';
 import { groupBy, shuffle, uniqBy } from 'lodash';
 import { v4 as uuidv4 } from 'uuid';
-import { CreateGeneratedPostsDto } from '@gitroom/nestjs-libraries/dtos/generator/create.generated.posts.dto';
-import { IntegrationService } from '@gitroom/nestjs-libraries/database/prisma/integrations/integration.service';
-import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
+import { CreateGeneratedPostsDto } from '@postral/nestjs-libraries/dtos/generator/create.generated.posts.dto';
+import { IntegrationService } from '@postral/nestjs-libraries/database/prisma/integrations/integration.service';
+import { makeId } from '@postral/nestjs-libraries/services/make.is';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
-import { MediaService } from '@gitroom/nestjs-libraries/database/prisma/media/media.service';
-import { ShortLinkService } from '@gitroom/nestjs-libraries/short-linking/short.link.service';
-import { CreateTagDto } from '@gitroom/nestjs-libraries/dtos/posts/create.tag.dto';
+import { MediaService } from '@postral/nestjs-libraries/database/prisma/media/media.service';
+import { ShortLinkService } from '@postral/nestjs-libraries/short-linking/short.link.service';
+import { CreateTagDto } from '@postral/nestjs-libraries/dtos/posts/create.tag.dto';
 import {
   minifyPostsList,
   minifyPosts,
-} from '@gitroom/helpers/utils/posts.list.minify';
-import { getSsrfSafeAxios } from '@gitroom/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
+} from '@postral/helpers/utils/posts.list.minify';
+import { getSsrfSafeAxios } from '@postral/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
 import sharp from 'sharp';
-import { UploadFactory } from '@gitroom/nestjs-libraries/upload/upload.factory';
+import { UploadFactory } from '@postral/nestjs-libraries/upload/upload.factory';
 import { Readable } from 'stream';
 import { resolve, sep } from 'path';
-import { OpenaiService } from '@gitroom/nestjs-libraries/openai/openai.service';
+import { OpenaiService } from '@postral/nestjs-libraries/openai/openai.service';
 dayjs.extend(utc);
 dayjs.extend(timezone);
 import * as Sentry from '@sentry/nestjs';
@@ -48,26 +48,26 @@ import { TypedSearchAttributes } from '@temporalio/common';
 import {
   organizationId,
   postId as postIdSearchParam,
-} from '@gitroom/nestjs-libraries/temporal/temporal.search.attribute';
-import { AnalyticsData } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
-import { timer } from '@gitroom/helpers/utils/timer';
-import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
+} from '@postral/nestjs-libraries/temporal/temporal.search.attribute';
+import { AnalyticsData } from '@postral/nestjs-libraries/integrations/social/social.integrations.interface';
+import { timer } from '@postral/helpers/utils/timer';
+import { ioRedis } from '@postral/nestjs-libraries/redis/redis.service';
 import {
   fetchLinkPreview,
   LinkPreview,
-} from '@gitroom/nestjs-libraries/openai/extract.content.service';
-import { RefreshToken } from '@gitroom/nestjs-libraries/integrations/social.abstract';
-import { RefreshIntegrationService } from '@gitroom/nestjs-libraries/integrations/refresh.integration.service';
-import { hasExtension } from '@gitroom/helpers/utils/has.extension';
-import { firstLink, stripLinks } from '@gitroom/helpers/utils/strip.links';
-import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
+} from '@postral/nestjs-libraries/openai/extract.content.service';
+import { RefreshToken } from '@postral/nestjs-libraries/integrations/social.abstract';
+import { RefreshIntegrationService } from '@postral/nestjs-libraries/integrations/refresh.integration.service';
+import { hasExtension } from '@postral/helpers/utils/has.extension';
+import { firstLink, stripLinks } from '@postral/helpers/utils/strip.links';
+import { OrganizationService } from '@postral/nestjs-libraries/database/prisma/organizations/organization.service';
 import { validate } from 'class-validator';
 import { plainToInstance } from 'class-transformer';
-import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validation';
-import { postContentPlainText } from '@gitroom/helpers/utils/sanitize.post.content';
-import { CreatePublicCommentDto } from '@gitroom/nestjs-libraries/dtos/comments/add.comment.dto';
-import { countLength } from '@gitroom/helpers/utils/count.length';
-import { AutomationService } from '@gitroom/nestjs-libraries/database/prisma/automations/automation.service';
+import { stripHtmlValidation } from '@postral/helpers/utils/strip.html.validation';
+import { postContentPlainText } from '@postral/helpers/utils/sanitize.post.content';
+import { CreatePublicCommentDto } from '@postral/nestjs-libraries/dtos/comments/add.comment.dto';
+import { countLength } from '@postral/helpers/utils/count.length';
+import { AutomationService } from '@postral/nestjs-libraries/database/prisma/automations/automation.service';
 
 type PostWithConditionals = Post & {
   integration?: Integration;

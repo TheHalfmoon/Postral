@@ -1,46 +1,46 @@
-import { SentryComponent } from '@gitroom/frontend/components/layout/sentry.component';
+import { SentryComponent } from '@postral/frontend/components/layout/sentry.component';
 
 export const dynamic = 'force-dynamic';
 import '../global.scss';
 import 'react-tooltip/dist/react-tooltip.css';
 import '@copilotkit/react-ui/styles.css';
-import LayoutContext from '@gitroom/frontend/components/layout/layout.context';
+import LayoutContext from '@postral/frontend/components/layout/layout.context';
 import { ReactNode } from 'react';
-import { jakartaSans } from '@gitroom/frontend/fonts/plus-jakarta-sans/plus.jakarta.sans.font';
+import { jakartaSans } from '@postral/frontend/fonts/plus-jakarta-sans/plus.jakarta.sans.font';
 import PlausibleProvider from 'next-plausible';
 import clsx from 'clsx';
-import { VariableContextComponent } from '@gitroom/react/helpers/variable.context';
-import { Fragment } from 'react';
-import UtmSaver from '@gitroom/helpers/utils/utm.saver';
-import { DubAnalytics } from '@gitroom/frontend/components/layout/dubAnalytics';
-import { FacebookComponent } from '@gitroom/frontend/components/layout/facebook.component';
-import { XPixelComponent } from '@gitroom/frontend/components/layout/x.pixel.component';
-import { LinkedInPixelComponent } from '@gitroom/frontend/components/layout/linkedin.pixel.component';
-import { GoogleTagManagerComponent } from '@gitroom/frontend/components/layout/gtm.component';
+import { VariableContextComponent } from '@postral/react/helpers/variable.context';
+import UtmSaver from '@postral/helpers/utils/utm.saver';
+import { DubAnalytics } from '@postral/frontend/components/layout/dubAnalytics';
+import { FacebookComponent } from '@postral/frontend/components/layout/facebook.component';
+import { XPixelComponent } from '@postral/frontend/components/layout/x.pixel.component';
+import { LinkedInPixelComponent } from '@postral/frontend/components/layout/linkedin.pixel.component';
+import { GoogleTagManagerComponent } from '@postral/frontend/components/layout/gtm.component';
 import { cookies } from 'next/headers';
-import { automationsEnabled } from '@gitroom/helpers/utils/automations.enabled';
+import { automationsEnabled } from '@postral/helpers/utils/automations.enabled';
 import {
   cookieName,
   fallbackLng,
-} from '@gitroom/react/translation/i18n.config';
-import { HtmlComponent } from '@gitroom/frontend/components/layout/html.component';
+} from '@postral/react/translation/i18n.config';
+import { HtmlComponent } from '@postral/frontend/components/layout/html.component';
 import Script from 'next/script';
-import { ChangeDirClient } from '@gitroom/frontend/components/new-layout/change.dir.client';
+import { ChangeDirClient } from '@postral/frontend/components/new-layout/change.dir.client';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const cookieStore = await cookies();
   const language = cookieStore.get(cookieName)?.value || fallbackLng;
-  const Plausible = !!process.env.STRIPE_PUBLISHABLE_KEY
+  const analyticsDomain = process.env.POSTRAL_ANALYTICS_DOMAIN;
+  const Plausible = analyticsDomain
     ? PlausibleProvider
-    : Fragment;
+    : ({ children }: { children: ReactNode; domain: string }) => <>{children}</>;
   return (
     <html>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
-        {!!process.env.DATAFAST_WEBSITE_ID && (
+        {!!analyticsDomain && !!process.env.DATAFAST_WEBSITE_ID && (
           <Script
             data-website-id={process.env.DATAFAST_WEBSITE_ID}
-            data-domain="postiz.com"
+            data-domain={analyticsDomain}
             src="https://datafa.st/js/script.js"
             strategy="afterInteractive"
           />
@@ -58,19 +58,19 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           backendUrl={process.env.NEXT_PUBLIC_BACKEND_URL!}
           plontoKey={process.env.NEXT_PUBLIC_POLOTNO!}
           stripeClient={process.env.STRIPE_PUBLISHABLE_KEY!}
-          isChatBase={!!process.env.CHATBASE_TOKEN}
+          isChatBase={!!process.env.CHATBASE_TOKEN && !!process.env.NEXT_PUBLIC_POSTRAL_CHATBASE_ID}
           billingEnabled={!!process.env.STRIPE_PUBLISHABLE_KEY}
           discordUrl={process.env.NEXT_PUBLIC_DISCORD_SUPPORT!}
           frontEndUrl={process.env.FRONTEND_URL!}
           isGeneral={!!process.env.IS_GENERAL}
-          genericOauth={!!process.env.POSTIZ_GENERIC_OAUTH}
-          oauthLogoUrl={process.env.NEXT_PUBLIC_POSTIZ_OAUTH_LOGO_URL!}
-          oauthDisplayName={process.env.NEXT_PUBLIC_POSTIZ_OAUTH_DISPLAY_NAME!}
+          genericOauth={process.env.POSTRAL_GENERIC_OAUTH === 'true'}
+          oauthLogoUrl={process.env.NEXT_PUBLIC_POSTRAL_OAUTH_LOGO_URL!}
+          oauthDisplayName={process.env.NEXT_PUBLIC_POSTRAL_OAUTH_DISPLAY_NAME!}
           uploadDirectory={process.env.NEXT_PUBLIC_UPLOAD_STATIC_DIRECTORY!}
           cloudflareUrl={process.env.CLOUDFLARE_BUCKET_URL || ''}
           mainUrl={process.env.MAIN_URL || ''}
           mcpUrl={process.env.MCP_URL}
-          dub={!!process.env.STRIPE_PUBLISHABLE_KEY}
+          dub={!!process.env.NEXT_PUBLIC_POSTRAL_DUB_DOMAIN}
           facebookPixel={process.env.NEXT_PUBLIC_FACEBOOK_PIXEL!}
           xPixel={process.env.NEXT_PUBLIC_X_PIXEL || ''}
           xPixelEvents={process.env.NEXT_PUBLIC_X_PIXEL_EVENTS || ''}
@@ -104,9 +104,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             <XPixelComponent />
             <LinkedInPixelComponent />
             <GoogleTagManagerComponent gtmId={process.env.NEXT_PUBLIC_GTM_ID} />
-            <Plausible
-              domain={!!process.env.IS_GENERAL ? 'postiz.com' : 'gitroom.com'}
-            >
+            <Plausible domain={analyticsDomain || ''}>
               <LayoutContext>
                 <UtmSaver />
                 {children}

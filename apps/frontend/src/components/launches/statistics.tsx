@@ -1,20 +1,20 @@
 import React, { FC, Fragment, useCallback, useMemo, useState } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
 import clsx from 'clsx';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { Select } from '@gitroom/react/form/select';
-import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
-import { MissingReleaseModal } from '@gitroom/frontend/components/launches/missing-release.modal';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { Select } from '@postral/react/form/select';
+import { LoadingComponent } from '@postral/frontend/components/layout/loading';
+import { MissingReleaseModal } from '@postral/frontend/components/launches/missing-release.modal';
 import {
   AnalyticsMetric,
   MetricTile,
   formatMetric,
   isSeries,
   metricTotal,
-} from '@gitroom/frontend/components/platform-analytics/analytics.metric';
-import { BreakdownPanels } from '@gitroom/frontend/components/platform-analytics/analytics.breakdowns';
-import { AnalyticsChart } from '@gitroom/frontend/components/platform-analytics/analytics.chart';
+} from '@postral/frontend/components/platform-analytics/analytics.metric';
+import { BreakdownPanels } from '@postral/frontend/components/platform-analytics/analytics.breakdowns';
+import { AnalyticsChart } from '@postral/frontend/components/platform-analytics/analytics.chart';
 
 // Headline numbers of a post, the rest in one line under them
 const MAX_TILES = 4;

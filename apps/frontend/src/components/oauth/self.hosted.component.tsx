@@ -1,8 +1,8 @@
 'use client';
 
 import { FC, FormEvent, useCallback, useState } from 'react';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Input } from '@gitroom/react/form/input';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { Input } from '@postral/react/form/input';
 
 // Where the consent screen may send the browser after the server answers:
 // the client's callback, a web or app (cursor://) address, never a scheme the
@@ -100,13 +100,13 @@ export const OAuthSelfHosted: FC<{
       <div className="flex flex-col gap-[4px]">
         <div className="text-[16px] font-semibold">Use self-hosted</div>
         <div className="text-[14px] text-gray-400">
-          {appName} will work with your own Postiz instance. Postiz Cloud
+          {appName} will work with your own Postral instance. Postral Cloud
           relays its requests, and your API key is stored encrypted.
         </div>
       </div>
 
       {/* plain text fields: a password field makes browsers autofill the
-          saved Postiz login (email + password) into this form */}
+          saved Postral login (email + password) into this form */}
       <Input
         name="instance_url"
         label="Instance URL"
@@ -114,7 +114,7 @@ export const OAuthSelfHosted: FC<{
         removeError={true}
         value={instanceUrl}
         onChange={(e) => setInstanceUrl(e.target.value)}
-        placeholder="https://postiz.example.com"
+        placeholder="https://social.example.com"
         inputMode="url"
         autoComplete="off"
         spellCheck={false}

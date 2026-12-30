@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Activity, ActivityMethod } from 'nestjs-temporal-core';
-import { EmailService } from '@gitroom/nestjs-libraries/services/email.service';
-import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
-import { UsersService } from '@gitroom/nestjs-libraries/database/prisma/users/users.service';
+import { EmailService } from '@postral/nestjs-libraries/services/email.service';
+import { OrganizationService } from '@postral/nestjs-libraries/database/prisma/organizations/organization.service';
+import { UsersService } from '@postral/nestjs-libraries/database/prisma/users/users.service';
 
 @Injectable()
 @Activity()

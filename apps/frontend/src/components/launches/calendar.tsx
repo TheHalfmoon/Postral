@@ -13,7 +13,7 @@ import {
   Integrations,
   useCalendar,
   useNow,
-} from '@gitroom/frontend/components/launches/calendar.context';
+} from '@postral/frontend/components/launches/calendar.context';
 import dayjs from 'dayjs';
 import 'dayjs/locale/en';
 import 'dayjs/locale/he';
@@ -30,46 +30,46 @@ import 'dayjs/locale/ar';
 import 'dayjs/locale/tr';
 import 'dayjs/locale/vi';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
 import {
   suggestedFeatures,
   useReconnectSuggested,
-} from '@gitroom/frontend/components/launches/reconnect.suggested';
+} from '@postral/frontend/components/launches/reconnect.suggested';
 import clsx from 'clsx';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { ExistingDataContextProvider } from '@gitroom/frontend/components/launches/helpers/use.existing.data';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { ExistingDataContextProvider } from '@postral/frontend/components/launches/helpers/use.existing.data';
 import { useDrag, useDrop } from 'react-dnd';
 import { Integration, Post, State, Tags } from '@prisma/client';
-import { useAddProvider } from '@gitroom/frontend/components/launches/add.provider.component';
-import { useToaster } from '@gitroom/react/toaster/toaster';
-import { timer } from '@gitroom/helpers/utils/timer';
-import { useUser } from '@gitroom/frontend/components/layout/user.context';
+import { useAddProvider } from '@postral/frontend/components/launches/add.provider.component';
+import { useToaster } from '@postral/react/toaster/toaster';
+import { timer } from '@postral/helpers/utils/timer';
+import { useUser } from '@postral/frontend/components/layout/user.context';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import { groupBy, sortBy, uniqBy } from 'lodash';
-import SafeImage from '@gitroom/react/helpers/safe.image';
+import SafeImage from '@postral/react/helpers/safe.image';
 import {
   isBrandMark,
   PlatformIcon,
-} from '@gitroom/frontend/components/ui/platform.icon.component';
+} from '@postral/frontend/components/ui/platform.icon.component';
 import { extend } from 'dayjs';
 import { isUSCitizen } from './helpers/isuscitizen.utils';
-import { StatisticsModal } from '@gitroom/frontend/components/launches/statistics';
-import { MissingReleaseModal } from '@gitroom/frontend/components/launches/missing-release.modal';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { StatisticsModal } from '@postral/frontend/components/launches/statistics';
+import { MissingReleaseModal } from '@postral/frontend/components/launches/missing-release.modal';
+import { useT } from '@postral/react/translation/get.transation.service.client';
 import i18next from 'i18next';
-import { AddEditModal } from '@gitroom/frontend/components/new-launch/add.edit.modal';
-import { CreationMethodBadge } from '@gitroom/frontend/components/launches/creation.method.badge';
-import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
+import { AddEditModal } from '@postral/frontend/components/new-launch/add.edit.modal';
+import { CreationMethodBadge } from '@postral/frontend/components/launches/creation.method.badge';
+import { deleteDialog } from '@postral/react/helpers/delete.dialog';
+import { useVariables } from '@postral/react/helpers/variable.context';
 import copy from 'copy-to-clipboard';
-import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validation';
+import { stripHtmlValidation } from '@postral/helpers/utils/strip.html.validation';
 import {
   fromUtc,
   newDayjs,
-} from '@gitroom/frontend/components/layout/set.timezone';
-import { Button } from '@gitroom/react/form/button';
-import { ChevronUpIcon } from '@gitroom/frontend/components/ui/icons';
+} from '@postral/frontend/components/layout/set.timezone';
+import { Button } from '@postral/react/form/button';
+import { ChevronUpIcon } from '@postral/frontend/components/ui/icons';
 
 // Extend dayjs with necessary plugins
 extend(isSameOrAfter);

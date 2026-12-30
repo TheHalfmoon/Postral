@@ -3,18 +3,18 @@ import {
   PostDetails,
   PostResponse,
   SocialProvider,
-} from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
-import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
+} from '@postral/nestjs-libraries/integrations/social/social.integrations.interface';
+import { makeSecureId } from '@postral/nestjs-libraries/services/make.secure.id';
 import {
   BadBody,
   RefreshToken,
   SocialAbstract,
   ValidityMedia,
-} from '@gitroom/nestjs-libraries/integrations/social.abstract';
+} from '@postral/nestjs-libraries/integrations/social.abstract';
 import dayjs from 'dayjs';
 import { Integration } from '@prisma/client';
-import { SlackDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/slack.dto';
-import { Tool } from '@gitroom/nestjs-libraries/integrations/tool.decorator';
+import { SlackDto } from '@postral/nestjs-libraries/dtos/posts/providers-settings/slack.dto';
+import { Tool } from '@postral/nestjs-libraries/integrations/tool.decorator';
 
 export class SlackProvider extends SocialAbstract implements SocialProvider {
   override maxConcurrentJob = 10; // Slack limits are per workspace
@@ -22,7 +22,7 @@ export class SlackProvider extends SocialAbstract implements SocialProvider {
   name = 'Slack';
   isBetweenSteps = false;
   editor = 'normal' as const;
-  // groups:read is left out on purpose: everyone in the Postiz organization
+  // groups:read is left out on purpose: everyone in the Postral organization
   // sees the same channel picker, and Slack's privacy model forbids showing
   // private channel names to people who aren't members of them.
   scopes = [

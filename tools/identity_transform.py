@@ -1,0 +1,427 @@
+"""Replay P03 and P04 on the exact, unmodified application tree at S01."""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+from tempfile import TemporaryDirectory
+
+S01 = 'fac8de3eda2c79babfba1e962f0e4730479120e7'
+ROOTS = ('apps', 'libraries', 'package.json', 'tsconfig.base.json', '.env.example',
+         'docker-compose.dev.yaml', 'docker-compose.yaml', '.dockerignore', 'Dockerfile.dev')
+WEB = 'apps/frontend/src/'
+ASSETS = 'apps/frontend/public/'
+NEST = 'libraries/nestjs-libraries/src/'
+SKIP = ('apps/extension/',)
+REMOVED = {
+    ASSETS + 'postiz.svg', ASSETS + 'postiz-text.svg', ASSETS + 'postiz-fav.png',
+    WEB + 'components/auth/testimonial.tsx',
+    WEB + 'components/auth/testimonial.component.tsx',
+    'libraries/react-shared-libraries/src/helpers/testomonials.tsx',
+}
+
+
+def git(*args):
+    return subprocess.check_output(['git', *args])
+
+
+def pinned():
+    if git('rev-parse', 'v2.31.0^{commit}').decode().strip() != S01:
+        raise RuntimeError('S01 tag mismatch')
+    files = git('ls-tree', '-r', '-z', S01, '--', *ROOTS).split(b'\0')[:-1]
+    with subprocess.Popen(['git', 'cat-file', '--batch'], stdout=subprocess.PIPE,
+                          stdin=subprocess.PIPE) as proc:
+        for row in files:
+            info, raw = row.split(b'\t', 1)
+            name = raw.decode()
+            if name.startswith(SKIP):
+                continue
+            proc.stdin.write(info.split()[2] + b'\n')
+            proc.stdin.flush()
+            n = int(proc.stdout.readline().split()[2])
+            data = proc.stdout.read(n)
+            if proc.stdout.read(1) != b'\n':
+                raise RuntimeError('Interrupted Git read')
+            yield name, data
+        proc.stdin.close()
+        if proc.wait():
+            raise RuntimeError('Git read failed')
+
+
+def brand(s):
+    for old, new in [('Postiz', 'Postral'), ('GitRoom', 'Postral'),
+                     ('Gitroom', 'Postral'), ('POSTIZ_', 'POSTRAL_')]:
+        s = s.replace(old, new)
+    return s
+
+
+def translation(s):
+    # Keep keys and interpolation intact and explicitly discard unverified claims.
+    items = json.loads(s)
+    edits = {}
+    for key, value in items.items():
+        if not isinstance(value, str):
+            continue
+        if key in ('faq_postiz_gitroom_is_proudly_open_source',
+                   'join_10000_entrepreneurs_who_use_postiz',
+                   'billing_entrepreneurs_count', 'chat_onboarding_description'):
+            edits[key] = None
+            continue
+        replacement = brand(value)
+        if key == 'gitroom':
+            replacement = 'Postral'
+        if replacement != value:
+            edits[key] = replacement
+
+    def edit(match):
+        key = match.group(1)
+        if key not in edits:
+            return match.group(0)
+        if edits[key] is None:
+            return ''
+        return f'{match.group(0).split(chr(34))[0]}"{key}": {json.dumps(edits[key], ensure_ascii=False)}' + match.group(2)
+
+    result = re.sub(r'^ +"([^"]+)": .*?(,?\n)', edit, s, flags=re.M)
+    expected = {k: edits.get(k, v) for k, v in items.items() if k not in edits or edits[k] is not None}
+    if json.loads(result) != expected:
+        raise ValueError('Locale formatting drifted')
+    return result
+
+
+# Reviewed spans in immutable S01 blobs, inclusive. These cannot run on other revisions.
+# Use private configuration for optional services and keep licensing/billing checks.
+PANELS = {
+    'app/(app)/auth/layout.tsx': [
+        (6, 6, ''),
+        (32, 40, '''        <aside className="hidden lg:flex flex-1 items-center justify-center rounded-xl bg-[#123435]">
+          <img src="/logo.svg" width={192} height={192} alt="Postral" />
+        </aside>'''),
+    ],
+    'app/(app)/layout.tsx': [
+        (13, 13, ''),
+        (33, 35, '''  const analyticsDomain = process.env.POSTRAL_ANALYTICS_DOMAIN;
+  const Plausible = analyticsDomain
+    ? PlausibleProvider
+    : ({ children }: { children: ReactNode; domain: string }) => <>{children}</>;'''),
+        (40, 40, '        {!!analyticsDomain && !!process.env.DATAFAST_WEBSITE_ID && ('),
+        (43, 43, '            data-domain={analyticsDomain}'),
+        (73, 73, '          dub={!!process.env.NEXT_PUBLIC_POSTRAL_DUB_DOMAIN}'),
+        (107, 109, "            <Plausible domain={analyticsDomain || ''}>"),
+    ],
+    'components/auth/register.tsx': [
+        (261, 261, '''              {process.env.NEXT_PUBLIC_POSTRAL_TERMS_URL && process.env.NEXT_PUBLIC_POSTRAL_PRIVACY_URL && (
+              <div className="text-[12px]">'''),
+        (268, 268, '                  href={process.env.NEXT_PUBLIC_POSTRAL_TERMS_URL}'),
+        (277, 277, '                  href={process.env.NEXT_PUBLIC_POSTRAL_PRIVACY_URL}'),
+        (284, 284, '              </div>)}'),
+    ],
+    'components/billing/faq.component.tsx': [
+        (33, 40, """      description: t('postral_source',
+        'Postral is open source. Ask your administrator for the source and build instructions for this installation.'
+      ),"""),
+    ],
+    'components/billing/first.billing.component.tsx': [
+        (120, 134, ''),
+        (162, 178, '''          Postral
+        </div>'''),
+    ],
+    'components/new-layout/billing.after.tsx': [(24, 28, '          Postral<br />')],
+    'components/layout/chrome.extension.component.tsx': [
+        (4, 4, '  if (!billingEnabled || !process.env.NEXT_PUBLIC_POSTRAL_EXTENSION_URL) {'),
+        (9, 9, '      href={process.env.NEXT_PUBLIC_POSTRAL_EXTENSION_URL}'),
+    ],
+    'components/launches/add.provider.component.tsx': [
+        (290, 290, '        {process.env.NEXT_PUBLIC_POSTRAL_EXTENSION_URL && <Button'),
+        (295, 295, '              process.env.NEXT_PUBLIC_POSTRAL_EXTENSION_URL,'),
+        (302, 302, '        </Button>}'),
+    ],
+    'components/layout/dubAnalytics.tsx': [
+        (9, 9, '  if (!dub || !process.env.NEXT_PUBLIC_POSTRAL_DUB_DOMAIN) return null;'),
+        (13, 13, '        refer: process.env.NEXT_PUBLIC_POSTRAL_DUB_DOMAIN,'),
+    ],
+    'components/public-api/public.component.tsx': [
+        (23, 39, """// Directory entries require separate registration by the installer.
+export const mcpConnectorUrls = {
+  Claude: process.env.NEXT_PUBLIC_POSTRAL_CLAUDE_URL,
+  ChatGPT: process.env.NEXT_PUBLIC_POSTRAL_CHATGPT_URL,
+  Cursor: process.env.NEXT_PUBLIC_POSTRAL_CURSOR_URL,
+  'Grok Bot': process.env.NEXT_PUBLIC_POSTRAL_GROK_URL,
+} as const;
+
+export const chatOnlyMcpClients = {
+  'Grok Bot': 'Use a client that supports a custom MCP server URL.',
+} as const;"""),
+        (94, 94, "      hint: 'Keep your API key private.',"),
+        (319, 319, '  const officialConnectors = Object.values(mcpConnectorUrls).every(Boolean);'),
+        (575, 603, """// No third-party install command is shipped as a Postral package.
+export const localCliSteps: { label: string; code: string }[] = [];
+const ciCliSteps = localCliSteps;"""),
+        (808, 815, ''),
+        (917, 917, '          {localCliSteps.length > 0 && <CliSection apiKey={user.publicApi} />}'),
+    ],
+    'components/onboarding/onboarding.modal.tsx': [
+        (313, 314, '  const officialConnectors = Object.values(mcpConnectorUrls).every(Boolean);'),
+        (361, 361, "              'Use a client that supports a custom MCP server URL.'"),
+        (639, 639, '            {cliCommands.length > 0 && cliSection}'),
+        (716, 739, '''      <div className="flex flex-1 flex-col items-center justify-center gap-6">
+        <img src="/logo.svg" width={96} height={96} alt="Postral" />
+        <h2 className="text-2xl font-semibold">Postral</h2>
+      </div>'''),
+    ],
+}
+
+PANELS.update({
+    'components/layout/top.menu.tsx': [
+        (184, 184, """      path: process.env.NEXT_PUBLIC_POSTRAL_AFFILIATE_URL || '',
+      hide: !process.env.NEXT_PUBLIC_POSTRAL_AFFILIATE_URL,"""),
+    ],
+    'components/layout/chatbase.component.tsx': [
+        (78, 78, '''      if (!process.env.NEXT_PUBLIC_POSTRAL_CHATBASE_ID) return;
+      script.id = process.env.NEXT_PUBLIC_POSTRAL_CHATBASE_ID;'''),
+    ],
+})
+
+
+def rewrite(name, s):
+    if name.endswith('/translation.json'):
+        return translation(s)
+    if name.endswith('package.json'):
+        old = json.loads(s)['name']
+        new = old.replace('gitroom', 'postral').replace('postiz', 'postral')
+        s = s.replace(f'"name": "{old}"', f'"name": "{new}"', 1)
+        if name == 'package.json':
+            s = s.replace('"publish-sdk": "pnpm run --filter ./apps/sdk publish"',
+                          '"build:sdk": "pnpm --dir apps/sdk run build"')
+            s = s.replace(' --filter ./apps/extension --filter ./apps/orchestrator',
+                          ' --filter ./apps/orchestrator')
+        if name == 'apps/sdk/package.json':
+            s = s.replace('"version":', '"private": true,\n  "version":', 1)
+            s = s.replace('"publish": "tsup && pnpm publish --access public"', '"build": "tsup"')
+        return s
+    if name == 'apps/sdk/README.md':
+        return """# Postral Node SDK
+
+Build the private workspace package with `pnpm --dir apps/sdk run build`.
+The default API origin is `http://localhost:3000`. Pass the origin of your own
+backend as the second argument when deployed elsewhere.
+
+```typescript
+import Postral from '@postral/node';
+const client = new Postral(apiKey, apiOrigin);
+```
+
+""" + brand('\n'.join(s.splitlines()[17:22])) + '\n'
+    if name == '.env.example':
+        s = s[s.index('# === Required Settings'):]
+        s = s.replace('postiz-user:postiz-password', 'postral-local:postral-local-pwd')
+        s = s.replace('postiz-db-local', 'postral-db-local')
+        s = re.sub(r'^NEXT_PUBLIC_POSTIZ_OAUTH_LOGO_URL=.*$', 'NEXT_PUBLIC_POSTRAL_OAUTH_LOGO_URL=""', s, flags=re.M)
+        s = re.sub(r'^POSTIZ_OAUTH_([A-Z_]*URL)=.*$', r'POSTRAL_OAUTH_\1=""', s, flags=re.M)
+        return brand(s) + """
+# Optional Postral services. Leave empty to disable. Rebuild for NEXT_PUBLIC values.
+POSTRAL_ANALYTICS_DOMAIN=""
+POSTRAL_AGENCY_ADMIN_EMAIL=""
+POSTRAL_REVIEW_URL=""
+NEXT_PUBLIC_POSTRAL_DUB_DOMAIN=""
+NEXT_PUBLIC_POSTRAL_CHATBASE_ID=""
+NEXT_PUBLIC_POSTRAL_TERMS_URL=""
+NEXT_PUBLIC_POSTRAL_PRIVACY_URL=""
+NEXT_PUBLIC_POSTRAL_AFFILIATE_URL=""
+NEXT_PUBLIC_POSTRAL_EXTENSION_URL=""
+NEXT_PUBLIC_POSTRAL_CLAUDE_URL=""
+NEXT_PUBLIC_POSTRAL_CHATGPT_URL=""
+NEXT_PUBLIC_POSTRAL_CURSOR_URL=""
+NEXT_PUBLIC_POSTRAL_GROK_URL=""
+NEXT_TELEMETRY_DISABLED="1"
+"""
+    if name == 'docker-compose.dev.yaml':
+        s = brand(s).replace('postiz-', 'postral-')
+        return s.replace('admin@admin.com', 'admin@postral.invalid')
+    if name == '.dockerignore':
+        return s.replace('**/LICENSE', '!LICENSE\n!ICLA.md\n!CCLA.md') + """
+**/.env
+**/.env.*
+**/uploads
+**/*.pem
+**/*.key
+**/*.log
+**/*.db
+**/*.sqlite*
+**/__pycache__
+native
+apps/extension
+tools
+prototype
+docs
+evidence
+"""
+    if name == 'Dockerfile.dev':
+        s = s.replace('ENV NEXT_PUBLIC_VERSION=', 'ENV NEXT_TELEMETRY_DISABLED=1\nENV NEXT_PUBLIC_VERSION=')
+        return s.replace('RUN pnpm install\n', '''RUN pnpm install --frozen-lockfile --ignore-scripts
+RUN pnpm exec prisma generate --schema libraries/nestjs-libraries/src/database/prisma/schema.prisma
+''')
+    if name == 'docker-compose.yaml':
+        s = brand(s).replace('postiz', 'postral')
+        s = s.replace('    image: ghcr.io/gitroomhq/postral-app:latest',
+                      '''    image: localhost/postral:engineering
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: Dockerfile.dev''')
+        s = s.replace("      JWT_SECRET: 'random string that is unique to every install - just type random characters here!'",
+                      '''      JWT_SECRET: "${JWT_SECRET:?Set a unique JWT_SECRET in your private environment}"
+      NEXT_TELEMETRY_DISABLED: "1"''')
+        s = s.replace("'4007:5000'", "'127.0.0.1:4007:5000'")
+        s = s.replace("NEXT_PUBLIC_UPLOAD_DIRECTORY:", "NEXT_PUBLIC_UPLOAD_STATIC_DIRECTORY:")
+        s = s.replace('  spotlight:\n', '  spotlight:\n    profiles: ["diagnostics"]\n')
+        s = re.sub(r'^      # NEXT_PUBLIC_POSTRAL_OAUTH_LOGO_URL: .*$', "      # NEXT_PUBLIC_POSTRAL_OAUTH_LOGO_URL: ''", s, flags=re.M)
+        return s.replace('    name: temporal-network', '    name: postral-temporal-network')
+    if name.endswith('new-layout/logo.tsx'):
+        return """'use client';
+
+export const Logo = () => (
+  <img src="/logo.svg" alt="Postral" width={60} height={60} className="mt-[8px] min-w-[60px] min-h-[60px]" />
+);
+"""
+    if name.endswith('ui/logo-text.component.tsx'):
+        return """export const LogoTextComponent = () => (
+  <span className="inline-flex items-center gap-2 text-2xl font-bold tracking-tight" dir="ltr">
+    <img src="/logo.svg" alt="" width={33} height={33} />
+    Postral
+  </span>
+);
+"""
+    if name.endswith(('.swcrc', 'tsconfig.base.json')):
+        return s.replace('"@gitroom/', '"@postral/').replace('/Users/nevodavid/Projects/gitroom', '../..')
+    if not name.endswith(('.ts', '.tsx', '.js', '.mjs')):
+        return s
+    if name.startswith(WEB):
+        lines = s.splitlines(keepends=True)
+        for start, end, replacement in reversed(PANELS.get(name[len(WEB):], [])):
+            lines[start-1:end] = [replacement + '\n'] if replacement else []
+        s = ''.join(lines)
+    # Only quoted workspace module prefixes, never external vendor packages.
+    s = re.sub(r"""(?<=['"])@gitroom/""", '@postral/', s)
+    s = s.replace("isGeneralServerSide() ? 'Postiz' : 'Gitroom'", "'Postral'")
+    s = s.replace("isGeneral ? 'Postiz' : 'Gitroom'", "'Postral'")
+    s = s.replace('!!process.env.POSTIZ_GENERIC_OAUTH', "process.env.POSTRAL_GENERIC_OAUTH === 'true'")
+    s = s.replace('? process.env.POSTIZ_GENERIC_OAUTH', "? process.env.POSTRAL_GENERIC_OAUTH === 'true'")
+    s = s.replace('!!process.env.CHATBASE_TOKEN}', '!!process.env.CHATBASE_TOKEN && !!process.env.NEXT_PUBLIC_POSTRAL_CHATBASE_ID}')
+    s = s.replace('/postiz.svg', '/logo.svg')
+    s = s.replace('https://uploads.gitroom.com/F6LSCD8wrrQ.jpeg', '/no-picture.jpg')
+    s = s.replace('https://www.linkedin.com/company/gitroom', 'https://www.linkedin.com/company/example')
+    s = s.replace('https://postiz.example.com', 'https://social.example.com')
+    s = s.replace('https://api.postiz.com', 'http://localhost:3000')
+    s = s.replace('Postiz/1.0 (+https://postiz.com)', 'Postral/1.0')
+    s = s.replace("frame-ancestors 'self' https://docs.postiz.com", "frame-ancestors 'self'")
+    s = s.replace("utm_source: 'gitroom_platform'", "utm_source: 'postral_platform'")
+    s = s.replace('the Postiz CLI (postiz upload, https://docs.postiz.com/cli/introduction) or ', '')
+    s = s.replace('the Postiz CLI (postiz upload) or ', '')
+    s = s.replace(' or the Postiz CLI (postiz upload)', '')
+    s = s.replace(', https://docs.postiz.com/public-api/introduction', '')
+    s = re.sub(r'https://docs\.postiz\.com/[a-z0-9/-]+', '/postral-help.html', s)
+    if name.endswith('public-api/public.component.tsx'):
+        s = re.sub(r'\bpostiz\b', 'postral', s)
+    if name.endswith('agencies.service.ts'):
+        s = s.replace('https://postiz.com/agencies/', "${process.env.FRONTEND_URL}/agencies/")
+        s = s.replace("    await this._notificationService.sendEmail(\n      'nevo@postiz.com',",
+                      """    const admin = process.env.POSTRAL_AGENCY_ADMIN_EMAIL;
+    if (!admin || !process.env.FRONTEND_URL) return agency;
+    await this._notificationService.sendEmail(
+      admin,""")
+        s = s.replace('Your Gitroom Limited', 'Your __RIGHTSHOLDER__ Limited')
+    if name.endswith('users.service.ts'):
+        s = s.replace("'https://www.trustpilot.com/evaluate/postiz.com'", "process.env.POSTRAL_REVIEW_URL || ''")
+    s = s.replace('@postiz.com', '@postral.invalid')
+    if name.endswith(('track.cookies.ts', 'pixel.component.tsx', 'strip.links.ts')):
+        s = re.sub(r'postiz\.(com|co)\b', 'example.invalid', s)
+        s = s.replace('postiz-app', 'example-app')
+    if name.endswith('.widget.ts'):
+        s = s.replace("name: 'postiz-", "name: 'postral-")
+    # Mobile callback defaults must never route users to another application.
+    s = s.replace('postiz://', 'postral://')
+    return brand(s).replace('__RIGHTSHOLDER__', 'Gitroom')
+
+
+def artwork():
+    icon = git('show', '0df4f1ba:prototype/icon.svg')
+    if hashlib.sha256(icon).hexdigest() != '6235faa96f764bbaca7c904f9301de5db000b79f9545cb1d793af16e6be6db2e':
+        raise ValueError('Design source mismatch')
+    with TemporaryDirectory() as temp:
+        svg = Path(temp, 'mark.svg')
+        svg.write_bytes(icon)
+        yield 'logo.svg', icon
+        mark = icon.decode().replace('width="96" height="96" viewBox="0 0 96 96"',
+                                     'width="354" height="96" viewBox="0 0 354 96"')
+        yield 'logo-text.svg', mark.replace('</svg>', '''<text x="110" y="73" font-size="70" font-family="sans-serif" font-weight="bold" fill="#123435">Postral</text>
+</svg>''').encode()
+        for ext in ('png', 'ico'):
+            outfile = Path(temp, 'favicon.' + ext)
+            sizes = ['-define', 'icon:auto-resize=64,48,32,16'] if ext == 'ico' else []
+            subprocess.run(['magick', '-background', 'none', '-density', '384',
+                            str(svg), '-resize', '192x192', '-strip', '+set', 'date:create',
+                            '+set', 'date:modify', '-define', 'png:exclude-chunk=time',
+                            *sizes, str(outfile)], check=True)
+            yield outfile.name, outfile.read_bytes()
+
+
+HELP = """<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Postral developer help</title>
+<style>body{font:1.1rem/1.6 system-ui;max-width:42rem;margin:6vh auto;padding:1rem;color:#123435}code{overflow-wrap:anywhere}</style>
+<h1>Postral developer help</h1>
+<p>This installation uses its own API and MCP service. Ask your administrator for their
+addresses. The development API defaults to <code>http://localhost:3000</code>.</p>
+<h2>API</h2>
+<p>Send requests to the backend at <code>/public/v1</code>. Use the workspace API key
+in the Authorization header. Keep it server-side and out of logs and chats.</p>
+<h2>OAuth and MCP</h2>
+<p>Register your own OAuth application with the exact callback URL required by your client.
+In the developer settings, choose your MCP client, select OAuth and copy its configuration.
+Confirm that the sign-in address belongs to your installation before authorizing access.</p>
+<p>No external connector or CLI package is required to use the web application.</p>
+</html>
+"""
+
+
+def plan():
+    source = dict(pinned())
+    changes = {}
+    for name, data in source.items():
+        if name in REMOVED or name.startswith(ASSETS + 'auth/'):
+            changes[name] = None
+        elif name in ROOTS or name.endswith(('.ts', '.tsx', '.json', '.md', '.js', '.mjs', '.swcrc', '.example', '.yaml')):
+            after = rewrite(name, data.decode()).encode()
+            if data != after:
+                changes[name] = after
+    for path, data in artwork():
+        changes[ASSETS + path] = data
+    changes[ASSETS + 'postral-help.html'] = HELP.encode()
+    return source, changes
+
+
+def main():
+    source, changes = plan()
+    pending = {}
+    for name, result in changes.items():
+        path = Path(name)
+        if path.is_symlink() or Path.cwd() not in path.resolve().parents:
+            raise RuntimeError('Unsafe target ' + name)
+        current = path.read_bytes() if path.exists() else None
+        if current == result:
+            continue
+        if current != source.get(name):
+            raise RuntimeError('Refusing to overwrite changes in ' + name)
+        pending[path] = result
+    for path, result in pending.items():
+        if result is None:
+            path.unlink()
+        else:
+            path.write_bytes(result)
+    print(f'{len(changes)} planned, {len(pending)} applied')
+
+
+if __name__ == '__main__':
+    main()

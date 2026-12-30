@@ -1,8 +1,8 @@
 import {
   ThirdParty,
   ThirdPartyAbstract,
-} from '@gitroom/nestjs-libraries/3rdparties/thirdparty.interface';
-import { DashboardFunction } from '@gitroom/nestjs-libraries/integrations/dashboard.function.decorator';
+} from '@postral/nestjs-libraries/3rdparties/thirdparty.interface';
+import { DashboardFunction } from '@postral/nestjs-libraries/integrations/dashboard.function.decorator';
 
 const BASE_URL = 'https://reel.farm/api/v1';
 

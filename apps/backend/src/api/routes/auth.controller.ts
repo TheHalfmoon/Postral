@@ -10,26 +10,26 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { ThrottlerRealIpGuard } from '@gitroom/nestjs-libraries/throttler/throttler.provider';
+import { ThrottlerRealIpGuard } from '@postral/nestjs-libraries/throttler/throttler.provider';
 import { Response, Request } from 'express';
 
-import { CreateOrgUserDto } from '@gitroom/nestjs-libraries/dtos/auth/create.org.user.dto';
-import { LoginUserDto } from '@gitroom/nestjs-libraries/dtos/auth/login.user.dto';
-import { AuthService } from '@gitroom/backend/services/auth/auth.service';
-import { ForgotReturnPasswordDto } from '@gitroom/nestjs-libraries/dtos/auth/forgot-return.password.dto';
-import { ForgotPasswordDto } from '@gitroom/nestjs-libraries/dtos/auth/forgot.password.dto';
-import { ResendActivationDto } from '@gitroom/nestjs-libraries/dtos/auth/resend-activation.dto';
+import { CreateOrgUserDto } from '@postral/nestjs-libraries/dtos/auth/create.org.user.dto';
+import { LoginUserDto } from '@postral/nestjs-libraries/dtos/auth/login.user.dto';
+import { AuthService } from '@postral/backend/services/auth/auth.service';
+import { ForgotReturnPasswordDto } from '@postral/nestjs-libraries/dtos/auth/forgot-return.password.dto';
+import { ForgotPasswordDto } from '@postral/nestjs-libraries/dtos/auth/forgot.password.dto';
+import { ResendActivationDto } from '@postral/nestjs-libraries/dtos/auth/resend-activation.dto';
 import { ApiTags } from '@nestjs/swagger';
-import { getCookieUrlFromDomain } from '@gitroom/helpers/subdomain/subdomain.management';
-import { EmailService } from '@gitroom/nestjs-libraries/services/email.service';
+import { getCookieUrlFromDomain } from '@postral/helpers/subdomain/subdomain.management';
+import { EmailService } from '@postral/nestjs-libraries/services/email.service';
 import { RealIP } from 'nestjs-real-ip';
-import { UserAgent } from '@gitroom/nestjs-libraries/user/user.agent';
+import { UserAgent } from '@postral/nestjs-libraries/user/user.agent';
 import { Provider } from '@prisma/client';
-import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
+import { makeSecureId } from '@postral/nestjs-libraries/services/make.secure.id';
 import * as Sentry from '@sentry/nestjs';
-import { FarcasterProvider } from '@gitroom/nestjs-libraries/integrations/social/farcaster.provider';
-import { AttributionService } from '@gitroom/nestjs-libraries/services/attribution/attribution.service';
-import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
+import { FarcasterProvider } from '@postral/nestjs-libraries/integrations/social/farcaster.provider';
+import { AttributionService } from '@postral/nestjs-libraries/services/attribution/attribution.service';
+import { TrackService } from '@postral/nestjs-libraries/track/track.service';
 
 @ApiTags('Auth')
 @Controller('/auth')
@@ -231,7 +231,7 @@ export class AuthController {
     @Query('state') state: string,
     @Res({ passthrough: false }) response: Response
   ) {
-    const scheme = process.env.MOBILE_APP_SCHEME || 'postiz://auth/callback';
+    const scheme = process.env.MOBILE_APP_SCHEME || 'postral://auth/callback';
     const params = new URLSearchParams();
     if (code) params.set('code', code);
     if (state) params.set('state', state);

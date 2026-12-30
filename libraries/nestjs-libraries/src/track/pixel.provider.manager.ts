@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
-import { PixelProviderAbstract } from '@gitroom/nestjs-libraries/track/pixel.provider.interface';
+import { PixelProviderAbstract } from '@postral/nestjs-libraries/track/pixel.provider.interface';
 
 @Injectable()
 export class PixelProviderManager {

@@ -1,6 +1,6 @@
 import { usePlausible } from 'next-plausible';
 import { useCallback } from 'react';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
+import { useVariables } from '@postral/react/helpers/variable.context';
 
 export const useFireEvents = () => {
   const { billingEnabled } = useVariables();

@@ -1,24 +1,16 @@
-# Postiz NodeJS SDK
+# Postral Node SDK
 
-This is the NodeJS SDK for [Postiz](https://postiz.com).
+Build the private workspace package with `pnpm --dir apps/sdk run build`.
+The default API origin is `http://localhost:3000`. Pass the origin of your own
+backend as the second argument when deployed elsewhere.
 
-You can start by installing the package:
-
-```bash
-npm install @postiz/node
-```
-
-## Usage
 ```typescript
-import Postiz from '@postiz/node';
-const postiz = new Postiz('your api key', 'your self-hosted instance (optional)');
+import Postral from '@postral/node';
+const client = new Postral(apiKey, apiOrigin);
 ```
 
-The available methods are:
-- `post(posts: CreatePostDto)` - Schedule a post to Postiz
+- `post(posts: CreatePostDto)` - Schedule a post to Postral
 - `postList(filters: GetPostsDto)` - Get a list of posts
-- `upload(file: Buffer, extension: string)` - Upload a file to Postiz
+- `upload(file: Buffer, extension: string)` - Upload a file to Postral
 - `integrations()` - Get a list of connected channels
 - `deletePost(id: string)` - Delete a post by ID
-
-Alternatively you can use the SDK with curl, check the [Postiz API documentation](https://docs.postiz.com/public-api) for more information.

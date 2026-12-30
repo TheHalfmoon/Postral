@@ -1,18 +1,18 @@
 'use client';
 
-import { useCalendar, ListStateFilter } from '@gitroom/frontend/components/launches/calendar.context';
+import { useCalendar, ListStateFilter } from '@postral/frontend/components/launches/calendar.context';
 import clsx from 'clsx';
 import dayjs from 'dayjs';
 import { useCallback, useState } from 'react';
-import { SelectCustomer } from '@gitroom/frontend/components/launches/select.customer';
-import { SelectChannels } from '@gitroom/frontend/components/launches/select.channels';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { SelectCustomer } from '@postral/frontend/components/launches/select.customer';
+import { SelectChannels } from '@postral/frontend/components/launches/select.channels';
+import { useT } from '@postral/react/translation/get.transation.service.client';
 import i18next from 'i18next';
-import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
-import { BottomSheet } from '@gitroom/frontend/components/ui/bottom.sheet.component';
-import { FilterIcon, SearchIcon } from '@gitroom/frontend/components/ui/icons';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { SearchPostsModal } from '@gitroom/frontend/components/launches/search.posts.modal';
+import { newDayjs } from '@postral/frontend/components/layout/set.timezone';
+import { BottomSheet } from '@postral/frontend/components/ui/bottom.sheet.component';
+import { FilterIcon, SearchIcon } from '@postral/frontend/components/ui/icons';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
+import { SearchPostsModal } from '@postral/frontend/components/launches/search.posts.modal';
 
 // Helper function to get start and end dates based on display type
 function getDateRange(

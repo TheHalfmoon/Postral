@@ -1,22 +1,22 @@
-import { timer } from '@gitroom/helpers/utils/timer';
+import { timer } from '@postral/helpers/utils/timer';
 import { Integration } from '@prisma/client';
 import {
   AnalyticsBreakdown,
   AuthTokenDetails,
   PendingCheckResponse,
-} from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
+} from '@postral/nestjs-libraries/integrations/social/social.integrations.interface';
 import { lowerCase, upperFirst } from 'lodash';
 import { ApplicationFailure } from '@temporalio/activity';
-import { setHeartbeatDetails } from '@gitroom/nestjs-libraries/temporal/temporal.heartbeat';
+import { setHeartbeatDetails } from '@postral/nestjs-libraries/temporal/temporal.heartbeat';
 import {
   getSsrfSafeAxios,
   getSsrfSafeDispatcher,
-} from '@gitroom/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
+} from '@postral/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
 import sharp from 'sharp';
 import { createReadStream, readFileSync, statSync } from 'fs';
 import { resolve, sep } from 'path';
 import { Readable } from 'stream';
-import { DashboardFunction } from '@gitroom/nestjs-libraries/integrations/dashboard.function.decorator';
+import { DashboardFunction } from '@postral/nestjs-libraries/integrations/dashboard.function.decorator';
 
 // Media reads answer headers in well under a second and the chunk sizes the
 // providers ask for finish in under two, with the slowest healthy read we

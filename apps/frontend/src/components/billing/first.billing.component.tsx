@@ -9,40 +9,40 @@ import React, {
   useState,
 } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { useVariables } from '@postral/react/helpers/variable.context';
 import { loadStripe, Stripe } from '@stripe/stripe-js';
-import { OrganizationSelector } from '@gitroom/frontend/components/layout/organization.selector';
-import { LanguageComponent } from '@gitroom/frontend/components/layout/language.component';
-import { AttachToFeedbackIcon } from '@gitroom/frontend/components/new-layout/sentry.feedback.component';
-import NotificationComponent from '@gitroom/frontend/components/notifications/notification.component';
+import { OrganizationSelector } from '@postral/frontend/components/layout/organization.selector';
+import { LanguageComponent } from '@postral/frontend/components/layout/language.component';
+import { AttachToFeedbackIcon } from '@postral/frontend/components/new-layout/sentry.feedback.component';
+import NotificationComponent from '@postral/frontend/components/notifications/notification.component';
 import dynamic from 'next/dynamic';
-import { LogoTextComponent } from '@gitroom/frontend/components/ui/logo-text.component';
-import { pricing } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
+import { LogoTextComponent } from '@postral/frontend/components/ui/logo-text.component';
+import { pricing } from '@postral/nestjs-libraries/database/prisma/subscriptions/pricing';
 import { capitalize } from 'lodash';
 import clsx from 'clsx';
-import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
-import { CheckIconComponent } from '@gitroom/frontend/components/ui/check.icon.component';
+import { LoadingComponent } from '@postral/frontend/components/layout/loading';
+import { CheckIconComponent } from '@postral/frontend/components/ui/check.icon.component';
 import {
   FAQComponent,
   FAQSection,
-} from '@gitroom/frontend/components/billing/faq.component';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { useDubClickId } from '@gitroom/frontend/components/layout/dubAnalytics';
-import { useXClickId } from '@gitroom/frontend/components/layout/x.pixel.component';
-import { useLinkedInClickId } from '@gitroom/frontend/components/layout/linkedin.pixel.component';
-import { useTrack } from '@gitroom/react/helpers/use.track';
-import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
-import { PlatformIcon } from '@gitroom/frontend/components/ui/platform.icon.component';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
+} from '@postral/frontend/components/billing/faq.component';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { useUser } from '@postral/frontend/components/layout/user.context';
+import { useDubClickId } from '@postral/frontend/components/layout/dubAnalytics';
+import { useXClickId } from '@postral/frontend/components/layout/x.pixel.component';
+import { useLinkedInClickId } from '@postral/frontend/components/layout/linkedin.pixel.component';
+import { useTrack } from '@postral/react/helpers/use.track';
+import { TrackEnum } from '@postral/nestjs-libraries/user/track.enum';
+import { PlatformIcon } from '@postral/frontend/components/ui/platform.icon.component';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
 import useCookie from 'react-use-cookie';
-import { LogoutComponent } from '@gitroom/frontend/components/layout/logout.component';
-import { DeveloperIconComponent } from '@gitroom/frontend/components/developer/developer.icon.component';
-import { InvoicesComponent } from '@gitroom/frontend/components/layout/invoices.component';
+import { LogoutComponent } from '@postral/frontend/components/layout/logout.component';
+import { DeveloperIconComponent } from '@postral/frontend/components/developer/developer.icon.component';
+import { InvoicesComponent } from '@postral/frontend/components/layout/invoices.component';
 
 const ModeComponent = dynamic(
-  () => import('@gitroom/frontend/components/layout/mode.component'),
+  () => import('@postral/frontend/components/layout/mode.component'),
   {
     ssr: false,
   }
@@ -50,7 +50,7 @@ const ModeComponent = dynamic(
 
 const EmbeddedBilling = dynamic(
   () =>
-    import('@gitroom/frontend/components/billing/embedded.billing').then(
+    import('@postral/frontend/components/billing/embedded.billing').then(
       (mod) => mod.EmbeddedBilling
     ),
   {
@@ -117,21 +117,6 @@ export const FirstBillingComponent = () => {
     ).json();
   }, [tier, period]);
 
-  const showYouTube = () => {
-    modals.openModal({
-      title: 'Grow Fast With Postiz (Play the video)',
-      children: (
-        <iframe
-          className="h-full aspect-video min-w-[800px]"
-          src="https://www.youtube.com/embed/BdsCVvEYgHU?si=vvhaZJ8I5oXXvVJS?autoplay=1"
-          title="Postiz Tutorial"
-          allow="autoplay"
-          allowFullScreen
-        />
-      ),
-    });
-  };
-
   const { data, isLoading } = useSWR(
     `/billing-${tier}-${period}`,
     loadCheckout,
@@ -159,22 +144,7 @@ export const FirstBillingComponent = () => {
     return (
       <>
         <div className="text-[46px] font-[600] leading-[110%] tablet:text-[36px] mobile:!text-[30px] whitespace-pre-line text-balance">
-          {t('billing_join_over', 'Join Over')}{' '}
-          <span className="text-[#FC69FF]">
-            {t('billing_entrepreneurs_count', '20,000+ Entrepreneurs')}
-          </span>{' '}
-          {t('billing_who_use', 'who use')}{' '}
-          {t(
-            'billing_postiz_grow_social',
-            'Postiz To Grow Their Social Presence'
-          )}
-        </div>
-
-        <div className="flex" onClick={showYouTube}>
-          <div className="tablet:mb-[32px] cursor-pointer mt-[32px] flex gap-[10px] items-center underline hover:font-[700]">
-            <PlatformIcon identifier="youtube" size={20} />
-            <div>See the power of Postiz (click here)</div>
-          </div>
+          Postral
         </div>
 
         {!!user?.allowTrial && (

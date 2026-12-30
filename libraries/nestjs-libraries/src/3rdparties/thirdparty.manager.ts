@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 import {
   ThirdPartyAbstract,
   ThirdPartyParams,
-} from '@gitroom/nestjs-libraries/3rdparties/thirdparty.interface';
+} from '@postral/nestjs-libraries/3rdparties/thirdparty.interface';
 import { ModuleRef } from '@nestjs/core';
-import { ThirdPartyService } from '@gitroom/nestjs-libraries/database/prisma/third-party/third-party.service';
+import { ThirdPartyService } from '@postral/nestjs-libraries/database/prisma/third-party/third-party.service';
 
 @Injectable()
 export class ThirdPartyManager {

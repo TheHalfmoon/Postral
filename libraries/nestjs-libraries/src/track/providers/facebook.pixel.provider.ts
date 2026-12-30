@@ -1,13 +1,13 @@
 import { Request, Response } from 'express';
 import { randomInt } from 'crypto';
-import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
-import { META_GRAPH_API_VERSION } from '@gitroom/nestjs-libraries/integrations/social/facebook.provider';
-import { trackCookieOptions } from '@gitroom/nestjs-libraries/track/track.cookies';
+import { TrackEnum } from '@postral/nestjs-libraries/user/track.enum';
+import { META_GRAPH_API_VERSION } from '@postral/nestjs-libraries/integrations/social/facebook.provider';
+import { trackCookieOptions } from '@postral/nestjs-libraries/track/track.cookies';
 import {
   PixelEvent,
   PixelProvider,
   PixelProviderAbstract,
-} from '@gitroom/nestjs-libraries/track/pixel.provider.interface';
+} from '@postral/nestjs-libraries/track/pixel.provider.interface';
 
 // The Conversions API is called directly instead of through
 // facebook-nodejs-business-sdk: the SDK registers a process wide

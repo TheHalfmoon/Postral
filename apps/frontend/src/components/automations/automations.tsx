@@ -12,35 +12,35 @@ import clsx from 'clsx';
 import useCookie from 'react-use-cookie';
 import { useRouter } from 'next/navigation';
 import { useClickOutside } from '@mantine/hooks';
-import SafeImage from '@gitroom/react/helpers/safe.image';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Button } from '@gitroom/react/form/button';
-import { Slider } from '@gitroom/react/form/slider';
-import { useToaster } from '@gitroom/react/toaster/toaster';
-import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
-import { SVGLine } from '@gitroom/frontend/components/launches/launches.component';
-import { useIntegrationList } from '@gitroom/frontend/components/launches/helpers/use.integration.list';
+import SafeImage from '@postral/react/helpers/safe.image';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { Button } from '@postral/react/form/button';
+import { Slider } from '@postral/react/form/slider';
+import { useToaster } from '@postral/react/toaster/toaster';
+import { deleteDialog } from '@postral/react/helpers/delete.dialog';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
+import { LoadingComponent } from '@postral/frontend/components/layout/loading';
+import { SVGLine } from '@postral/frontend/components/launches/launches.component';
+import { useIntegrationList } from '@postral/frontend/components/launches/helpers/use.integration.list';
 import {
   ReconnectBanner,
   ReconnectChannels,
-} from '@gitroom/frontend/components/launches/reconnect.suggested';
-import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
+} from '@postral/frontend/components/launches/reconnect.suggested';
+import { useUser } from '@postral/frontend/components/layout/user.context';
+import { useVariables } from '@postral/react/helpers/variable.context';
 import {
   AutomationDraft,
   AutomationModal,
-} from '@gitroom/frontend/components/automations/automation.modal';
-import { AutomationSummary } from '@gitroom/frontend/components/automations/automation.summary';
-import { AutomationButton } from '@gitroom/frontend/components/automations/automation.button';
+} from '@postral/frontend/components/automations/automation.modal';
+import { AutomationSummary } from '@postral/frontend/components/automations/automation.summary';
+import { AutomationButton } from '@postral/frontend/components/automations/automation.button';
 import {
   AutomationInterface,
   AutomationTypeInterface,
   useAutomations,
   useAutomationTypes,
-} from '@gitroom/frontend/components/automations/use.automations';
+} from '@postral/frontend/components/automations/use.automations';
 
 type Status = 'all' | 'live' | 'paused';
 
@@ -348,7 +348,7 @@ const EmptyState: FC<{ start: (draft?: AutomationDraft) => void }> = (
   const templates = useTemplates();
   const steps = [
     t('empty_step_1', 'Someone comments a keyword on your post'),
-    t('empty_step_2', 'Postiz replies under the comment'),
+    t('empty_step_2', 'Postral replies under the comment'),
     t('empty_step_3', 'They get your private message with the link'),
   ];
 

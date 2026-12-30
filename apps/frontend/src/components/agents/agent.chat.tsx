@@ -15,8 +15,8 @@ import {
   InputProps,
   UserMessageProps,
 } from '@copilotkit/react-ui';
-import { Input } from '@gitroom/frontend/components/agents/agent.input';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
+import { Input } from '@postral/frontend/components/agents/agent.input';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
 import {
   CopilotKit,
   useCopilotAction,
@@ -25,21 +25,21 @@ import {
 import {
   MediaPortal,
   PropertiesContext,
-} from '@gitroom/frontend/components/agents/agent';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
+} from '@postral/frontend/components/agents/agent';
+import { useVariables } from '@postral/react/helpers/variable.context';
 import { useParams } from 'next/navigation';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
 import {
   Message as CopilotMessage,
   TextMessage,
 } from '@copilotkit/runtime-client-gql';
-import { AddEditModal } from '@gitroom/frontend/components/new-launch/add.edit.modal';
+import { AddEditModal } from '@postral/frontend/components/new-launch/add.edit.modal';
 import dayjs from 'dayjs';
-import { fromUtc } from '@gitroom/frontend/components/layout/set.timezone';
-import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
-import { ExistingDataContextProvider } from '@gitroom/frontend/components/launches/helpers/use.existing.data';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { hasExtension } from '@gitroom/helpers/utils/has.extension';
+import { fromUtc } from '@postral/frontend/components/layout/set.timezone';
+import { makeId } from '@postral/nestjs-libraries/services/make.is';
+import { ExistingDataContextProvider } from '@postral/frontend/components/launches/helpers/use.existing.data';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { hasExtension } from '@postral/helpers/utils/has.extension';
 
 export const AgentChat: FC = () => {
   const { backendUrl } = useVariables();
@@ -75,7 +75,7 @@ export const AgentChat: FC = () => {
             className="w-full h-full"
             labels={{
               title: t('your_assistant', 'Your Assistant'),
-              initial: t('agent_welcome_message', `Hello, I am your Postiz agent 🙌🏻.
+              initial: t('agent_welcome_message', `Hello, I am your Postral agent 🙌🏻.
               
 I can schedule a post or multiple posts to multiple channels and generate pictures and videos.
 

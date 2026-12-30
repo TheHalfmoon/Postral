@@ -1,21 +1,21 @@
 import { INestApplication } from '@nestjs/common';
 import { Request, Response } from 'express';
-import { MastraService } from '@gitroom/nestjs-libraries/chat/mastra.service';
-import { LoadToolsService } from '@gitroom/nestjs-libraries/chat/load.tools.service';
+import { MastraService } from '@postral/nestjs-libraries/chat/mastra.service';
+import { LoadToolsService } from '@postral/nestjs-libraries/chat/load.tools.service';
 import { AppResource, MCPServer, MCPServerResources } from '@mastra/mcp';
-import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
+import { OrganizationService } from '@postral/nestjs-libraries/database/prisma/organizations/organization.service';
 import {
   OAuthService,
   selfHostedRelayEnabled,
-} from '@gitroom/nestjs-libraries/database/prisma/oauth/oauth.service';
+} from '@postral/nestjs-libraries/database/prisma/oauth/oauth.service';
 import { runWithContext } from './async.storage';
 import { createOAuthMiddleware } from './oauth-middleware';
-import { UPLOAD_WIDGET_URI, uploadWidgetHtml } from '@gitroom/nestjs-libraries/chat/ui/upload.widget';
-import { CLIPPING_WIDGET_URI, clippingWidgetHtml } from '@gitroom/nestjs-libraries/chat/ui/clipping.widget';
-import { ANALYTICS_WIDGET_URI, analyticsWidgetHtml } from '@gitroom/nestjs-libraries/chat/ui/analytics.widget';
-import { POSTS_WIDGET_URI, postsWidgetHtml } from '@gitroom/nestjs-libraries/chat/ui/posts.widget';
-import { UploadFactory } from '@gitroom/nestjs-libraries/upload/upload.factory';
-import { McpRelayService } from '@gitroom/nestjs-libraries/chat/mcp.relay.service';
+import { UPLOAD_WIDGET_URI, uploadWidgetHtml } from '@postral/nestjs-libraries/chat/ui/upload.widget';
+import { CLIPPING_WIDGET_URI, clippingWidgetHtml } from '@postral/nestjs-libraries/chat/ui/clipping.widget';
+import { ANALYTICS_WIDGET_URI, analyticsWidgetHtml } from '@postral/nestjs-libraries/chat/ui/analytics.widget';
+import { POSTS_WIDGET_URI, postsWidgetHtml } from '@postral/nestjs-libraries/chat/ui/posts.widget';
+import { UploadFactory } from '@postral/nestjs-libraries/upload/upload.factory';
+import { McpRelayService } from '@postral/nestjs-libraries/chat/mcp.relay.service';
 const fixAcceptHeader = (req: Request) => {
   const value = 'application/json, text/event-stream';
   req.headers.accept = value;
@@ -78,7 +78,7 @@ export const startMcp = async (app: INestApplication) => {
   const noSubscription = (org: { subscription?: unknown }) =>
     !!process.env.STRIPE_SECRET_KEY && !org.subscription;
 
-  // psh_ tokens: a self-hosted Postiz this server relays to (McpRelayService)
+  // psh_ tokens: a self-hosted Postral this server relays to (McpRelayService)
   const resolveSelfHosted = (token: string) =>
     oauthService.getSelfHostedByAccessToken(token);
 
@@ -220,7 +220,7 @@ export const startMcp = async (app: INestApplication) => {
   const openAiResources = withOpenAiMeta(appResources);
 
   const serverConfig = {
-    name: 'Postiz MCP',
+    name: 'Postral MCP',
     version: '1.0.0',
     tools,
     agents: { postiz: agent },
@@ -234,7 +234,7 @@ export const startMcp = async (app: INestApplication) => {
   // exposed as an annotation-less catch-all ask_postiz tool, which the
   // ChatGPT and Claude directory reviews reject
   const oauthServer = new MCPServer({
-    name: 'Postiz MCP',
+    name: 'Postral MCP',
     version: '1.0.0',
     protocolVersion: '2026-07-28',
     tools,
@@ -247,7 +247,7 @@ export const startMcp = async (app: INestApplication) => {
   const { [CLIPPING_WIDGET_URI]: hiddenWidget, ...claudeAppResources } = appResources;
 
   const claudeOauthServer = new MCPServer({
-    name: 'Postiz MCP',
+    name: 'Postral MCP',
     version: '1.0.0',
     protocolVersion: '2026-07-28',
     tools: claudeTools,
@@ -261,13 +261,13 @@ export const startMcp = async (app: INestApplication) => {
   if (selfHostedRelayEnabled()) {
     const selfHostedTools = mcpRelayService.tools(agentTools);
     selfHostedServer = new MCPServer({
-      name: 'Postiz MCP',
+      name: 'Postral MCP',
       version: '1.0.0',
       protocolVersion: '2026-07-28',
       tools: selfHostedTools,
     });
     claudeSelfHostedServer = new MCPServer({
-      name: 'Postiz MCP',
+      name: 'Postral MCP',
       version: '1.0.0',
       protocolVersion: '2026-07-28',
       tools: withoutClaudeHidden(selfHostedTools),

@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import clsx from 'clsx';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { useT } from '@postral/react/translation/get.transation.service.client';
 
 export interface AnalyticsBreakdownItem {
   label: string;

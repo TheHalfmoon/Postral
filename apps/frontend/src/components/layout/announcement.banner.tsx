@@ -2,13 +2,13 @@
 
 import { FC, useCallback, useState } from 'react';
 import useSWR from 'swr';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { Button } from '@gitroom/react/form/button';
-import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
-import { getTimezone } from '@gitroom/frontend/components/layout/set.timezone';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { useUser } from '@postral/frontend/components/layout/user.context';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { Button } from '@postral/react/form/button';
+import { deleteDialog } from '@postral/react/helpers/delete.dialog';
+import { getTimezone } from '@postral/frontend/components/layout/set.timezone';
 
 type AnnouncementColor = 'INFO' | 'WARNING' | 'ERROR';
 

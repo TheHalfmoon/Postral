@@ -4,28 +4,28 @@ import {
   PostDetails,
   PostResponse,
   SocialProvider,
-} from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
-import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
-import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
+} from '@postral/nestjs-libraries/integrations/social/social.integrations.interface';
+import { makeId } from '@postral/nestjs-libraries/services/make.is';
+import { makeSecureId } from '@postral/nestjs-libraries/services/make.secure.id';
 import sharp from 'sharp';
 import { lookup } from 'mime-types';
-import { hasExtension } from '@gitroom/helpers/utils/has.extension';
-import { timer } from '@gitroom/helpers/utils/timer';
+import { hasExtension } from '@postral/helpers/utils/has.extension';
+import { timer } from '@postral/helpers/utils/timer';
 import {
   BadBody,
   RefreshToken,
   SocialAbstract,
   ValidityMedia,
-} from '@gitroom/nestjs-libraries/integrations/social.abstract';
+} from '@postral/nestjs-libraries/integrations/social.abstract';
 import { Integration } from '@prisma/client';
-import { PostPlug } from '@gitroom/helpers/decorators/post.plug';
-import { LinkedinDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/linkedin.dto';
+import { PostPlug } from '@postral/helpers/decorators/post.plug';
+import { LinkedinDto } from '@postral/nestjs-libraries/dtos/posts/providers-settings/linkedin.dto';
 import imageToPDF from 'image-to-pdf';
-import { fetchLinkPreview } from '@gitroom/nestjs-libraries/openai/extract.content.service';
+import { fetchLinkPreview } from '@postral/nestjs-libraries/openai/extract.content.service';
 import { Readable } from 'stream';
-import { Rules } from '@gitroom/nestjs-libraries/chat/rules.description.decorator';
-import { Tool } from '@gitroom/nestjs-libraries/integrations/tool.decorator';
-import { DashboardFunction } from '@gitroom/nestjs-libraries/integrations/dashboard.function.decorator';
+import { Rules } from '@postral/nestjs-libraries/chat/rules.description.decorator';
+import { Tool } from '@postral/nestjs-libraries/integrations/tool.decorator';
+import { DashboardFunction } from '@postral/nestjs-libraries/integrations/dashboard.function.decorator';
 
 // The Marketing API version of the /rest endpoints, LinkedIn serves a version
 // for a year: https://learn.microsoft.com/en-us/linkedin/marketing/versioning

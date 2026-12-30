@@ -6,22 +6,22 @@ import {
   PostResponse,
   ProviderFeature,
   SocialProvider,
-} from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
-import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
-import { RedditSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/reddit.dto';
-import { timer } from '@gitroom/helpers/utils/timer';
+} from '@postral/nestjs-libraries/integrations/social/social.integrations.interface';
+import { makeSecureId } from '@postral/nestjs-libraries/services/make.secure.id';
+import { RedditSettingsDto } from '@postral/nestjs-libraries/dtos/posts/providers-settings/reddit.dto';
+import { timer } from '@postral/helpers/utils/timer';
 import {
   BadBody,
   Disconnect,
   RefreshToken,
   SocialAbstract,
   ValidityMedia,
-} from '@gitroom/nestjs-libraries/integrations/social.abstract';
+} from '@postral/nestjs-libraries/integrations/social.abstract';
 import { lookup } from 'mime-types';
 import FormDataUpload from 'form-data';
-import { Tool } from '@gitroom/nestjs-libraries/integrations/tool.decorator';
+import { Tool } from '@postral/nestjs-libraries/integrations/tool.decorator';
 import { Integration } from '@prisma/client';
-import { hasExtension } from '@gitroom/helpers/utils/has.extension';
+import { hasExtension } from '@postral/helpers/utils/has.extension';
 import dayjs from 'dayjs';
 
 // Travels through the workflow history between postPending, checkPostStatus
@@ -69,7 +69,7 @@ export class RedditProvider extends SocialAbstract implements SocialProvider {
       key: 'media_post_links',
       title: 'Links and comments for image and video posts',
       description:
-        'Postiz now needs one more Reddit permission to find the link of image and video posts. Without it they link to the subreddit and their comments are not posted.',
+        'Postral now needs one more Reddit permission to find the link of image and video posts. Without it they link to the subreddit and their comments are not posted.',
       scopes: ['history'],
       pages: ['calendar'],
     },

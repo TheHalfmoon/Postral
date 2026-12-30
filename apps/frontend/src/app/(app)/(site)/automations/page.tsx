@@ -1,11 +1,11 @@
 export const dynamic = 'force-dynamic';
 import { Metadata } from 'next';
-import { Automations } from '@gitroom/frontend/components/automations/automations';
-import { isGeneralServerSide } from '@gitroom/helpers/utils/is.general.server.side';
-import { automationsEnabled } from '@gitroom/helpers/utils/automations.enabled';
+import { Automations } from '@postral/frontend/components/automations/automations';
+import { isGeneralServerSide } from '@postral/helpers/utils/is.general.server.side';
+import { automationsEnabled } from '@postral/helpers/utils/automations.enabled';
 import { redirect } from 'next/navigation';
 export const metadata: Metadata = {
-  title: `${isGeneralServerSide() ? 'Postiz' : 'Gitroom'} Automations`,
+  title: `${'Postral'} Automations`,
   description: '',
 };
 export default async function Index() {

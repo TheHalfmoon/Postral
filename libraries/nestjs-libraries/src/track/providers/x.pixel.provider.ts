@@ -1,11 +1,11 @@
 import { Request, Response } from 'express';
-import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
-import { trackCookieOptions } from '@gitroom/nestjs-libraries/track/track.cookies';
+import { TrackEnum } from '@postral/nestjs-libraries/user/track.enum';
+import { trackCookieOptions } from '@postral/nestjs-libraries/track/track.cookies';
 import {
   PixelEvent,
   PixelProvider,
   PixelProviderAbstract,
-} from '@gitroom/nestjs-libraries/track/pixel.provider.interface';
+} from '@postral/nestjs-libraries/track/pixel.provider.interface';
 
 // X (Twitter) Conversions API, authenticated with the access token X Events
 // Manager generates for the pixel (Install Pixel > Manual > Conversion API),
@@ -15,7 +15,7 @@ import {
 // https://docs.x.com/x-ads-api/measurement/gtm-server-side
 //
 // X has no fixed event names: every conversion type is an event created in
-// Events Manager with its own id. NEXT_PUBLIC_X_PIXEL_EVENTS maps the Postiz
+// Events Manager with its own id. NEXT_PUBLIC_X_PIXEL_EVENTS maps the Postral
 // events to them ("CompleteRegistration:o8z2x,Purchase:o8z31"), an event
 // that isn't mapped isn't sent to X.
 @PixelProvider({ provider: 'x' })

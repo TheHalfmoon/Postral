@@ -12,35 +12,35 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { ThrottlerRealIpGuard } from '@gitroom/nestjs-libraries/throttler/throttler.provider';
-import { PostsService } from '@gitroom/nestjs-libraries/database/prisma/posts/posts.service';
-import { GetOrgFromRequest } from '@gitroom/nestjs-libraries/user/org.from.request';
+import { ThrottlerRealIpGuard } from '@postral/nestjs-libraries/throttler/throttler.provider';
+import { PostsService } from '@postral/nestjs-libraries/database/prisma/posts/posts.service';
+import { GetOrgFromRequest } from '@postral/nestjs-libraries/user/org.from.request';
 import { Organization, User } from '@prisma/client';
-import { GetPostsDto } from '@gitroom/nestjs-libraries/dtos/posts/get.posts.dto';
-import { GetPostsListDto } from '@gitroom/nestjs-libraries/dtos/posts/get.posts.list.dto';
-import { SearchPostsDto } from '@gitroom/nestjs-libraries/dtos/posts/search.posts.dto';
-import { CheckPolicies } from '@gitroom/backend/services/auth/permissions/permissions.ability';
+import { GetPostsDto } from '@postral/nestjs-libraries/dtos/posts/get.posts.dto';
+import { GetPostsListDto } from '@postral/nestjs-libraries/dtos/posts/get.posts.list.dto';
+import { SearchPostsDto } from '@postral/nestjs-libraries/dtos/posts/search.posts.dto';
+import { CheckPolicies } from '@postral/backend/services/auth/permissions/permissions.ability';
 import { ApiTags } from '@nestjs/swagger';
-import { GeneratorDto } from '@gitroom/nestjs-libraries/dtos/generator/generator.dto';
-import { CreateGeneratedPostsDto } from '@gitroom/nestjs-libraries/dtos/generator/create.generated.posts.dto';
-import { AgentGraphService } from '@gitroom/nestjs-libraries/agent/agent.graph.service';
+import { GeneratorDto } from '@postral/nestjs-libraries/dtos/generator/generator.dto';
+import { CreateGeneratedPostsDto } from '@postral/nestjs-libraries/dtos/generator/create.generated.posts.dto';
+import { AgentGraphService } from '@postral/nestjs-libraries/agent/agent.graph.service';
 import { Response } from 'express';
-import { GetUserFromRequest } from '@gitroom/nestjs-libraries/user/user.from.request';
-import { ShortLinkService } from '@gitroom/nestjs-libraries/short-linking/short.link.service';
-import { CreateTagDto } from '@gitroom/nestjs-libraries/dtos/posts/create.tag.dto';
-import { SeparatePostsDto } from '@gitroom/nestjs-libraries/dtos/posts/separate.posts.dto';
+import { GetUserFromRequest } from '@postral/nestjs-libraries/user/user.from.request';
+import { ShortLinkService } from '@postral/nestjs-libraries/short-linking/short.link.service';
+import { CreateTagDto } from '@postral/nestjs-libraries/dtos/posts/create.tag.dto';
+import { SeparatePostsDto } from '@postral/nestjs-libraries/dtos/posts/separate.posts.dto';
 import {
   AuthorizationActions,
   Sections,
-} from '@gitroom/backend/services/auth/permissions/permission.exception.class';
-import { PostValidationException } from '@gitroom/backend/api/routes/posts.validation.exception';
+} from '@postral/backend/services/auth/permissions/permission.exception.class';
+import { PostValidationException } from '@postral/backend/api/routes/posts.validation.exception';
 import {
   CreatePublicCommentDto,
   ResolveCommentDto,
-} from '@gitroom/nestjs-libraries/dtos/comments/add.comment.dto';
+} from '@postral/nestjs-libraries/dtos/comments/add.comment.dto';
 import { RealIP } from 'nestjs-real-ip';
-import { ExtractContentService } from '@gitroom/nestjs-libraries/openai/extract.content.service';
-import { LinkPreviewDto } from '@gitroom/nestjs-libraries/dtos/posts/link.preview.dto';
+import { ExtractContentService } from '@postral/nestjs-libraries/openai/extract.content.service';
+import { LinkPreviewDto } from '@postral/nestjs-libraries/dtos/posts/link.preview.dto';
 
 @ApiTags('Posts')
 @Controller('/posts')

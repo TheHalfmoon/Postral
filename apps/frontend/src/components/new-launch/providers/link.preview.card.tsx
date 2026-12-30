@@ -3,12 +3,12 @@
 import { FC, useCallback, useEffect, useRef } from 'react';
 import useSWR from 'swr';
 import { useDebounce } from 'use-debounce';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { firstLink } from '@gitroom/helpers/utils/strip.links';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
-import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
-import { useAutoLinkPreview } from '@gitroom/frontend/components/settings/auto-link-preview.component';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { firstLink } from '@postral/helpers/utils/strip.links';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { useSettings } from '@postral/frontend/components/launches/helpers/use.values';
+import { useIntegration } from '@postral/frontend/components/launches/helpers/use.integration';
+import { useAutoLinkPreview } from '@postral/frontend/components/settings/auto-link-preview.component';
 
 type LinkPreview = {
   url?: string;

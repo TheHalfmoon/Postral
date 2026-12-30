@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Activity, ActivityMethod } from 'nestjs-temporal-core';
-import { AutomationService } from '@gitroom/nestjs-libraries/database/prisma/automations/automation.service';
+import { AutomationService } from '@postral/nestjs-libraries/database/prisma/automations/automation.service';
 
 // An activity can never change its parameters, so every one takes a single
 // object of ids: the state lives on the run, never a token in the history

@@ -1,12 +1,12 @@
 import { Request, Response } from 'express';
-import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
-import { LINKEDIN_API_VERSION } from '@gitroom/nestjs-libraries/integrations/social/linkedin.provider';
-import { trackCookieOptions } from '@gitroom/nestjs-libraries/track/track.cookies';
+import { TrackEnum } from '@postral/nestjs-libraries/user/track.enum';
+import { LINKEDIN_API_VERSION } from '@postral/nestjs-libraries/integrations/social/linkedin.provider';
+import { trackCookieOptions } from '@postral/nestjs-libraries/track/track.cookies';
 import {
   PixelEvent,
   PixelProvider,
   PixelProviderAbstract,
-} from '@gitroom/nestjs-libraries/track/pixel.provider.interface';
+} from '@postral/nestjs-libraries/track/pixel.provider.interface';
 
 // LinkedIn Conversions API, authenticated with the access token Campaign
 // Manager generates for a direct integration (Signals manager > Sources >
@@ -15,7 +15,7 @@ import {
 // https://learn.microsoft.com/en-us/linkedin/marketing/conversions/deduplication
 //
 // LinkedIn counts the Insight Tag and the server in separate conversion
-// rules: LINKEDIN_PIXEL_API_EVENTS maps the Postiz events to the server's
+// rules: LINKEDIN_PIXEL_API_EVENTS maps the Postral events to the server's
 // rules ("CompleteRegistration:123,Purchase:456"), an event that isn't mapped
 // isn't sent to LinkedIn.
 @PixelProvider({ provider: 'linkedin' })
@@ -75,7 +75,7 @@ export class LinkedInPixelProvider extends PixelProviderAbstract {
             conversion: `urn:lla:llaPartnerConversion:${conversionId}`,
             conversionHappenedAt: Date.now(),
             // LinkedIn keeps one of two copies by the event id only, the
-            // Postiz event id is the visitor id (the same for all their
+            // Postral event id is the visitor id (the same for all their
             // events), so the type is added to it, like the browser does
             eventId: `${event.eventId || user?.id}-${TrackEnum[event.event]}`,
             user: {

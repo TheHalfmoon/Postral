@@ -4,46 +4,46 @@ import {
   AddProviderButton,
   CustomVariables,
   useExtensionConnect,
-} from '@gitroom/frontend/components/launches/add.provider.component';
+} from '@postral/frontend/components/launches/add.provider.component';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { capitalize, groupBy, orderBy } from 'lodash';
-import { CalendarWeekProvider } from '@gitroom/frontend/components/launches/calendar.context';
-import { Filters } from '@gitroom/frontend/components/launches/filters';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
+import { CalendarWeekProvider } from '@postral/frontend/components/launches/calendar.context';
+import { Filters } from '@postral/frontend/components/launches/filters';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { LoadingComponent } from '@postral/frontend/components/layout/loading';
 import clsx from 'clsx';
 import { useUser } from '../layout/user.context';
-import { Menu } from '@gitroom/frontend/components/launches/menu/menu';
+import { Menu } from '@postral/frontend/components/launches/menu/menu';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Integration } from '@prisma/client';
-import ImageWithFallback from '@gitroom/react/helpers/image.with.fallback';
+import ImageWithFallback from '@postral/react/helpers/image.with.fallback';
 import {
   isBrandMark,
   PlatformIcon,
-} from '@gitroom/frontend/components/ui/platform.icon.component';
-import { useToaster } from '@gitroom/react/toaster/toaster';
-import { useFireEvents } from '@gitroom/helpers/utils/use.fire.events';
+} from '@postral/frontend/components/ui/platform.icon.component';
+import { useToaster } from '@postral/react/toaster/toaster';
+import { useFireEvents } from '@postral/helpers/utils/use.fire.events';
 import { Calendar } from './calendar';
 import { useDrag, useDrop } from 'react-dnd';
-import { DNDProvider } from '@gitroom/frontend/components/launches/helpers/dnd.provider';
+import { DNDProvider } from '@postral/frontend/components/launches/helpers/dnd.provider';
 import { GeneratorComponent } from './generator/generator';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { NewPost } from '@gitroom/frontend/components/launches/new.post';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { useVariables } from '@postral/react/helpers/variable.context';
+import { NewPost } from '@postral/frontend/components/launches/new.post';
+import { useT } from '@postral/react/translation/get.transation.service.client';
 import {
   ReconnectFeature,
   suggestedFeatures,
   useReconnectSuggested,
-} from '@gitroom/frontend/components/launches/reconnect.suggested';
-import { useIntegrationList } from '@gitroom/frontend/components/launches/helpers/use.integration.list';
+} from '@postral/frontend/components/launches/reconnect.suggested';
+import { useIntegrationList } from '@postral/frontend/components/launches/helpers/use.integration.list';
 import useCookie from 'react-use-cookie';
-import { Onboarding } from '@gitroom/frontend/components/onboarding/onboarding';
-import { ChannelsAfterPayment } from '@gitroom/frontend/components/layout/check.payment';
-import { HubspotInstalled } from '@gitroom/frontend/components/launches/hubspot.installed';
-import { ReviewAskBanner } from '@gitroom/frontend/components/launches/review.ask.banner';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { Input } from '@gitroom/react/form/input';
-import { Button } from '@gitroom/react/form/button';
+import { Onboarding } from '@postral/frontend/components/onboarding/onboarding';
+import { ChannelsAfterPayment } from '@postral/frontend/components/layout/check.payment';
+import { HubspotInstalled } from '@postral/frontend/components/launches/hubspot.installed';
+import { ReviewAskBanner } from '@postral/frontend/components/launches/review.ask.banner';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
+import { Input } from '@postral/react/form/input';
+import { Button } from '@postral/react/form/button';
 
 export const SVGLine = () => {
   return (

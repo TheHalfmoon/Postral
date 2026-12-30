@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { automationsEnabled } from '@gitroom/helpers/utils/automations.enabled';
+import { automationsEnabled } from '@postral/helpers/utils/automations.enabled';
 
 export type AutomationActionType = 'reply' | 'dm';
 

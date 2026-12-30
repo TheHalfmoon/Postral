@@ -9,43 +9,43 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { AddEditModalProps } from '@gitroom/frontend/components/new-launch/add.edit.modal';
+import { AddEditModalProps } from '@postral/frontend/components/new-launch/add.edit.modal';
 import clsx from 'clsx';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { PicksSocialsComponent } from '@gitroom/frontend/components/new-launch/picks.socials.component';
-import { EditorWrapper } from '@gitroom/frontend/components/new-launch/editor';
-import { SelectCurrent } from '@gitroom/frontend/components/new-launch/select.current';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { PicksSocialsComponent } from '@postral/frontend/components/new-launch/picks.socials.component';
+import { EditorWrapper } from '@postral/frontend/components/new-launch/editor';
+import { SelectCurrent } from '@postral/frontend/components/new-launch/select.current';
 import {
   isBrandMark,
   PlatformIcon,
-} from '@gitroom/frontend/components/ui/platform.icon.component';
+} from '@postral/frontend/components/ui/platform.icon.component';
 import {
   Providers,
   ShowAllProviders,
-} from '@gitroom/frontend/components/new-launch/providers/show.all.providers';
-import { getProviderSettingsMeta } from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
-import { useExistingData } from '@gitroom/frontend/components/launches/helpers/use.existing.data';
-import { useLaunchStore } from '@gitroom/frontend/components/new-launch/store';
+} from '@postral/frontend/components/new-launch/providers/show.all.providers';
+import { getProviderSettingsMeta } from '@postral/frontend/components/new-launch/providers/high.order.provider';
+import { useExistingData } from '@postral/frontend/components/launches/helpers/use.existing.data';
+import { useLaunchStore } from '@postral/frontend/components/new-launch/store';
 import {
   DatePicker,
   DatePickerPanel,
-} from '@gitroom/frontend/components/launches/helpers/date.picker';
+} from '@postral/frontend/components/launches/helpers/date.picker';
 import { useShallow } from 'zustand/react/shallow';
-import { RepeatComponent } from '@gitroom/frontend/components/launches/repeat.component';
+import { RepeatComponent } from '@postral/frontend/components/launches/repeat.component';
 import {
   Check,
   TagsComponent,
-} from '@gitroom/frontend/components/launches/tags.component';
-import { useToaster } from '@gitroom/react/toaster/toaster';
-import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
+} from '@postral/frontend/components/launches/tags.component';
+import { useToaster } from '@postral/react/toaster/toaster';
+import { deleteDialog } from '@postral/react/helpers/delete.dialog';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { makeId } from '@postral/nestjs-libraries/services/make.is';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
 import { capitalize, sortBy } from 'lodash';
-import { SelectCustomer } from '@gitroom/frontend/components/launches/select.customer';
+import { SelectCustomer } from '@postral/frontend/components/launches/select.customer';
 import { CopilotPopup } from '@copilotkit/react-ui';
-import { DummyCodeComponent } from '@gitroom/frontend/components/new-launch/dummy.code.component';
-import { CreationMethodBadge } from '@gitroom/frontend/components/launches/creation.method.badge';
+import { DummyCodeComponent } from '@postral/frontend/components/new-launch/dummy.code.component';
+import { CreationMethodBadge } from '@postral/frontend/components/launches/creation.method.badge';
 import {
   SettingsIcon,
   SettingsOutlineIcon,
@@ -57,27 +57,27 @@ import {
   EyeIcon,
   TagIcon,
   RepeatIcon,
-} from '@gitroom/frontend/components/ui/icons';
+} from '@postral/frontend/components/ui/icons';
 import {
   MobileTopBar,
   MobileTopBarAction,
-} from '@gitroom/frontend/components/new-launch/mobile.top.bar';
+} from '@postral/frontend/components/new-launch/mobile.top.bar';
 import {
   BottomSheet,
   BottomSheetButton,
   BottomSheetHeader,
   BottomSheetRow,
-} from '@gitroom/frontend/components/ui/bottom.sheet.component';
-import { useHasScroll } from '@gitroom/frontend/components/ui/is.scroll.hook';
-import { useShortlinkPreference } from '@gitroom/frontend/components/settings/shortlink-preference.component';
+} from '@postral/frontend/components/ui/bottom.sheet.component';
+import { useHasScroll } from '@postral/frontend/components/ui/is.scroll.hook';
+import { useShortlinkPreference } from '@postral/frontend/components/settings/shortlink-preference.component';
 import dayjs from 'dayjs';
-import { Button } from '@gitroom/react/form/button';
-import SafeImage from '@gitroom/react/helpers/safe.image';
+import { Button } from '@postral/react/form/button';
+import SafeImage from '@postral/react/helpers/safe.image';
 import { useClickOutside } from '@mantine/hooks';
 import {
   MediaSettingsSection,
   useMediaSettingsValues,
-} from '@gitroom/frontend/components/new-launch/media.settings.section';
+} from '@postral/frontend/components/new-launch/media.settings.section';
 
 export const ManageModal: FC<AddEditModalProps> = (props) => {
   const t = useT();
@@ -308,7 +308,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                     <div className="mt-[10px] text-[14px]">
                       {t(
                         'delete_published_post_note',
-                        'A published post is removed from Postiz only and stays live where it was published.'
+                        'A published post is removed from Postral only and stays live where it was published.'
                       )}
                     </div>
                   )}
@@ -369,7 +369,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
           (existingData.posts?.[0]?.state === 'PUBLISHED'
             ? ` ${t(
                 'delete_this_published_post_note',
-                'It is removed from Postiz only and stays live where it was published.'
+                'It is removed from Postral only and stays live where it was published.'
               )}`
             : ''),
         t('yes_delete_it', 'Yes, delete it!')

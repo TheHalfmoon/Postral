@@ -2,8 +2,8 @@
 
 import { useCallback } from 'react';
 import useSWR from 'swr';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { useVariables } from '@postral/react/helpers/variable.context';
 
 export interface AutomationActionInterface {
   type: 'reply' | 'dm';

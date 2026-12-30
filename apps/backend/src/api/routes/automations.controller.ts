@@ -7,14 +7,14 @@ import {
   Post,
   Put,
 } from '@nestjs/common';
-import { GetOrgFromRequest } from '@gitroom/nestjs-libraries/user/org.from.request';
+import { GetOrgFromRequest } from '@postral/nestjs-libraries/user/org.from.request';
 import { Organization } from '@prisma/client';
 import { ApiTags } from '@nestjs/swagger';
-import { AutomationService } from '@gitroom/nestjs-libraries/database/prisma/automations/automation.service';
+import { AutomationService } from '@postral/nestjs-libraries/database/prisma/automations/automation.service';
 import {
   AutomationActivationDto,
   AutomationDto,
-} from '@gitroom/nestjs-libraries/dtos/automations/automation.dto';
+} from '@postral/nestjs-libraries/dtos/automations/automation.dto';
 
 @ApiTags('Automations')
 @Controller('/automations')

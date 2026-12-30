@@ -1,8 +1,8 @@
 import { Global, Module } from '@nestjs/common';
-import { HeygenProvider } from '@gitroom/nestjs-libraries/3rdparties/heygen/heygen.provider';
-import { ReelFarmProvider } from '@gitroom/nestjs-libraries/3rdparties/reelfarm/reelfarm.provider';
-import { HubspotProvider } from '@gitroom/nestjs-libraries/3rdparties/hubspot/hubspot.provider';
-import { ThirdPartyManager } from '@gitroom/nestjs-libraries/3rdparties/thirdparty.manager';
+import { HeygenProvider } from '@postral/nestjs-libraries/3rdparties/heygen/heygen.provider';
+import { ReelFarmProvider } from '@postral/nestjs-libraries/3rdparties/reelfarm/reelfarm.provider';
+import { HubspotProvider } from '@postral/nestjs-libraries/3rdparties/hubspot/hubspot.provider';
+import { ThirdPartyManager } from '@postral/nestjs-libraries/3rdparties/thirdparty.manager';
 
 @Global()
 @Module({

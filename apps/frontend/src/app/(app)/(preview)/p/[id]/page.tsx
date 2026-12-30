@@ -1,21 +1,21 @@
-import { internalFetch } from '@gitroom/helpers/utils/internal.fetch';
-import { sanitizePostContent } from '@gitroom/helpers/utils/sanitize.post.content';
+import { internalFetch } from '@postral/helpers/utils/internal.fetch';
+import { sanitizePostContent } from '@postral/helpers/utils/sanitize.post.content';
 export const dynamic = 'force-dynamic';
 import { Metadata } from 'next';
-import { isGeneralServerSide } from '@gitroom/helpers/utils/is.general.server.side';
-import SafeImage from '@gitroom/react/helpers/safe.image';
-import { PlatformIcon } from '@gitroom/frontend/components/ui/platform.icon.component';
+import { isGeneralServerSide } from '@postral/helpers/utils/is.general.server.side';
+import SafeImage from '@postral/react/helpers/safe.image';
+import { PlatformIcon } from '@postral/frontend/components/ui/platform.icon.component';
 import Link from 'next/link';
-import { CommentsComponents } from '@gitroom/frontend/components/preview/comments.components';
-import { PreviewCommentsProvider } from '@gitroom/frontend/components/preview/preview.comments.context';
-import { PostContentClient } from '@gitroom/frontend/components/preview/post.content.client';
+import { CommentsComponents } from '@postral/frontend/components/preview/comments.components';
+import { PreviewCommentsProvider } from '@postral/frontend/components/preview/preview.comments.context';
+import { PostContentClient } from '@postral/frontend/components/preview/post.content.client';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
-import { VideoOrImage } from '@gitroom/react/helpers/video.or.image';
-import { CopyClient } from '@gitroom/frontend/components/preview/copy.client';
-import { getT } from '@gitroom/react/translation/get.translation.service.backend';
-import { RenderPreviewDateClient } from '@gitroom/frontend/components/preview/render.preview.date.client';
-import { CreationMethodBadge } from '@gitroom/frontend/components/launches/creation.method.badge';
+import { VideoOrImage } from '@postral/react/helpers/video.or.image';
+import { CopyClient } from '@postral/frontend/components/preview/copy.client';
+import { getT } from '@postral/react/translation/get.translation.service.backend';
+import { RenderPreviewDateClient } from '@postral/frontend/components/preview/render.preview.date.client';
+import { CreationMethodBadge } from '@postral/frontend/components/launches/creation.method.badge';
 
 dayjs.extend(utc);
 const linkDomain = (url: string) => {
@@ -26,7 +26,7 @@ const linkDomain = (url: string) => {
   }
 };
 export const metadata: Metadata = {
-  title: `${isGeneralServerSide() ? 'Postiz' : 'Gitroom'} Preview`,
+  title: `${'Postral'} Preview`,
   description: '',
 };
 export default async function Auth(
@@ -68,7 +68,7 @@ export default async function Auth(
             className="flex items-center gap-[10px] text-textColor"
           >
             <div className="w-[44px]">
-              <SafeImage src={'/postiz.svg'} width={44} height={44} alt="Logo" />
+              <SafeImage src={'/logo.svg'} width={44} height={44} alt="Logo" />
             </div>
             <div>
               <svg

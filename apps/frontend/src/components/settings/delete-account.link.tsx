@@ -1,11 +1,11 @@
 'use client';
 
 import { FC, useCallback, useEffect, useState } from 'react';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
-import { Button } from '@gitroom/react/form/button';
-import { useDeleteAccountConfirm } from '@gitroom/frontend/components/settings/delete-account.component';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { LoadingComponent } from '@postral/frontend/components/layout/loading';
+import { Button } from '@postral/react/form/button';
+import { useDeleteAccountConfirm } from '@postral/frontend/components/settings/delete-account.component';
 
 interface DeletionLink {
   deleted: boolean;

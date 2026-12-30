@@ -13,54 +13,54 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { streamUploadOptions } from '@gitroom/nestjs-libraries/upload/multer.stream.engine';
+import { streamUploadOptions } from '@postral/nestjs-libraries/upload/multer.stream.engine';
 import { omit } from 'lodash';
 import { ApiTags } from '@nestjs/swagger';
-import { GetOrgFromRequest } from '@gitroom/nestjs-libraries/user/org.from.request';
-import { GetIncludeDeletedFromRequest } from '@gitroom/nestjs-libraries/user/include.deleted.from.request';
-import { GetOAuthUserIdFromRequest } from '@gitroom/nestjs-libraries/user/oauth.user.id.from.request';
+import { GetOrgFromRequest } from '@postral/nestjs-libraries/user/org.from.request';
+import { GetIncludeDeletedFromRequest } from '@postral/nestjs-libraries/user/include.deleted.from.request';
+import { GetOAuthUserIdFromRequest } from '@postral/nestjs-libraries/user/oauth.user.id.from.request';
 import { Organization } from '@prisma/client';
-import { IntegrationService } from '@gitroom/nestjs-libraries/database/prisma/integrations/integration.service';
-import { CheckPolicies } from '@gitroom/backend/services/auth/permissions/permissions.ability';
-import { PostsService } from '@gitroom/nestjs-libraries/database/prisma/posts/posts.service';
+import { IntegrationService } from '@postral/nestjs-libraries/database/prisma/integrations/integration.service';
+import { CheckPolicies } from '@postral/backend/services/auth/permissions/permissions.ability';
+import { PostsService } from '@postral/nestjs-libraries/database/prisma/posts/posts.service';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { MediaService } from '@gitroom/nestjs-libraries/database/prisma/media/media.service';
-import { GetPostsDto } from '@gitroom/nestjs-libraries/dtos/posts/get.posts.dto';
-import { ChangePostStatusDto } from '@gitroom/nestjs-libraries/dtos/posts/change.post.status.dto';
-import { UpdatePostSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/update.post.settings.dto';
-import { UpdatePostAttachmentsDto } from '@gitroom/nestjs-libraries/dtos/posts/update.post.attachments.dto';
-import { UpdatePostDateDto } from '@gitroom/nestjs-libraries/dtos/posts/update.post.date.dto';
+import { MediaService } from '@postral/nestjs-libraries/database/prisma/media/media.service';
+import { GetPostsDto } from '@postral/nestjs-libraries/dtos/posts/get.posts.dto';
+import { ChangePostStatusDto } from '@postral/nestjs-libraries/dtos/posts/change.post.status.dto';
+import { UpdatePostSettingsDto } from '@postral/nestjs-libraries/dtos/posts/update.post.settings.dto';
+import { UpdatePostAttachmentsDto } from '@postral/nestjs-libraries/dtos/posts/update.post.attachments.dto';
+import { UpdatePostDateDto } from '@postral/nestjs-libraries/dtos/posts/update.post.date.dto';
 import {
   AuthorizationActions,
   Sections,
-} from '@gitroom/backend/services/auth/permissions/permission.exception.class';
-import { VideoDto } from '@gitroom/nestjs-libraries/dtos/videos/video.dto';
-import { VideoFunctionDto } from '@gitroom/nestjs-libraries/dtos/videos/video.function.dto';
-import { UploadDto } from '@gitroom/nestjs-libraries/dtos/media/upload.dto';
-import { GetMediaDto } from '@gitroom/nestjs-libraries/dtos/media/get.media.dto';
-import { ClippingDto } from '@gitroom/nestjs-libraries/dtos/clipping/clipping.dto';
-import { ConnectLinkDto } from '@gitroom/nestjs-libraries/dtos/integrations/connect.link.dto';
-import { ClippingService } from '@gitroom/nestjs-libraries/database/prisma/clipping/clipping.service';
-import { NotificationService } from '@gitroom/nestjs-libraries/database/prisma/notifications/notification.service';
-import { GetNotificationsDto } from '@gitroom/nestjs-libraries/dtos/notifications/get.notifications.dto';
+} from '@postral/backend/services/auth/permissions/permission.exception.class';
+import { VideoDto } from '@postral/nestjs-libraries/dtos/videos/video.dto';
+import { VideoFunctionDto } from '@postral/nestjs-libraries/dtos/videos/video.function.dto';
+import { UploadDto } from '@postral/nestjs-libraries/dtos/media/upload.dto';
+import { GetMediaDto } from '@postral/nestjs-libraries/dtos/media/get.media.dto';
+import { ClippingDto } from '@postral/nestjs-libraries/dtos/clipping/clipping.dto';
+import { ConnectLinkDto } from '@postral/nestjs-libraries/dtos/integrations/connect.link.dto';
+import { ClippingService } from '@postral/nestjs-libraries/database/prisma/clipping/clipping.service';
+import { NotificationService } from '@postral/nestjs-libraries/database/prisma/notifications/notification.service';
+import { GetNotificationsDto } from '@postral/nestjs-libraries/dtos/notifications/get.notifications.dto';
 import * as Sentry from '@sentry/nestjs';
 import {
   socialIntegrationList,
   IntegrationManager,
-} from '@gitroom/nestjs-libraries/integrations/integration.manager';
-import { getValidationSchemas } from '@gitroom/nestjs-libraries/chat/validation.schemas.helper';
-import { RefreshIntegrationService } from '@gitroom/nestjs-libraries/integrations/refresh.integration.service';
-import { RefreshToken } from '@gitroom/nestjs-libraries/integrations/social.abstract';
-import { PostValidationException } from '@gitroom/backend/api/routes/posts.validation.exception';
-import { UsersService } from '@gitroom/nestjs-libraries/database/prisma/users/users.service';
-import { SuperAdminGuard } from '@gitroom/backend/services/auth/super.admin.guard';
-import { timer } from '@gitroom/helpers/utils/timer';
-import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
-import { AdminStatsService } from '@gitroom/nestjs-libraries/database/prisma/admin-stats/admin-stats.service';
-import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
-import { GetOrgActivityDto } from '@gitroom/nestjs-libraries/dtos/analytics/get.org.activity.dto';
-import { ResetCreditsDto } from '@gitroom/nestjs-libraries/dtos/billing/reset.credits.dto';
-import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
+} from '@postral/nestjs-libraries/integrations/integration.manager';
+import { getValidationSchemas } from '@postral/nestjs-libraries/chat/validation.schemas.helper';
+import { RefreshIntegrationService } from '@postral/nestjs-libraries/integrations/refresh.integration.service';
+import { RefreshToken } from '@postral/nestjs-libraries/integrations/social.abstract';
+import { PostValidationException } from '@postral/backend/api/routes/posts.validation.exception';
+import { UsersService } from '@postral/nestjs-libraries/database/prisma/users/users.service';
+import { SuperAdminGuard } from '@postral/backend/services/auth/super.admin.guard';
+import { timer } from '@postral/helpers/utils/timer';
+import { ioRedis } from '@postral/nestjs-libraries/redis/redis.service';
+import { AdminStatsService } from '@postral/nestjs-libraries/database/prisma/admin-stats/admin-stats.service';
+import { OrganizationService } from '@postral/nestjs-libraries/database/prisma/organizations/organization.service';
+import { GetOrgActivityDto } from '@postral/nestjs-libraries/dtos/analytics/get.org.activity.dto';
+import { ResetCreditsDto } from '@postral/nestjs-libraries/dtos/billing/reset.credits.dto';
+import { SubscriptionService } from '@postral/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import dayjs from 'dayjs';
 
 @ApiTags('Public API')
@@ -413,7 +413,7 @@ export class PublicIntegrationsController {
     }
   }
 
-  // Unlike /social/:integration, the URL is a Postiz page: the person reads
+  // Unlike /social/:integration, the URL is a Postral page: the person reads
   // what connecting the channel means before they are sent to the platform.
   // The channel limit is checked again when they continue from that page
   @Post('/integrations/connect')

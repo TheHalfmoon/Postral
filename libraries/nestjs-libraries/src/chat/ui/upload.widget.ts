@@ -1,4 +1,4 @@
-import { getMaxSize } from '@gitroom/nestjs-libraries/upload/custom.upload.validation';
+import { getMaxSize } from '@postral/nestjs-libraries/upload/custom.upload.validation';
 
 const megabytes = (mime: string) => Math.floor(getMaxSize(mime) / 1024 / 1024);
 
@@ -323,7 +323,7 @@ export const uploadWidgetHtml = (backendUrl: string) => `<!DOCTYPE html>
   });
 
   request('ui/initialize', {
-    appInfo: { name: 'postiz-upload', version: '1.0.0' },
+    appInfo: { name: 'postral-upload', version: '1.0.0' },
     appCapabilities: {},
     protocolVersion: '2026-01-26',
   }).then(

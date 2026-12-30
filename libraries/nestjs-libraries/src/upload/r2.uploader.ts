@@ -13,9 +13,9 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Request, Response } from 'express';
 import crypto from 'crypto';
 import path from 'path';
-import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
-import { UploadFactory } from '@gitroom/nestjs-libraries/upload/upload.factory';
-import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
+import { makeId } from '@postral/nestjs-libraries/services/make.is';
+import { UploadFactory } from '@postral/nestjs-libraries/upload/upload.factory';
+import { ioRedis } from '@postral/nestjs-libraries/redis/redis.service';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { fileTypeFromBuffer } = require('file-type');
 

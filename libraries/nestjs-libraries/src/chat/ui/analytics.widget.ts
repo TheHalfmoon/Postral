@@ -480,7 +480,7 @@ export const analyticsWidgetHtml = (frontendUrl: string) => `<!DOCTYPE html>
   });
 
   request('ui/initialize', {
-    appInfo: { name: 'postiz-analytics', version: '1.0.0' },
+    appInfo: { name: 'postral-analytics', version: '1.0.0' },
     appCapabilities: {},
     protocolVersion: '2026-01-26',
   }).then(

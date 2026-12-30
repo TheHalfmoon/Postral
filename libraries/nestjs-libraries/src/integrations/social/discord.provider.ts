@@ -3,15 +3,15 @@ import {
   PostDetails,
   PostResponse,
   SocialProvider,
-} from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
-import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
+} from '@postral/nestjs-libraries/integrations/social/social.integrations.interface';
+import { makeSecureId } from '@postral/nestjs-libraries/services/make.secure.id';
 import {
   BadBody,
   SocialAbstract,
-} from '@gitroom/nestjs-libraries/integrations/social.abstract';
+} from '@postral/nestjs-libraries/integrations/social.abstract';
 import { Integration } from '@prisma/client';
-import { DiscordDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/discord.dto';
-import { Tool } from '@gitroom/nestjs-libraries/integrations/tool.decorator';
+import { DiscordDto } from '@postral/nestjs-libraries/dtos/posts/providers-settings/discord.dto';
+import { Tool } from '@postral/nestjs-libraries/integrations/tool.decorator';
 import FormDataUpload from 'form-data';
 
 export class DiscordProvider extends SocialAbstract implements SocialProvider {
@@ -413,7 +413,7 @@ export class DiscordProvider extends SocialAbstract implements SocialProvider {
     if (body.includes('401: Unauthorized')) {
       return {
         type: 'bad-body',
-        value: 'Discord rejected the Postiz bot token, reconnecting will not help',
+        value: 'Discord rejected the Postral bot token, reconnecting will not help',
       };
     }
 

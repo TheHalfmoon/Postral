@@ -4,25 +4,25 @@ import { FC, useCallback, useMemo, useState } from 'react';
 import clsx from 'clsx';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useClickOutside } from '@mantine/hooks';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
-import { useExistingData } from '@gitroom/frontend/components/launches/helpers/use.existing.data';
-import { AutomationModal } from '@gitroom/frontend/components/automations/automation.modal';
-import { AutomationSummary } from '@gitroom/frontend/components/automations/automation.summary';
-import { AutomationNote } from '@gitroom/frontend/components/automations/automation.note';
-import { AutomationButton } from '@gitroom/frontend/components/automations/automation.button';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
+import { useIntegration } from '@postral/frontend/components/launches/helpers/use.integration';
+import { useExistingData } from '@postral/frontend/components/launches/helpers/use.existing.data';
+import { AutomationModal } from '@postral/frontend/components/automations/automation.modal';
+import { AutomationSummary } from '@postral/frontend/components/automations/automation.summary';
+import { AutomationNote } from '@postral/frontend/components/automations/automation.note';
+import { AutomationButton } from '@postral/frontend/components/automations/automation.button';
 import {
   DropdownArrowIcon,
   PlusIcon,
-} from '@gitroom/frontend/components/ui/icons';
-import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validation';
+} from '@postral/frontend/components/ui/icons';
+import { stripHtmlValidation } from '@postral/helpers/utils/strip.html.validation';
 import {
   AutomationInterface,
   useAutomationRuns,
   useAutomations,
   useAutomationTypes,
-} from '@gitroom/frontend/components/automations/use.automations';
+} from '@postral/frontend/components/automations/use.automations';
 
 const RunStat: FC<{ label: string; value: number; tone?: string }> = (
   props

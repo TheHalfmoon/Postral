@@ -1,6 +1,6 @@
 'use client';
 
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
 import React, {
   FC,
   Ref,
@@ -10,30 +10,30 @@ import React, {
   useState,
 } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
-import { showMediaBox } from '@gitroom/frontend/components/media/media.component';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
+import { showMediaBox } from '@postral/frontend/components/media/media.component';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
 import { classValidatorResolver } from '@hookform/resolvers/class-validator';
-import { UserDetailDto } from '@gitroom/nestjs-libraries/dtos/users/user.details.dto';
-import { useToaster } from '@gitroom/react/toaster/toaster';
+import { UserDetailDto } from '@postral/nestjs-libraries/dtos/users/user.details.dto';
+import { useToaster } from '@postral/react/toaster/toaster';
 import { useSWRConfig } from 'swr';
 import clsx from 'clsx';
-import { TeamsComponent } from '@gitroom/frontend/components/settings/teams.component';
-import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { LogoutComponent } from '@gitroom/frontend/components/layout/logout.component';
+import { TeamsComponent } from '@postral/frontend/components/settings/teams.component';
+import { useUser } from '@postral/frontend/components/layout/user.context';
+import { LogoutComponent } from '@postral/frontend/components/layout/logout.component';
 import { useSearchParams } from 'next/navigation';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { PublicComponent } from '@gitroom/frontend/components/public-api/public.component';
+import { useVariables } from '@postral/react/helpers/variable.context';
+import { PublicComponent } from '@postral/frontend/components/public-api/public.component';
 import Link from 'next/link';
-import { Webhooks } from '@gitroom/frontend/components/webhooks/webhooks';
-import { Sets } from '@gitroom/frontend/components/sets/sets';
-import { SignaturesComponent } from '@gitroom/frontend/components/settings/signatures.component';
-import { Autopost } from '@gitroom/frontend/components/autopost/autopost';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { SVGLine } from '@gitroom/frontend/components/launches/launches.component';
-import { GlobalSettings } from '@gitroom/frontend/components/settings/global.settings';
-import { AppsComponent } from '@gitroom/frontend/components/settings/apps.component';
-import { ThirdPartyComponent } from '@gitroom/frontend/components/third-parties/third-party.component';
-import { Plugs } from '@gitroom/frontend/components/plugs/plugs';
+import { Webhooks } from '@postral/frontend/components/webhooks/webhooks';
+import { Sets } from '@postral/frontend/components/sets/sets';
+import { SignaturesComponent } from '@postral/frontend/components/settings/signatures.component';
+import { Autopost } from '@postral/frontend/components/autopost/autopost';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { SVGLine } from '@postral/frontend/components/launches/launches.component';
+import { GlobalSettings } from '@postral/frontend/components/settings/global.settings';
+import { AppsComponent } from '@postral/frontend/components/settings/apps.component';
+import { ThirdPartyComponent } from '@postral/frontend/components/third-parties/third-party.component';
+import { Plugs } from '@postral/frontend/components/plugs/plugs';
 export const SettingsPopup: FC<{
   getRef?: Ref<any>;
 }> = (props) => {

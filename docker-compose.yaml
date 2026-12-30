@@ -1,16 +1,21 @@
 services:
-  postiz:
-    image: ghcr.io/gitroomhq/postiz-app:latest
-    container_name: postiz
+  postral:
+    image: localhost/postral:engineering
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: postral
     restart: always
     environment:
       # === Required Settings
       MAIN_URL: 'http://localhost:4007'
       FRONTEND_URL: 'http://localhost:4007'
       NEXT_PUBLIC_BACKEND_URL: 'http://localhost:4007/api'
-      JWT_SECRET: 'random string that is unique to every install - just type random characters here!'
-      DATABASE_URL: 'postgresql://postiz-user:postiz-password@postiz-postgres:5432/postiz-db-local'
-      REDIS_URL: 'redis://postiz-redis:6379'
+      JWT_SECRET: "${JWT_SECRET:?Set a unique JWT_SECRET in your private environment}"
+      NEXT_TELEMETRY_DISABLED: "1"
+      DATABASE_URL: 'postgresql://postral-user:postral-password@postral-postgres:5432/postral-db-local'
+      REDIS_URL: 'redis://postral-redis:6379'
       BACKEND_INTERNAL_URL: 'http://localhost:3000'
       TEMPORAL_ADDRESS: 'temporal:7233'
       IS_GENERAL: 'true'
@@ -19,7 +24,7 @@ services:
       # === Storage Settings
       STORAGE_PROVIDER: 'local'
       UPLOAD_DIRECTORY: '/uploads'
-      NEXT_PUBLIC_UPLOAD_DIRECTORY: '/uploads'
+      NEXT_PUBLIC_UPLOAD_STATIC_DIRECTORY: '/uploads'
 
       # === Cloudflare (R2) Settings
       # STORAGE_PROVIDER: 'cloudflare'
@@ -76,16 +81,16 @@ services:
       MASTODON_CLIENT_SECRET: ''
 
       # === OAuth & Authentik Settings
-      # NEXT_PUBLIC_POSTIZ_OAUTH_DISPLAY_NAME: 'Authentik'
-      # NEXT_PUBLIC_POSTIZ_OAUTH_LOGO_URL: 'https://raw.githubusercontent.com/walkxcode/dashboard-icons/master/png/authentik.png'
-      # POSTIZ_GENERIC_OAUTH: 'false'
-      # POSTIZ_OAUTH_URL: 'https://auth.example.com'
-      # POSTIZ_OAUTH_AUTH_URL: 'https://auth.example.com/application/o/authorize'
-      # POSTIZ_OAUTH_TOKEN_URL: 'https://auth.example.com/application/o/token'
-      # POSTIZ_OAUTH_USERINFO_URL: 'https://authentik.example.com/application/o/userinfo'
-      # POSTIZ_OAUTH_CLIENT_ID: ''
-      # POSTIZ_OAUTH_CLIENT_SECRET: ''
-      # POSTIZ_OAUTH_SCOPE: "openid profile email"  # Optional: uncomment to override default scope
+      # NEXT_PUBLIC_POSTRAL_OAUTH_DISPLAY_NAME: 'Authentik'
+      # NEXT_PUBLIC_POSTRAL_OAUTH_LOGO_URL: ''
+      # POSTRAL_GENERIC_OAUTH: 'false'
+      # POSTRAL_OAUTH_URL: 'https://auth.example.com'
+      # POSTRAL_OAUTH_AUTH_URL: 'https://auth.example.com/application/o/authorize'
+      # POSTRAL_OAUTH_TOKEN_URL: 'https://auth.example.com/application/o/token'
+      # POSTRAL_OAUTH_USERINFO_URL: 'https://authentik.example.com/application/o/userinfo'
+      # POSTRAL_OAUTH_CLIENT_ID: ''
+      # POSTRAL_OAUTH_CLIENT_SECRET: ''
+      # POSTRAL_OAUTH_SCOPE: "openid profile email"  # Optional: uncomment to override default scope
 
       # === Sentry
 
@@ -123,39 +128,39 @@ services:
       # LINK_DRIP_SHORT_LINK_DOMAIN: "dripl.ink"
 
     volumes:
-      - postiz-config:/config/
-      - postiz-uploads:/uploads/
+      - postral-config:/config/
+      - postral-uploads:/uploads/
     ports:
-      - '4007:5000'
+      - '127.0.0.1:4007:5000'
     networks:
-      - postiz-network
+      - postral-network
       - temporal-network
     depends_on:
-      postiz-postgres:
+      postral-postgres:
         condition: service_healthy
-      postiz-redis:
+      postral-redis:
         condition: service_healthy
 
-  postiz-postgres:
+  postral-postgres:
     image: postgres:17-alpine
-    container_name: postiz-postgres
+    container_name: postral-postgres
     restart: always
     environment:
-      POSTGRES_PASSWORD: postiz-password
-      POSTGRES_USER: postiz-user
-      POSTGRES_DB: postiz-db-local
+      POSTGRES_PASSWORD: postral-password
+      POSTGRES_USER: postral-user
+      POSTGRES_DB: postral-db-local
     volumes:
       - postgres-volume:/var/lib/postgresql/data
     networks:
-      - postiz-network
+      - postral-network
     healthcheck:
-      test: pg_isready -U postiz-user -d postiz-db-local
+      test: pg_isready -U postral-user -d postral-db-local
       interval: 10s
       timeout: 3s
       retries: 3
-  postiz-redis:
+  postral-redis:
     image: redis:7.2
-    container_name: postiz-redis
+    container_name: postral-redis
     restart: always
     healthcheck:
       test: redis-cli ping
@@ -163,19 +168,20 @@ services:
       timeout: 3s
       retries: 3
     volumes:
-      - postiz-redis-data:/data
+      - postral-redis-data:/data
     networks:
-      - postiz-network
+      - postral-network
 
   # For Application Monitoring / Debugging
   spotlight:
+    profiles: ["diagnostics"]
     pull_policy: always
     container_name: spotlight
     ports:
       - 127.0.0.1:8969:8969/tcp
     image: ghcr.io/getsentry/spotlight:latest
     networks:
-      - postiz-network
+      - postral-network
 
   # -----------------------
   # Temporal Stack
@@ -265,18 +271,18 @@ volumes:
   postgres-volume:
     external: false
 
-  postiz-redis-data:
+  postral-redis-data:
     external: false
 
-  postiz-config:
+  postral-config:
     external: false
 
-  postiz-uploads:
+  postral-uploads:
     external: false
 
 networks:
-  postiz-network:
+  postral-network:
     external: false
   temporal-network:
     driver: bridge
-    name: temporal-network
+    name: postral-temporal-network

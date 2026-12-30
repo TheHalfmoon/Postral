@@ -1,12 +1,12 @@
 import React, { useCallback } from 'react';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { fromUtc } from '@gitroom/frontend/components/layout/set.timezone';
-import { useCalendar } from '@gitroom/frontend/components/launches/calendar.context';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { SetSelectionModal } from '@gitroom/frontend/components/launches/calendar';
-import { AddEditModal } from '@gitroom/frontend/components/new-launch/add.edit.modal';
-import { ModalWrapperComponent } from '@gitroom/frontend/components/new-launch/modal.wrapper.component';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
+import { fromUtc } from '@postral/frontend/components/layout/set.timezone';
+import { useCalendar } from '@postral/frontend/components/launches/calendar.context';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { SetSelectionModal } from '@postral/frontend/components/launches/calendar';
+import { AddEditModal } from '@postral/frontend/components/new-launch/add.edit.modal';
+import { ModalWrapperComponent } from '@postral/frontend/components/new-launch/modal.wrapper.component';
 
 export const NewPost = () => {
   const fetch = useFetch();
