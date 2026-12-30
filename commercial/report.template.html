@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Postral · Commercial readiness</title>
+<style>
+:root{color-scheme:light;--ink:#142e36;--paper:#fff;--muted:#52686c;--rule:#d5e1df;--green:#096d5d;--navy:#102934;--mint:#a6efdb}
+*{box-sizing:border-box}body{font:15px/1.55 "Segoe UI",Tahoma,Arial,sans-serif;margin:0;background:#f5f8f7;color:var(--ink)}
+:lang(ar) body{font:16px/1.7 Tahoma,"Segoe UI",Arial,sans-serif}
+a{color:var(--green);text-underline-offset:3px}a:hover{color:#033e34}
+button,select,input{font:inherit;color:inherit;padding:10px 14px;min-width:0;border:1px solid #bacbc9;border-radius:8px;background:white}
+button,select,summary{cursor:pointer}button:hover,select:hover{border-color:var(--green)}
+:focus-visible{outline:3px solid #cf7217;outline-offset:3px}button:focus-visible{position:relative;z-index:1}
+h1,h2,p{margin:0}h1{font-size:clamp(29px,4vw,43px);line-height:1.23;font-weight:630;letter-spacing:-.04em}
+[dir=rtl] h1{letter-spacing:normal}h2{font-size:21px}small{font-size:14px}bdi,dd,summary,p{overflow-wrap:anywhere}
+.wrap{max-width:1112px;margin:auto;padding-inline:clamp(16px,4vw,42px)}
+header{background:var(--navy);color:white;padding-block:21px 59px}
+.bar,nav,.brand,.decision,.line,.state,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar,.line{justify-content:space-between}.bar{padding-bottom:21px;border-bottom:1px solid #ffffff26}
+.brand{font-size:23px;font-weight:650;letter-spacing:-.05em}.brand svg{width:34px}
+nav{gap:18px}nav a{color:#d6eae7;font-size:14px;text-decoration:none}nav a:hover{color:var(--mint);text-decoration:underline}
+#locale{background:transparent;border-color:#628089;color:white;padding:5px 13px;font-weight:600}
+#locale:hover{background:#224653}
+.eyebrow{font-size:13px;letter-spacing:.08em;font-weight:650;color:var(--mint);text-transform:uppercase}
+[dir=rtl] .eyebrow{letter-spacing:normal}.decision{margin:25px auto 9px;gap:15px;justify-content:space-between}
+#verdict{background:#ffebbb;color:#714509;font-size:14px;border-radius:4px;padding:3px 10px;font-weight:600}
+#summary{color:#d0e0e1;max-width:85ch;margin-top:9px}
+#groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:-32px}
+#groups button{position:relative;text-align:start;border-radius:12px;padding:17px 19px;border:1px solid var(--rule);box-shadow:0 3px 8px #20333207}
+#groups button[aria-pressed=true]{outline:2px solid var(--green);outline-offset:-2px;background:#fafffd}
+#groups button:focus-visible{outline:3px solid #cf7217;outline-offset:3px}
+#groups button:hover{border-color:var(--green)}
+#groups strong{font-size:16px}#groups b{font-size:29px;line-height:1.2;letter-spacing:-.03em;font-weight:620}
+#groups small,.muted,dt{color:var(--muted)}
+#groups .number{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin:8px auto 13px;font-variant-numeric:tabular-nums}
+.track{display:flex;overflow:hidden;border-radius:3px;height:7px;background:#dce4e6}
+.verified{--mark:#098368;--text:#086453;--tint:#ddf5ec}.partial{--mark:#497ec3;--text:#244f85;--tint:#e6effc}
+.blocked_external{--mark:#c0562e;--text:#873518;--tint:#ffede6}.open{--mark:#bccacd;--text:#3c555e;--tint:#eaf0f1}
+.track i,.dot{background:var(--mark)}.dot{width:9px;height:9px;border-radius:2px;display:inline-block;flex:none}
+.legend{margin:15px auto 28px;gap:8px 19px;color:#405963;font-size:14px}.legend span{display:flex;align-items:center;gap:7px}
+#controls{display:flex;gap:9px;flex-wrap:wrap;margin:13px auto 11px}
+#controls input{flex:1 1 280px}#controls select{max-width:100%}#clear{color:var(--green);font-weight:600}
+#records{border-radius:11px;background:var(--paper);border:1px solid var(--rule)}
+details+details{border-top:1px solid var(--rule)}details[open]{background:#fbfefd}details{scroll-margin-block:16px}
+summary{display:grid;grid-template-columns:minmax(100px,auto) minmax(0,1fr) auto 18px;gap:15px;align-items:center;padding:16px 18px;list-style:none}
+summary::-webkit-details-marker{display:none}summary:hover{background:#eaf6f1}
+summary:after{content:"";height:7px;width:7px;border-inline-end:2px solid var(--green);border-block-end:2px solid var(--green);transform:rotate(45deg);justify-self:center}
+[dir=rtl] summary:after{transform:rotate(-45deg)}
+details[open] summary:after{transform:rotate(225deg)}[dir=rtl] details[open] summary:after{transform:rotate(135deg)}
+summary bdi{font-weight:600}code{font:13px/1.55 Consolas,monospace;direction:ltr;unicode-bidi:isolate;color:var(--green);overflow-wrap:anywhere}
+.state{border-radius:5px;font-weight:550;font-size:13px;padding:4px 9px;color:var(--text);background:var(--tint);gap:6px}
+dl{display:grid;grid-template-columns:minmax(130px,18%) minmax(0,1fr);gap:10px 16px;margin:0;padding:1px 18px 20px}
+dd{margin:0;min-width:0}dd a{display:block;overflow-wrap:anywhere}
+#empty{padding:24px}footer{border-top:1px solid var(--rule);padding-block:22px 35px;margin-top:27px}
+footer p{margin:6px auto 9px}.legacy{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;font-size:14px}
+.legacy code{margin-inline-start:auto}
+@media(max-width:720px){
+ nav{gap:11px}#groups{gap:6px}#groups button{padding:13px 10px}#groups strong{font-size:14px}
+ #groups .number{gap:4px}#groups b{font-size:23px}#groups small{font-size:13px}
+ summary{gap:6px 11px;grid-template-columns:minmax(0,1fr) auto 12px;padding:13px}
+ summary bdi{grid-area:2/1/3/4}summary:after{grid-area:1/3}dl{display:block;padding:0 13px 16px}dt{padding-top:9px}
+ #controls select{flex:1 1 120px}.legacy code{margin-inline-start:0}
+}
+@media(max-width:520px){
+ .bar{align-items:flex-start}.brand{font-size:21px}nav{gap:8px 14px}nav a{font-size:13px}
+ #groups{display:flex;flex-direction:column}#groups button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 13px}
+ #groups .number{margin:0}#groups b{font-size:19px}.track{grid-column:1/-1;height:5px}
+ .legend{margin:14px auto 20px}.decision{margin-top:18px}.line{gap:6px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="bar">
+  <div class="brand" dir="ltr"><svg aria-hidden="true" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#a6efdb"/><path d="M9 28V8h12a7 7 0 1 1 0 14h-4l4-5a2 2 0 1 0 0-4h-7v15z" fill="#102934"/></svg>Postral</div>
+  <nav><a href="Plan.md" data-ar="الخطة">Master plan</a><a href="review.md" data-ar="المراجعة">Review</a><a href="readiness.md" data-ar="التقرير">Report</a><button id="locale" lang="ar">العربية</button></nav>
+ </div>
+ <div class="decision"><span class="eyebrow" data-ar="المراجعة التجارية · الإصدار ٢">Commercial review · V2</span><span id="verdict"></span></div>
+ <h1 data-ar="جاهزية الإطلاق">Launch readiness</h1>
+ <p id="summary"></p>
+</div></header>
+<main class="wrap">
+ <noscript><a href="readiness.md">Open the Markdown report · افتح تقرير الجاهزية</a></noscript>
+ <div id="groups" role="group"></div>
+ <div class="legend" id="legend"></div>
+ <section aria-labelledby="listing">
+  <div class="line"><h2 id="listing"></h2><small id="count" class="muted" role="status"></small></div>
+  <div id="controls">
+   <input type="search" id="find" dir="auto" autocomplete="off" aria-keyshortcuts="/">
+   <select id="filter"></select><select id="order"></select>
+   <button id="clear" data-ar="مسح">Clear</button>
+  </div>
+  <div id="records"></div>
+ </section>
+ <footer>
+  <strong data-ar="سجل الإصدار الأول">V1 engineering record</strong>
+  <p id="baseline" class="muted"></p>
+  <div class="legacy"><a href="../progress.md#requirements" data-ar="التقرير السابق">Original report</a>
+  <a href="../master-plan-v1/dashboard.html" data-ar="البحث في السجل السابق">Find a V1 ID</a>
+  <a href="../parity.md" data-ar="المقارنات الأصلية">Original comparisons</a>
+  <a href="matrix.json" data-ar="بيانات الجاهزية">Matrix data</a><code id="digest"></code></div>
+ </footer>
+</main>
+<script type="application/json" id="data">__MATRIX__</script>
+<script>
+'use strict';
+const byID=id=>document.getElementById(id);
+const data=JSON.parse(byID('data').textContent);
+const filters=byID('filter'), orders=byID('order'), search=byID('find');
+const groups={gates:['Release gates','شروط الإطلاق'],journeys:['Customer journeys','رحلات العملاء'],rows:['Capabilities','القدرات']};
+const labels={VERIFIED:['Verified','متحقق'],PARTIAL:['Partial','جزئي'],BLOCKED_EXTERNAL:['External blocker','عائق خارجي'],OPEN:['Open','مفتوح']};
+const fixed=Array.from(document.querySelectorAll('[data-ar]'),el=>[el,el.textContent]);
+let ar=false, section='gates';
+const tr=(en,arabic)=>ar?arabic:en;
+const element=(parent,tag,value,css)=>{
+ const node=document.createElement(tag);
+ if(value!=null)node.textContent=value;
+ if(css)node.className=css;
+ parent.append(node);
+ return node;
+};
+const state=row=>row.readiness||row.status;
+const nameOf=row=>row.name||row.capability;
+const titleOf=row=>ar&&data.ar[row.id]?data.ar[row.id]:nameOf(row);
+const normalize=value=>value.toLocaleLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').trim();
+const index=new Map();
+for(const key in groups)for(const row of data[key]){
+ index.set(row.id,normalize([data.ar[row.id],...Object.values(row)].join(' ')));
+}
+function reset(){
+ search.value='';filters.value='';orders.value='';
+ if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);
+}
+function dropDown(el,description,options){
+ const current=el.value;
+ el.replaceChildren(new Option(description,''));
+ el.setAttribute('aria-label',description);
+ for(const [id,label] of options)el.add(new Option(label,id));
+ el.value=current;
+}
+function totals(key){
+ const sum={VERIFIED:0,PARTIAL:0,BLOCKED_EXTERNAL:0,OPEN:0};
+ for(const row of data[key])sum[state(row)]++;
+ return sum;
+}
+function metrics(){
+ const host=byID('groups');
+ host.setAttribute('aria-label',tr('Review group','مجموعة المراجعة'));
+ for(const key in groups){
+  const btn=byID('group-'+key)||element(host,'button');
+  btn.id='group-'+key;btn.replaceChildren();
+  btn.setAttribute('aria-pressed',String(key===section));
+  btn.onclick=()=>{section=key;reset();metrics();list()};
+  const counts=totals(key);
+  element(btn,'strong',tr(...groups[key]));
+  const count=element(btn,'span',null,'number');
+  element(count,'b',counts.VERIFIED+' / '+data[key].length).dir='ltr';
+  element(count,'small',tr('verified','متحقق'));
+  const track=element(btn,'span',null,'track');track.setAttribute('aria-hidden','true');
+  for(const status in labels){
+   const weight=counts[status];
+   if(weight)element(track,'i',null,status.toLowerCase()).style.flex=String(weight);
+  }
+ }
+ const legend=byID('legend');legend.replaceChildren();
+ const counts=totals(section);
+ for(const status in labels){
+  const part=element(legend,'span');
+  element(part,'i',null,'dot '+status.toLowerCase());
+  part.append(tr(...labels[status])+' '+counts[status]);
+ }
+}
+function field(dl,en,arabic,content,files=false){
+ element(dl,'dt',tr(en,arabic));
+ const value=element(dl,'dd');
+ if(!content||!content.length){value.textContent=tr('None recorded','لم يُسجّل شيء');return value}
+ value.dir='ltr';value.lang='en';
+ if(files){
+  for(const file of content){
+   if(file.startsWith('/')||file.includes('..')||file.includes('\\')){element(value,'span',file);continue}
+   element(value,'a',file).href='../../'+file.split('/').map(encodeURIComponent).join('/');
+  }
+ }else{value.textContent=Array.isArray(content)?content.join(' · '):content}
+ return value;
+}
+function detail(row,box){
+ const dl=element(box,'dl');
+ if(ar)field(dl,'Original title','العنوان الأصلي',nameOf(row));
+ if(row.order){
+  field(dl,'Work order','أمر العمل',row.order);
+  field(dl,'Current implementation','التنفيذ الحالي',row.implementation);
+  field(dl,'Remaining work','العمل المتبقي',row.gap);
+  field(dl,'Acceptance test','اختبار القبول',row.acceptance);
+  field(dl,'Evidence','الأدلة',row.evidence,true);
+  field(dl,'Dependencies','المتطلبات السابقة',row.dependencies);
+  field(dl,'Source paths','ملفات المصدر',row.source,true);
+  const reference=field(dl,'Reference','المرجع',row.reference);
+  if(/^https:\/\//.test(row.url)){
+   const link=element(reference,'a',row.url);link.href=row.url;link.rel='noreferrer';
+  }
+ }else{
+  field(dl,'Evidence or condition','الدليل أو شرط القبول',row.proof);
+ }
+}
+function list(){
+ const query=normalize(search.value);
+ byID('listing').textContent=tr(...groups[section]);
+ orders.hidden=section!=='rows';
+ const visible=data[section].filter(row=>(!filters.value||state(row)===filters.value)
+  &&(orders.hidden||!orders.value||row.order===orders.value)
+  &&(!query||index.get(row.id).includes(query)));
+ byID('count').textContent=tr(visible.length+' of '+data[section].length+' records',visible.length+' من أصل '+data[section].length+' سجلًا');
+ const records=byID('records');records.replaceChildren();
+ if(!visible.length)element(records,'p',tr('No matches. Clear the filters or choose another group.','لا توجد نتائج مطابقة. امسح عوامل التصفية أو اختر مجموعة أخرى.')).id='empty';
+ const frag=document.createDocumentFragment();
+ for(const row of visible){
+  const box=element(frag,'details');box.id=row.id;
+  const head=element(box,'summary');
+  element(head,'code',row.id);
+  element(head,'bdi',titleOf(row));
+  const badge=element(head,'span',null,'state '+state(row).toLowerCase());
+  element(badge,'i',null,'dot');badge.append(tr(...labels[state(row)]));
+  box.ontoggle=()=>{if(box.open&&!box.querySelector('dl'))detail(row,box)};
+ }
+ records.append(frag);
+}
+function render(){
+ const lang=ar?'ar':'en';
+ document.documentElement.lang=lang;document.documentElement.dir=ar?'rtl':'ltr';
+ document.title=tr('Postral · Launch readiness','Postral · جاهزية الإطلاق');
+ byID('locale').lang=ar?'en':'ar';byID('locale').textContent=tr('العربية','English');
+ for(const [el,en] of fixed)el.textContent=tr(en,el.dataset.ar);
+ const pending=data.gates.length-totals('gates').VERIFIED;
+ byID('verdict').textContent=pending?tr('Release on hold','الإطلاق معلّق'):tr('Review required','المراجعة مطلوبة');
+ byID('summary').textContent=tr(
+  pending+' release gates still need verification. Live payments, social publishing and production deployment each require separate approval.',
+  'لا يزال عدد شروط الإطلاق التي تحتاج إلى التحقق '+pending+'. يتطلب كل من تفعيل الدفع والنشر على المنصات وإطلاق الخدمة موافقة مستقلة.');
+ const v1=data.previous;
+ byID('baseline').textContent=tr(
+  v1.requirements[1]+' of '+v1.requirements[0]+' requirements and '+v1.parity[1]+' of '+v1.parity[0]+' comparisons verified. These counts stay separate from commercial qualification.',
+  'تحقق الفريق من '+v1.requirements[1]+' من أصل '+v1.requirements[0]+' متطلبًا ومن '+v1.parity[1]+' من أصل '+v1.parity[0]+' مقارنة. تُحسب هذه النتائج بمعزل عن التأهيل التجاري.');
+ byID('digest').textContent=data.fingerprint;
+ search.placeholder=tr('Search this group by ID or keyword','ابحث في المجموعة بالمعرّف أو بكلمة');
+ search.setAttribute('aria-label',search.placeholder);
+ dropDown(filters,tr('All statuses','كل الحالات'),Object.entries(labels).map(([id,label])=>[id,tr(...label)]));
+ dropDown(orders,tr('All work orders','كل أوامر العمل'),[...new Set(data.rows.map(r=>r.order))].sort().map(id=>[id,id]));
+ metrics();list();
+}
+byID('locale').onclick=()=>{
+ const open=[...document.querySelectorAll('details[open]')].map(el=>el.id);
+ ar=!ar;render();
+ for(const id of open)if(byID(id))byID(id).open=true;
+};
+byID('clear').onclick=()=>{reset();list();search.focus()};
+filters.onchange=orders.onchange=search.oninput=list;
+document.addEventListener('keydown',e=>{
+ if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&document.activeElement!==search){e.preventDefault();search.focus()}
+ if(e.key==='Escape'&&document.activeElement===search){reset();list()}
+});
+function reveal(){
+ const id=location.hash.slice(1);
+ const key=Object.keys(groups).find(k=>data[k].some(r=>r.id===id));
+ if(!key)return;
+ section=key;search.value=filters.value=orders.value='';metrics();list();
+ const row=byID(id);row.open=true;row.querySelector('summary').focus();row.scrollIntoView();
+}
+window.addEventListener('hashchange',reveal);
+render();reveal();
+</script>
+</body>
+</html>

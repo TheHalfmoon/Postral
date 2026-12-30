@@ -1,5 +1,9 @@
 # Postral engineering progress
 
+**Cloud comes first.** [Commercial readiness and release gates](commercial/readiness.md) · [Test record](commercial/verification.md) · [V2 work orders](commercial/Plan.md). The counts below cover the original V1 register.
+
+**الأولوية للخدمة السحابية.** [الجاهزية التجارية](commercial/readiness.md) · [لوحة المتابعة](commercial/dashboard.html). الأعداد أدناه تخص سجل المتطلبات الأصلي.
+
 Studio can save, approve and schedule synthetic text. The native queue records simulated outcomes only. No provider has passed live qualification.
 
 [Plan](master-plan-v1/Plan.md) · [EGM findings](master-plan-v1/goldfish_review_report.md) · [Engineering report](founder-report.md) · [Recovery review](../evidence/P22/review.md) · [Build checks](https://github.com/TheHalfmoon/Postral/actions/workflows/engineering.yml) · [Checkpoint](checkpoint.md)

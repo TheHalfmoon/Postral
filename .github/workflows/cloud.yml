@@ -19,6 +19,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+      - name: Validate both registers, provider assessments and bilingual reports
+        run: |
+          python3 -B commercial/matrix.py --check
+          python3 -B commercial/report.py --check
+          python3 -B tools/github-report.py --check
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '22.24.0'

@@ -1,5 +1,7 @@
 # Postral • Master Plan V1
 
+[The commercial extension](../commercial/Plan.md) takes precedence for delivery order. Keep this plan, all 455 original requirements and 68 comparisons as the historical acceptance baseline.
+
 Engineering owner • Postral core team | Founder • Postral project owner | 30 December 2026 | Internal review, no Google affiliation
 
 ## Decision and scope

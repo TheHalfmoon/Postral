@@ -10,7 +10,7 @@ import sys
 import time
 import traceback
 
-from journey import HOST, WEB, api, draft, mailbox, owner, page, preflight, quotes, request, trial
+from journey import HOST, WEB, api, closed_payments, draft, mailbox, owner, page, preflight, quotes, request, trial
 
 ROOT = Path.cwd()
 LAB = Path.home()
@@ -227,6 +227,7 @@ def main():
             b = stage("second account", lambda: owner("b", messages))
             if a:
                 stage("Nest pricing quotes match the catalog and disable checkout", lambda: quotes(a[0]))
+                stage("Billing mutations and webhook intake reject requests", lambda: closed_payments(a[0]))
             if a and builds["frontend"]:
                 stage("Next authenticated calendar HTML",
                       lambda: page("/launches", ["Postral Launches", "Postral Calendar"], a[0]))

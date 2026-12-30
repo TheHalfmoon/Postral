@@ -1,0 +1,705 @@
+# Postral · Commercial readiness
+
+**Release on hold.** 32 of 32 release gates still need verification. Live payments, social publication and production deployment require separate authorization.
+
+**الجاهزية التجارية** · عدد شروط الإطلاق التي لا تزال بحاجة إلى التحقق هو 32 من أصل 32. يتطلب تفعيل الدفع والنشر الفعلي وإطلاق الخدمة موافقة مستقلة.
+
+[Master plan](Plan.md) · [Independent review](review.md) · [Commercial matrix](matrix.json) · [Bilingual dashboard](dashboard.html) · [Evidence and active blockers](verification.md) · [Operating procedure](operations.md)
+
+Open the dashboard from a checkout to search in English or Arabic. GitHub displays its HTML source.
+
+## Commercial scope
+
+Only verified entries count toward completion. Partial work and external dependencies remain unresolved. These groups overlap and must be assessed separately.
+
+| Group | Total | Verified | Partial | External blocker | Open |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Release gates | 32 | 0 | 0 | 4 | 28 |
+| Customer journeys | 25 | 0 | 0 | 6 | 19 |
+| Capabilities | 516 | 0 | 144 | 2 | 370 |
+
+## Preserved V1 records
+
+The [original report](../progress.md#requirements) records 24 verified requirements out of 455. The [comparison register](../parity.md) has 0 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
+
+## Release gates
+
+| ID | Check | Status | Evidence or acceptance condition |
+| --- | --- | --- | --- |
+| CG01 | Complete source acquisition | OPEN | Verify provenance and redistribution rights for every imported component |
+| CG02 | Product identity independence | OPEN | Capture browser, API and worker origins on clean profiles |
+| CG03 | Complete web application | OPEN | Run the complete web stack on a fresh host |
+| CG04 | Customer registration | OPEN | Activate two distinct customers and reject replay |
+| CG05 | Customer onboarding | OPEN | Resume onboarding without duplicate trials |
+| CG06 | Multi-tenant operation | OPEN | Isolate two brands and revoke a member |
+| CG07 | Subscription lifecycle | OPEN | Reconcile full event history against provider state |
+| CG08 | Billing sandbox | BLOCKED_EXTERNAL | Use approved sandbox accounts with no real charges |
+| CG09 | Entitlement enforcement | OPEN | Deny over-quota writes across UI, API and workers |
+| CG10 | Social account connection | OPEN | Revoke and reconnect every supported provider |
+| CG11 | Content composition | OPEN | Persist multilingual content and per-channel overrides |
+| CG12 | Media processing | OPEN | Verify media, ownership, failure and quotas |
+| CG13 | Scheduling | OPEN | Recover schedules without duplicate dispatch |
+| CG14 | Real publishing integration | OPEN | Match receipts to provider objects and history |
+| CG15 | Provider qualification | BLOCKED_EXTERNAL | Review operation-specific provider evidence |
+| CG16 | Analytics | OPEN | Reconcile totals and unavailable metrics |
+| CG17 | AI functionality | OPEN | Prove consent, metering and human approval |
+| CG18 | Team collaboration | OPEN | Revoke roles and verify revision decisions |
+| CG19 | Agency workflows | OPEN | Prevent cross-client publication and export |
+| CG20 | Administrative console | OPEN | Independently audit redacted operator actions |
+| CG21 | Marketing website | OPEN | Test every page in two languages, accessibility and destination configuration |
+| CG22 | API, SDK, CLI and MCP | OPEN | Round-trip each authorized client and revoke access |
+| CG23 | Desktop qualification | OPEN | Install, upgrade and remove on clean Windows and macOS hosts |
+| CG24 | Mobile qualification | BLOCKED_EXTERNAL | Test signed builds, revocation and pairing on both mobile OS families |
+| CG25 | Backup and restoration | OPEN | Restore data and media with receipt fencing |
+| CG26 | Operational reliability | OPEN | Measure incident drills, latency and always-on delivery |
+| CG27 | Privacy and licensing | OPEN | Review notices, export, purge and retention policy |
+| CG28 | Commercial cost model | OPEN | Replace cost assumptions with quotes and measured demand |
+| CG29 | Customer support readiness | OPEN | Rehearse escalation, incident communication and resolution |
+| CG30 | Production release readiness | BLOCKED_EXTERNAL | Require every dependency and explicit launch authorization |
+| CG31 | Revision-specific corresponding source and distribution rights | OPEN | Inspect matching corresponding source for a deployed revision |
+| CG32 | Worker ownership, external consent and reconciliation after restore | OPEN | Simulate lost acknowledgement and prove zero unsafe replays |
+
+## Customer journeys
+
+| ID | Check | Status | Evidence or acceptance condition |
+| --- | --- | --- | --- |
+| CJ01 | Visitor discovers Postral | OPEN | Follow a working public link in both languages |
+| CJ02 | Visitor reviews pricing | OPEN | Compare plan prices and limits with server catalog |
+| CJ03 | Visitor creates an account | OPEN | Activate a new account and reject a duplicate |
+| CJ04 | Customer starts a trial | OPEN | Claim exactly one trial and verify expiry |
+| CJ05 | Customer creates a workspace | OPEN | Reload and isolate the new workspace |
+| CJ06 | Customer connects a social account | BLOCKED_EXTERNAL | Verify callback, selection, revocation and refresh |
+| CJ07 | Customer creates a post | OPEN | Recover a saved bilingual draft |
+| CJ08 | Customer uploads media | OPEN | Confirm upload, processing and retained bytes |
+| CJ09 | Customer schedules publication | OPEN | Inspect the persisted instant and channel |
+| CJ10 | Worker processes the scheduled publication | OPEN | Observe the worker with the browser offline |
+| CJ11 | Provider confirms delivery | BLOCKED_EXTERNAL | Compare actual delivery ID and operation identity |
+| CJ12 | Customer views publishing history | OPEN | Verify durable status and no duplicated attempt |
+| CJ13 | Customer retrieves analytics | OPEN | Compare provider period and totals including missing values |
+| CJ14 | Customer invites a teammate | OPEN | Accept once and reject a revoked invitation |
+| CJ15 | Teammate submits content for approval | OPEN | Freeze the submitted revision and its attachments |
+| CJ16 | Manager approves a revision | OPEN | Reject stale approval after an edit |
+| CJ17 | Customer purchases a sandbox subscription | BLOCKED_EXTERNAL | Reconcile a sandbox receipt with the owner contract |
+| CJ18 | Customer upgrades a subscription | BLOCKED_EXTERNAL | Change tier and observe effective limits |
+| CJ19 | Customer downloads an invoice | BLOCKED_EXTERNAL | Compare invoice amount, currency and ownership |
+| CJ20 | Customer cancels a subscription | BLOCKED_EXTERNAL | Check access before and after cancellation |
+| CJ21 | Customer exports their data | OPEN | Validate complete scoped export and media |
+| CJ22 | Customer deletes an account | OPEN | Verify removal, retention exceptions and session revocation |
+| CJ23 | Agency manages multiple clients | OPEN | Switch clients and prove no draft or metric crosses scope |
+| CJ24 | Operator investigates a failed publication | OPEN | Audit redacted diagnosis without a second send |
+| CJ25 | AI agent creates an approval-required campaign | OPEN | Reject unauthorized transfer and prevent publication before approval |
+
+## Capability status by work order
+
+| [Work order](Plan.md#work-orders-and-exit-criteria) | Total | Verified | Partial | External blocker | Open |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CW01 · Discovery and provenance | 7 | 0 | 5 | 0 | 2 |
+| CW02 · Application integration | 15 | 0 | 0 | 0 | 15 |
+| CW03 · Organizations, workspaces and brands | 42 | 0 | 8 | 0 | 34 |
+| CW04 · Subscriptions and limits | 53 | 0 | 31 | 0 | 22 |
+| CW05 · Public pages, onboarding and consoles | 51 | 0 | 34 | 0 | 17 |
+| CW06 · Content, media and approvals | 66 | 0 | 0 | 0 | 66 |
+| CW07 · Channels and publishing | 66 | 0 | 15 | 0 | 51 |
+| CW08 · Analytics, AI and developer tools | 124 | 0 | 14 | 0 | 110 |
+| CW09 · Community and native clients | 15 | 0 | 0 | 1 | 14 |
+| CW10 · Operations, costs and privacy | 77 | 0 | 37 | 1 | 39 |
+
+Expand a work order to look up a capability. The [matrix](matrix.json) records the source files, reference behavior, dependencies, acceptance test and available evidence for each ID.
+
+<details>
+<summary>CW01 · 7 capabilities</summary>
+
+| ID | Capability | Status | Remaining work |
+| --- | --- | --- | --- |
+| CP-01-X01 | Cloud as primary product | PARTIAL | Complete end-to-end verification and close differences for Cloud as primary product. |
+| CP-01-X02 | Keep all historical requirements and comparisons | PARTIAL | Complete end-to-end verification and close differences for Keep all historical requirements and comparisons. |
+| CP-01-X03 | Retain original licensing and provenance | PARTIAL | Complete end-to-end verification and close differences for Retain original licensing and provenance. |
+| CP-04-X01 | Current public product discovery | PARTIAL | Complete end-to-end verification and close differences for Current public product discovery. |
+| CP-04-X02 | Compare upstream changes since acquisition | PARTIAL | Complete end-to-end verification and close differences for Compare upstream changes since acquisition. |
+| DOC-9d5edc2765f3 | contributing / Developer Guide | OPEN | Complete end-to-end verification and close differences for contributing / Developer Guide. |
+| DOC-6c19bb0f040b | contributing / How to add a new provider | OPEN | Complete end-to-end verification and close differences for contributing / How to add a new provider. |
+
+</details>
+
+<details>
+<summary>CW02 · 15 capabilities</summary>
+
+| ID | Capability | Status | Remaining work |
+| --- | --- | --- | --- |
+| CP-06-01 | Original frontend | OPEN | Complete end-to-end verification and close differences for Original frontend. |
+| CP-06-02 | Original backend | OPEN | Complete end-to-end verification and close differences for Original backend. |
+| CP-06-03 | Original authentication | OPEN | Complete end-to-end verification and close differences for Original authentication. |
+| CP-06-04 | Original onboarding | OPEN | Complete end-to-end verification and close differences for Original onboarding. |
+| CP-06-05 | Original database | OPEN | Complete end-to-end verification and close differences for Original database. |
+| CP-06-06 | Original workflow orchestration | OPEN | Complete end-to-end verification and close differences for Original workflow orchestration. |
+| CP-06-07 | Original background workers | OPEN | Complete end-to-end verification and close differences for Original background workers. |
+| CP-06-08 | Original scheduling | OPEN | Complete end-to-end verification and close differences for Original scheduling. |
+| CP-06-09 | Original social providers | OPEN | Complete end-to-end verification and close differences for Original social providers. |
+| CP-06-10 | Original analytics | OPEN | Complete end-to-end verification and close differences for Original analytics. |
+| CP-06-11 | Original AI functionality | OPEN | Complete end-to-end verification and close differences for Original AI functionality. |
+| CP-06-12 | Original media editor | OPEN | Complete end-to-end verification and close differences for Original media editor. |
+| CP-06-13 | Original team management | OPEN | Complete end-to-end verification and close differences for Original team management. |
+| CP-06-14 | Original commercial infrastructure | OPEN | Complete end-to-end verification and close differences for Original commercial infrastructure. |
+| DOC-7f85c7a7bc00 | general / Schedule your first post | OPEN | Complete end-to-end verification and close differences for general / Schedule your first post. |
+
+</details>
+
+<details>
+<summary>CW03 · 42 capabilities</summary>
+
+| ID | Capability | Status | Remaining work |
+| --- | --- | --- | --- |
+| CP-08-01 | Account registration | OPEN | Complete end-to-end verification and close differences for Account registration. |
+| CP-08-02 | Email verification | OPEN | Complete end-to-end verification and close differences for Email verification. |
+| CP-08-03 | Sign in | OPEN | Complete end-to-end verification and close differences for Sign in. |
+| CP-08-04 | Password recovery | OPEN | Complete end-to-end verification and close differences for Password recovery. |
+| CP-08-05 | Optional supported identity providers | OPEN | Complete end-to-end verification and close differences for Optional supported identity providers. |
+| CP-08-06 | Session management | OPEN | Complete end-to-end verification and close differences for Session management. |
+| CP-08-07 | Multi-factor authentication | OPEN | Complete end-to-end verification and close differences for Multi-factor authentication. |
+| CP-08-08 | Account settings | OPEN | Complete end-to-end verification and close differences for Account settings. |
+| CP-08-09 | Profile management | OPEN | Complete end-to-end verification and close differences for Profile management. |
+| CP-08-10 | Organization creation | OPEN | Complete end-to-end verification and close differences for Organization creation. |
+| CP-08-11 | Workspace creation | PARTIAL | Complete end-to-end verification and close differences for Workspace creation. |
+| CP-08-12 | Invitations | OPEN | Complete end-to-end verification and close differences for Invitations. |
+| CP-08-13 | Team membership | OPEN | Complete end-to-end verification and close differences for Team membership. |
+| CP-08-14 | Roles and permissions | PARTIAL | Complete end-to-end verification and close differences for Roles and permissions. |
+| CP-08-15 | Account deletion | OPEN | Complete end-to-end verification and close differences for Account deletion. |
+| CP-08-16 | Data export | OPEN | Complete end-to-end verification and close differences for Data export. |
+| CP-08-17 | Subscription management | PARTIAL | Complete end-to-end verification and close differences for Subscription management. |
+| CP-08-18 | Account recovery | OPEN | Complete end-to-end verification and close differences for Account recovery. |
+| CP-17-01 | Multiple organizations | OPEN | Complete end-to-end verification and close differences for Multiple organizations. |
+| CP-17-02 | Multiple brands | OPEN | Complete end-to-end verification and close differences for Multiple brands. |
+| CP-17-03 | Client workspaces | PARTIAL | Complete end-to-end verification and close differences for Client workspaces. |
+| CP-17-04 | Team management | OPEN | Complete end-to-end verification and close differences for Team management. |
+| CP-17-05 | Role-based access | PARTIAL | Complete end-to-end verification and close differences for Role-based access. |
+| CP-17-06 | Client approvals | PARTIAL | Complete end-to-end verification and close differences for Client approvals. |
+| CP-17-07 | Approval chains | OPEN | Complete end-to-end verification and close differences for Approval chains. |
+| CP-17-08 | Shared content calendars | OPEN | Complete end-to-end verification and close differences for Shared content calendars. |
+| CP-17-09 | Brand-specific media libraries | OPEN | Complete end-to-end verification and close differences for Brand-specific media libraries. |
+| CP-17-10 | Activity history | PARTIAL | Complete end-to-end verification and close differences for Activity history. |
+| CP-17-11 | Audit records | PARTIAL | Complete end-to-end verification and close differences for Audit records. |
+| CP-17-12 | Workspace ownership transfer | OPEN | Complete end-to-end verification and close differences for Workspace ownership transfer. |
+| CP-17-13 | Custom reporting | OPEN | Complete end-to-end verification and close differences for Custom reporting. |
+| CP-17-14 | Configurable branding where appropriate | OPEN | Complete end-to-end verification and close differences for Configurable branding where appropriate. |
+| CP-17-15 | Enterprise onboarding | OPEN | Complete end-to-end verification and close differences for Enterprise onboarding. |
+| CP-17-16 | Account lifecycle management | OPEN | Complete end-to-end verification and close differences for Account lifecycle management. |
+| CP-08-X01 | Multiple organizations per user | OPEN | Complete end-to-end verification and close differences for Multiple organizations per user. |
+| CP-08-X02 | Multiple brands per organization | OPEN | Complete end-to-end verification and close differences for Multiple brands per organization. |
+| CP-08-X03 | Tenant-scoped object storage | OPEN | Complete end-to-end verification and close differences for Tenant-scoped object storage. |
+| DOC-c44ce20babe5 | general / Settings | OPEN | Complete end-to-end verification and close differences for general / Settings. |
+| DOC-71de4ba9aff4 | general / Team members | OPEN | Complete end-to-end verification and close differences for general / Team members. |
+| DOC-871e6bb4d8ba | general / Sets and signatures | OPEN | Complete end-to-end verification and close differences for general / Sets and signatures. |
+| DOC-a938f6a5a912 | general / Developer settings | OPEN | Complete end-to-end verification and close differences for general / Developer settings. |
+| DOC-4eb15e0754e6 | oauth.md / OAuth2 Authentication | OPEN | Complete end-to-end verification and close differences for oauth.md / OAuth2 Authentication. |
+
+</details>
+
+<details>
+<summary>CW04 · 53 capabilities</summary>
+
+| ID | Capability | Status | Remaining work |
+| --- | --- | --- | --- |
+| CP-09-01 | Monthly subscriptions | PARTIAL | Complete end-to-end verification and close differences for Monthly subscriptions. |
+| CP-09-02 | Annual subscriptions | OPEN | Complete end-to-end verification and close differences for Annual subscriptions. |
+| CP-09-03 | Free trials | PARTIAL | Complete end-to-end verification and close differences for Free trials. |
+| CP-09-04 | Subscription activation | PARTIAL | Complete end-to-end verification and close differences for Subscription activation. |
+| CP-09-05 | Upgrades | PARTIAL | Complete end-to-end verification and close differences for Upgrades. |
+| CP-09-06 | Downgrades | PARTIAL | Complete end-to-end verification and close differences for Downgrades. |
+| CP-09-07 | Cancellation | PARTIAL | Complete end-to-end verification and close differences for Cancellation. |
+| CP-09-08 | Scheduled cancellation | PARTIAL | Complete end-to-end verification and close differences for Scheduled cancellation. |
+| CP-09-09 | Renewal | PARTIAL | Complete end-to-end verification and close differences for Renewal. |
+| CP-09-10 | Failed payment handling | PARTIAL | Complete end-to-end verification and close differences for Failed payment handling. |
+| CP-09-11 | Grace periods | PARTIAL | Complete end-to-end verification and close differences for Grace periods. |
+| CP-09-12 | Refund recording | PARTIAL | Complete end-to-end verification and close differences for Refund recording. |
+| CP-09-13 | Invoices | OPEN | Complete end-to-end verification and close differences for Invoices. |
+| CP-09-14 | Receipts | OPEN | Complete end-to-end verification and close differences for Receipts. |
+| CP-09-15 | Discount codes | OPEN | Complete end-to-end verification and close differences for Discount codes. |
+| CP-09-16 | Promotional offers | OPEN | Complete end-to-end verification and close differences for Promotional offers. |
+| CP-09-17 | Enterprise contracts | OPEN | Complete end-to-end verification and close differences for Enterprise contracts. |
+| CP-09-18 | Tax configuration | OPEN | Complete end-to-end verification and close differences for Tax configuration. |
+| CP-09-19 | Customer billing portal | OPEN | Complete end-to-end verification and close differences for Customer billing portal. |
+| CP-09-20 | Usage-based limits | PARTIAL | Complete end-to-end verification and close differences for Usage-based limits. |
+| CP-09-21 | Billing reconciliation | PARTIAL | Complete end-to-end verification and close differences for Billing reconciliation. |
+| CP-09-22 | Subscription history | PARTIAL | Complete end-to-end verification and close differences for Subscription history. |
+| CP-09-23 | Stripe | OPEN | Complete end-to-end verification and close differences for Stripe. |
+| CP-09-24 | Paddle | OPEN | Complete end-to-end verification and close differences for Paddle. |
+| CP-09-25 | Lemon Squeezy | OPEN | Complete end-to-end verification and close differences for Lemon Squeezy. |
+| CP-09-26 | Other appropriate providers | OPEN | Complete end-to-end verification and close differences for Other appropriate providers. |
+| CP-10-01 | Social channels | PARTIAL | Complete end-to-end verification and close differences for Social channels. |
+| CP-10-02 | Team members | PARTIAL | Complete end-to-end verification and close differences for Team members. |
+| CP-10-03 | AI generation | PARTIAL | Complete end-to-end verification and close differences for AI generation. |
+| CP-10-04 | AI video generation | PARTIAL | Complete end-to-end verification and close differences for AI video generation. |
+| CP-10-05 | Media storage | PARTIAL | Complete end-to-end verification and close differences for Media storage. |
+| CP-10-06 | Video processing | PARTIAL | Complete end-to-end verification and close differences for Video processing. |
+| CP-10-07 | API requests | PARTIAL | Complete end-to-end verification and close differences for API requests. |
+| CP-10-08 | Analytics retention | PARTIAL | Complete end-to-end verification and close differences for Analytics retention. |
+| CP-10-09 | Automation | PARTIAL | Complete end-to-end verification and close differences for Automation. |
+| CP-10-10 | Scheduled content | PARTIAL | Complete end-to-end verification and close differences for Scheduled content. |
+| CP-09-X01 | Merchant eligibility and jurisdiction review | PARTIAL | Complete end-to-end verification and close differences for Merchant eligibility and jurisdiction review. |
+| CP-09-X02 | Payment off by default | PARTIAL | Complete end-to-end verification and close differences for Payment off by default. |
+| CP-09-X03 | Test and live state isolation | PARTIAL | Complete end-to-end verification and close differences for Test and live state isolation. |
+| CP-10-X01 | Configurable plans and channel caps | PARTIAL | Complete end-to-end verification and close differences for Configurable plans and channel caps. |
+| CP-10-X02 | Single fourteen-day trial | PARTIAL | Complete end-to-end verification and close differences for Single fourteen-day trial. |
+| CP-10-X03 | Server-authoritative entitlements | PARTIAL | Complete end-to-end verification and close differences for Server-authoritative entitlements. |
+| CP-10-X04 | Budgeted AI and video usage | PARTIAL | Complete end-to-end verification and close differences for Budgeted AI and video usage. |
+| DOC-daad1f0efaeb | cloud / Postiz Cloud | OPEN | Complete end-to-end verification and close differences for cloud / Postiz Cloud. |
+| DOC-d5bf11a5c9d6 | cloud / Plans and limits | OPEN | Complete end-to-end verification and close differences for cloud / Plans and limits. |
+| DOC-584bb1eab8b4 | cloud / The free trial | OPEN | Complete end-to-end verification and close differences for cloud / The free trial. |
+| DOC-ee9c76f0f3f7 | cloud / Managing your subscription | OPEN | Complete end-to-end verification and close differences for cloud / Managing your subscription. |
+| DOC-0e213021fe1f | cloud / Limits and what happens when you hit them | OPEN | Complete end-to-end verification and close differences for cloud / Limits and what happens when you hit them. |
+| DOC-0312406ba168 | cloud / Downgrades and cancellation | OPEN | Complete end-to-end verification and close differences for cloud / Downgrades and cancellation. |
+| DOC-ce3d51367df3 | cloud / Codes, offers and affiliates | OPEN | Complete end-to-end verification and close differences for cloud / Codes, offers and affiliates. |
+| DOC-6bb670dea9aa | cloud / Refunds and support | OPEN | Complete end-to-end verification and close differences for cloud / Refunds and support. |
+| DELTA-GRANT | Granted subscription handling | OPEN | Complete end-to-end verification and close differences for Granted subscription handling. |
+| DELTA-CANCEL | Cancellation and discount feedback | OPEN | Complete end-to-end verification and close differences for Cancellation and discount feedback. |
+
+</details>
+
+<details>
+<summary>CW05 · 51 capabilities</summary>
+
+| ID | Capability | Status | Remaining work |
+| --- | --- | --- | --- |
+| CP-07-01 | Home | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-02 | Features | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-03 | Pricing | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-04 | Integrations | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-05 | Social channels | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-06 | AI Studio | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-07 | AI Agents | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-08 | Analytics | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-09 | Collaboration | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-10 | Agencies | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-11 | Enterprise | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-12 | Developers | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-13 | API documentation | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-14 | MCP documentation | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-15 | Self-hosting | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-16 | Desktop download | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-17 | Mobile applications | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-18 | Help center | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-19 | Blog | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-20 | Changelog | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-21 | About | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-22 | Contact | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-23 | Privacy | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-24 | Terms | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-25 | Cookies | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-26 | Data processing information | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-27 | Service status | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-28 | Sign in | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-07-29 | Sign up | PARTIAL | Verify deployment, destinations, accessibility and review content before launch. |
+| CP-18-01 | Customer management | OPEN | Complete end-to-end verification and close differences for Customer management. |
+| CP-18-02 | Organization management | OPEN | Complete end-to-end verification and close differences for Organization management. |
+| CP-18-03 | Subscription status | PARTIAL | Complete end-to-end verification and close differences for Subscription status. |
+| CP-18-04 | Trial status | PARTIAL | Complete end-to-end verification and close differences for Trial status. |
+| CP-18-05 | Revenue reporting | OPEN | Complete end-to-end verification and close differences for Revenue reporting. |
+| CP-18-06 | Usage reporting | OPEN | Complete end-to-end verification and close differences for Usage reporting. |
+| CP-18-07 | AI usage | OPEN | Complete end-to-end verification and close differences for AI usage. |
+| CP-18-08 | Storage consumption | OPEN | Complete end-to-end verification and close differences for Storage consumption. |
+| CP-18-09 | Provider health | OPEN | Complete end-to-end verification and close differences for Provider health. |
+| CP-18-10 | Publishing queue health | PARTIAL | Complete end-to-end verification and close differences for Publishing queue health. |
+| CP-18-11 | Failed job management | PARTIAL | Complete end-to-end verification and close differences for Failed job management. |
+| CP-18-12 | Customer support workflows | OPEN | Complete end-to-end verification and close differences for Customer support workflows. |
+| CP-18-13 | Incident records | OPEN | Complete end-to-end verification and close differences for Incident records. |
+| CP-18-14 | Service configuration | OPEN | Complete end-to-end verification and close differences for Service configuration. |
+| CP-18-15 | Operational analytics | PARTIAL | Complete end-to-end verification and close differences for Operational analytics. |
+| CP-18-16 | Feature configuration | OPEN | Complete end-to-end verification and close differences for Feature configuration. |
+| DOC-12f5747a4941 | general / Troubleshooting | OPEN | Complete end-to-end verification and close differences for general / Troubleshooting. |
+| DOC-fd078ac49f6c | general / OAuth &amp; Channel Connect Errors | OPEN | Complete end-to-end verification and close differences for general / OAuth &amp; Channel Connect Errors. |
+| DOC-be470d38b938 | general / Uploads &amp; Media | OPEN | Complete end-to-end verification and close differences for general / Uploads &amp; Media. |
+| DOC-41cc6f0aa22f | general / Activation and login | OPEN | Complete end-to-end verification and close differences for general / Activation and login. |
+| DOC-19dd1d777cde | general / Known Issues | OPEN | Complete end-to-end verification and close differences for general / Known Issues. |
+| DOC-07a6fde54a70 | general / Support | OPEN | Complete end-to-end verification and close differences for general / Support. |
+
+</details>
+
+<details>
+<summary>CW06 · 66 capabilities</summary>
+
+| ID | Capability | Status | Remaining work |
+| --- | --- | --- | --- |
+| CP-13-01 | Unified composer | OPEN | Complete end-to-end verification and close differences for Unified composer. |
+| CP-13-02 | Platform-specific variations | OPEN | Complete end-to-end verification and close differences for Platform-specific variations. |
+| CP-13-03 | Drafts | OPEN | Complete end-to-end verification and close differences for Drafts. |
+| CP-13-04 | Autosave | OPEN | Complete end-to-end verification and close differences for Autosave. |
+| CP-13-05 | Revision history | OPEN | Complete end-to-end verification and close differences for Revision history. |
+| CP-13-06 | Content duplication | OPEN | Complete end-to-end verification and close differences for Content duplication. |
+| CP-13-07 | Rich content editing | OPEN | Complete end-to-end verification and close differences for Rich content editing. |
+| CP-13-08 | Multi-platform scheduling | OPEN | Complete end-to-end verification and close differences for Multi-platform scheduling. |
+| CP-13-09 | Content calendar | OPEN | Complete end-to-end verification and close differences for Content calendar. |
+| CP-13-10 | Drag-and-drop scheduling | OPEN | Complete end-to-end verification and close differences for Drag-and-drop scheduling. |
+| CP-13-11 | Bulk scheduling | OPEN | Complete end-to-end verification and close differences for Bulk scheduling. |
+| CP-13-12 | CSV import | OPEN | Complete end-to-end verification and close differences for CSV import. |
+| CP-13-13 | Recurring posts | OPEN | Complete end-to-end verification and close differences for Recurring posts. |
+| CP-13-14 | Evergreen content | OPEN | Complete end-to-end verification and close differences for Evergreen content. |
+| CP-13-15 | Content queues | OPEN | Complete end-to-end verification and close differences for Content queues. |
+| CP-13-16 | Hashtag groups | OPEN | Complete end-to-end verification and close differences for Hashtag groups. |
+| CP-13-17 | Saved templates | OPEN | Complete end-to-end verification and close differences for Saved templates. |
+| CP-13-18 | Content categories | OPEN | Complete end-to-end verification and close differences for Content categories. |
+| CP-13-19 | Campaigns | OPEN | Complete end-to-end verification and close differences for Campaigns. |
+| CP-13-20 | Link previews | OPEN | Complete end-to-end verification and close differences for Link previews. |
+| CP-13-21 | Post previews | OPEN | Complete end-to-end verification and close differences for Post previews. |
+| CP-13-22 | Content approval | OPEN | Complete end-to-end verification and close differences for Content approval. |
+| CP-13-23 | Approval history | OPEN | Complete end-to-end verification and close differences for Approval history. |
+| CP-13-24 | Team comments | OPEN | Complete end-to-end verification and close differences for Team comments. |
+| CP-13-25 | Client review | OPEN | Complete end-to-end verification and close differences for Client review. |
+| CP-13-26 | Publishing history | OPEN | Complete end-to-end verification and close differences for Publishing history. |
+| CP-13-27 | Failed post management | OPEN | Complete end-to-end verification and close differences for Failed post management. |
+| CP-14-01 | Media library | OPEN | Complete end-to-end verification and close differences for Media library. |
+| CP-14-02 | Image uploads | OPEN | Complete end-to-end verification and close differences for Image uploads. |
+| CP-14-03 | Video uploads | OPEN | Complete end-to-end verification and close differences for Video uploads. |
+| CP-14-04 | Media folders | OPEN | Complete end-to-end verification and close differences for Media folders. |
+| CP-14-05 | Image cropping | OPEN | Complete end-to-end verification and close differences for Image cropping. |
+| CP-14-06 | Image resizing | OPEN | Complete end-to-end verification and close differences for Image resizing. |
+| CP-14-07 | Image editing | OPEN | Complete end-to-end verification and close differences for Image editing. |
+| CP-14-08 | Video trimming | OPEN | Complete end-to-end verification and close differences for Video trimming. |
+| CP-14-09 | Video conversion | OPEN | Complete end-to-end verification and close differences for Video conversion. |
+| CP-14-10 | Thumbnail selection | OPEN | Complete end-to-end verification and close differences for Thumbnail selection. |
+| CP-14-11 | Platform-specific optimization | OPEN | Complete end-to-end verification and close differences for Platform-specific optimization. |
+| CP-14-12 | Media compression | OPEN | Complete end-to-end verification and close differences for Media compression. |
+| CP-14-13 | Captions | OPEN | Complete end-to-end verification and close differences for Captions. |
+| CP-14-14 | Alt text | OPEN | Complete end-to-end verification and close differences for Alt text. |
+| CP-14-15 | Reusable media | OPEN | Complete end-to-end verification and close differences for Reusable media. |
+| CP-14-16 | Storage quotas | OPEN | Complete end-to-end verification and close differences for Storage quotas. |
+| CP-14-17 | Media processing status | OPEN | Complete end-to-end verification and close differences for Media processing status. |
+| DOC-160886ad3844 | general / Introduction | OPEN | Complete end-to-end verification and close differences for general / Introduction. |
+| DOC-8e8244722605 | general / How Postiz works | OPEN | Complete end-to-end verification and close differences for general / How Postiz works. |
+| DOC-4024fd1fe022 | general / Finding your way around | OPEN | Complete end-to-end verification and close differences for general / Finding your way around. |
+| DOC-b14f36d15a13 | general / The post composer | OPEN | Complete end-to-end verification and close differences for general / The post composer. |
+| DOC-5fc3b2b1bb82 | general / Writing the post | OPEN | Complete end-to-end verification and close differences for general / Writing the post. |
+| DOC-b83c9cf4f8b8 | general / Threads and comments | OPEN | Complete end-to-end verification and close differences for general / Threads and comments. |
+| DOC-4bfcadc44db7 | general / Images and video | OPEN | Complete end-to-end verification and close differences for general / Images and video. |
+| DOC-4dcf092f2216 | general / AI generation | OPEN | Complete end-to-end verification and close differences for general / AI generation. |
+| DOC-2dc7d367e069 | general / Scheduling and publishing | OPEN | Complete end-to-end verification and close differences for general / Scheduling and publishing. |
+| DOC-2d8e85283dd4 | general / Links and validation errors | OPEN | Complete end-to-end verification and close differences for general / Links and validation errors. |
+| DOC-c681c3fb5a71 | general / The calendar | OPEN | Complete end-to-end verification and close differences for general / The calendar. |
+| DOC-64386047cee3 | general / Moving and rescheduling posts | OPEN | Complete end-to-end verification and close differences for general / Moving and rescheduling posts. |
+| DOC-e63ea2088f46 | general / Post actions and statistics | OPEN | Complete end-to-end verification and close differences for general / Post actions and statistics. |
+| DOC-c4fbde47c5f5 | general / Sharing a post for approval | OPEN | Complete end-to-end verification and close differences for general / Sharing a post for approval. |
+| DOC-f0af617c9482 | general / Media library | OPEN | Complete end-to-end verification and close differences for general / Media library. |
+| DOC-3829df855238 | general / Plugs | OPEN | Complete end-to-end verification and close differences for general / Plugs. |
+| DOC-5110a867c65d | general / RSS auto-posting | OPEN | Complete end-to-end verification and close differences for general / RSS auto-posting. |
+| DOC-dcbd68581f7d | general / Webhooks | OPEN | Complete end-to-end verification and close differences for general / Webhooks. |
+| DOC-3b1a53590a26 | general / Third-party integrations | OPEN | Complete end-to-end verification and close differences for general / Third-party integrations. |
+| DOC-4572c1171dc0 | general / Video clipping | OPEN | Complete end-to-end verification and close differences for general / Video clipping. |
+| DOC-fefe2d45c009 | general / Posting rules by platform | OPEN | Complete end-to-end verification and close differences for general / Posting rules by platform. |
+| DELTA-ERASE | Purge stored media on deletion | OPEN | Complete end-to-end verification and close differences for Purge stored media on deletion. |
+
+</details>
+
+<details>
+<summary>CW07 · 66 capabilities</summary>
+
+| ID | Capability | Status | Remaining work |
+| --- | --- | --- | --- |
+| CP-12-01 | LinkedIn | PARTIAL | Complete end-to-end verification and close differences for LinkedIn. |
+| CP-12-02 | LinkedIn organization pages | PARTIAL | Complete end-to-end verification and close differences for LinkedIn organization pages. |
+| CP-12-03 | Facebook | OPEN | Complete end-to-end verification and close differences for Facebook. |
+| CP-12-04 | Instagram | OPEN | Complete end-to-end verification and close differences for Instagram. |
+| CP-12-05 | Threads | PARTIAL | Complete end-to-end verification and close differences for Threads. |
+| CP-12-06 | X | OPEN | Complete end-to-end verification and close differences for X. |
+| CP-12-07 | TikTok | OPEN | Complete end-to-end verification and close differences for TikTok. |
+| CP-12-08 | YouTube | OPEN | Complete end-to-end verification and close differences for YouTube. |
+| CP-12-09 | Pinterest | OPEN | Complete end-to-end verification and close differences for Pinterest. |
+| CP-12-10 | Reddit | OPEN | Complete end-to-end verification and close differences for Reddit. |
+| CP-12-11 | Bluesky | PARTIAL | Complete end-to-end verification and close differences for Bluesky. |
+| CP-12-12 | Mastodon | PARTIAL | Complete end-to-end verification and close differences for Mastodon. |
+| CP-12-13 | Discord | OPEN | Complete end-to-end verification and close differences for Discord. |
+| CP-12-14 | Telegram | PARTIAL | Complete end-to-end verification and close differences for Telegram. |
+| CP-12-15 | Google Business Profile | OPEN | Complete end-to-end verification and close differences for Google Business Profile. |
+| CP-12-16 | WordPress | OPEN | Complete end-to-end verification and close differences for WordPress. |
+| CP-12-17 | Medium | OPEN | Complete end-to-end verification and close differences for Medium. |
+| CP-12-18 | Hashnode | OPEN | Complete end-to-end verification and close differences for Hashnode. |
+| CP-12-19 | Dev.to | OPEN | Complete end-to-end verification and close differences for Dev.to. |
+| CP-12-20 | Other discovered supported channels | OPEN | Complete end-to-end verification and close differences for Other discovered supported channels. |
+| CP-12-21 | Account connection | OPEN | Complete end-to-end verification and close differences for Account connection. |
+| CP-12-22 | OAuth authorization | OPEN | Complete end-to-end verification and close differences for OAuth authorization. |
+| CP-12-23 | Account selection | PARTIAL | Complete end-to-end verification and close differences for Account selection. |
+| CP-12-24 | Authorization renewal | OPEN | Complete end-to-end verification and close differences for Authorization renewal. |
+| CP-12-25 | Account disconnection | OPEN | Complete end-to-end verification and close differences for Account disconnection. |
+| CP-12-26 | Text publishing | PARTIAL | Complete end-to-end verification and close differences for Text publishing. |
+| CP-12-27 | Image publishing | PARTIAL | Complete end-to-end verification and close differences for Image publishing. |
+| CP-12-28 | Video publishing | PARTIAL | Complete end-to-end verification and close differences for Video publishing. |
+| CP-12-29 | Carousel publishing | PARTIAL | Complete end-to-end verification and close differences for Carousel publishing. |
+| CP-12-30 | Thread publishing | PARTIAL | Complete end-to-end verification and close differences for Thread publishing. |
+| CP-12-31 | Scheduling | OPEN | Complete end-to-end verification and close differences for Scheduling. |
+| CP-12-32 | Analytics | PARTIAL | Complete end-to-end verification and close differences for Analytics. |
+| CP-12-33 | Error recovery | PARTIAL | Complete end-to-end verification and close differences for Error recovery. |
+| CP-12-34 | Rate limit handling | OPEN | Complete end-to-end verification and close differences for Rate limit handling. |
+| CP-12-35 | Provider reconciliation | PARTIAL | Complete end-to-end verification and close differences for Provider reconciliation. |
+| DOC-2d96569c9fe7 | general / Connect a channel | OPEN | Complete end-to-end verification and close differences for general / Connect a channel. |
+| DOC-a36b8317be24 | general / Manage a channel | OPEN | Complete end-to-end verification and close differences for general / Manage a channel. |
+| DOC-73243877ef0f | general / Posting time slots | OPEN | Complete end-to-end verification and close differences for general / Posting time slots. |
+| DOC-f837bc77db7e | general / Client groups and invite links | OPEN | Complete end-to-end verification and close differences for general / Client groups and invite links. |
+| DOC-c1570862979e | general / Global vs per-channel content | OPEN | Complete end-to-end verification and close differences for general / Global vs per-channel content. |
+| DOC-bab125fff715 | self-host / Provider API keys | OPEN | Complete end-to-end verification and close differences for self-host / Provider API keys. |
+| DOC-f12b7179ae56 | self-host / X (Twitter) | OPEN | Complete end-to-end verification and close differences for self-host / X (Twitter). |
+| DOC-bf87b97e49ff | self-host / LinkedIn | OPEN | Complete end-to-end verification and close differences for self-host / LinkedIn. |
+| DOC-9d5ca87ee5bc | self-host / LinkedIn Page | OPEN | Complete end-to-end verification and close differences for self-host / LinkedIn Page. |
+| DOC-62df01a99252 | self-host / Facebook | OPEN | Complete end-to-end verification and close differences for self-host / Facebook. |
+| DOC-1acd777df258 | self-host / Instagram | OPEN | Complete end-to-end verification and close differences for self-host / Instagram. |
+| DOC-6e0071be2558 | self-host / Threads | OPEN | Complete end-to-end verification and close differences for self-host / Threads. |
+| DOC-54d26dd8e0f0 | self-host / Bluesky | OPEN | Complete end-to-end verification and close differences for self-host / Bluesky. |
+| DOC-9c024a9df169 | self-host / Mastodon | OPEN | Complete end-to-end verification and close differences for self-host / Mastodon. |
+| DOC-d87fa7d1d797 | self-host / Google My Business | OPEN | Complete end-to-end verification and close differences for self-host / Google My Business. |
+| DOC-211f2f00ec47 | self-host / MeWe | OPEN | Complete end-to-end verification and close differences for self-host / MeWe. |
+| DOC-764a769ef70a | self-host / Farcaster | OPEN | Complete end-to-end verification and close differences for self-host / Farcaster. |
+| DOC-a76437846459 | self-host / YouTube | OPEN | Complete end-to-end verification and close differences for self-host / YouTube. |
+| DOC-afebc0a7dc6b | self-host / TikTok | OPEN | Complete end-to-end verification and close differences for self-host / TikTok. |
+| DOC-40d40f1df2b4 | self-host / Reddit | OPEN | Complete end-to-end verification and close differences for self-host / Reddit. |
+| DOC-0be3c7aba573 | self-host / Pinterest | OPEN | Complete end-to-end verification and close differences for self-host / Pinterest. |
+| DOC-52ba420ac02a | self-host / Discord | OPEN | Complete end-to-end verification and close differences for self-host / Discord. |
+| DOC-cbc9173cf43d | self-host / Slack | OPEN | Complete end-to-end verification and close differences for self-host / Slack. |
+| DOC-ebf086169042 | self-host / Telegram | OPEN | Complete end-to-end verification and close differences for self-host / Telegram. |
+| DOC-6044e24109c5 | self-host / Dribbble | OPEN | Complete end-to-end verification and close differences for self-host / Dribbble. |
+| DOC-f3489d254d5c | self-host / Skool | OPEN | Complete end-to-end verification and close differences for self-host / Skool. |
+| DOC-a88050a477ca | self-host / Whop | OPEN | Complete end-to-end verification and close differences for self-host / Whop. |
+| DOC-846cb9df6b7b | self-host / Tumblr | OPEN | Complete end-to-end verification and close differences for self-host / Tumblr. |
+| DELTA-RENEW | Expose channel refresh requirements | OPEN | Complete end-to-end verification and close differences for Expose channel refresh requirements. |
+| DELTA-MOLT | Reconnect existing Moltbook accounts | OPEN | Complete end-to-end verification and close differences for Reconnect existing Moltbook accounts. |
+| DELTA-META | Handle provider-requested disconnection | OPEN | Complete end-to-end verification and close differences for Handle provider-requested disconnection. |
+
+</details>
+
+<details>
+<summary>CW08 · 124 capabilities</summary>
+
+| ID | Capability | Status | Remaining work |
+| --- | --- | --- | --- |
+| CP-15-01 | AI post generation | PARTIAL | Complete end-to-end verification and close differences for AI post generation. |
+| CP-15-02 | AI rewriting | PARTIAL | Complete end-to-end verification and close differences for AI rewriting. |
+| CP-15-03 | AI translation | PARTIAL | Complete end-to-end verification and close differences for AI translation. |
+| CP-15-04 | AI content adaptation | PARTIAL | Complete end-to-end verification and close differences for AI content adaptation. |
+| CP-15-05 | Platform-specific generation | PARTIAL | Complete end-to-end verification and close differences for Platform-specific generation. |
+| CP-15-06 | Brand voice | PARTIAL | Complete end-to-end verification and close differences for Brand voice. |
+| CP-15-07 | Hashtag generation | PARTIAL | Complete end-to-end verification and close differences for Hashtag generation. |
+| CP-15-08 | Content repurposing | OPEN | Complete end-to-end verification and close differences for Content repurposing. |
+| CP-15-09 | Thread generation | PARTIAL | Complete end-to-end verification and close differences for Thread generation. |
+| CP-15-10 | Campaign generation | PARTIAL | Complete end-to-end verification and close differences for Campaign generation. |
+| CP-15-11 | AI content calendar | OPEN | Complete end-to-end verification and close differences for AI content calendar. |
+| CP-15-12 | AI image generation integrations | OPEN | Complete end-to-end verification and close differences for AI image generation integrations. |
+| CP-15-13 | AI video generation integrations | OPEN | Complete end-to-end verification and close differences for AI video generation integrations. |
+| CP-15-14 | AI video clipping integrations | OPEN | Complete end-to-end verification and close differences for AI video clipping integrations. |
+| CP-15-15 | Content recommendations | OPEN | Complete end-to-end verification and close differences for Content recommendations. |
+| CP-15-16 | Performance insights | OPEN | Complete end-to-end verification and close differences for Performance insights. |
+| CP-15-17 | Agent-assisted scheduling | OPEN | Complete end-to-end verification and close differences for Agent-assisted scheduling. |
+| CP-16-01 | Account overview | OPEN | Complete end-to-end verification and close differences for Account overview. |
+| CP-16-02 | Audience growth | OPEN | Complete end-to-end verification and close differences for Audience growth. |
+| CP-16-03 | Engagement | OPEN | Complete end-to-end verification and close differences for Engagement. |
+| CP-16-04 | Impressions | OPEN | Complete end-to-end verification and close differences for Impressions. |
+| CP-16-05 | Reach | OPEN | Complete end-to-end verification and close differences for Reach. |
+| CP-16-06 | Clicks | OPEN | Complete end-to-end verification and close differences for Clicks. |
+| CP-16-07 | Content performance | OPEN | Complete end-to-end verification and close differences for Content performance. |
+| CP-16-08 | Platform comparisons | OPEN | Complete end-to-end verification and close differences for Platform comparisons. |
+| CP-16-09 | Historical trends | OPEN | Complete end-to-end verification and close differences for Historical trends. |
+| CP-16-10 | Publishing frequency | OPEN | Complete end-to-end verification and close differences for Publishing frequency. |
+| CP-16-11 | Campaign analytics | OPEN | Complete end-to-end verification and close differences for Campaign analytics. |
+| CP-16-12 | Best-performing content | OPEN | Complete end-to-end verification and close differences for Best-performing content. |
+| CP-16-13 | Recommended publishing times | OPEN | Complete end-to-end verification and close differences for Recommended publishing times. |
+| CP-16-14 | CSV exports | PARTIAL | Complete end-to-end verification and close differences for CSV exports. |
+| CP-16-15 | PDF reports | PARTIAL | Complete end-to-end verification and close differences for PDF reports. |
+| CP-16-16 | Client reports | OPEN | Complete end-to-end verification and close differences for Client reports. |
+| CP-16-17 | Website attribution | OPEN | Complete end-to-end verification and close differences for Website attribution. |
+| CP-16-18 | Campaign tracking | OPEN | Complete end-to-end verification and close differences for Campaign tracking. |
+| CP-16-19 | UTM management | OPEN | Complete end-to-end verification and close differences for UTM management. |
+| CP-16-20 | Landing page performance | OPEN | Complete end-to-end verification and close differences for Landing page performance. |
+| CP-16-21 | Conversion analytics | OPEN | Complete end-to-end verification and close differences for Conversion analytics. |
+| CP-15-X01 | Metering and quota reservations | PARTIAL | Complete end-to-end verification and close differences for Metering and quota reservations. |
+| CP-15-X02 | Customer-selected provider and opt-in transfer | PARTIAL | Complete end-to-end verification and close differences for Customer-selected provider and opt-in transfer. |
+| CP-15-X03 | Publish only approved content | OPEN | Complete end-to-end verification and close differences for Publish only approved content. |
+| CP-16-X01 | Preserve missing observations separately from zero | PARTIAL | Complete end-to-end verification and close differences for Preserve missing observations separately from zero. |
+| DOC-2ef4a47a6ee8 | general / Analytics | OPEN | Complete end-to-end verification and close differences for general / Analytics. |
+| DOC-122ae3d123b0 | general / The AI agent | OPEN | Complete end-to-end verification and close differences for general / The AI agent. |
+| DOC-d935e822fb1e | public-api / API Overview | OPEN | Complete end-to-end verification and close differences for public-api / API Overview. |
+| DOC-05d31bf7806c | public-api / List Integrations | OPEN | Complete end-to-end verification and close differences for public-api / List Integrations. |
+| DOC-b0694c529b4e | public-api / List Groups (Customers) | OPEN | Complete end-to-end verification and close differences for public-api / List Groups (Customers). |
+| DOC-748586afa85c | public-api / Connect Channel (OAuth) | OPEN | Complete end-to-end verification and close differences for public-api / Connect Channel (OAuth). |
+| DOC-3b37d6195f33 | public-api / Connect Channel (Link) | OPEN | Complete end-to-end verification and close differences for public-api / Connect Channel (Link). |
+| DOC-d44055d1c7ba | public-api / Get Settings &amp; Tools | OPEN | Complete end-to-end verification and close differences for public-api / Get Settings &amp; Tools. |
+| DOC-e9339bb3b17e | public-api / Trigger a Tool | OPEN | Complete end-to-end verification and close differences for public-api / Trigger a Tool. |
+| DOC-cb9c2113174e | public-api / Delete Channel | OPEN | Complete end-to-end verification and close differences for public-api / Delete Channel. |
+| DOC-bc51f0a42f7d | public-api / Check Connection | OPEN | Complete end-to-end verification and close differences for public-api / Check Connection. |
+| DOC-652679978a55 | public-api / Get Connected Account | OPEN | Complete end-to-end verification and close differences for public-api / Get Connected Account. |
+| DOC-23dd07ff89cc | public-api / Find Available Slot | OPEN | Complete end-to-end verification and close differences for public-api / Find Available Slot. |
+| DOC-311812d68ca0 | public-api / List Posts | OPEN | Complete end-to-end verification and close differences for public-api / List Posts. |
+| DOC-0d19ea45b784 | public-api / Create Post | OPEN | Complete end-to-end verification and close differences for public-api / Create Post. |
+| DOC-2443666ca576 | public-api / Delete Post | OPEN | Complete end-to-end verification and close differences for public-api / Delete Post. |
+| DOC-24bf13d503f7 | public-api / Delete Post by Group | OPEN | Complete end-to-end verification and close differences for public-api / Delete Post by Group. |
+| DOC-a3ebd2bc6b8f | public-api / Get Missing Content | OPEN | Complete end-to-end verification and close differences for public-api / Get Missing Content. |
+| DOC-7440a206ff2f | public-api / Update Release ID | OPEN | Complete end-to-end verification and close differences for public-api / Update Release ID. |
+| DOC-3ffdbd4486f4 | public-api / Change Post Status | OPEN | Complete end-to-end verification and close differences for public-api / Change Post Status. |
+| DOC-bda44bbbf4b3 | public-api / Update Post Settings | OPEN | Complete end-to-end verification and close differences for public-api / Update Post Settings. |
+| DOC-6079486174e9 | public-api / Update Post Attachments | OPEN | Complete end-to-end verification and close differences for public-api / Update Post Attachments. |
+| DOC-69fbf21d27fb | public-api / Platform Analytics | OPEN | Complete end-to-end verification and close differences for public-api / Platform Analytics. |
+| DOC-0649825c2e74 | public-api / Post Analytics | OPEN | Complete end-to-end verification and close differences for public-api / Post Analytics. |
+| DOC-c04bf1d35410 | public-api / List Notifications | OPEN | Complete end-to-end verification and close differences for public-api / List Notifications. |
+| DOC-62da0b02d864 | public-api / Upload File | OPEN | Complete end-to-end verification and close differences for public-api / Upload File. |
+| DOC-03636c9f2f9b | public-api / Upload from URL | OPEN | Complete end-to-end verification and close differences for public-api / Upload from URL. |
+| DOC-80dea0ebe89d | public-api / Media Status | OPEN | Complete end-to-end verification and close differences for public-api / Media Status. |
+| DOC-19e77c571afd | public-api / List Media | OPEN | Complete end-to-end verification and close differences for public-api / List Media. |
+| DOC-05b899e0fa6b | public-api / Generate Video | OPEN | Complete end-to-end verification and close differences for public-api / Generate Video. |
+| DOC-2d620e8eb20b | public-api / Video Function | OPEN | Complete end-to-end verification and close differences for public-api / Video Function. |
+| DOC-e9ca42e52f29 | public-api / Start a Clipping | OPEN | Complete end-to-end verification and close differences for public-api / Start a Clipping. |
+| DOC-d2694872abf2 | public-api / Get a Clipping | OPEN | Complete end-to-end verification and close differences for public-api / Get a Clipping. |
+| DOC-d1e83d12a817 | public-api / List Clippings | OPEN | Complete end-to-end verification and close differences for public-api / List Clippings. |
+| DOC-a5cfd9df5040 | public-api / X (Twitter) Settings | OPEN | Complete end-to-end verification and close differences for public-api / X (Twitter) Settings. |
+| DOC-b515bb72b7b4 | public-api / LinkedIn Settings | OPEN | Complete end-to-end verification and close differences for public-api / LinkedIn Settings. |
+| DOC-d2c50658c368 | public-api / LinkedIn Page Settings | OPEN | Complete end-to-end verification and close differences for public-api / LinkedIn Page Settings. |
+| DOC-749194083998 | public-api / Facebook Settings | OPEN | Complete end-to-end verification and close differences for public-api / Facebook Settings. |
+| DOC-8eab2bca882b | public-api / Instagram Settings | OPEN | Complete end-to-end verification and close differences for public-api / Instagram Settings. |
+| DOC-be8bca4437b4 | public-api / Instagram Standalone Settings | OPEN | Complete end-to-end verification and close differences for public-api / Instagram Standalone Settings. |
+| DOC-d85ced7b2cdc | public-api / Threads Settings | OPEN | Complete end-to-end verification and close differences for public-api / Threads Settings. |
+| DOC-c8d46e374dda | public-api / Bluesky Settings | OPEN | Complete end-to-end verification and close differences for public-api / Bluesky Settings. |
+| DOC-cfd8b9891165 | public-api / Mastodon Settings | OPEN | Complete end-to-end verification and close differences for public-api / Mastodon Settings. |
+| DOC-3b71a4968591 | public-api / Warpcast (Farcaster) Settings | OPEN | Complete end-to-end verification and close differences for public-api / Warpcast (Farcaster) Settings. |
+| DOC-6dd4d00e4b7c | public-api / Nostr Settings | OPEN | Complete end-to-end verification and close differences for public-api / Nostr Settings. |
+| DOC-93de331dbf07 | public-api / VK Settings | OPEN | Complete end-to-end verification and close differences for public-api / VK Settings. |
+| DOC-1cd8f5f3a053 | public-api / YouTube Settings | OPEN | Complete end-to-end verification and close differences for public-api / YouTube Settings. |
+| DOC-3050e0f8affb | public-api / TikTok Settings | OPEN | Complete end-to-end verification and close differences for public-api / TikTok Settings. |
+| DOC-e06898745ba5 | public-api / Reddit Settings | OPEN | Complete end-to-end verification and close differences for public-api / Reddit Settings. |
+| DOC-e74ef7fdad01 | public-api / Lemmy Settings | OPEN | Complete end-to-end verification and close differences for public-api / Lemmy Settings. |
+| DOC-ec0c70ca912d | public-api / Pinterest Settings | OPEN | Complete end-to-end verification and close differences for public-api / Pinterest Settings. |
+| DOC-b36f8e13a7b7 | public-api / Discord Settings | OPEN | Complete end-to-end verification and close differences for public-api / Discord Settings. |
+| DOC-cccf1b02161a | public-api / Slack Settings | OPEN | Complete end-to-end verification and close differences for public-api / Slack Settings. |
+| DOC-af671de0d902 | public-api / Telegram Settings | OPEN | Complete end-to-end verification and close differences for public-api / Telegram Settings. |
+| DOC-b64d55b11dc8 | public-api / Dribbble Settings | OPEN | Complete end-to-end verification and close differences for public-api / Dribbble Settings. |
+| DOC-0aff852dd6fa | public-api / Medium Settings | OPEN | Complete end-to-end verification and close differences for public-api / Medium Settings. |
+| DOC-11f80e809866 | public-api / Dev.to Settings | OPEN | Complete end-to-end verification and close differences for public-api / Dev.to Settings. |
+| DOC-dd60c4253c9f | public-api / Hashnode Settings | OPEN | Complete end-to-end verification and close differences for public-api / Hashnode Settings. |
+| DOC-8617f4e870e2 | public-api / WordPress Settings | OPEN | Complete end-to-end verification and close differences for public-api / WordPress Settings. |
+| DOC-3b188137b395 | public-api / Listmonk Settings | OPEN | Complete end-to-end verification and close differences for public-api / Listmonk Settings. |
+| DOC-25341748df2d | public-api / Google My Business Settings | OPEN | Complete end-to-end verification and close differences for public-api / Google My Business Settings. |
+| DOC-a1faba531af0 | public-api / Whop Settings | OPEN | Complete end-to-end verification and close differences for public-api / Whop Settings. |
+| DOC-5b4fb9fc51f1 | public-api / Skool Settings | OPEN | Complete end-to-end verification and close differences for public-api / Skool Settings. |
+| DOC-5e8acf77f9dd | public-api / Kick Settings | OPEN | Complete end-to-end verification and close differences for public-api / Kick Settings. |
+| DOC-285035468909 | public-api / Twitch Settings | OPEN | Complete end-to-end verification and close differences for public-api / Twitch Settings. |
+| DOC-768df19cf764 | public-api / Moltbook Settings | OPEN | Complete end-to-end verification and close differences for public-api / Moltbook Settings. |
+| DOC-fbdbb0e93f65 | public-api / MeWe Settings | OPEN | Complete end-to-end verification and close differences for public-api / MeWe Settings. |
+| DOC-ef3752f70cea | public-api / Tumblr Settings | OPEN | Complete end-to-end verification and close differences for public-api / Tumblr Settings. |
+| DOC-ea153fee8c79 | cli / Introduction | OPEN | Complete end-to-end verification and close differences for cli / Introduction. |
+| DOC-5933e9d6e8b6 | cli / Authentication | OPEN | Complete end-to-end verification and close differences for cli / Authentication. |
+| DOC-383ef249201c | cli / Managing Posts | OPEN | Complete end-to-end verification and close differences for cli / Managing Posts. |
+| DOC-a12634c55e6b | cli / Integrations | OPEN | Complete end-to-end verification and close differences for cli / Integrations. |
+| DOC-ba9686035963 | cli / Analytics | OPEN | Complete end-to-end verification and close differences for cli / Analytics. |
+| DOC-71332b0329ab | cli / Media Upload | OPEN | Complete end-to-end verification and close differences for cli / Media Upload. |
+| DOC-47f228c58794 | cli / Clipping | OPEN | Complete end-to-end verification and close differences for cli / Clipping. |
+| DOC-e220c88d6515 | cli / Platform Examples | OPEN | Complete end-to-end verification and close differences for cli / Platform Examples. |
+| DOC-ff3fe2b66612 | mcp / Introduction | OPEN | Complete end-to-end verification and close differences for mcp / Introduction. |
+| DOC-c838641fbfa9 | mcp / Client Setup | OPEN | Complete end-to-end verification and close differences for mcp / Client Setup. |
+| DOC-1f4a7738735a | mcp / Tools Reference | OPEN | Complete end-to-end verification and close differences for mcp / Tools Reference. |
+| DOC-0f07d84d89fc | mcp / Examples | OPEN | Complete end-to-end verification and close differences for mcp / Examples. |
+| DELTA-MCP | Single-platform agent endpoints | OPEN | Complete end-to-end verification and close differences for Single-platform agent endpoints. |
+| DELTA-INSTA | Instagram freshness after reconnect | OPEN | Complete end-to-end verification and close differences for Instagram freshness after reconnect. |
+
+</details>
+
+<details>
+<summary>CW09 · 15 capabilities</summary>
+
+| ID | Capability | Status | Remaining work |
+| --- | --- | --- | --- |
+| CP-20-01 | Native scheduling | OPEN | Complete end-to-end verification and close differences for Native scheduling. |
+| CP-20-02 | Media processing | OPEN | Complete end-to-end verification and close differences for Media processing. |
+| CP-20-03 | Background execution | OPEN | Complete end-to-end verification and close differences for Background execution. |
+| CP-20-04 | Desktop integration | OPEN | Complete end-to-end verification and close differences for Desktop integration. |
+| CP-20-05 | Local storage | OPEN | Complete end-to-end verification and close differences for Local storage. |
+| CP-20-06 | Performance-sensitive components | OPEN | Complete end-to-end verification and close differences for Performance-sensitive components. |
+| CP-20-07 | CLI | OPEN | Complete end-to-end verification and close differences for CLI. |
+| CP-20-08 | MCP | OPEN | Complete end-to-end verification and close differences for MCP. |
+| CP-05-X01 | Postral Cloud | OPEN | Complete end-to-end verification and close differences for Postral Cloud. |
+| CP-05-X02 | Postral Community | OPEN | Complete end-to-end verification and close differences for Postral Community. |
+| CP-05-X03 | Postral Desktop | OPEN | Complete end-to-end verification and close differences for Postral Desktop. |
+| CP-05-X04 | Postral Mobile | BLOCKED_EXTERNAL | Confirm mobile source rights and device testing. |
+| CP-05-X05 | Postral Developer Platform | OPEN | Complete end-to-end verification and close differences for Postral Developer Platform. |
+| CP-05-X06 | Cloud and self-hosted client pairing | OPEN | Complete end-to-end verification and close differences for Cloud and self-hosted client pairing. |
+| CP-05-X07 | Single scheduler authority per job | OPEN | Complete end-to-end verification and close differences for Single scheduler authority per job. |
+
+</details>
+
+<details>
+<summary>CW10 · 77 capabilities</summary>
+
+| ID | Capability | Status | Remaining work |
+| --- | --- | --- | --- |
+| CP-11-01 | 10 paying customers | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-02 | 100 paying customers | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-03 | 1,000 paying customers | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-04 | 10,000 paying customers | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-05 | 100,000 paying customers | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-06 | Compute | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-07 | PostgreSQL | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-08 | Background workers | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-09 | Queue infrastructure | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-10 | Media storage | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-11 | Bandwidth | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-12 | AI inference | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-13 | Video processing | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-14 | Social provider APIs | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-15 | Email | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-16 | Payment processing | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-17 | Monitoring | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-18 | Backups | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-19 | Customer support | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-20 | Monthly recurring revenue | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-21 | Annual recurring revenue | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-22 | Cost per customer | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-23 | Estimated gross margin | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-24 | Break-even assumptions | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-25 | Infrastructure scaling thresholds | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-26 | Expensive customer behavior | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-27 | Free trial exposure | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-19-01 | Durable scheduling | OPEN | Complete end-to-end verification and close differences for Durable scheduling. |
+| CP-19-02 | Background workers | OPEN | Complete end-to-end verification and close differences for Background workers. |
+| CP-19-03 | Retry policies | OPEN | Complete end-to-end verification and close differences for Retry policies. |
+| CP-19-04 | Duplicate prevention | OPEN | Complete end-to-end verification and close differences for Duplicate prevention. |
+| CP-19-05 | Provider reconciliation | OPEN | Complete end-to-end verification and close differences for Provider reconciliation. |
+| CP-19-06 | Database backups | PARTIAL | Complete end-to-end verification and close differences for Database backups. |
+| CP-19-07 | Restore verification | PARTIAL | Complete end-to-end verification and close differences for Restore verification. |
+| CP-19-08 | Media durability | OPEN | Complete end-to-end verification and close differences for Media durability. |
+| CP-19-09 | Service health checks | OPEN | Complete end-to-end verification and close differences for Service health checks. |
+| CP-19-10 | Monitoring | OPEN | Complete end-to-end verification and close differences for Monitoring. |
+| CP-19-11 | Operational logging | OPEN | Complete end-to-end verification and close differences for Operational logging. |
+| CP-19-12 | Error reporting | OPEN | Complete end-to-end verification and close differences for Error reporting. |
+| CP-19-13 | Capacity planning | OPEN | Complete end-to-end verification and close differences for Capacity planning. |
+| CP-19-14 | Deployment rollback | OPEN | Complete end-to-end verification and close differences for Deployment rollback. |
+| CP-19-15 | Database migrations | PARTIAL | Complete end-to-end verification and close differences for Database migrations. |
+| CP-19-16 | Tenant isolation | PARTIAL | Complete end-to-end verification and close differences for Tenant isolation. |
+| CP-19-17 | Customer data export | OPEN | Complete end-to-end verification and close differences for Customer data export. |
+| CP-19-18 | Customer data deletion | OPEN | Complete end-to-end verification and close differences for Customer data deletion. |
+| CP-11-X01 | Scale and gross margin model | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-X02 | Free trial exposure | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-11-X03 | Heavy customer sensitivity | PARTIAL | Validate assumptions against quotes and operating measurements. |
+| CP-19-X01 | Always-on host with customer device offline | BLOCKED_EXTERNAL | Authorized persistent execution host required for an actual offline-client run. |
+| CP-19-X02 | Service objectives and rollback drill | PARTIAL | Complete end-to-end verification and close differences for Service objectives and rollback drill. |
+| CP-21-X01 | Hosted verification on public runners | PARTIAL | Complete end-to-end verification and close differences for Hosted verification on public runners. |
+| CP-21-X02 | Recovery and storage discipline | PARTIAL | Complete end-to-end verification and close differences for Recovery and storage discipline. |
+| DOC-3119afc1ea64 | self-host / Installation options | OPEN | Complete end-to-end verification and close differences for self-host / Installation options. |
+| DOC-ce23f8edd2be | self-host / System Requirements | OPEN | Complete end-to-end verification and close differences for self-host / System Requirements. |
+| DOC-231335ac2eca | self-host / How it works | OPEN | Complete end-to-end verification and close differences for self-host / How it works. |
+| DOC-f4cec2232a12 | self-host / Docker Compose | OPEN | Complete end-to-end verification and close differences for self-host / Docker Compose. |
+| DOC-f79c0ef01e78 | self-host / Docker | OPEN | Complete end-to-end verification and close differences for self-host / Docker. |
+| DOC-55d785804264 | self-host / Helm | OPEN | Complete end-to-end verification and close differences for self-host / Helm. |
+| DOC-e04e2d76bfbd | self-host / Dev Container | OPEN | Complete end-to-end verification and close differences for self-host / Dev Container. |
+| DOC-ecd7a289b22d | self-host / Development Environment | OPEN | Complete end-to-end verification and close differences for self-host / Development Environment. |
+| DOC-960e2ccbe164 | self-host / Migration to Temporal | OPEN | Complete end-to-end verification and close differences for self-host / Migration to Temporal. |
+| DOC-5678c010e412 | self-host / Configuration Reference | OPEN | Complete end-to-end verification and close differences for self-host / Configuration Reference. |
+| DOC-ac1f0df1da6c | self-host / Docker Compose Configuration | OPEN | Complete end-to-end verification and close differences for self-host / Docker Compose Configuration. |
+| DOC-4447be0911a4 | self-host / Email Notifications | OPEN | Complete end-to-end verification and close differences for self-host / Email Notifications. |
+| DOC-995462570298 | self-host / Uploads &amp; Storage | OPEN | Complete end-to-end verification and close differences for self-host / Uploads &amp; Storage. |
+| DOC-7ce460f7a255 | self-host / R2 Configuration | OPEN | Complete end-to-end verification and close differences for self-host / R2 Configuration. |
+| DOC-4d88dba1c170 | self-host / OIDC Configuration | OPEN | Complete end-to-end verification and close differences for self-host / OIDC Configuration. |
+| DOC-3fd790eda6c5 | self-host / Token Encryption | OPEN | Complete end-to-end verification and close differences for self-host / Token Encryption. |
+| DOC-6a9e5d9c1c20 | self-host / Image and video editing (Polotno) | OPEN | Complete end-to-end verification and close differences for self-host / Image and video editing (Polotno). |
+| DOC-f97eee6f9087 | self-host / Video clipping | OPEN | Complete end-to-end verification and close differences for self-host / Video clipping. |
+| DOC-11834be2ca1b | self-host / Browser extension | OPEN | Complete end-to-end verification and close differences for self-host / Browser extension. |
+| DOC-abedc77264bd | self-host / Caddy | OPEN | Complete end-to-end verification and close differences for self-host / Caddy. |
+| DOC-e86cacac6482 | self-host / Nginx | OPEN | Complete end-to-end verification and close differences for self-host / Nginx. |
+| DOC-6329bf09f1e6 | self-host / Traefik + Docker Compose | OPEN | Complete end-to-end verification and close differences for self-host / Traefik + Docker Compose. |
+| DOC-20ee3bb16d14 | self-host / WebSockets, HMR, and Dev Tunnels | OPEN | Complete end-to-end verification and close differences for self-host / WebSockets, HMR, and Dev Tunnels. |
+| DOC-06751e920c87 | self-host / Self-Host Gotchas | OPEN | Complete end-to-end verification and close differences for self-host / Self-Host Gotchas. |
+| DOC-64dbe5c342f4 | self-host / Self-hosting the CLI auth server | OPEN | Complete end-to-end verification and close differences for self-host / Self-hosting the CLI auth server. |
+
+</details>
+
+Input digest `4ed20e9f7d7d`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

@@ -2,7 +2,11 @@
 
 **Hold public launch and payment collection.** This source review covers the public website, the retained Cloud workflow and payment controls in the working tree based on `b32a87e3`. It uses existing evidence. No build, hosted run or external request was performed for this review. Later corrections require a fresh check on their exact revision.
 
-## Release blockers
+## Follow-up
+
+[The follow-up implementation](https://github.com/TheHalfmoon/Postral/commit/a44e69fc0852f9aa5060d2db824eb7a2915df1ff) uses contract-derived Cloud profile limits and authorization and passes the locale into authentication. The [database exercises](../../commercial/db/results.txt) compare the actual profile and policies before and after the trial. The [locale tests](../../marketing/QA.md) use the real proxy with opposing browser and cookie preferences. The hosted budget increased to 80 minutes. [Payment guidance](../../commercial/payment/README.md) now identifies both billing surfaces. The HTTP harness also checks the denial response for mutations and callback intake. Application-level browser and hosted acceptance remain open.
+
+## Release blockers observed on the reviewed revision
 
 | Finding | Evidence and required check |
 | --- | --- |

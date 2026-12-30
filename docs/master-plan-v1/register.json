@@ -14372,7 +14372,7 @@
       "evidence": "evidence/P05/parity.json",
       "scope": "Isolated TypeScript fixtures only. Run the same team edit as owner and reader. Compare denials and saved roles.",
       "comparison": {
-        "result": "NAMESPACE_ONLY",
+        "result": "SOURCE_DIFFERENCE",
         "fixtureGroups": {
           "admin": 2
         },
@@ -15468,7 +15468,7 @@
       "status": "PARTIAL",
       "order": "P05",
       "comparison": {
-        "result": "SOURCE_DIFFERENCE",
+        "result": "CONTRACT_DIFFERENCE",
         "fixtureGroups": {
           "billing": 2
         },
@@ -15952,7 +15952,7 @@
       "status": "PARTIAL",
       "order": "P05",
       "comparison": {
-        "result": "NAMESPACE_ONLY",
+        "result": "SOURCE_DIFFERENCE",
         "fixtureGroups": {
           "users": 1
         },

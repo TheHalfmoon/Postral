@@ -1,0 +1,238 @@
+"""Regenerate the additive commercial scope. Run from a full Postral checkout."""
+from pathlib import Path as P
+from hashlib import sha256
+import json, sys, re
+
+base=P('docs/commercial')
+def read(path):
+    return json.loads(P(path).read_bytes())
+def write(name,data):
+    dest=base/name
+    encoded=(json.dumps(data,ensure_ascii=False,indent=2)+'\n').encode()
+    if '--check' in sys.argv:
+        assert dest.read_bytes()==encoded, dest
+    else: dest.write_bytes(encoded)
+old=read('docs/master-plan-v1/register.json')
+assert len(old['requirements'])==455 and len(old['parity'])==68
+scope=read(base/'scope.json')
+up=read(base/'upstream.json')
+docs=read(base/'public-index.json')['pages']
+assert len(docs)==len(set(x['path'] for x in docs))==176
+providers=read('docs/master-plan-v1/providers.json')['providers']
+assert len(providers)==36 and sum(p['registered'] for p in providers)==35
+snapshot={r[0] for r in read('docs/master-plan-v1/tree.json')}
+site='https://postiz.com/'
+manual='https://docs.postiz.com/'
+origin='https://github.com/gitroomhq/postiz-app/tree/'+up['base']+'/'
+nest='libraries/nestjs-libraries/src/'
+db=nest+'database/prisma/'
+ui='apps/frontend/src/components/'
+routes='apps/backend/src/api/routes/'
+v1='apps/backend/src/public-api/routes/v1/public.integrations.controller.ts'
+pub='docs/commercial/market.md'
+ops=['connect','authorize','select','renew','disconnect','text','image','video','carousel','thread','schedule','analytics','errors','limits','reconcile']
+source_docs={x['path'].split('/')[-1][:-3]:manual+x['path'] for x in docs if x['path'].startswith('self-host/providers/')}
+documentation_alias={'x':'x-twitter','gmb':'google-my-business','wrapcast':'farcaster',
+                     'mastodon-custom':'mastodon','instagram-standalone':'instagram','tiktok-business':'tiktok'}
+def docs_slug(key):return documentation_alias.get(key,key)
+priorities='linkedin linkedin-page facebook instagram threads x tiktok youtube pinterest reddit bluesky mastodon discord telegram gmb wordpress medium hashnode devto'.split()
+targets={
+    'linkedin':'Confirm the member author URN and record the Rest.li post identifier.',
+    'linkedin-page':'Select a managed organization, confirm its author URN and keep page insights separate from personal posts.',
+    'facebook':'Select the authorized Page and verify that the returned object belongs to that Page.',
+    'instagram':'Resolve the professional account, wait for media processing and confirm the published media ID.',
+    'threads':'Create a container, track readiness and use its published ID for the permalink and insights.',
+    'x':'Validate weighted text length, media identifiers and the parent post of each reply.',
+    'tiktok':'Check creator privacy options, authorize the upload and poll its final publishing status.',
+    'youtube':'Validate the upload, respect the selected visibility and distinguish processing from a playable video.',
+    'pinterest':'Bind the selected board to the authorized account and retain the returned pin identifier.',
+    'reddit':'Check community submission rules and record the returned post and permalink.',
+    'bluesky':'Verify actor identity, record URI and CID. Compare reply root and parent after recovery.',
+    'mastodon':'Resolve the instance, wait for attachments, use a stable request key and record the status ID.',
+    'discord':'Verify the selected channel and bot permissions, then retain the channel and message identifiers.',
+    'telegram':'Distinguish public and private chat receipts and verify ordering for grouped media.',
+    'gmb':'Select an authorized location and confirm the business update belongs to the same location.',
+    'wordpress':'Bind the selected site, author and publication state to the returned article.',
+    'medium':'Check the author or publication destination and permitted publishing status.',
+    'hashnode':'Verify the publication identifier, article slug, cover and returned canonical URL.',
+    'devto':'Confirm article visibility, tags, canonical link and the resulting article identifier.',
+}
+assert set(targets)==set(priorities)
+adapters={p['id']:p for p in providers}
+provider_test='commercial/providers/evidence.json'
+tested=read(provider_test)
+isolated={
+    'threads':'text carousel errors analytics reconcile',
+    'linkedin':'text errors',
+    'linkedin-page':'text select errors analytics',
+    'mastodon':'text errors analytics',
+    'bluesky':'text thread errors analytics reconcile',
+    'telegram':'text image video carousel errors',
+}
+assert tested['scenarioCount']==sum(len(x['checks']) for x in tested['providers'].values())==68
+assert set(isolated)==set(tested['providers'])
+provider_rows=[]
+for p in providers:
+    ident=p['id']
+    body=P(p['file']).read_text('utf8')
+    methods={k:bool(re.search(r'\b'+k+r'\s*\(',body)) for k in ['post','refreshToken','authenticate','postAnalytics','analytics','postPending','checkValidity','handleErrors']}
+    rows=[]
+    for n,op in enumerate(ops):
+        key=['authenticate','authenticate',None,'refreshToken',None,'post','checkValidity','checkValidity',None,None,None,'analytics','handleErrors','checkValidity',None][n]
+        available=bool(key and (methods[key] or op=='analytics' and methods['postAnalytics']))
+        proof=[]
+        if ident=='mastodon' and op in ['text','analytics','errors','limits']:proof=['evidence/P17/provider-delivery.json']
+        if ident=='youtube' and op=='video':proof=['evidence/P05/parity.json']
+        contract=op in isolated.get(ident,'').split()
+        if contract: proof.append(provider_test)
+        rows.append(dict(id=f'CHANNEL-{ident}-{op}',operation=op,
+            implementation='REGISTERED_SOURCE_CANDIDATE' if available and p['registered'] else 'NEEDS_REVIEW',
+            offline=proof,offlineScope=('Isolated adapter methods with in-memory responses. See scenario list under providers.'+ident if contract
+                else 'Standalone TypeScript adapter, local transport only. Acquired Nest path unqualified.' if proof and ident=='mastodon'
+                else 'TypeScript filename validator only. No media transfer.' if proof else 'No operation-level proof recorded.'),
+            sandbox='NOT_RUN',live='NOT_RUN',external='Developer access and authorized account required',
+            acceptance=f'Run {op} on {ident} with an authorized test account, then deny a revoked account. Compare receipt, stored state and errors with the acquired adapter.'))
+    provider_rows.append(dict(id=ident,registered=p['registered'],file=p['file'],methodHints=methods,
+      reference=source_docs.get(docs_slug(ident),origin+p['file']),configuration='docs/master-plan-v1/providers.json#'+ident,
+      fees=p['paidApiRequirements'],approval=p['approvalRequirements'],operations=rows))
+write('channels.json',dict(scope='Source hints only. Offline evidence may cover a validator or standalone adapter. It never credits the full operation. Fees and approvals require current provider checks.',channels=provider_rows))
+# Each category points at an integration seam, never automatic proof of implementation.
+groups={
+1:(1,'general/introduction', ['README.md'],'Inspect a fresh checkout and reconcile licenses with the deployed source.'),
+4:(1,'general/introduction',['package.json'],'Compare the pinned tag and current implementation with dated evidence.'),
+5:(9,'self-host/architecture',['docker-compose.yaml'],'Pair and revoke a synthetic client, then prove there is only one job owner.'),
+6:(2,'general/quickstart',['apps/backend/src/main.ts','apps/frontend/src/app'],'Boot the full stack, persist a customer session and compare after a worker restart.'),
+7:(5,'',[],'Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.'),
+8:(3,'general/settings/team',[routes+'users.controller.ts',db+'organizations'],'Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.'),
+9:(4,'cloud/subscription',[routes+'billing.controller.ts',nest+'services/payment'],'Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.'),
+10:(4,'cloud/limits',[db+'subscriptions/pricing.ts'],'Exhaust a limit concurrently, change plan and verify the authoritative decision after restart.'),
+11:(10,'cloud/plans',[],'Recalculate at all five scales. Compare normal demand, heavy use and trial exposure to measured unit prices.'),
+12:(7,'general/channels/connect',[nest+'integrations/integration.manager.ts'],'Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.'),
+13:(6,'general/composer/overview',[ui+'new-launch',db+'posts'],'Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.'),
+14:(6,'general/composer/media',[ui+'media',db+'media'],'Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.'),
+15:(8,'general/agents',[ui+'agents',nest+'chat'],'Require transfer consent, meter a request once and retain the prior draft on failure. Never auto-publish.'),
+16:(8,'general/analytics',[ui+'analytics',routes+'analytics.controller.ts'],'Compare totals for a fixed period with provider records, true zero, missing metrics and expired access.'),
+17:(3,'general/channels/customers',[db+'organizations',db+'schema.prisma'],'Use two clients in one organization. Revoke one member and prove the other client is unaffected.'),
+18:(5,'general/support',[routes+'admin.controller.ts',ui+'admin'],'Deny ordinary users. Verify a scoped operator action leaves a durable record without disclosing customer content.'),
+19:(10,'self-host/architecture',['docker-compose.yaml','apps/orchestrator/src'],'Fail a service during a job. Recover on another host with the browser closed and reconcile effects.'),
+20:(9,'self-host/architecture',[],'Compare the same request and recovery on original and native implementations before cutover.'),
+21:(10,'self-host/installation/development',['package.json'],'Verify a fresh hosted run, immutable artifact identity, expiry and clean recovery.'),
+}
+deps={1:[],2:[1],3:[2],4:[1],5:[1,3,4],6:[3],7:[3,4,6],8:[4,7],9:[2,6],10:[1],11:list(range(2,11))}
+def order(n):return 'CW'+str(n).zfill(2)
+def row(key,label,category,link=None,paths=None,work=None,reference=None):
+    n,page,sources,test=groups[category]
+    n=work or n
+    sources=sources if paths is None else paths
+    assert all(any(path==f or f.startswith(path+'/') for f in snapshot) for path in sources),sources
+    status='OPEN'
+    gap='Complete end-to-end verification and close differences for '+label+'.'
+    evidence=[]
+    implementation='Acquired source candidate. Integrated behavior unverified.' if sources else 'Additional Postral requirement. No acquired implementation assumed.'
+    if key.startswith('CP-'):
+        if category in (1,4,21):
+            implementation='Reviewed acquisition, existing checks and hosted workflow.'
+            evidence=[pub,'docs/commercial/review.md'];status='PARTIAL'
+        if category==7:
+            implementation='Bilingual website source in marketing/.'
+            evidence=['marketing/test.mjs','marketing/QA.md'];status='PARTIAL'
+            gap='Verify deployment, destinations, accessibility and review content before launch.'
+        if category==11:
+            evidence=['commercial/economics/scenarios.json'];status='PARTIAL'
+            implementation='Five-scale synthetic cost model.'
+            gap='Validate assumptions against quotes and operating measurements.'
+        if category==10:
+            implementation='Versioned experimental limits. Enforcement varies by resource.'
+            evidence=['libraries/helpers/src/commercial/catalog.json'];status='PARTIAL'
+        if category==9 and not '-X' in key and key[-2:] in ('01','03','04','05','06','07','08','09','10','11','12','20','21','22'):
+            status='PARTIAL';evidence=['commercial/db/results.txt']
+            implementation='Offline PostgreSQL projection with internal synthetic events.'
+        if key in ('CP-09-X01','CP-09-X02','CP-09-X03'):
+            evidence=[pub,'commercial/payment/evidence.json'];status='PARTIAL'
+            implementation='Provider boundary closed. No approved merchant mapping.'
+        if key in ('CP-08-11','CP-08-14','CP-08-17','CP-17-03','CP-17-05','CP-17-06','CP-17-10','CP-17-11'):
+            status='PARTIAL'
+            implementation='PostgreSQL workspace creation, membership checks, owner review of a specific draft and audit trail. Full client isolation and dispatch approval remain open.'
+            evidence=['commercial/db/001.sql','commercial/db/results.txt',routes+'commercial.routes.ts']
+        if key in ('CP-18-03','CP-18-04','CP-18-10','CP-18-11','CP-18-15'):
+            status='PARTIAL'
+            implementation='Audited operator counts for trials, expiry, grace and publishing backlog. Read-only, no customer content.'
+            evidence=[routes+'commercial.routes.ts',ui+'commercial/console.tsx','commercial/db/results.txt']
+        if key in ('CP-06-01','CP-06-02','CP-08-01','CP-08-02','CP-08-03'):
+            implementation='Acquired application and isolated service check. Hosted integration result pending.'
+            evidence=['commercial/stack/check.py','commercial/stack/journey.py']
+        if key in ('CP-15-01','CP-15-02','CP-15-03','CP-15-04','CP-15-05','CP-15-06','CP-15-07','CP-15-09','CP-15-10','CP-15-X01','CP-15-X02'):
+            status='PARTIAL'
+            implementation='Local model task and voice inputs with per-attempt consent, owner authorization and a UTC daily meter. No inference quality or paid service approval.'
+            evidence=[routes+'studio.routes.ts','commercial/studio/test.cjs','commercial/db/results.txt']
+        if key in ('CP-16-14','CP-16-15','CP-16-X01'):
+            status='PARTIAL'
+            implementation='Channel data export and printable report from the existing analytics response. Numeric zero and missing values kept distinct.'
+            evidence=['commercial/analytics/README.md','commercial/analytics/report.test.mjs']
+        if key in ('CP-19-06','CP-19-07','CP-19-15','CP-19-16'):
+            status='PARTIAL'
+            implementation='Dedicated Cloud schema, tenant fixtures and a 101-table logical restore on the disposable host. Media and cross-host recovery unqualified.'
+            evidence=['commercial/db/restore.sh','commercial/db/results.txt']
+        if key=='CP-19-X02':
+            status='PARTIAL';evidence=['docs/commercial/operations.md']
+            implementation='Proposed service objectives and rollback procedure. No production measurements.'
+        if category==12:
+            index=int(key[-2:])-1
+            if index<len(priorities):
+                ident=priorities[index]
+                sources=[adapters[ident]['file']]
+                link=source_docs.get(docs_slug(ident),origin+sources[0])
+                reference=targets[ident]
+                test=reference+' '+test
+            evidence=['docs/commercial/channels.json']
+            implementation='See the per-operation channel inventory. No provider is qualified.'
+            if (index<len(priorities) and ident in isolated) or (20<=index<35 and any(ops[index-20] in value.split() for value in isolated.values())):
+                status='PARTIAL'
+                evidence.append(provider_test)
+                implementation='Selected offline provider methods and synthetic response checks. See channel inventory for the exact scope.'
+        if key=='CP-19-X01':
+            status='BLOCKED_EXTERNAL';gap='Authorized persistent execution host required for an actual offline-client run.'
+        if key.startswith('CP-05-X04'):
+            status='BLOCKED_EXTERNAL';gap='Confirm mobile source rights and device testing.'
+    return dict(id=key,capability=label,reference=reference or 'Postral target for '+label+'. '+test,
+      url=link or (manual+page+'.md' if page else site),source=sources,implementation=implementation,gap=gap,
+      dependencies=[order(x) for x in deps[n]],order=order(n),acceptance=label+' — '+test,
+      evidence=evidence,readiness=status)
+rows=[row(k,v,int(k[3:5])) for k,v in scope['features'].items()]
+for topic in docs:
+    path=topic['path']; section=path.split('/')[0]
+    category={'general':13,'cloud':9,'self-host':19,'cli':20,'mcp':20,'public-api':20,'oauth.md':8,'contributing':1}.get(section,4)
+    paths={'cli':['apps/commands/src'],'mcp':[nest+'chat/start.mcp.ts'],'public-api':[v1]}.get(section)
+    work=8 if paths else None
+    if section=='general':
+        for word,group in [('analytic',16),('media',14),('clip',14),('agent',15),('channel',12),('team',17),('setting',8),('support',18),('troubleshooting',18),('quickstart',6)]:
+            if word in path:category=group;break
+    if path.startswith('self-host/providers/'):
+        category=12
+        paths=[p['file'] for p in providers if docs_slug(p['id'])==path.split('/')[-1][:-3]] or None
+    label=path.split('/')[0]+' / '+topic['topic']
+    item=row('DOC-'+sha256(path.encode()).hexdigest()[:12],label,category,manual+path,paths,work,
+        'Current public documentation topic. Compare the published '+topic['topic']+' flow with the acquired revision.')
+    if section in ('public-api','mcp','cli'):
+        item['acceptance']=label+' — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.'
+    rows.append(item)
+for key,name,section in [
+    ('MCP','Single-platform agent endpoints',15),('INSTA','Instagram freshness after reconnect',16),
+    ('GRANT','Granted subscription handling',9),('RENEW','Expose channel refresh requirements',12),
+    ('MOLT','Reconnect existing Moltbook accounts',12),('ERASE','Purge stored media on deletion',14),
+    ('CANCEL','Cancellation and discount feedback',9),('META','Handle provider-requested disconnection',12)]:
+    rows.append(row('DELTA-'+key,name,section,up['compare'],reference='Observed post-tag change requiring separate source and regression review.'))
+assert len(rows)==len({r['id'] for r in rows})
+assert all(P(f).is_file() for r in rows for f in r['evidence'])
+gate_proofs=['Verify provenance and redistribution rights for every imported component','Capture browser, API and worker origins on clean profiles','Run the complete web stack on a fresh host','Activate two distinct customers and reject replay','Resume onboarding without duplicate trials','Isolate two brands and revoke a member','Reconcile full event history against provider state','Use approved sandbox accounts with no real charges','Deny over-quota writes across UI, API and workers','Revoke and reconnect every supported provider','Persist multilingual content and per-channel overrides','Verify media, ownership, failure and quotas','Recover schedules without duplicate dispatch','Match receipts to provider objects and history','Review operation-specific provider evidence','Reconcile totals and unavailable metrics','Prove consent, metering and human approval','Revoke roles and verify revision decisions','Prevent cross-client publication and export','Independently audit redacted operator actions','Test every page in two languages, accessibility and destination configuration','Round-trip each authorized client and revoke access','Install, upgrade and remove on clean Windows and macOS hosts','Test signed builds, revocation and pairing on both mobile OS families','Restore data and media with receipt fencing','Measure incident drills, latency and always-on delivery','Review notices, export, purge and retention policy','Replace cost assumptions with quotes and measured demand','Rehearse escalation, incident communication and resolution','Require every dependency and explicit launch authorization','Inspect matching corresponding source for a deployed revision','Simulate lost acknowledgement and prove zero unsafe replays']
+journey_proofs=['Follow a working public link in both languages','Compare plan prices and limits with server catalog','Activate a new account and reject a duplicate','Claim exactly one trial and verify expiry','Reload and isolate the new workspace','Verify callback, selection, revocation and refresh','Recover a saved bilingual draft','Confirm upload, processing and retained bytes','Inspect the persisted instant and channel','Observe the worker with the browser offline','Compare actual delivery ID and operation identity','Verify durable status and no duplicated attempt','Compare provider period and totals including missing values','Accept once and reject a revoked invitation','Freeze the submitted revision and its attachments','Reject stale approval after an edit','Reconcile a sandbox receipt with the owner contract','Change tier and observe effective limits','Compare invoice amount, currency and ownership','Check access before and after cancellation','Validate complete scoped export and media','Verify removal, retention exceptions and session revocation','Switch clients and prove no draft or metric crosses scope','Audit redacted diagnosis without a second send','Reject unauthorized transfer and prevent publication before approval']
+def track(names,proofs,blocks):
+    return [dict(id=k,name=v,status='BLOCKED_EXTERNAL' if int(k[2:]) in blocks else 'OPEN',proof=p)
+            for (k,v),p in zip(names.items(),proofs,strict=True)]
+assert len(rows)==len({x['id'] for x in rows})==516
+assert all(P(file).exists() for item in rows for file in item['evidence'])
+assert len(set(op['id'] for a in provider_rows for op in a['operations']))==540
+assert all(r['url'][len(manual):] in {p['path'] for p in docs} for r in rows if r['url'].startswith(manual)),{r['url'] for r in rows if r['url'].startswith(manual) and r['url'][len(manual):] not in {p['path'] for p in docs}}
+write('matrix.json',dict(baseline='docs/master-plan-v1/register.json',rows=rows,
+    gates=track(scope['gates'],gate_proofs,{8,15,24,30}),journeys=track(scope['journeys'],journey_proofs,{6,11,17,18,19,20})))
+print(len(rows),'commercial rows, 32 gates, 25 journeys and',len(providers)*len(ops),'provider operation assessments')

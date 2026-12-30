@@ -1,5 +1,9 @@
 # Execution checkpoint · 30 December 2026
 
+## Commercial extension after beec674f
+
+Follow the [commercial work orders](commercial/Plan.md) and [current release decision](commercial/readiness.md). The [test record](commercial/verification.md) identifies the linked Cloud changes, unresolved findings and limits. Keep earlier evidence and statuses separate.
+
 ## Continuation from 03ef5998
 
 The [continuation results](continuation-results.md) link the tested commit, workflow run, requirement counts, independent reviews and remaining verification work.

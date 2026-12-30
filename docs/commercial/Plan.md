@@ -2,6 +2,8 @@
 
 This extends [V1](../master-plan-v1/Plan.md) after the [commercial review](review.md). Cloud delivery takes precedence across work orders. Keep the acquired application working throughout. A feature is commercially ready only after its integrated journey, negative cases, rights, operating procedure and measurable evidence pass independent review.
 
+[Reviewed scope](scope.json) · [Commercial matrix](matrix.json) · [Provider capabilities](channels.json) · [Reference and economics](market.md) · [Acceptance findings](acceptance.md) · [Verification](verification.md) · [Operations](operations.md) · [Release gates](readiness.md)
+
 ## Product and boundary decisions
 
 Cloud and Community share the existing Next frontend, Nest API, Prisma/PostgreSQL, Redis, Temporal workflows and workers, provider clients and object storage. Cloud owns paid contracts. Community runs independently of Postral infrastructure and payment secrets. Desktop preserves local SQLite rehearsal. Desktop and Mobile connect through the selected server's authenticated versioned API. Developer clients use the same authorization and quotas. Each schedule has one authoritative execution host. A local record cannot act as a Cloud receipt. Mobile distribution requires verified rights and pairing revocation on both platforms. Keep Rust and C for tested local functions and integrate individual replacements only after differential verification.

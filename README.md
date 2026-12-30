@@ -1,6 +1,14 @@
-# Postral Studio
+# Postral
 
-**Engineering preview · Windows x64 · English and العربية**
+**Commercial Cloud engineering preview · English and العربية**
+
+[Commercial readiness](docs/commercial/readiness.md) · [Plan V2](docs/commercial/Plan.md) · [Test evidence](docs/commercial/verification.md) · [Operating procedure](docs/commercial/operations.md) · [Bilingual dashboard](docs/commercial/dashboard.html)
+
+Cloud is the primary product. Development continues on the acquired Next, Nest, Prisma, PostgreSQL and Temporal application. Its [isolated stack check](commercial/stack/README.md) uses synthetic accounts. Customer launch, live social delivery and payment collection are on hold. The [website](marketing/README.md) runs separately with configurable application links. The [payment boundary](commercial/payment/README.md), [provider checks](commercial/providers/README.md) and [channel reports](commercial/analytics/README.md) describe tested behavior and remaining dependencies.
+
+## Native Studio and earlier work
+
+**Windows x64 engineering preview**
 
 [TheHalfmoon/Postral](https://github.com/TheHalfmoon/Postral) is the sole development repository. Start with [the bilingual progress page](docs/progress.md), [the engineering report](docs/founder-report.md), [the reviewed plan](docs/master-plan-v1/Plan.md), [the progress register](docs/master-plan-v1/register.json) or [the next engineering checkpoint](docs/checkpoint.md). Open the dashboard and offline studio from a full clone or source archive to use them locally.
 

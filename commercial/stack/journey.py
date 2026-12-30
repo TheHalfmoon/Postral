@@ -111,6 +111,12 @@ def preflight():
         client.close()
 
 
+def closed_payments(cookie):
+    for path in ("/billing/apply-discount", "/billing/finish-trial", "/stripe", "/payment/stripe", "/payment/revenuecat"):
+        result = api(path, cookie=cookie if path.startswith("/billing/") else "", body={}, status=503)
+        assert result["code"] == "BILLING_DISABLED"
+
+
 def quotes(cookie):
     catalog = json.loads(Path("libraries/helpers/src/commercial/catalog.json").read_bytes())
     response = api("/user/subscription/tiers", cookie=cookie)
