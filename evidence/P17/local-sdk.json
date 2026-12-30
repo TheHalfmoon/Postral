@@ -1,0 +1,19 @@
+{
+  "node": "v22.24.0",
+  "scope": "Synthetic offline checks. No live provider requests.",
+  "typeCheck": 0,
+  "exit": 0,
+  "results": [
+    "ok 1 - read and draft clients retain their original scope",
+    "ok 2 - approval is explicit, revision-bound and reset by edits",
+    "ok 3 - repeated hour, reschedule, cancellation and reopen persist across CLI invocations",
+    "ok 4 - invalid times leave the revision available and UTC clears local fields",
+    "ok 5 - bulk requires each grant and enforces the client brand",
+    "ok 6 - mixed bulk rolls back post and audit changes together, then returns input order",
+    "# tests 6",
+    "# pass 6",
+    "# fail 0",
+    "# cancelled 0",
+    "# skipped 0"
+  ]
+}
