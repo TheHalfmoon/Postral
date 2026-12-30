@@ -124,12 +124,9 @@ test(
       headless: true,
       args: ['--disk-cache-size=1048576', '--disable-background-networking'],
     });
-    // Bound shutdown even when Edge background tasks keep the test profile open.
+    // Request shutdown only for the test-owned browser and its temporary profile.
     t.after(async () => {
-      const child = owned.process();
-      const timer = setTimeout(() => {
-        if (child.exitCode === null && child.signalCode === null) child.kill();
-      }, 5000);
+      const timer = setTimeout(() => owned.kill().catch(() => {}), 5000);
       try {
         await owned.close();
       } finally {
@@ -207,7 +204,7 @@ test(
       assert.deepEqual(await page.context().cookies(), []);
     }
     assert.deepEqual(errors, []);
-    t.diagnostic('116 rendered route/viewport pairs and both navigation layouts passed');
     await page.context().close();
+    await browser.close();
   }
 );

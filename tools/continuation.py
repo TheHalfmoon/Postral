@@ -34,7 +34,15 @@ def assess(read, mark):
     for k, count in [('draft', 10000), ('scheduled', 100000)]:
         assert sum(s[k] for s in load['scoped_snapshots'].values()) == count
     comparison = read(parity)
-    assert comparison['summary']['controllers'] == {'MATCH': 33}
+    assert comparison['summary']['controllers'] == {'MATCH': 32, 'DIFFERENT': 1}
+    routes = comparison['routes']
+    path = 'apps/backend/src/api/routes/billing.controller.ts'
+    assert [file for file,r in routes.items() if r['result'] != 'MATCH'] == [path]
+    changes = [(a,b) for a,b in zip(routes[path]['referenceDeclarations'],routes[path]['currentDeclarations'],strict=True) if a!=b]
+    (before, after), = changes
+    assert before['handler']=='BillingController.sync' and before['endpoint']=='POST /billing/sync'
+    policy = "  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n"
+    assert after == dict(before,signature=before['signature'].replace("  async sync(", policy+"  async sync("))
     assert comparison['summary']['routes'] == 275 and len(comparison['rows']) == 68
     assert comparison['summary']['rowsWithFixtures'] == 68
     assert comparison['summary']['fixtures'] == dict(MATCH=132, DIFFERENT=10)

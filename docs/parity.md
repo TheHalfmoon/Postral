@@ -10,7 +10,7 @@ Each row retains an open runtime case. No full end-to-end result is claimed. Kee
 | --- | --- | --- |
 | 35 requested capabilities and 33 controller files | 68 rows compared | Several features use the same handler. A paired helper or validation case covers only one part of a workflow. |
 | 331 distinct paths | 57 identical, 205 namespace edits, 48 other edits, 21 absent | The 19 authentication images and two testimonial components remain recorded. The earlier guidance file was a false AI match. Its removal remains in Git history. |
-| Nest declarations in 33 files | All 275 HTTP routes matched in order | Three decorated handler bodies changed. Guards, filters and middleware were not run. |
+| Nest declarations in 33 files | 275 endpoints in order, 274 identical declarations. POST /billing/sync adds the admin permission | Five decorated handler bodies changed. Guards, filters and middleware were not run. |
 | Counter, slicer, links and post codecs | 18 of 18 examples matched | Both sides use the same installed dependencies. Calendar and history tests round-trip synthetic JSON. |
 | Provider methods | 42 length cases across 36 adapter entries and six inline-image cases matched | Includes inherited methods and X account and article variants. Registration, payloads and live support remain open. |
 | Controller bodies | 51 of 52 examples matched | Includes membership filtering, queue slots, unavailable AI, admin denial, group projection and health failures. Services, validation results, exceptions and redirects are test doubles. |
@@ -27,7 +27,7 @@ method, path and encoded filters matched. The callback is linked from two rows. 
 
 The separate [PostgreSQL comparison](pg-roundtrip.md) tests real persistence. Unversioned saves preserve the original behavior. The opt-in single-draft version check intentionally rejects a stale edit. Its additional cases are outside the 142 isolated comparisons.
 
-The other changed route bodies update billing cancellation mail and the unauthenticated
+Billing sync and grant now enforce the closed payment boundary. The other changed route bodies update billing cancellation mail and the unauthenticated
 channel-limit response. Outside those bodies, the research command now checks consent and
 configuration, preview comments have their own translation catalog, and Compose selects a
 local engineering image. Matching method signatures cannot establish that the application

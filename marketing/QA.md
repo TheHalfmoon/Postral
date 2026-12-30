@@ -15,6 +15,6 @@ The [test suite](test.mjs) ran with Playwright enabled. No production services o
 | Network | No page-initiated third-party requests, failed HTTP responses, page exceptions or browser cookies observed |
 | Visual review | Inspected English and Arabic home layouts at both widths and Arabic phone pricing. The campaign art is illustrative. The review capture uses existing sample data |
 
-Early runs finished assertions but left the headless test process waiting during cleanup. The harness now starts its own loopback Playwright server and bounds that server’s shutdown. Repeat with the instructions in [README.md](README.md).
+The rendered checks passed. On this Windows host Edge shutdown stalled after the assertions and required manually closing the test-owned headless process. The harness starts its own loopback Playwright server and requests termination after a grace period. Unattended browser cleanup still needs verification. Repeat with the instructions in [README.md](README.md).
 
 This verifies site behavior and handoff URLs. It does not exercise the separate application’s account lifecycle, demonstrate live service health or replace accessibility, legal or Arabic editorial review. CG21 remains open for those applicable release checks.

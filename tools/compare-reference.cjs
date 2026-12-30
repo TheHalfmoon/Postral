@@ -739,6 +739,18 @@ async function main() {
     if (text(fs.readFileSync(destination)) !== output) throw Error('P05 comparison changed. Regenerate and inspect the differences.');
   } else fs.writeFileSync(destination, output);
   console.log(summary);
-  assert(!summary.controllers.DIFFERENT, 'Controller contract drift');
+  // A stricter authorization policy remains a visible difference. Require it
+  // exactly once and compare the full ordered declaration array on both sides.
+  const billing = 'apps/backend/src/api/routes/billing.controller.ts';
+  assert.deepEqual(Object.keys(routes).filter(p => routes[p].result !== 'MATCH'), [billing]);
+  const { referenceDeclarations, currentDeclarations } = routes[billing];
+  const expected = structuredClone(referenceDeclarations);
+  const sync = expected.filter(d => d.handler === 'BillingController.sync' && d.endpoint === 'POST /billing/sync');
+  assert.equal(sync.length, 1);
+  sync[0].signature = sync[0].signature.replace(
+    "  async sync(", "  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async sync(");
+  assert.notDeepEqual(referenceDeclarations, expected);
+  assert.deepEqual(currentDeclarations, expected, 'Unreviewed billing contract drift');
+  assert.equal(summary.routes, 275);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

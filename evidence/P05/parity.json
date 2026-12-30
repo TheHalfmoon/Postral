@@ -7,15 +7,16 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "81c626db8a081d971782739b13b563c739e4c68a03c4746469cc232e32f2754c",
+  "inventorySha256": "29af61e5826aba7e5b8f0306857033d7e03f57ffa64f478a47d91ddf74a0c991",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
     "results": {
-      "SOURCE_DIFFERENCE": 21,
+      "SOURCE_DIFFERENCE": 20,
       "FIXTURE_DIFFERENCE": 5,
       "NAMESPACE_ONLY": 38,
-      "SOURCE_MATCH": 4
+      "SOURCE_MATCH": 4,
+      "CONTRACT_DIFFERENCE": 1
     },
     "sources": {
       "namespaceOnly": 205,
@@ -24,12 +25,15 @@
       "missing": 21
     },
     "controllers": {
-      "MATCH": 33
+      "MATCH": 32,
+      "DIFFERENT": 1
     },
     "routes": 275,
     "changedBodies": [
       "AuthController.mobileCallback",
+      "BillingController.sync",
       "BillingController.cancel",
+      "BillingController.addSubscription",
       "NoAuthIntegrationsController.startConnectLink"
     ],
     "fixtures": {
@@ -1832,7 +1836,7 @@
     {
       "id": "SRC-c888fca02f",
       "feature": "billing.controller.ts",
-      "result": "SOURCE_DIFFERENCE",
+      "result": "CONTRACT_DIFFERENCE",
       "source": [
         "apps/backend/src/api/routes/billing.controller.ts"
       ],
@@ -1846,10 +1850,12 @@
         "isolated fixtures"
       ],
       "contracts": {
-        "MATCH": 1
+        "DIFFERENT": 1
       },
       "changedBodies": [
-        "BillingController.cancel"
+        "BillingController.sync",
+        "BillingController.cancel",
+        "BillingController.addSubscription"
       ],
       "fixtureGroups": {
         "billing": 2
@@ -2683,7 +2689,7 @@
       "changedBodies": []
     },
     "apps/backend/src/api/routes/billing.controller.ts": {
-      "result": "MATCH",
+      "result": "DIFFERENT",
       "endpoints": [
         "GET /billing/check/:id BillingController.checkId",
         "GET /billing/check-discount BillingController.checkDiscount",
@@ -2714,7 +2720,481 @@
       ],
       "signatureSha256": "c0310fb16874eaf46d885daf2551eb6e7739bcc982b1c7c651b79dad6768d13e",
       "changedBodies": [
-        "BillingController.cancel"
+        "BillingController.sync",
+        "BillingController.cancel",
+        "BillingController.addSubscription"
+      ],
+      "referenceDeclarations": [
+        {
+          "endpoint": "GET /billing/check/:id",
+          "handler": "BillingController.checkId",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/check/:id')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async checkId(\n    @GetOrgFromRequest() org: Organization,\n    @Param('id') body: string\n  )"
+        },
+        {
+          "endpoint": "GET /billing/check-discount",
+          "handler": "BillingController.checkDiscount",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/check-discount')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async checkDiscount(@GetOrgFromRequest() org: Organization)"
+        },
+        {
+          "endpoint": "POST /billing/apply-discount",
+          "handler": "BillingController.applyDiscount",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/apply-discount')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async applyDiscount(@GetOrgFromRequest() org: Organization)"
+        },
+        {
+          "endpoint": "POST /billing/finish-trial",
+          "handler": "BillingController.finishTrial",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/finish-trial')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async finishTrial(@GetOrgFromRequest() org: Organization)"
+        },
+        {
+          "endpoint": "GET /billing/is-trial-finished",
+          "handler": "BillingController.isTrialFinished",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/is-trial-finished')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async isTrialFinished(@GetOrgFromRequest() org: Organization)"
+        },
+        {
+          "endpoint": "POST /billing/embedded",
+          "handler": "BillingController.embedded",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/embedded')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async embedded(\n    @GetOrgFromRequest() org: Organization,\n    @GetUserFromRequest() user: User,\n    @Body() body: BillingSubscribeDto,\n    @Req() req: Request\n  )"
+        },
+        {
+          "endpoint": "POST /billing/subscribe",
+          "handler": "BillingController.subscribe",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/subscribe')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async subscribe(\n    @GetOrgFromRequest() org: Organization,\n    @GetUserFromRequest() user: User,\n    @Body() body: BillingSubscribeDto,\n    @Req() req: Request\n  )"
+        },
+        {
+          "endpoint": "POST /billing/sync",
+          "handler": "BillingController.sync",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/sync')\n  async sync(\n    @GetOrgFromRequest() org: Organization,\n    @GetUserFromRequest() user: User,\n    @Body() body: BillingSyncDto\n  )"
+        },
+        {
+          "endpoint": "GET /billing/portal",
+          "handler": "BillingController.modifyPayment",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/portal')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async modifyPayment(@GetOrgFromRequest() org: Organization)"
+        },
+        {
+          "endpoint": "GET /billing/invoices",
+          "handler": "BillingController.getInvoices",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/invoices')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async getInvoices(@GetOrgFromRequest() org: Organization)"
+        },
+        {
+          "endpoint": "GET /billing/renewal",
+          "handler": "BillingController.getRenewal",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/renewal')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async getRenewal(@GetOrgFromRequest() org: Organization)"
+        },
+        {
+          "endpoint": "GET /billing/",
+          "handler": "BillingController.getCurrentBilling",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  getCurrentBilling(@GetOrgFromRequest() org: Organization)"
+        },
+        {
+          "endpoint": "POST /billing/cancel",
+          "handler": "BillingController.cancel",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/cancel')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async cancel(\n    @GetOrgFromRequest() org: Organization,\n    @GetUserFromRequest() user: User,\n    @Body() body: BillingCancelDto\n  )"
+        },
+        {
+          "endpoint": "POST /billing/prorate",
+          "handler": "BillingController.prorate",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/prorate')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async prorate(\n    @GetOrgFromRequest() org: Organization,\n    @Body() body: BillingSubscribeDto\n  )"
+        },
+        {
+          "endpoint": "GET /billing/charges",
+          "handler": "BillingController.getCharges",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/charges')\n  async getCharges(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization\n  )"
+        },
+        {
+          "endpoint": "GET /billing/granted-credits",
+          "handler": "BillingController.getGrantedCredits",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/granted-credits')\n  async getGrantedCredits(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization\n  )"
+        },
+        {
+          "endpoint": "GET /billing/credits-usage",
+          "handler": "BillingController.getCreditsUsage",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/credits-usage')\n  async getCreditsUsage(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization,\n    @Query('page') page: number\n  )"
+        },
+        {
+          "endpoint": "POST /billing/grant-credits",
+          "handler": "BillingController.grantCredits",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/grant-credits')\n  async grantCredits(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization,\n    @Body() body: AdminGrantCreditsDto\n  )"
+        },
+        {
+          "endpoint": "POST /billing/refund-charges",
+          "handler": "BillingController.refundCharges",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/refund-charges')\n  async refundCharges(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization,\n    @Body() body: { chargeIds: string[] }\n  )"
+        },
+        {
+          "endpoint": "POST /billing/cancel-subscription",
+          "handler": "BillingController.cancelSubscription",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/cancel-subscription')\n  async cancelSubscription(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization\n  )"
+        },
+        {
+          "endpoint": "GET /billing/coupon-info",
+          "handler": "BillingController.couponInfo",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/coupon-info')\n  async couponInfo(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization\n  )"
+        },
+        {
+          "endpoint": "POST /billing/apply-coupon",
+          "handler": "BillingController.applyCoupon",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/apply-coupon')\n  async applyCoupon(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization,\n    @Body() body: AdminApplyCouponDto\n  )"
+        },
+        {
+          "endpoint": "POST /billing/cancel-coupon",
+          "handler": "BillingController.cancelCoupon",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/cancel-coupon')\n  async cancelCoupon(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization\n  )"
+        },
+        {
+          "endpoint": "GET /billing/chatbase-refund/preview",
+          "handler": "BillingController.chatbaseRefundPreview",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/chatbase-refund/preview')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async chatbaseRefundPreview(@GetOrgFromRequest() org: Organization)"
+        },
+        {
+          "endpoint": "POST /billing/chatbase-refund",
+          "handler": "BillingController.chatbaseRefund",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/chatbase-refund')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async chatbaseRefund(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization\n  )"
+        },
+        {
+          "endpoint": "POST /billing/add-subscription",
+          "handler": "BillingController.addSubscription",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/add-subscription')\n  async addSubscription(\n    @Body() body: { subscription: string },\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization\n  )"
+        }
+      ],
+      "currentDeclarations": [
+        {
+          "endpoint": "GET /billing/check/:id",
+          "handler": "BillingController.checkId",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/check/:id')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async checkId(\n    @GetOrgFromRequest() org: Organization,\n    @Param('id') body: string\n  )"
+        },
+        {
+          "endpoint": "GET /billing/check-discount",
+          "handler": "BillingController.checkDiscount",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/check-discount')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async checkDiscount(@GetOrgFromRequest() org: Organization)"
+        },
+        {
+          "endpoint": "POST /billing/apply-discount",
+          "handler": "BillingController.applyDiscount",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/apply-discount')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async applyDiscount(@GetOrgFromRequest() org: Organization)"
+        },
+        {
+          "endpoint": "POST /billing/finish-trial",
+          "handler": "BillingController.finishTrial",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/finish-trial')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async finishTrial(@GetOrgFromRequest() org: Organization)"
+        },
+        {
+          "endpoint": "GET /billing/is-trial-finished",
+          "handler": "BillingController.isTrialFinished",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/is-trial-finished')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async isTrialFinished(@GetOrgFromRequest() org: Organization)"
+        },
+        {
+          "endpoint": "POST /billing/embedded",
+          "handler": "BillingController.embedded",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/embedded')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async embedded(\n    @GetOrgFromRequest() org: Organization,\n    @GetUserFromRequest() user: User,\n    @Body() body: BillingSubscribeDto,\n    @Req() req: Request\n  )"
+        },
+        {
+          "endpoint": "POST /billing/subscribe",
+          "handler": "BillingController.subscribe",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/subscribe')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async subscribe(\n    @GetOrgFromRequest() org: Organization,\n    @GetUserFromRequest() user: User,\n    @Body() body: BillingSubscribeDto,\n    @Req() req: Request\n  )"
+        },
+        {
+          "endpoint": "POST /billing/sync",
+          "handler": "BillingController.sync",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/sync')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async sync(\n    @GetOrgFromRequest() org: Organization,\n    @GetUserFromRequest() user: User,\n    @Body() body: BillingSyncDto\n  )"
+        },
+        {
+          "endpoint": "GET /billing/portal",
+          "handler": "BillingController.modifyPayment",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/portal')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async modifyPayment(@GetOrgFromRequest() org: Organization)"
+        },
+        {
+          "endpoint": "GET /billing/invoices",
+          "handler": "BillingController.getInvoices",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/invoices')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async getInvoices(@GetOrgFromRequest() org: Organization)"
+        },
+        {
+          "endpoint": "GET /billing/renewal",
+          "handler": "BillingController.getRenewal",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/renewal')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async getRenewal(@GetOrgFromRequest() org: Organization)"
+        },
+        {
+          "endpoint": "GET /billing/",
+          "handler": "BillingController.getCurrentBilling",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  getCurrentBilling(@GetOrgFromRequest() org: Organization)"
+        },
+        {
+          "endpoint": "POST /billing/cancel",
+          "handler": "BillingController.cancel",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/cancel')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async cancel(\n    @GetOrgFromRequest() org: Organization,\n    @GetUserFromRequest() user: User,\n    @Body() body: BillingCancelDto\n  )"
+        },
+        {
+          "endpoint": "POST /billing/prorate",
+          "handler": "BillingController.prorate",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/prorate')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async prorate(\n    @GetOrgFromRequest() org: Organization,\n    @Body() body: BillingSubscribeDto\n  )"
+        },
+        {
+          "endpoint": "GET /billing/charges",
+          "handler": "BillingController.getCharges",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/charges')\n  async getCharges(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization\n  )"
+        },
+        {
+          "endpoint": "GET /billing/granted-credits",
+          "handler": "BillingController.getGrantedCredits",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/granted-credits')\n  async getGrantedCredits(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization\n  )"
+        },
+        {
+          "endpoint": "GET /billing/credits-usage",
+          "handler": "BillingController.getCreditsUsage",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/credits-usage')\n  async getCreditsUsage(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization,\n    @Query('page') page: number\n  )"
+        },
+        {
+          "endpoint": "POST /billing/grant-credits",
+          "handler": "BillingController.grantCredits",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/grant-credits')\n  async grantCredits(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization,\n    @Body() body: AdminGrantCreditsDto\n  )"
+        },
+        {
+          "endpoint": "POST /billing/refund-charges",
+          "handler": "BillingController.refundCharges",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/refund-charges')\n  async refundCharges(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization,\n    @Body() body: { chargeIds: string[] }\n  )"
+        },
+        {
+          "endpoint": "POST /billing/cancel-subscription",
+          "handler": "BillingController.cancelSubscription",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/cancel-subscription')\n  async cancelSubscription(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization\n  )"
+        },
+        {
+          "endpoint": "GET /billing/coupon-info",
+          "handler": "BillingController.couponInfo",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/coupon-info')\n  async couponInfo(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization\n  )"
+        },
+        {
+          "endpoint": "POST /billing/apply-coupon",
+          "handler": "BillingController.applyCoupon",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/apply-coupon')\n  async applyCoupon(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization,\n    @Body() body: AdminApplyCouponDto\n  )"
+        },
+        {
+          "endpoint": "POST /billing/cancel-coupon",
+          "handler": "BillingController.cancelCoupon",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/cancel-coupon')\n  async cancelCoupon(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization\n  )"
+        },
+        {
+          "endpoint": "GET /billing/chatbase-refund/preview",
+          "handler": "BillingController.chatbaseRefundPreview",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Get('/chatbase-refund/preview')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async chatbaseRefundPreview(@GetOrgFromRequest() org: Organization)"
+        },
+        {
+          "endpoint": "POST /billing/chatbase-refund",
+          "handler": "BillingController.chatbaseRefund",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/chatbase-refund')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n  async chatbaseRefund(\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization\n  )"
+        },
+        {
+          "endpoint": "POST /billing/add-subscription",
+          "handler": "BillingController.addSubscription",
+          "classDecorators": [
+            "@ApiTags('Billing')",
+            "@Controller('/billing')"
+          ],
+          "signature": "@Post('/add-subscription')\n  async addSubscription(\n    @Body() body: { subscription: string },\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization\n  )"
+        }
       ]
     },
     "apps/backend/src/api/routes/clipping.controller.ts": {
@@ -6481,7 +6961,7 @@
     "apps/backend/src/api/routes/billing.controller.ts": {
       "result": "changed",
       "reference": "2492f29a76dba9f961730dfcb83fcede70e87a3544e363058049c057f87077a9",
-      "current": "d063a519ce7569b3ef0b8736bc8d6fbc3221c925ab73886e37d65f93886daf80"
+      "current": "8040426e16befccfc3b4d5aa6f928eef6e80a4d8ef6e5b366c76cd8af1411266"
     },
     "apps/backend/src/api/routes/clipping.controller.ts": {
       "result": "namespaceOnly",
