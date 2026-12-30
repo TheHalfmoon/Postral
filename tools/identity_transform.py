@@ -315,6 +315,58 @@ export const Logo = () => (
         for start, end, replacement in reversed(PANELS.get(name[len(WEB):], [])):
             lines[start-1:end] = [replacement + '\n'] if replacement else []
         s = ''.join(lines)
+        if name.endswith('/(preview)/p/[id]/page.tsx'):
+            s = re.sub(r"import \{ getT \} from [^;]+;", """import { cookies } from 'next/headers';
+import { cookieName, fallbackLng, languages } from '@postral/react/translation/i18n.config';
+import { PreviewLocale } from '@postral/frontend/components/preview/preview.comments.context';""",s)
+            s = s.replace('  const t = await getT();', """  const selected = (await cookies()).get(cookieName)?.value;
+  const language = selected && languages.includes(selected) ? selected : fallbackLng;
+  const messages: Record<string, string> = (
+    await import(`@postral/react/translation/locales/${language}/translation.json`)
+  ).default;
+  const t = (key: string, fallback: string) => messages[key] || fallback;""")
+            s = s.replace('    <PreviewCommentsProvider', '    <PreviewLocale language={language} messages={messages}>\n    <PreviewCommentsProvider')
+            s = s.replace('    </PreviewCommentsProvider>', '    </PreviewCommentsProvider>\n    </PreviewLocale>')
+        if name.endswith('/preview/preview.comments.context.tsx'):
+            s = s.replace('export interface PreviewComment {', """import { createInstance } from 'i18next';
+import { I18nextProvider } from 'react-i18next';
+
+// Each preview gets its own synchronous catalog during SSR and browser hydration.
+export const PreviewLocale: FC<{
+  language: string;
+  messages: Record<string, string>;
+  children: ReactNode;
+}> = ({ language, messages, children }) => {
+  const instance = useMemo(() => {
+    const local = createInstance();
+    void local.init({
+      initAsync: false, lng: language, fallbackLng: false,
+      resources: { [language]: { translation: messages } },
+      interpolation: { escapeValue: false },
+    });
+    return local;
+  }, [language, messages]);
+  return <I18nextProvider i18n={instance}>{children}</I18nextProvider>;
+};
+
+export interface PreviewComment {""")
+        if name.endswith('/preview/render.preview.date.tsx'):
+            s = """'use client';
+
+import { FC } from 'react';
+import { useTranslation } from 'react-i18next';
+import { fromUtc, getTimezone } from '@postral/frontend/components/layout/set.timezone';
+
+export const RenderPreviewDate: FC<{ date: string }> = ({ date }) => {
+  const { i18n } = useTranslation();
+  const instant = fromUtc(date);
+  if (!instant.isValid()) return <span>—</span>;
+  const formatted = new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en', {
+    calendar: 'gregory', dateStyle: 'long', timeStyle: 'short', timeZone: getTimezone(),
+  }).format(instant.valueOf());
+  return <bdi>{formatted}</bdi>;
+};
+"""
     # Only quoted workspace module prefixes, never external vendor packages.
     s = re.sub(r"""(?<=['"])@gitroom/""", '@postral/', s)
     s = s.replace("isGeneralServerSide() ? 'Postiz' : 'Gitroom'", "'Postral'")

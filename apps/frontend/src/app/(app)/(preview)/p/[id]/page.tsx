@@ -13,7 +13,9 @@ import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import { VideoOrImage } from '@postral/react/helpers/video.or.image';
 import { CopyClient } from '@postral/frontend/components/preview/copy.client';
-import { getT } from '@postral/react/translation/get.translation.service.backend';
+import { cookies } from 'next/headers';
+import { cookieName, fallbackLng, languages } from '@postral/react/translation/i18n.config';
+import { PreviewLocale } from '@postral/frontend/components/preview/preview.comments.context';
 import { RenderPreviewDateClient } from '@postral/frontend/components/preview/render.preview.date.client';
 import { CreationMethodBadge } from '@postral/frontend/components/launches/creation.method.badge';
 
@@ -47,7 +49,12 @@ export default async function Auth(
   } = params;
 
   const post = await (await internalFetch(`/public/posts/${id}`)).json();
-  const t = await getT();
+  const selected = (await cookies()).get(cookieName)?.value;
+  const language = selected && languages.includes(selected) ? selected : fallbackLng;
+  const messages: Record<string, string> = (
+    await import(`@postral/react/translation/locales/${language}/translation.json`)
+  ).default;
+  const t = (key: string, fallback: string) => messages[key] || fallback;
   if (!post.length) {
     return (
       <div className="text-newTextColor fixed start-0 top-0 w-full h-full flex justify-center items-center text-[20px]">
@@ -56,6 +63,7 @@ export default async function Auth(
     );
   }
   return (
+    <PreviewLocale language={language} messages={messages}>
     <PreviewCommentsProvider
       previewId={id}
       postIds={post.map((p: any) => p.id)}
@@ -195,5 +203,6 @@ export default async function Auth(
         </div>
       </div>
     </PreviewCommentsProvider>
+    </PreviewLocale>
   );
 }

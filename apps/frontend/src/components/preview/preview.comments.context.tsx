@@ -11,6 +11,27 @@ import {
 import useSWR from 'swr';
 import { useFetch } from '@postral/helpers/utils/custom.fetch';
 
+import { createInstance } from 'i18next';
+import { I18nextProvider } from 'react-i18next';
+
+// Each preview gets its own synchronous catalog during SSR and browser hydration.
+export const PreviewLocale: FC<{
+  language: string;
+  messages: Record<string, string>;
+  children: ReactNode;
+}> = ({ language, messages, children }) => {
+  const instance = useMemo(() => {
+    const local = createInstance();
+    void local.init({
+      initAsync: false, lng: language, fallbackLng: false,
+      resources: { [language]: { translation: messages } },
+      interpolation: { escapeValue: false },
+    });
+    return local;
+  }, [language, messages]);
+  return <I18nextProvider i18n={instance}>{children}</I18nextProvider>;
+};
+
 export interface PreviewComment {
   id: string;
   postId: string;

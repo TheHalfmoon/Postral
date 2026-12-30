@@ -1,0 +1,267 @@
+{
+  "scope": "Exact text, known destination patterns and upstream SVG path prefixes only. A translation key match requires rendered review. Binary resources and live traffic are outside this check.",
+  "glyphPrefixes": 19,
+  "records": [
+    {
+      "root": "apps/frontend/.next/static",
+      "files": 562,
+      "terms": [
+        {
+          "category": "access-contract",
+          "term": "featured_by_gitroom",
+          "matches": 45
+        },
+        {
+          "category": "agent-contract",
+          "term": "postiz",
+          "matches": 1
+        },
+        {
+          "category": "translation-key",
+          "term": "back_to_postiz",
+          "matches": 19
+        },
+        {
+          "category": "translation-key",
+          "term": "billing_postiz_grow_social",
+          "matches": 15
+        },
+        {
+          "category": "translation-key",
+          "term": "connect_your_mcp_client_to_postiz_to_schedule_your_posts_faster",
+          "matches": 17
+        },
+        {
+          "category": "translation-key",
+          "term": "faq_am_i_going_to_be_charged_by_postiz",
+          "matches": 17
+        },
+        {
+          "category": "translation-key",
+          "term": "faq_can_i_trust_postiz",
+          "matches": 1
+        },
+        {
+          "category": "translation-key",
+          "term": "faq_can_i_trust_postiz_gitroom",
+          "matches": 34
+        },
+        {
+          "category": "translation-key",
+          "term": "faq_postiz_gitroom_allows_you_to_schedule_posts",
+          "matches": 34
+        },
+        {
+          "category": "translation-key",
+          "term": "faq_to_confirm_credit_card_information_postiz_will_hold",
+          "matches": 17
+        },
+        {
+          "category": "translation-key",
+          "term": "gitroom",
+          "matches": 16
+        },
+        {
+          "category": "translation-key",
+          "term": "not_selectable_page_not_granted_to_postiz",
+          "matches": 19
+        },
+        {
+          "category": "translation-key",
+          "term": "use_postiz_api_to_integrate_with_your_tools",
+          "matches": 17
+        },
+        {
+          "category": "translation-key",
+          "term": "webhooks_are_a_way_to_get_notified_when_something_happens_in_postiz_via_an_http_request",
+          "matches": 17
+        },
+        {
+          "category": "translation-key",
+          "term": "you_did_not_grant_postiz_access_to_this_page",
+          "matches": 19
+        }
+      ],
+      "unknown": [],
+      "assetMatches": [],
+      "destinations": []
+    },
+    {
+      "root": "apps/frontend/.next/server",
+      "files": 275,
+      "terms": [
+        {
+          "category": "access-contract",
+          "term": "featured_by_gitroom",
+          "matches": 10
+        },
+        {
+          "category": "agent-contract",
+          "term": "postiz",
+          "matches": 1
+        },
+        {
+          "category": "translation-key",
+          "term": "back_to_postiz",
+          "matches": 32
+        },
+        {
+          "category": "translation-key",
+          "term": "billing_postiz_grow_social",
+          "matches": 30
+        },
+        {
+          "category": "translation-key",
+          "term": "connect_your_mcp_client_to_postiz_to_schedule_your_posts_faster",
+          "matches": 33
+        },
+        {
+          "category": "translation-key",
+          "term": "faq_am_i_going_to_be_charged_by_postiz",
+          "matches": 33
+        },
+        {
+          "category": "translation-key",
+          "term": "faq_can_i_trust_postiz",
+          "matches": 2
+        },
+        {
+          "category": "translation-key",
+          "term": "faq_can_i_trust_postiz_gitroom",
+          "matches": 66
+        },
+        {
+          "category": "translation-key",
+          "term": "faq_postiz_gitroom_allows_you_to_schedule_posts",
+          "matches": 66
+        },
+        {
+          "category": "translation-key",
+          "term": "faq_to_confirm_credit_card_information_postiz_will_hold",
+          "matches": 33
+        },
+        {
+          "category": "translation-key",
+          "term": "gitroom",
+          "matches": 32
+        },
+        {
+          "category": "translation-key",
+          "term": "not_selectable_page_not_granted_to_postiz",
+          "matches": 32
+        },
+        {
+          "category": "translation-key",
+          "term": "use_postiz_api_to_integrate_with_your_tools",
+          "matches": 33
+        },
+        {
+          "category": "translation-key",
+          "term": "webhooks_are_a_way_to_get_notified_when_something_happens_in_postiz_via_an_http_request",
+          "matches": 33
+        },
+        {
+          "category": "translation-key",
+          "term": "you_did_not_grant_postiz_access_to_this_page",
+          "matches": 32
+        }
+      ],
+      "unknown": [],
+      "assetMatches": [],
+      "destinations": []
+    },
+    {
+      "root": "apps/frontend/src",
+      "files": 365,
+      "terms": [
+        {
+          "category": "agent-contract",
+          "term": "postiz",
+          "matches": 1
+        },
+        {
+          "category": "translation-key",
+          "term": "back_to_postiz",
+          "matches": 2
+        },
+        {
+          "category": "translation-key",
+          "term": "connect_your_mcp_client_to_postiz_to_schedule_your_posts_faster",
+          "matches": 1
+        },
+        {
+          "category": "translation-key",
+          "term": "faq_am_i_going_to_be_charged_by_postiz",
+          "matches": 1
+        },
+        {
+          "category": "translation-key",
+          "term": "faq_can_i_trust_postiz_gitroom",
+          "matches": 2
+        },
+        {
+          "category": "translation-key",
+          "term": "faq_postiz_gitroom_allows_you_to_schedule_posts",
+          "matches": 2
+        },
+        {
+          "category": "translation-key",
+          "term": "faq_to_confirm_credit_card_information_postiz_will_hold",
+          "matches": 1
+        },
+        {
+          "category": "translation-key",
+          "term": "not_selectable_page_not_granted_to_postiz",
+          "matches": 2
+        },
+        {
+          "category": "translation-key",
+          "term": "use_postiz_api_to_integrate_with_your_tools",
+          "matches": 1
+        },
+        {
+          "category": "translation-key",
+          "term": "webhooks_are_a_way_to_get_notified_when_something_happens_in_postiz_via_an_http_request",
+          "matches": 1
+        },
+        {
+          "category": "translation-key",
+          "term": "you_did_not_grant_postiz_access_to_this_page",
+          "matches": 2
+        },
+        {
+          "category": "wallet-dependency",
+          "term": "postiz",
+          "matches": 1
+        }
+      ],
+      "unknown": [],
+      "assetMatches": [],
+      "destinations": []
+    },
+    {
+      "root": "apps/frontend/public",
+      "files": 17,
+      "terms": [],
+      "unknown": [],
+      "assetMatches": [],
+      "destinations": []
+    },
+    {
+      "root": "prototype/index.html",
+      "files": 1,
+      "terms": [],
+      "unknown": [],
+      "assetMatches": [],
+      "destinations": []
+    },
+    {
+      "root": "extensions/local-draft/dist",
+      "files": 5,
+      "terms": [],
+      "unknown": [],
+      "assetMatches": [],
+      "destinations": []
+    }
+  ]
+}

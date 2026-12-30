@@ -1,0 +1,29 @@
+{
+  "build": "TatSlXZchpNhqGpD7S5AI",
+  "browser": "159.0.4402.78",
+  "node": "v22.24.0",
+  "scope": "Public preview with synthetic API. No social services or real accounts.",
+  "results": [
+    {
+      "locale": "en",
+      "title": "Postral Preview",
+      "dir": "ltr",
+      "visiblePost": true,
+      "visibleLegacyMatches": 0
+    },
+    {
+      "locale": "ar",
+      "title": "Postral Preview",
+      "dir": "rtl",
+      "visiblePost": true,
+      "visibleLegacyMatches": 0
+    }
+  ],
+  "blocked": [],
+  "pageErrors": [
+    "Error"
+  ],
+  "calls": [
+    "/public/posts/fixture"
+  ]
+}
