@@ -1,0 +1,14 @@
+{
+  "result": "OFFLINE_TESTED",
+  "catalog": "cloud-experiment-1",
+  "modes": [
+    "unset",
+    "test",
+    "live"
+  ],
+  "denied": 195,
+  "reads": 12,
+  "unbilledDeletionPreflights": 3,
+  "sideEffects": 0,
+  "scope": "Controller and service calls with synthetic dependencies, no HTTP, database or provider qualification"
+}

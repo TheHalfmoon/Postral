@@ -21,6 +21,7 @@ import { Request } from 'express';
 import { AuthService } from '@postral/helpers/auth/auth.service';
 import { UsersService } from '@postral/nestjs-libraries/database/prisma/users/users.service';
 import { PaymentService } from '@postral/nestjs-libraries/services/payment/payment.service';
+import { requirePaymentTransport } from '@postral/nestjs-libraries/services/payment/payment.boundary';
 import { BillingSyncDto } from '@postral/nestjs-libraries/dtos/billing/billing.sync.dto';
 import { BillingCancelDto } from '@postral/nestjs-libraries/dtos/billing/billing.cancel.dto';
 import { CheckPolicies } from '@postral/backend/services/auth/permissions/permissions.ability';
@@ -43,6 +44,7 @@ export class BillingController {
   // Billing routes are the web platform; the org's own provider (or the web
   // default when it has none) handles the action.
   private provider(org: Organization) {
+    requirePaymentTransport();
     return this._paymentService.getProviderForOrganization(org.id, 'web');
   }
 
@@ -153,6 +155,7 @@ export class BillingController {
   }
 
   @Post('/sync')
+  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])
   async sync(
     @GetOrgFromRequest() org: Organization,
     @GetUserFromRequest() user: User,
@@ -161,6 +164,7 @@ export class BillingController {
     if (await this.assertNoOtherSubscribedAccount(user)) {
       return { blocked: true };
     }
+    requirePaymentTransport();
     await this._paymentService.assertCanUseProvider(org.id, body.provider);
 
     try {
@@ -409,6 +413,8 @@ export class BillingController {
       throw new Error('Unauthorized');
     }
 
+    // The legacy operator action must not mint an unverified paid tier.
+    requirePaymentTransport();
     await this._subscriptionService.addSubscription(
       org.id,
       user.id,

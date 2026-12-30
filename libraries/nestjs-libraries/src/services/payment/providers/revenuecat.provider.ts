@@ -1,4 +1,5 @@
 import { HttpException } from '@nestjs/common';
+import { requirePaymentTransport } from '@postral/nestjs-libraries/services/payment/payment.boundary';
 import dayjs from 'dayjs';
 import { uniq } from 'lodash';
 import {
@@ -43,6 +44,7 @@ export class RevenueCatProvider extends PaymentProviderAbstract {
     rawBody: Buffer,
     headers: Record<string, string | string[] | undefined>
   ) {
+    requirePaymentTransport();
     const secret = process.env.REVENUECAT_WEBHOOK_SECRET;
     if (!secret || headers.authorization !== secret) {
       throw new HttpException('Invalid webhook authorization', 401);
@@ -52,6 +54,7 @@ export class RevenueCatProvider extends PaymentProviderAbstract {
   }
 
   async processWebhook(body: any) {
+    requirePaymentTransport();
     const event = body?.event;
     if (!event || event.type === 'TEST') {
       return { ok: true };
@@ -82,6 +85,7 @@ export class RevenueCatProvider extends PaymentProviderAbstract {
   }
 
   override async syncSubscription(organizationId: string) {
+    requirePaymentTransport();
     const organization = await this._organizationService.getOrgById(
       organizationId
     );
@@ -119,6 +123,7 @@ export class RevenueCatProvider extends PaymentProviderAbstract {
   }
 
   private async getActiveSubscription(organizationId: string) {
+    requirePaymentTransport();
     if (!process.env.REVENUECAT_SECRET_KEY) {
       throw new HttpException('RevenueCat is not configured', 400);
     }
@@ -146,13 +151,11 @@ export class RevenueCatProvider extends PaymentProviderAbstract {
     const subscriptions: Record<string, RevenueCatSubscription> =
       subscriber?.subscriptions || {};
 
-    const rejectSandbox = !!process.env.IN_APP_PURCHASE_REJECT_SANDBOX;
-
     return Object.entries(subscriptions)
       .map(([productId, subscription]) => ({ productId, subscription }))
       .filter(
         ({ subscription }) =>
-          (!rejectSandbox || !subscription.is_sandbox) &&
+          subscription.is_sandbox === true &&
           (!subscription.expires_date ||
             dayjs(subscription.expires_date).isAfter(dayjs()))
       )

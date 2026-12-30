@@ -1,0 +1,224 @@
+{
+  "libraries/nestjs-libraries/src/services/stripe.service.ts": [
+    {
+      "old": "import Stripe from 'stripe';",
+      "new": "import type Stripe from 'stripe';\nimport {\n  mappedCheckoutPrice,\n  paymentPackages,\n  paymentUnavailable,\n  requirePaymentTransport,\n} from '@postral/nestjs-libraries/services/payment/payment.boundary';"
+    },
+    {
+      "old": "import { groupBy, omit } from 'lodash';",
+      "new": "import { omit } from 'lodash';"
+    },
+    {
+      "old": "const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_nothing', {\n  apiVersion: '2026-02-25.clover',\n});\n\n",
+      "new": "// Fail closed even for a newly added SDK call. No client is constructed,\n// no credentials are read and no request or signing secret leaves the server.\nconst stripe = new Proxy({} as Stripe, {\n  get() {\n    throw paymentUnavailable();\n  },\n});\n\n"
+    },
+    {
+      "old": "    if (event.data.object.status === 'incomplete') {\n      return false;\n    }\n\n    const getOrgFromCustomer =\n      await this._organizationService.getOrgByCustomerId(\n        event.data.object.customer as string\n      );\n\n    if (!getOrgFromCustomer?.allowTrial) {\n      return true;\n    }\n\n    console.log('Checking card');\n\n    const paymentMethods = await stripe.paymentMethods.list({\n      customer: event.data.object.customer as string,\n    });\n\n    // find the last one created\n    const latestMethod = paymentMethods.data.reduce(\n      (prev, current) => {\n        if (prev.created < current.created) {\n          return current;\n        }\n        return prev;\n      },\n      { created: -100 } as Stripe.PaymentMethod\n    );\n\n    if (!latestMethod.id) {\n      return false;\n    }\n\n    try {\n      const paymentIntent = await stripe.paymentIntents.create({\n        amount: 100,\n        currency: 'usd',\n        payment_method: latestMethod.id,\n        customer: event.data.object.customer as string,\n        off_session: true,\n        capture_method: 'manual', // Authorize without capturing\n        confirm: true, // Confirm the PaymentIntent\n      });\n\n      if (paymentIntent.status === 'requires_capture') {\n        await stripe.paymentIntents.cancel(paymentIntent.id as string);\n        return true;\n      }\n\n      console.error('Cant charge', {\n        stripe_event_id: event.id,\n        stripe_subscription_id: event.data.object.id,\n        stripe_payment_intent_status: paymentIntent.status,\n      });\n    } catch (err) {\n      console.error(\n        'stripe_card_check_failed',\n        {\n          stripe_event_id: event.id,\n          stripe_subscription_id: event.data.object.id,\n        },\n        err\n      );\n    }\n\n    try {\n      await stripe.subscriptions.cancel(event.data.object.id as string);\n    } catch (err) {\n      console.error(\n        'stripe_card_check_cancel_failed',\n        {\n          stripe_event_id: event.id,\n          stripe_subscription_id: event.data.object.id,\n        },\n        err\n      );\n    }\n\n    try {\n      await stripe.paymentMethods.detach(paymentMethods.data[0].id);\n    } catch (err) {\n      console.error(\n        'stripe_card_check_detach_failed',\n        {\n          stripe_event_id: event.id,\n          stripe_subscription_id: event.data.object.id,\n        },\n        err\n      );\n    }\n\n    return false;\n  }\n\n",
+      "new": "    // No card hold, off-session authorization, cancellation or detachment\n    // during trial enrollment. Paid verification needs separate approval.\n    throw paymentUnavailable();\n  }\n\n"
+    },
+    {
+      "old": "    if (!process.env.STRIPE_PUBLISHABLE_KEY) {\n      return;\n    }\n    const emailByCustomer = new Map<string, string>();\n    for (const account of accounts) {\n      const organizations = await this._organizationService.getOrgsByUserId(\n        account.id\n      );\n      for (const org of organizations) {\n        if (\n          org.users?.[0]?.role === 'SUPERADMIN' &&\n          org.paymentId?.startsWith('cus_') &&\n          !emailByCustomer.has(org.paymentId)\n        ) {\n          emailByCustomer.set(org.paymentId, account.email);\n        }\n      }\n    }\n    await Promise.all(\n      [...emailByCustomer].map(([customerId, email]) =>\n        stripe.customers\n          .update(customerId, {\n            email: email.indexOf('@') > -1 ? email : `${email}@postral.invalid`,\n          })\n          .catch(() => {})\n      )\n    );\n  }\n\n",
+      "new": "    // An account switch is local while billing is disabled.\n    return;\n  }\n\n"
+    },
+    {
+      "old": "    const products = await stripe.prices.list({\n      active: true,\n      expand: ['data.tiers', 'data.product'],\n      lookup_keys: [\n        'standard_monthly',\n        'standard_yearly',\n        'pro_monthly',\n        'pro_yearly',\n      ],\n    });\n\n    const productsList = groupBy(\n      products.data.map((p) => ({\n        name: (p.product as Stripe.Product)?.name,\n        recurring: p?.recurring?.interval!,\n        price: p?.tiers?.[0]?.unit_amount! / 100,\n      })),\n      'recurring'\n    );\n\n    return { ...productsList };\n  }\n\n",
+      "new": "    return paymentPackages();\n  }\n\n"
+    },
+    {
+      "old": "  async prorate(organizationId: string, body: BillingSubscribeDto) {\n    const org = await this._organizationService.getOrgById(organizationId);\n    const customer = await this.createOrGetCustomer(org!);\n    const priceData = pricing[body.billing];\n    const allProducts = await stripe.products.list({\n      active: true,\n      expand: ['data.prices'],\n    });\n\n    const findProduct =\n      allProducts.data.find(\n        (product) => product.name.toUpperCase() === body.billing.toUpperCase()\n      ) ||\n      (await stripe.products.create({\n        active: true,\n        name: body.billing,\n      }));\n\n    const pricesList = await stripe.prices.list({\n      active: true,\n      product: findProduct!.id,\n    });\n\n    const findPrice =\n      pricesList.data.find(\n        (p) =>\n          p?.recurring?.interval?.toLowerCase() ===\n            (body.period === 'MONTHLY' ? 'month' : 'year') &&\n          p?.nickname === body.billing + ' ' + body.period &&\n          p?.unit_amount ===\n            (body.period === 'MONTHLY'\n              ? priceData.month_price\n              : priceData.year_price) *\n              100\n      ) ||\n      (await stripe.prices.create({\n        active: true,\n        product: findProduct!.id,\n        currency: 'usd',\n        nickname: body.billing + ' ' + body.period,\n        unit_amount:\n          (body.period === 'MONTHLY'\n            ? priceData.month_price\n            : priceData.year_price) * 100,\n        recurring: {\n          interval: body.period === 'MONTHLY' ? 'month' : 'year',\n        },\n      }));\n\n",
+      "new": "  async prorate(organizationId: string, body: BillingSubscribeDto) {\n    const findPrice = mappedCheckoutPrice(body.billing, body.period);\n    const org = await this._organizationService.getOrgById(organizationId);\n    const customer = await this.createOrGetCustomer(org!);\n\n"
+    },
+    {
+      "old": "    if (!process.env.STRIPE_PUBLISHABLE_KEY) {\n      return;\n    }\n    // getOrgById must not filter deletedAt, this can run for an organization\n    // that was already soft deleted by an account deletion\n    const org = await this._organizationService.getOrgById(organizationId);\n    if (!org?.paymentId) {\n      return;\n    }\n\n",
+      "new": "    // Account deletion must still work for an unbilled organization. A\n    // missing subscription row by itself cannot rule out a missed webhook.\n    const org = await this._organizationService.getOrgById(organizationId);\n    if (!org) {\n      throw paymentUnavailable();\n    }\n    if (!org.paymentId) {\n      const row = await this._subscriptionService.getSubscriptionByOrganizationId(\n        organizationId\n      );\n      if (!row || row.isLifetime) {\n        return;\n      }\n    }\n    requirePaymentTransport();\n\n"
+    },
+    {
+      "old": "  async embedded(\n    uniqueId: string,\n    organizationId: string,\n    userId: string,\n    body: BillingSubscribeDto,\n    allowTrial: boolean\n  ) {\n    const id = makeId(10);\n    const priceData = pricing[body.billing];\n    const org = await this._organizationService.getOrgById(organizationId);\n    const customer = await this.createOrGetCustomer(org!);\n    if ((await this.getLiveSubscriptions(customer)).length) {\n      return { blocked: true };\n    }\n    const allProducts = await stripe.products.list({\n      active: true,\n      expand: ['data.prices'],\n    });\n\n    const findProduct =\n      allProducts.data.find(\n        (product) => product.name.toUpperCase() === body.billing.toUpperCase()\n      ) ||\n      (await stripe.products.create({\n        active: true,\n        name: body.billing,\n      }));\n\n    const pricesList = await stripe.prices.list({\n      active: true,\n      product: findProduct!.id,\n    });\n\n    const findPrice =\n      pricesList.data.find(\n        (p) =>\n          p?.recurring?.interval?.toLowerCase() ===\n            (body.period === 'MONTHLY' ? 'month' : 'year') &&\n          p?.unit_amount ===\n            (body.period === 'MONTHLY'\n              ? priceData.month_price\n              : priceData.year_price) *\n              100\n      ) ||\n      (await stripe.prices.create({\n        active: true,\n        product: findProduct!.id,\n        currency: 'usd',\n        nickname: body.billing + ' ' + body.period,\n        unit_amount:\n          (body.period === 'MONTHLY'\n            ? priceData.month_price\n            : priceData.year_price) * 100,\n        recurring: {\n          interval: body.period === 'MONTHLY' ? 'month' : 'year',\n        },\n      }));\n\n",
+      "new": "  async embedded(\n    uniqueId: string,\n    organizationId: string,\n    userId: string,\n    body: BillingSubscribeDto,\n    allowTrial: boolean\n  ) {\n    const findPrice = mappedCheckoutPrice(body.billing, body.period);\n    const id = makeId(10);\n    const org = await this._organizationService.getOrgById(organizationId);\n    const customer = await this.createOrGetCustomer(org!);\n    if ((await this.getLiveSubscriptions(customer)).length) {\n      return { blocked: true };\n    }\n\n"
+    },
+    {
+      "old": "  async subscribe(\n    uniqueId: string,\n    organizationId: string,\n    userId: string,\n    body: BillingSubscribeDto,\n    allowTrial: boolean\n  ) {\n    const id = makeId(10);\n    const priceData = pricing[body.billing];\n    const org = await this._organizationService.getOrgById(organizationId);\n    const customer = await this.createOrGetCustomer(org!);\n    const allProducts = await stripe.products.list({\n      active: true,\n      expand: ['data.prices'],\n    });\n\n    const findProduct =\n      allProducts.data.find(\n        (product) => product.name.toUpperCase() === body.billing.toUpperCase()\n      ) ||\n      (await stripe.products.create({\n        active: true,\n        name: body.billing,\n      }));\n\n    const pricesList = await stripe.prices.list({\n      active: true,\n      product: findProduct!.id,\n    });\n\n    const findPrice =\n      pricesList.data.find(\n        (p) =>\n          p?.recurring?.interval?.toLowerCase() ===\n            (body.period === 'MONTHLY' ? 'month' : 'year') &&\n          p?.unit_amount ===\n            (body.period === 'MONTHLY'\n              ? priceData.month_price\n              : priceData.year_price) *\n              100\n      ) ||\n      (await stripe.prices.create({\n        active: true,\n        product: findProduct!.id,\n        currency: 'usd',\n        nickname: body.billing + ' ' + body.period,\n        unit_amount:\n          (body.period === 'MONTHLY'\n            ? priceData.month_price\n            : priceData.year_price) * 100,\n        recurring: {\n          interval: body.period === 'MONTHLY' ? 'month' : 'year',\n        },\n      }));\n\n",
+      "new": "  async subscribe(\n    uniqueId: string,\n    organizationId: string,\n    userId: string,\n    body: BillingSubscribeDto,\n    allowTrial: boolean\n  ) {\n    const findPrice = mappedCheckoutPrice(body.billing, body.period);\n    const id = makeId(10);\n    const org = await this._organizationService.getOrgById(organizationId);\n    const customer = await this.createOrGetCustomer(org!);\n\n"
+    },
+    {
+      "old": "  private async createEmbeddedCheckout(\n    ud: string,\n    uniqueId: string,\n    customer: string,\n    body: BillingSubscribeDto,\n    price: string,\n    userId: string,\n    allowTrial: boolean\n  ) {\n",
+      "new": "  private async createEmbeddedCheckout(\n    ud: string,\n    uniqueId: string,\n    customer: string,\n    body: BillingSubscribeDto,\n    price: string,\n    userId: string,\n    allowTrial: boolean\n  ) {\n    // Trials are local. Never attach a payment method to convert one.\n    if (allowTrial) {\n      throw paymentUnavailable();\n    }\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  private async createCheckoutSession(\n    ud: string,\n    uniqueId: string,\n    customer: string,\n    body: BillingSubscribeDto,\n    price: string,\n    userId: string,\n    allowTrial: boolean\n  ) {\n",
+      "new": "  private async createCheckoutSession(\n    ud: string,\n    uniqueId: string,\n    customer: string,\n    body: BillingSubscribeDto,\n    price: string,\n    userId: string,\n    allowTrial: boolean\n  ) {\n    // Trials are local. Never attach a payment method to convert one.\n    if (allowTrial) {\n      throw paymentUnavailable();\n    }\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "      return_url:\n        process.env['FRONTEND_URL'] +\n        `/launches?onboarding=true&trialStart=true&check=${uniqueId}${isUtm}`,\n      mode: 'subscription',\n      subscription_data: {\n        ...(allowTrial ? { trial_period_days: 7 } : {}),\n",
+      "new": "      return_url:\n        process.env['FRONTEND_URL'] +\n        `/launches?onboarding=true&trialStart=true&check=${uniqueId}${isUtm}`,\n      mode: 'subscription',\n      subscription_data: {\n"
+    },
+    {
+      "old": "      cancel_url: process.env['FRONTEND_URL'] + `/billing?cancel=true${isUtm}`,\n      success_url:\n        process.env['FRONTEND_URL'] +\n        `/launches?onboarding=true&trialStart=true&check=${uniqueId}${isUtm}`,\n      mode: 'subscription',\n      subscription_data: {\n        ...(allowTrial ? { trial_period_days: 7 } : {}),\n",
+      "new": "      cancel_url: process.env['FRONTEND_URL'] + `/billing?cancel=true${isUtm}`,\n      success_url:\n        process.env['FRONTEND_URL'] +\n        `/launches?onboarding=true&trialStart=true&check=${uniqueId}${isUtm}`,\n      mode: 'subscription',\n      subscription_data: {\n"
+    },
+    {
+      "old": "  validateRequest(rawBody: Buffer, signature: string, endpointSecret: string) {\n",
+      "new": "  validateRequest(rawBody: Buffer, signature: string, endpointSecret: string) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  validateWebhook(\n    rawBody: Buffer,\n    headers: Record<string, string | string[] | undefined>\n  ) {\n",
+      "new": "  validateWebhook(\n    rawBody: Buffer,\n    headers: Record<string, string | string[] | undefined>\n  ) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async processWebhook(event: Stripe.Event) {\n",
+      "new": "  async processWebhook(event: Stripe.Event) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async createSubscription(event: Stripe.CustomerSubscriptionCreatedEvent) {\n",
+      "new": "  async createSubscription(event: Stripe.CustomerSubscriptionCreatedEvent) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async updateSubscription(event: Stripe.CustomerSubscriptionUpdatedEvent) {\n",
+      "new": "  async updateSubscription(event: Stripe.CustomerSubscriptionUpdatedEvent) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async deleteSubscription(event: Stripe.CustomerSubscriptionDeletedEvent) {\n",
+      "new": "  async deleteSubscription(event: Stripe.CustomerSubscriptionDeletedEvent) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async createOrGetCustomer(organization: Organization) {\n",
+      "new": "  async createOrGetCustomer(organization: Organization) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async getCustomerSubscriptions(organizationId: string) {\n",
+      "new": "  async getCustomerSubscriptions(organizationId: string) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async setToCancel(organizationId: string, cancel?: boolean) {\n",
+      "new": "  async setToCancel(organizationId: string, cancel?: boolean) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async createBillingPortalLink(customer: string) {\n",
+      "new": "  async createBillingPortalLink(customer: string) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async portalLink(organizationId: string) {\n",
+      "new": "  async portalLink(organizationId: string) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async getRenewalDate(organizationId: string) {\n",
+      "new": "  async getRenewalDate(organizationId: string) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async getInvoices(organizationId: string): Promise<PaymentInvoice[]> {\n",
+      "new": "  async getInvoices(organizationId: string): Promise<PaymentInvoice[]> {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async finishTrial(organization: Organization) {\n",
+      "new": "  async finishTrial(organization: Organization) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async checkDiscount(organization: Organization) {\n",
+      "new": "  async checkDiscount(organization: Organization) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async applyDiscount(organization: Organization) {\n",
+      "new": "  async applyDiscount(organization: Organization) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async checkSubscription(organizationId: string, subscriptionId: string) {\n",
+      "new": "  async checkSubscription(organizationId: string, subscriptionId: string) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async paymentSucceeded(event: Stripe.InvoicePaymentSucceededEvent) {\n",
+      "new": "  async paymentSucceeded(event: Stripe.InvoicePaymentSucceededEvent) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async getCharges(organizationId: string) {\n",
+      "new": "  async getCharges(organizationId: string) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async refundCharges(organizationId: string, chargeIds: string[]) {\n",
+      "new": "  async refundCharges(organizationId: string, chargeIds: string[]) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async cancelSubscription(organizationId: string) {\n",
+      "new": "  async cancelSubscription(organizationId: string) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async getCouponInfo(organizationId: string) {\n",
+      "new": "  async getCouponInfo(organizationId: string) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async applyCoupon(\n    organizationId: string,\n    body: { type: string; value: number; months: number }\n  ) {\n",
+      "new": "  async applyCoupon(\n    organizationId: string,\n    body: { type: string; value: number; months: number }\n  ) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async cancelCoupon(organizationId: string) {\n",
+      "new": "  async cancelCoupon(organizationId: string) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async chatbaseRefundPreview(organizationId: string) {\n",
+      "new": "  async chatbaseRefundPreview(organizationId: string) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async chatbaseRefund(organizationId: string) {\n",
+      "new": "  async chatbaseRefund(organizationId: string) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async lifetimeDeal(organizationId: string, code: string) {\n",
+      "new": "  async lifetimeDeal(organizationId: string, code: string) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "      | Stripe.CustomerSubscriptionUpdatedEvent\n  ) {\n    // No card hold",
+      "new": "      | Stripe.CustomerSubscriptionUpdatedEvent\n  ): Promise<boolean> {\n    // No card hold"
+    }
+  ],
+  "libraries/nestjs-libraries/src/services/payment/providers/revenuecat.provider.ts": [
+    {
+      "old": "import { HttpException } from '@nestjs/common';",
+      "new": "import { HttpException } from '@nestjs/common';\nimport { requirePaymentTransport } from '@postral/nestjs-libraries/services/payment/payment.boundary';"
+    },
+    {
+      "old": "  validateWebhook(\n    rawBody: Buffer,\n    headers: Record<string, string | string[] | undefined>\n  ) {\n",
+      "new": "  validateWebhook(\n    rawBody: Buffer,\n    headers: Record<string, string | string[] | undefined>\n  ) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  async processWebhook(body: any) {\n",
+      "new": "  async processWebhook(body: any) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "  override async syncSubscription(organizationId: string) {\n",
+      "new": "  override async syncSubscription(organizationId: string) {\n    requirePaymentTransport();\n"
+    },
+    {
+      "old": "    if (!process.env.REVENUECAT_SECRET_KEY) {",
+      "new": "    requirePaymentTransport();\n    if (!process.env.REVENUECAT_SECRET_KEY) {"
+    },
+    {
+      "old": "    const rejectSandbox = !!process.env.IN_APP_PURCHASE_REJECT_SANDBOX;\n\n",
+      "new": ""
+    },
+    {
+      "old": "          (!rejectSandbox || !subscription.is_sandbox) &&",
+      "new": "          subscription.is_sandbox === true &&"
+    }
+  ],
+  "apps/backend/src/api/routes/billing.controller.ts": [
+    {
+      "old": "import { PaymentService } from '@postral/nestjs-libraries/services/payment/payment.service';",
+      "new": "import { PaymentService } from '@postral/nestjs-libraries/services/payment/payment.service';\nimport { requirePaymentTransport } from '@postral/nestjs-libraries/services/payment/payment.boundary';"
+    },
+    {
+      "old": "    return this._paymentService.getProviderForOrganization(org.id, 'web');",
+      "new": "    requirePaymentTransport();\n    return this._paymentService.getProviderForOrganization(org.id, 'web');"
+    },
+    {
+      "old": "  @Post('/sync')\n",
+      "new": "  @Post('/sync')\n  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])\n"
+    },
+    {
+      "old": "    await this._paymentService.assertCanUseProvider(org.id, body.provider);",
+      "new": "    requirePaymentTransport();\n    await this._paymentService.assertCanUseProvider(org.id, body.provider);"
+    },
+    {
+      "old": "    await this._subscriptionService.addSubscription(",
+      "new": "    // The legacy operator action must not mint an unverified paid tier.\n    requirePaymentTransport();\n    await this._subscriptionService.addSubscription("
+    }
+  ]
+}

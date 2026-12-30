@@ -1,11 +1,17 @@
-import Stripe from 'stripe';
+import type Stripe from 'stripe';
+import {
+  mappedCheckoutPrice,
+  paymentPackages,
+  paymentUnavailable,
+  requirePaymentTransport,
+} from '@postral/nestjs-libraries/services/payment/payment.boundary';
 import { BadRequestException } from '@nestjs/common';
 import { Organization, User } from '@prisma/client';
 import { SubscriptionService } from '@postral/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { OrganizationService } from '@postral/nestjs-libraries/database/prisma/organizations/organization.service';
 import { makeId } from '@postral/nestjs-libraries/services/make.is';
 import { BillingSubscribeDto } from '@postral/nestjs-libraries/dtos/billing/billing.subscribe.dto';
-import { groupBy, omit } from 'lodash';
+import { omit } from 'lodash';
 import dayjs from 'dayjs';
 import { pricing } from '@postral/nestjs-libraries/database/prisma/subscriptions/pricing';
 import { AuthService } from '@postral/helpers/auth/auth.service';
@@ -22,8 +28,12 @@ import {
 
 import { STRIPE_PROVIDER } from '@postral/nestjs-libraries/services/payment/payment.providers';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_nothing', {
-  apiVersion: '2026-02-25.clover',
+// Fail closed even for a newly added SDK call. No client is constructed,
+// no credentials are read and no request or signing secret leaves the server.
+const stripe = new Proxy({} as Stripe, {
+  get() {
+    throw paymentUnavailable();
+  },
 });
 
 @PaymentProvider({ provider: STRIPE_PROVIDER })
@@ -40,6 +50,7 @@ export class StripeService extends PaymentProviderAbstract {
     super();
   }
   validateRequest(rawBody: Buffer, signature: string, endpointSecret: string) {
+    requirePaymentTransport();
     return stripe.webhooks.constructEvent(rawBody, signature, endpointSecret);
   }
 
@@ -47,6 +58,7 @@ export class StripeService extends PaymentProviderAbstract {
     rawBody: Buffer,
     headers: Record<string, string | string[] | undefined>
   ) {
+    requirePaymentTransport();
     return this.validateRequest(
       rawBody,
       headers['stripe-signature'] as string,
@@ -55,6 +67,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async processWebhook(event: Stripe.Event) {
+    requirePaymentTransport();
     // Maybe it comes from another stripe webhook
     if (
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -83,103 +96,14 @@ export class StripeService extends PaymentProviderAbstract {
     event:
       | Stripe.CustomerSubscriptionCreatedEvent
       | Stripe.CustomerSubscriptionUpdatedEvent
-  ) {
-    if (event.data.object.status === 'incomplete') {
-      return false;
-    }
-
-    const getOrgFromCustomer =
-      await this._organizationService.getOrgByCustomerId(
-        event.data.object.customer as string
-      );
-
-    if (!getOrgFromCustomer?.allowTrial) {
-      return true;
-    }
-
-    console.log('Checking card');
-
-    const paymentMethods = await stripe.paymentMethods.list({
-      customer: event.data.object.customer as string,
-    });
-
-    // find the last one created
-    const latestMethod = paymentMethods.data.reduce(
-      (prev, current) => {
-        if (prev.created < current.created) {
-          return current;
-        }
-        return prev;
-      },
-      { created: -100 } as Stripe.PaymentMethod
-    );
-
-    if (!latestMethod.id) {
-      return false;
-    }
-
-    try {
-      const paymentIntent = await stripe.paymentIntents.create({
-        amount: 100,
-        currency: 'usd',
-        payment_method: latestMethod.id,
-        customer: event.data.object.customer as string,
-        off_session: true,
-        capture_method: 'manual', // Authorize without capturing
-        confirm: true, // Confirm the PaymentIntent
-      });
-
-      if (paymentIntent.status === 'requires_capture') {
-        await stripe.paymentIntents.cancel(paymentIntent.id as string);
-        return true;
-      }
-
-      console.error('Cant charge', {
-        stripe_event_id: event.id,
-        stripe_subscription_id: event.data.object.id,
-        stripe_payment_intent_status: paymentIntent.status,
-      });
-    } catch (err) {
-      console.error(
-        'stripe_card_check_failed',
-        {
-          stripe_event_id: event.id,
-          stripe_subscription_id: event.data.object.id,
-        },
-        err
-      );
-    }
-
-    try {
-      await stripe.subscriptions.cancel(event.data.object.id as string);
-    } catch (err) {
-      console.error(
-        'stripe_card_check_cancel_failed',
-        {
-          stripe_event_id: event.id,
-          stripe_subscription_id: event.data.object.id,
-        },
-        err
-      );
-    }
-
-    try {
-      await stripe.paymentMethods.detach(paymentMethods.data[0].id);
-    } catch (err) {
-      console.error(
-        'stripe_card_check_detach_failed',
-        {
-          stripe_event_id: event.id,
-          stripe_subscription_id: event.data.object.id,
-        },
-        err
-      );
-    }
-
-    return false;
+  ): Promise<boolean> {
+    // No card hold, off-session authorization, cancellation or detachment
+    // during trial enrollment. Paid verification needs separate approval.
+    throw paymentUnavailable();
   }
 
   async createSubscription(event: Stripe.CustomerSubscriptionCreatedEvent) {
+    requirePaymentTransport();
     const { uniqueId, billing, period } = event.data.object.metadata as {
       billing: 'STANDARD' | 'PRO';
       period: 'MONTHLY' | 'YEARLY';
@@ -245,6 +169,7 @@ export class StripeService extends PaymentProviderAbstract {
     return result;
   }
   async updateSubscription(event: Stripe.CustomerSubscriptionUpdatedEvent) {
+    requirePaymentTransport();
     const { uniqueId, billing, period } = event.data.object.metadata as {
       billing: 'STANDARD' | 'PRO';
       period: 'MONTHLY' | 'YEARLY';
@@ -269,6 +194,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async deleteSubscription(event: Stripe.CustomerSubscriptionDeletedEvent) {
+    requirePaymentTransport();
     // runs in the background so it can never fail or slow down the webhook
     this.keepCardOfUnpaidInvoices(event.data.object.id).catch((err) => {});
     const customer = event.data.object.customer as string;
@@ -388,36 +314,12 @@ export class StripeService extends PaymentProviderAbstract {
   async syncCustomerEmailsAfterSwitch(
     accounts: { id: string; email: string }[]
   ) {
-    if (!process.env.STRIPE_PUBLISHABLE_KEY) {
-      return;
-    }
-    const emailByCustomer = new Map<string, string>();
-    for (const account of accounts) {
-      const organizations = await this._organizationService.getOrgsByUserId(
-        account.id
-      );
-      for (const org of organizations) {
-        if (
-          org.users?.[0]?.role === 'SUPERADMIN' &&
-          org.paymentId?.startsWith('cus_') &&
-          !emailByCustomer.has(org.paymentId)
-        ) {
-          emailByCustomer.set(org.paymentId, account.email);
-        }
-      }
-    }
-    await Promise.all(
-      [...emailByCustomer].map(([customerId, email]) =>
-        stripe.customers
-          .update(customerId, {
-            email: email.indexOf('@') > -1 ? email : `${email}@postral.invalid`,
-          })
-          .catch(() => {})
-      )
-    );
+    // An account switch is local while billing is disabled.
+    return;
   }
 
   async createOrGetCustomer(organization: Organization) {
+    requirePaymentTransport();
     if (organization.paymentId) {
       return organization.paymentId;
     }
@@ -438,77 +340,13 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async getPackages() {
-    const products = await stripe.prices.list({
-      active: true,
-      expand: ['data.tiers', 'data.product'],
-      lookup_keys: [
-        'standard_monthly',
-        'standard_yearly',
-        'pro_monthly',
-        'pro_yearly',
-      ],
-    });
-
-    const productsList = groupBy(
-      products.data.map((p) => ({
-        name: (p.product as Stripe.Product)?.name,
-        recurring: p?.recurring?.interval!,
-        price: p?.tiers?.[0]?.unit_amount! / 100,
-      })),
-      'recurring'
-    );
-
-    return { ...productsList };
+    return paymentPackages();
   }
 
   async prorate(organizationId: string, body: BillingSubscribeDto) {
+    const findPrice = mappedCheckoutPrice(body.billing, body.period);
     const org = await this._organizationService.getOrgById(organizationId);
     const customer = await this.createOrGetCustomer(org!);
-    const priceData = pricing[body.billing];
-    const allProducts = await stripe.products.list({
-      active: true,
-      expand: ['data.prices'],
-    });
-
-    const findProduct =
-      allProducts.data.find(
-        (product) => product.name.toUpperCase() === body.billing.toUpperCase()
-      ) ||
-      (await stripe.products.create({
-        active: true,
-        name: body.billing,
-      }));
-
-    const pricesList = await stripe.prices.list({
-      active: true,
-      product: findProduct!.id,
-    });
-
-    const findPrice =
-      pricesList.data.find(
-        (p) =>
-          p?.recurring?.interval?.toLowerCase() ===
-            (body.period === 'MONTHLY' ? 'month' : 'year') &&
-          p?.nickname === body.billing + ' ' + body.period &&
-          p?.unit_amount ===
-            (body.period === 'MONTHLY'
-              ? priceData.month_price
-              : priceData.year_price) *
-              100
-      ) ||
-      (await stripe.prices.create({
-        active: true,
-        product: findProduct!.id,
-        currency: 'usd',
-        nickname: body.billing + ' ' + body.period,
-        unit_amount:
-          (body.period === 'MONTHLY'
-            ? priceData.month_price
-            : priceData.year_price) * 100,
-        recurring: {
-          interval: body.period === 'MONTHLY' ? 'month' : 'year',
-        },
-      }));
 
     const currentUserSubscription = {
       data: (
@@ -545,6 +383,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async getCustomerSubscriptions(organizationId: string) {
+    requirePaymentTransport();
     const org = (await this._organizationService.getOrgById(organizationId))!;
     const customer = org.paymentId;
     return stripe.subscriptions.list({
@@ -573,6 +412,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async setToCancel(organizationId: string, cancel?: boolean) {
+    requirePaymentTransport();
     const id = makeId(10);
     const org = await this._organizationService.getOrgById(organizationId);
     const customer = await this.createOrGetCustomer(org!);
@@ -657,15 +497,21 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async cancelAllSubscriptions(organizationId: string) {
-    if (!process.env.STRIPE_PUBLISHABLE_KEY) {
-      return;
-    }
-    // getOrgById must not filter deletedAt, this can run for an organization
-    // that was already soft deleted by an account deletion
+    // Account deletion must still work for an unbilled organization. A
+    // missing subscription row by itself cannot rule out a missed webhook.
     const org = await this._organizationService.getOrgById(organizationId);
-    if (!org?.paymentId) {
-      return;
+    if (!org) {
+      throw paymentUnavailable();
     }
+    if (!org.paymentId) {
+      const row = await this._subscriptionService.getSubscriptionByOrganizationId(
+        organizationId
+      );
+      if (!row || row.isLifetime) {
+        return;
+      }
+    }
+    requirePaymentTransport();
 
     const subscriptions = await stripe.subscriptions.list({
       customer: org.paymentId,
@@ -692,6 +538,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async createBillingPortalLink(customer: string) {
+    requirePaymentTransport();
     return stripe.billingPortal.sessions.create({
       customer,
       return_url: process.env['FRONTEND_URL'] + '/billing',
@@ -759,6 +606,11 @@ export class StripeService extends PaymentProviderAbstract {
     userId: string,
     allowTrial: boolean
   ) {
+    // Trials are local. Never attach a payment method to convert one.
+    if (allowTrial) {
+      throw paymentUnavailable();
+    }
+    requirePaymentTransport();
     const user = await this._userService.getUserById(userId);
 
     try {
@@ -788,7 +640,6 @@ export class StripeService extends PaymentProviderAbstract {
         `/launches?onboarding=true&trialStart=true&check=${uniqueId}${isUtm}`,
       mode: 'subscription',
       subscription_data: {
-        ...(allowTrial ? { trial_period_days: 7 } : {}),
         metadata: {
           service: 'gitroom',
           ...body,
@@ -830,6 +681,11 @@ export class StripeService extends PaymentProviderAbstract {
     userId: string,
     allowTrial: boolean
   ) {
+    // Trials are local. Never attach a payment method to convert one.
+    if (allowTrial) {
+      throw paymentUnavailable();
+    }
+    requirePaymentTransport();
     const isUtm = body.utm ? `&utm_source=${body.utm}` : '';
 
     const { url } = await stripe.checkout.sessions.create({
@@ -843,7 +699,6 @@ export class StripeService extends PaymentProviderAbstract {
         `/launches?onboarding=true&trialStart=true&check=${uniqueId}${isUtm}`,
       mode: 'subscription',
       subscription_data: {
-        ...(allowTrial ? { trial_period_days: 7 } : {}),
         metadata: {
           service: 'gitroom',
           ...body,
@@ -865,11 +720,13 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async portalLink(organizationId: string) {
+    requirePaymentTransport();
     const customer = await this.getCustomerByOrganizationId(organizationId);
     return this.createBillingPortalLink(customer);
   }
 
   async getRenewalDate(organizationId: string) {
+    requirePaymentTransport();
     const customer = await this.getCustomerByOrganizationId(organizationId);
     const [sub] = await this.getLiveSubscriptions(customer);
     const trialing = sub?.status === 'trialing';
@@ -887,6 +744,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async getInvoices(organizationId: string): Promise<PaymentInvoice[]> {
+    requirePaymentTransport();
     const customer = await this.getCustomerByOrganizationId(organizationId);
     if (!customer || !customer.startsWith('cus_')) {
       return [];
@@ -931,6 +789,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async finishTrial(organization: Organization) {
+    requirePaymentTransport();
     const list = (
       await stripe.subscriptions.list({
         customer: organization.paymentId,
@@ -998,6 +857,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async checkDiscount(organization: Organization) {
+    requirePaymentTransport();
     const customer = organization.paymentId;
     if (!process.env.STRIPE_DISCOUNT_ID || !customer) {
       return false;
@@ -1038,6 +898,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async applyDiscount(organization: Organization) {
+    requirePaymentTransport();
     const customer = organization.paymentId;
     const check = await this.checkDiscount(organization);
     if (!check) {
@@ -1066,6 +927,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async checkSubscription(organizationId: string, subscriptionId: string) {
+    requirePaymentTransport();
     const orgValue = await this._subscriptionService.checkSubscription(
       organizationId,
       subscriptionId
@@ -1100,56 +962,13 @@ export class StripeService extends PaymentProviderAbstract {
     body: BillingSubscribeDto,
     allowTrial: boolean
   ) {
+    const findPrice = mappedCheckoutPrice(body.billing, body.period);
     const id = makeId(10);
-    const priceData = pricing[body.billing];
     const org = await this._organizationService.getOrgById(organizationId);
     const customer = await this.createOrGetCustomer(org!);
     if ((await this.getLiveSubscriptions(customer)).length) {
       return { blocked: true };
     }
-    const allProducts = await stripe.products.list({
-      active: true,
-      expand: ['data.prices'],
-    });
-
-    const findProduct =
-      allProducts.data.find(
-        (product) => product.name.toUpperCase() === body.billing.toUpperCase()
-      ) ||
-      (await stripe.products.create({
-        active: true,
-        name: body.billing,
-      }));
-
-    const pricesList = await stripe.prices.list({
-      active: true,
-      product: findProduct!.id,
-    });
-
-    const findPrice =
-      pricesList.data.find(
-        (p) =>
-          p?.recurring?.interval?.toLowerCase() ===
-            (body.period === 'MONTHLY' ? 'month' : 'year') &&
-          p?.unit_amount ===
-            (body.period === 'MONTHLY'
-              ? priceData.month_price
-              : priceData.year_price) *
-              100
-      ) ||
-      (await stripe.prices.create({
-        active: true,
-        product: findProduct!.id,
-        currency: 'usd',
-        nickname: body.billing + ' ' + body.period,
-        unit_amount:
-          (body.period === 'MONTHLY'
-            ? priceData.month_price
-            : priceData.year_price) * 100,
-        recurring: {
-          interval: body.period === 'MONTHLY' ? 'month' : 'year',
-        },
-      }));
 
     return this.createEmbeddedCheckout(
       uniqueId,
@@ -1169,53 +988,10 @@ export class StripeService extends PaymentProviderAbstract {
     body: BillingSubscribeDto,
     allowTrial: boolean
   ) {
+    const findPrice = mappedCheckoutPrice(body.billing, body.period);
     const id = makeId(10);
-    const priceData = pricing[body.billing];
     const org = await this._organizationService.getOrgById(organizationId);
     const customer = await this.createOrGetCustomer(org!);
-    const allProducts = await stripe.products.list({
-      active: true,
-      expand: ['data.prices'],
-    });
-
-    const findProduct =
-      allProducts.data.find(
-        (product) => product.name.toUpperCase() === body.billing.toUpperCase()
-      ) ||
-      (await stripe.products.create({
-        active: true,
-        name: body.billing,
-      }));
-
-    const pricesList = await stripe.prices.list({
-      active: true,
-      product: findProduct!.id,
-    });
-
-    const findPrice =
-      pricesList.data.find(
-        (p) =>
-          p?.recurring?.interval?.toLowerCase() ===
-            (body.period === 'MONTHLY' ? 'month' : 'year') &&
-          p?.unit_amount ===
-            (body.period === 'MONTHLY'
-              ? priceData.month_price
-              : priceData.year_price) *
-              100
-      ) ||
-      (await stripe.prices.create({
-        active: true,
-        product: findProduct!.id,
-        currency: 'usd',
-        nickname: body.billing + ' ' + body.period,
-        unit_amount:
-          (body.period === 'MONTHLY'
-            ? priceData.month_price
-            : priceData.year_price) * 100,
-        recurring: {
-          interval: body.period === 'MONTHLY' ? 'month' : 'year',
-        },
-      }));
 
     const getCurrentSubscriptions =
       await this._subscriptionService.getSubscription(organizationId);
@@ -1278,6 +1054,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async paymentSucceeded(event: Stripe.InvoicePaymentSucceededEvent) {
+    requirePaymentTransport();
     // only feeds the Facebook pixel and the attribution tools, it runs in the
     // background so it can never fail or slow down the webhook
     this.trackConversion(event.data.object).catch((err) => {});
@@ -1691,6 +1468,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async getCharges(organizationId: string) {
+    requirePaymentTransport();
     const org = await this._organizationService.getOrgById(organizationId);
     if (!org?.paymentId) {
       return [];
@@ -1760,6 +1538,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async refundCharges(organizationId: string, chargeIds: string[]) {
+    requirePaymentTransport();
     const org = await this._organizationService.getOrgById(organizationId);
     if (!org?.paymentId) {
       throw new Error('No payment customer found for this organization');
@@ -1795,6 +1574,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async cancelSubscription(organizationId: string) {
+    requirePaymentTransport();
     const org = await this._organizationService.getOrgById(organizationId);
     if (!org?.paymentId) {
       throw new Error('No payment customer found for this organization');
@@ -1862,6 +1642,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async getCouponInfo(organizationId: string) {
+    requirePaymentTransport();
     const org = await this._organizationService.getOrgById(organizationId);
     const subscription =
       await this._subscriptionService.getSubscriptionByOrganizationId(
@@ -1915,6 +1696,7 @@ export class StripeService extends PaymentProviderAbstract {
     organizationId: string,
     body: { type: string; value: number; months: number }
   ) {
+    requirePaymentTransport();
     const info = await this.getCouponInfo(organizationId);
     if (!info.supported) {
       return {
@@ -1966,6 +1748,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async cancelCoupon(organizationId: string) {
+    requirePaymentTransport();
     const org = await this._organizationService.getOrgById(organizationId);
     const stripeSubscription = await this.getActiveStripeSubscription(
       org?.paymentId
@@ -1991,6 +1774,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async chatbaseRefundPreview(organizationId: string) {
+    requirePaymentTransport();
     const org = await this._organizationService.getOrgById(organizationId);
     if (!org?.paymentId) {
       return {
@@ -2126,6 +1910,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async chatbaseRefund(organizationId: string) {
+    requirePaymentTransport();
     const preview = await this.chatbaseRefundPreview(organizationId);
     if (!preview.eligible) {
       return {
@@ -2169,6 +1954,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   async lifetimeDeal(organizationId: string, code: string) {
+    requirePaymentTransport();
     const getCurrentSubscription =
       await this._subscriptionService.getSubscriptionByOrganizationId(
         organizationId
