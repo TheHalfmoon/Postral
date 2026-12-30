@@ -25,12 +25,12 @@ Use the following request fields alongside `op`. The owner CLI includes privileg
 | history | brand, id | Events with event, at and rev |
 | edit | brand, id, rev, body | Changed post in draft state |
 | approve | brand, id, rev | Approved revision |
-| schedule, reschedule | brand, id, rev, at | Scheduled revision |
+| schedule, reschedule | brand, id, rev and exactly one of at or local | Scheduled revision |
 | cancel | brand, id, rev | Canceled revision |
 | reopen | brand, id, rev | Previously canceled or missed post returned to draft |
 | bulk | brand, items | Atomic array of up to 500 same-brand draft or schedule requests |
 
-Post fields are `id`, `brand`, `account`, `body`, `at`, `state`, and `rev`. IDs use up to 100 ASCII letters, digits, dots, underscores or hyphens. Use a fresh UUID for every new post. Repeating creation with identical brand, ID, target and original text returns the current saved revision. Conflicting reuse fails even across brands. Accounts are local target labels `x` and `threads`. Body must be nonblank. The rehearsal's validation does not establish provider acceptance.
+Post fields are `id`, `brand`, `account`, `body`, `at`, `state`, and `rev`. A zoned schedule also returns the resolved `local` object. See [local time and recovery](scheduling.md). IDs use up to 100 ASCII letters, digits, dots, underscores or hyphens. Use a fresh UUID for every new post. Repeating creation with identical brand, ID, target and original text returns the current saved revision. Conflicting reuse fails even across brands. Accounts are local target labels `x` and `threads`. Body must be nonblank. The rehearsal's validation does not establish provider acceptance.
 
 Revisions start at 1. Provide the last observed revision on transitions. Re-read on `conflict`, correct `invalid` input and bound retries on `busy`. Edits invalidate approval. Timestamps are UTC seconds, with zero representing an unset time. `postral time Asia/Riyadh 2027-01-20T17:00` converts a wall time and rejects ambiguous or nonexistent times. The standalone `tick` and `worker` commands simulate local delivery. No live receipt is produced.
 
@@ -77,7 +77,7 @@ const events = client.history(post.id);
 const workspace = client.snapshot();
 ```
 
-Omitting `allowDraft` disables writes. The full scoped snapshot is intended for small datasets. The SDK's configuration protects against accidental misuse by callers. File and process permissions enforce trust.
+Omitting `allowDraft` and `allowOperations` disables post mutations. The full scoped snapshot is intended for small datasets. The SDK's configuration protects against accidental misuse by callers. File and process permissions enforce trust.
 
 ## Media processing
 
@@ -104,3 +104,5 @@ These proposed contracts have no runtime adapter or network path in this build. 
 | Ecra | Send a public topic query. Return title, public source URL, retrieval time and attributed excerpt. | Restrict research to authorized public sources. Review ownership, provenance and reuse before turning any excerpt into a draft. |
 
 Both remain disabled pending interface discovery, independent fixtures and consent tests. Webhooks, live account analytics and hosted authentication are outside this local build.
+
+See [SDK operation grants and typed scheduling](sdk.md) for explicit write permissions and the local time contract.

@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 pub mod agents;
 pub mod media;
-use chrono::{TimeZone, Utc};
+use chrono::{LocalResult, Offset, TimeZone, Utc};
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Row, TransactionBehavior, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -9,7 +9,8 @@ use std::{fs::OpenOptions, path::Path, time::Duration};
 use uuid::Uuid;
 type R<T> = Result<T, String>;
 const APP: i64 = 1347638354;
-const SCHEMA: &str = include_str!("../migrations/001.sql");
+const SCHEMA_V1: &str = include_str!("../migrations/001.sql");
+const SCHEMA_V2: &str = include_str!("../migrations/002.sql");
 fn err(e: rusqlite::Error) -> String {
     match e {
         rusqlite::Error::SqliteFailure(ref f, _)
@@ -54,10 +55,9 @@ pub fn open(path: &Path) -> R<Connection> {
         .map_err(err)?
             == 0
     {
-        t.execute_batch(SCHEMA).map_err(err)?;
-    } else if (app, v) != (APP, 1) {
-        return Err("unsupported database".into());
+        t.execute_batch(SCHEMA_V1).map_err(err)?;
     }
+    migrate(&t)?;
     t.commit().map_err(err)?;
     db.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;")
         .map_err(err)?;
@@ -77,8 +77,59 @@ fn version(db: &Connection) -> R<(i64, i64)> {
             .map_err(err)?,
     ))
 }
+// Run inside the writer's transaction, including when upgrading a staged restore.
+fn migrate(tx: &rusqlite::Transaction<'_>) -> R<()> {
+    match version(tx)? {
+        (APP, 1) => {
+            let before = verify(tx)?;
+            tx.execute_batch(SCHEMA_V2).map_err(err)?;
+            if version(tx)? != (APP, 2) || verify(tx)? != before {
+                return Err("migration mismatch".into());
+            }
+        }
+        (APP, 2) => check_schema(tx, 2)?,
+        _ => return Err("unsupported database".into()),
+    }
+    Ok(())
+}
+fn check_schema(db: &Connection, version: i64) -> R<()> {
+    // Keep extra import staging tables, but require the scheduler's columns,
+    // mutation triggers and uniqueness indexes before allowing any worker.
+    db.prepare("SELECT id,name FROM brands").map_err(err)?;
+    db.prepare("SELECT brand,id,account,original,body,at,state,rev,lease,attempt FROM posts")
+        .map_err(err)?;
+    db.prepare("SELECT sequence,brand,id,event,at,rev FROM audit")
+        .map_err(err)?;
+    db.prepare("SELECT brand,id,rev,body FROM revisions")
+        .map_err(err)?;
+    // Compare the actual definitions with the migration output for this version.
+    // A trigger or partial unique index with the right name can still do nothing.
+    fn required(db: &Connection) -> rusqlite::Result<Vec<String>> {
+        let mut query = db.prepare(
+            "SELECT replace(sql,char(13)||char(10),char(10)) FROM sqlite_schema WHERE name IN
+            ('account_busy','due','on_changed','on_added','one_simulation',
+             'one_simulation_per_attempt') ORDER BY name",
+        )?;
+        query.query_map([], |r| r.get(0))?.collect()
+    }
+    let model = Connection::open_in_memory().map_err(err)?;
+    model.execute_batch(SCHEMA_V1).map_err(err)?;
+    if version == 2 {
+        model.execute_batch(SCHEMA_V2).map_err(err)?;
+    }
+    if required(db).map_err(err)? != required(&model).map_err(err)? {
+        return Err("incomplete database".into());
+    }
+    if version == 2 {
+        db.prepare("SELECT local_zone,local_wall,offset_seconds FROM posts")
+            .map_err(err)?;
+        db.prepare("SELECT attempt FROM audit").map_err(err)?;
+    }
+    Ok(())
+}
 pub fn verify(db: &Connection) -> R<Value> {
-    if version(db)? != (APP, 1)
+    let schema = version(db)?;
+    if !matches!(schema, (APP, 1 | 2))
         || db
             .query_row("pragma integrity_check", [], |r| r.get::<_, String>(0))
             .map_err(err)?
@@ -92,6 +143,7 @@ pub fn verify(db: &Connection) -> R<Value> {
     {
         return Err("invalid database".into());
     }
+    check_schema(db, schema.1)?;
     let mut counts = json!({});
     for table in ["brands", "posts", "revisions", "audit"] {
         counts[table] = json!(
@@ -145,7 +197,12 @@ fn copy_staged(from: &Path, to: &Path, restore: bool, after_copy: impl FnOnce())
             return Err("restore mismatch".into());
         }
         if restore {
-            dst.execute("UPDATE posts SET state='uncertain',lease=NULL,rev=rev+1 WHERE state IN ('scheduled','claimed')",[]).map_err(err)?;
+            let tx = dst
+                .transaction_with_behavior(TransactionBehavior::Immediate)
+                .map_err(err)?;
+            migrate(&tx)?;
+            tx.execute("UPDATE posts SET state='uncertain',lease=NULL,rev=rev+1 WHERE state IN ('scheduled','claimed')",[]).map_err(err)?;
+            tx.commit().map_err(err)?;
         }
         let checked = verify(&dst)?;
         dst.close().map_err(|(_, e)| err(e))?;
@@ -212,12 +269,21 @@ fn interrupted_restore_is_never_published() {
     std::fs::remove_dir(&dir).unwrap();
 }
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LocalSchedule {
+    pub zone: String,
+    pub wall: String,
+    pub offset_seconds: i32,
+}
+#[derive(Debug, Serialize, Deserialize)]
 pub struct Post {
     pub id: String,
     pub brand: String,
     pub account: String,
     pub body: String,
     pub at: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub local: Option<LocalSchedule>,
     pub state: String,
     pub rev: i64,
 }
@@ -228,6 +294,14 @@ fn post(r: &Row) -> rusqlite::Result<Post> {
         account: r.get("account")?,
         body: r.get("body")?,
         at: r.get("at")?,
+        local: match r.get("local_zone")? {
+            Some(zone) => Some(LocalSchedule {
+                zone,
+                wall: r.get("local_wall")?,
+                offset_seconds: r.get("offset_seconds")?,
+            }),
+            None => None,
+        },
         state: r.get("state")?,
         rev: r.get("rev")?,
     })
@@ -293,21 +367,17 @@ fn rehearsal_weight(text: &str) -> usize {
             let token = part
                 .trim_end()
                 .trim_end_matches(['.', ',', '!', '?', ':', ';', '،', '؟', '。']);
-            if let Some(host) = token
+            if token
                 .strip_prefix("https://")
                 .or_else(|| token.strip_prefix("http://"))
+                .and_then(|host| host.split('/').next())
+                .is_some_and(|s| s.contains('.') && !s.starts_with('.'))
             {
-                if host
-                    .split('/')
-                    .next()
-                    .is_some_and(|s| s.contains('.') && !s.starts_with('.'))
-                {
-                    return 23
-                        + part[token.len()..]
-                            .chars()
-                            .map(|x| if (x as u32) <= 4351 { 1 } else { 2 })
-                            .sum::<usize>();
-                }
+                return 23
+                    + part[token.len()..]
+                        .chars()
+                        .map(|x| if (x as u32) <= 4351 { 1 } else { 2 })
+                        .sum::<usize>();
             }
             part.graphemes(true)
                 .map(|g| {
@@ -328,18 +398,82 @@ fn rehearsal_weight(text: &str) -> usize {
         .sum()
 }
 pub fn local_time(zone: &str, wall: &str) -> R<i64> {
+    resolve_local(zone, wall, None).map(|(at, _)| at)
+}
+fn resolve_local(zone: &str, wall: &str, choice: Option<i32>) -> R<(i64, i32)> {
     let zone = zone.parse::<chrono_tz::Tz>().map_err(|_| "invalid zone")?;
-    let local = chrono::NaiveDateTime::parse_from_str(wall, "%Y-%m-%dT%H:%M")
-        .map_err(|_| "invalid date")?;
-    zone.from_local_datetime(&local)
-        .single()
-        .map(|d| d.timestamp())
-        .ok_or("skipped or ambiguous wall time".into())
+    const FORMAT: &str = "%Y-%m-%dT%H:%M";
+    let local = chrono::NaiveDateTime::parse_from_str(wall, FORMAT).map_err(|_| "invalid date")?;
+    if local.format(FORMAT).to_string() != wall {
+        return Err("invalid date".into());
+    }
+    let offset = |d: &chrono::DateTime<chrono_tz::Tz>| d.offset().fix().local_minus_utc();
+    let resolved = match zone.from_local_datetime(&local) {
+        LocalResult::None => return Err("nonexistent local time".into()),
+        LocalResult::Single(d) => d,
+        LocalResult::Ambiguous(first, second) => match choice {
+            Some(n) if n == offset(&first) => first,
+            Some(n) if n == offset(&second) => second,
+            Some(_) => return Err("offset mismatch".into()),
+            None => {
+                return Err(format!(
+                    "ambiguous local time (choose offsetSeconds {} or {})",
+                    offset(&first),
+                    offset(&second)
+                ));
+            }
+        },
+    };
+    if choice.is_some_and(|n| n != offset(&resolved)) {
+        return Err("offset mismatch".into());
+    }
+    Ok((resolved.timestamp(), offset(&resolved)))
+}
+fn schedule_time(v: &Value, now: i64) -> R<(i64, Option<LocalSchedule>)> {
+    let (at, local) = match (v.get("at"), v.get("local")) {
+        (Some(at), None) => (at.as_i64().ok_or("invalid")?, None),
+        (None, Some(local)) => {
+            let fields = local.as_object().ok_or("invalid")?;
+            if fields
+                .keys()
+                .any(|k| !matches!(k.as_str(), "zone" | "wall" | "offsetSeconds"))
+            {
+                return Err("invalid".into());
+            }
+            let zone = val(local, "zone", 128)?;
+            let wall = val(local, "wall", 16)?;
+            let choice = fields
+                .get("offsetSeconds")
+                .map(|n| {
+                    n.as_i64()
+                        .and_then(|n| i32::try_from(n).ok())
+                        .ok_or("invalid")
+                })
+                .transpose()?;
+            let (at, offset_seconds) = resolve_local(zone, wall, choice)?;
+            (
+                at,
+                Some(LocalSchedule {
+                    zone: zone.into(),
+                    wall: wall.into(),
+                    offset_seconds,
+                }),
+            )
+        }
+        _ => return Err("invalid".into()),
+    };
+    if at < now || !(1..253402300800).contains(&at) {
+        return Err("invalid".into());
+    }
+    Ok((at, local))
 }
 pub fn dispatch(db: &mut Connection, v: Value) -> R<Value> {
-    dispatch_at(db, v, Utc::now().timestamp())
+    dispatch_inner(db, v, None)
 }
 pub fn dispatch_at(db: &mut Connection, v: Value, now: i64) -> R<Value> {
+    dispatch_inner(db, v, Some(now))
+}
+fn dispatch_inner(db: &mut Connection, v: Value, now: Option<i64>) -> R<Value> {
     let op = val(&v, "op", 30)?;
     if op == "snapshot" {
         let t = db.transaction().map_err(err)?;
@@ -357,6 +491,7 @@ pub fn dispatch_at(db: &mut Connection, v: Value, now: i64) -> R<Value> {
     let tx = db
         .transaction_with_behavior(TransactionBehavior::Immediate)
         .map_err(err)?;
+    let now = now.unwrap_or_else(|| Utc::now().timestamp());
     let result = match op {
         "brand" => {
             let name = val(&v, "name", 80)?.trim();
@@ -425,6 +560,7 @@ fn change(c: &Connection, v: &Value, now: i64) -> R<Value> {
             return Err("conflict".into());
         }
         let mut at = p.at;
+        let mut local = p.local;
         let mut text = p.body.as_str();
         let next = match (op, p.state.as_str()) {
             ("edit", "draft" | "approved") => {
@@ -433,22 +569,27 @@ fn change(c: &Connection, v: &Value, now: i64) -> R<Value> {
             }
             ("approve", "draft") => "approved",
             ("schedule", "approved") | ("reschedule", "scheduled") => {
-                at = v["at"]
-                    .as_i64()
-                    .filter(|&x| x >= now && x < 253402300800)
-                    .ok_or("invalid")?;
+                (at, local) = schedule_time(v, now)?;
                 "scheduled"
             }
             ("cancel", "scheduled") => "canceled",
             ("reopen", "canceled" | "missed") => {
                 at = 0;
+                local = None;
                 "draft"
             }
             _ => return Err("conflict".into()),
         };
         if c.execute(
-            "update posts set body=?,state=?,rev=rev+1,at=? where brand=? and id=? and rev=?",
-            params![text, next, at, b, key, p.rev],
+            "UPDATE posts SET body=?,state=?,rev=rev+1,at=?,local_zone=?,local_wall=?,offset_seconds=?
+             WHERE brand=? AND id=? AND rev=? AND state=?",
+            params![
+                text, next, at,
+                local.as_ref().map(|l| &l.zone),
+                local.as_ref().map(|l| &l.wall),
+                local.as_ref().map(|l| l.offset_seconds),
+                b, key, p.rev, p.state
+            ],
         )
         .map_err(err)?
             != 1
@@ -463,28 +604,75 @@ pub struct Claim {
     pub brand: String,
     pub id: String,
     pub attempt: String,
+    pub rev: i64,
+    pub lease: i64,
 }
+const LEASE_SECONDS: i64 = 120;
+const GRACE_SECONDS: i64 = 900;
 pub fn claim(db: &mut Connection, now: i64) -> R<Option<Claim>> {
+    claim_inner(db, Some(now))
+}
+fn claim_inner(db: &mut Connection, now: Option<i64>) -> R<Option<Claim>> {
     let t = db
         .transaction_with_behavior(TransactionBehavior::Immediate)
         .map_err(err)?;
+    // Waiting for a writer must not extend the grace period or shorten a lease.
+    let now = now.unwrap_or_else(|| Utc::now().timestamp());
     t.execute("UPDATE posts SET state='uncertain',lease=NULL,rev=rev+1 WHERE state='claimed' AND lease<=?",[now]).map_err(err)?;
     t.execute(
         "UPDATE posts SET state='missed',rev=rev+1 WHERE state='scheduled' AND at<?",
-        [now - 900],
+        [now.saturating_sub(GRACE_SECONDS)],
     )
     .map_err(err)?;
-    let token = Uuid::new_v4().to_string();
-    let out=t.query_row("UPDATE posts SET state='claimed',lease=?1+120,attempt=?2,rev=rev+1
- WHERE rowid=(SELECT p.rowid FROM posts p WHERE p.state='scheduled' AND p.at<=?1
- AND NOT EXISTS (SELECT 1 FROM posts q WHERE q.state='claimed' AND q.brand=p.brand AND q.account=p.account)
- ORDER BY p.at,p.rowid LIMIT 1) RETURNING brand,id",params![now,token],|r|Ok(Claim{brand:r.get(0)?,id:r.get(1)?,attempt:token.clone()})).optional().map_err(err)?;
+    let lease = now.checked_add(LEASE_SECONDS).ok_or("invalid time")?;
+    let out = t
+        .query_row(
+            "UPDATE posts SET state='claimed',lease=?2,attempt=?3,rev=rev+1
+         WHERE rowid=(SELECT p.rowid FROM posts p WHERE p.state='scheduled' AND p.at<=?1
+           AND NOT EXISTS (SELECT 1 FROM posts q WHERE q.state='claimed'
+                           AND q.brand=p.brand AND q.account=p.account)
+           ORDER BY p.at,p.rowid LIMIT 1)
+         RETURNING brand,id,attempt,rev,lease",
+            params![now, lease, Uuid::new_v4().to_string()],
+            |r| {
+                Ok(Claim {
+                    brand: r.get(0)?,
+                    id: r.get(1)?,
+                    attempt: r.get(2)?,
+                    rev: r.get(3)?,
+                    lease: r.get(4)?,
+                })
+            },
+        )
+        .optional()
+        .map_err(err)?;
     t.commit().map_err(err)?;
     Ok(out)
 }
 pub fn finish(db: &Connection, c: &Claim, now: i64) -> R<()> {
-    let n=db.execute("UPDATE posts SET state='simulated',lease=NULL,rev=rev+1 WHERE brand=? AND id=? AND state='claimed' AND attempt=? AND lease>?",params![c.brand,c.id,c.attempt,now]).map_err(err)?;
-    if n != 1 {
+    finish_claim(db, c, Some(now))
+}
+fn finish_claim(db: &Connection, c: &Claim, now: Option<i64>) -> R<()> {
+    // A late or clock-regressed completion fences only its own attempt. For a
+    // live worker SQLite reads the clock after acquiring the write lock.
+    let tx =
+        rusqlite::Transaction::new_unchecked(db, TransactionBehavior::Immediate).map_err(err)?;
+    let state = tx
+        .query_row(
+            "UPDATE posts SET state=CASE
+           WHEN coalesce(?1,unixepoch())>=lease-?2 AND coalesce(?1,unixepoch())<lease
+           THEN 'simulated' ELSE 'uncertain' END,lease=NULL,rev=rev+1
+         WHERE brand=?3 AND id=?4 AND state='claimed' AND attempt=?5 AND rev=?6 AND lease=?7
+         RETURNING state",
+            params![now, LEASE_SECONDS, c.brand, c.id, c.attempt, c.rev, c.lease],
+            |r| r.get::<_, String>(0),
+        )
+        .optional()
+        .map_err(err)?;
+    // RETURNING can yield a row before SQLite checks deferred constraints.
+    // Commit uncertain transitions too, even though the caller gets an error.
+    tx.commit().map_err(err)?;
+    if state.as_deref() != Some("simulated") {
         return Err("expired or superseded claim".into());
     }
     Ok(())
@@ -492,10 +680,10 @@ pub fn finish(db: &Connection, c: &Claim, now: i64) -> R<()> {
 pub fn tick(db: &mut Connection) -> R<usize> {
     let mut n = 0;
     while n < 64 {
-        let Some(job) = claim(db, Utc::now().timestamp())? else {
+        let Some(job) = claim_inner(db, None)? else {
             break;
         };
-        finish(db, &job, Utc::now().timestamp())?;
+        finish_claim(db, &job, None)?;
         n += 1;
     }
     Ok(n)

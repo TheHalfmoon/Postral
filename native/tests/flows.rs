@@ -118,6 +118,133 @@ fn two_workers_and_expired_lease() {
     assert!(claim(&mut db, 9999).unwrap().is_none())
 }
 #[test]
+fn receipt_commit_failure_never_reports_completion() {
+    let mut db = open(Path::new(":memory:")).unwrap();
+    let b = brand(&mut db, "Deferred");
+    schedule(&mut db, &b, "a");
+    let job = claim(&mut db, 120).unwrap().unwrap();
+    db.execute_batch(
+        "CREATE TABLE parent(id INTEGER PRIMARY KEY);
+         CREATE TABLE child(id INTEGER REFERENCES parent(id) DEFERRABLE INITIALLY DEFERRED);
+         CREATE TEMP TRIGGER defer_failure AFTER INSERT ON main.audit
+         WHEN NEW.event='simulated' BEGIN INSERT INTO child VALUES (1); END;",
+    )
+    .unwrap();
+    assert!(finish(&db, &job, 121).is_err());
+    assert!(db.is_autocommit());
+    assert_eq!(state(&mut db), "claimed");
+    assert_eq!(
+        db.query_row(
+            "SELECT count(*) FROM audit WHERE event='simulated'",
+            [],
+            |r| r.get::<_, i64>(0)
+        )
+        .unwrap(),
+        0
+    );
+    db.execute_batch("DROP TRIGGER defer_failure").unwrap();
+    assert!(claim(&mut db, 240).unwrap().is_none());
+    assert_eq!(state(&mut db), "uncertain");
+}
+
+#[test]
+fn replacing_a_required_object_with_the_same_name_fails_verification() {
+    for replacement in [
+        "DROP TRIGGER on_changed; CREATE TRIGGER on_changed AFTER UPDATE ON posts BEGIN SELECT 1; END;",
+        "DROP INDEX account_busy; CREATE INDEX account_busy ON posts(brand,account);",
+        "DROP INDEX one_simulation; CREATE INDEX one_simulation ON audit(id);",
+    ] {
+        let fixture = Fixture::new();
+        let db = open(&fixture.file()).unwrap();
+        db.execute_batch(replacement).unwrap();
+        assert!(verify(&db).is_err());
+        drop(db);
+        assert!(open(&fixture.file()).is_err());
+    }
+}
+
+#[test]
+fn late_or_clock_regressed_completion_fences_only_the_matching_claim() {
+    for now in [119, 240, 241] {
+        let mut db = open(Path::new(":memory:")).unwrap();
+        let b = brand(&mut db, "Worker");
+        schedule(&mut db, &b, "first");
+        schedule(&mut db, &b, "second");
+        let mut job = claim(&mut db, 120).unwrap().unwrap();
+        let before = verify(&db).unwrap();
+        job.rev -= 1;
+        assert!(finish(&db, &job, now).is_err());
+        job.rev += 1;
+        job.lease += 1;
+        assert!(finish(&db, &job, now).is_err());
+        job.lease -= 1;
+        let token = std::mem::take(&mut job.attempt);
+        assert!(finish(&db, &job, now).is_err());
+        job.attempt = token;
+        assert_eq!(verify(&db).unwrap(), before);
+        assert!(finish(&db, &job, now).is_err());
+        let row = &ok(&mut db, json!({"op":"snapshot"}))["posts"][1];
+        assert_eq!(row["state"], "uncertain");
+        assert_eq!(row["rev"], job.rev + 1);
+        let next = claim(&mut db, 241).unwrap().unwrap();
+        assert_eq!(next.id, "second");
+        assert!(finish(&db, &job, 121).is_err());
+        finish(&db, &next, 241).unwrap();
+        assert!(claim(&mut db, 242).unwrap().is_none());
+        let events = ok(&mut db, cmd(&b, "first", "history", 0));
+        assert_eq!(events.as_array().unwrap().len(), 5);
+        assert_eq!(events[4]["event"], "uncertain");
+    }
+}
+#[test]
+fn simulation_receipt_commits_atomically_and_only_once() {
+    let f = Fixture::new();
+    let mut db = open(&f.file()).unwrap();
+    let b = brand(&mut db, "Worker");
+    schedule(&mut db, &b, "first");
+    let job = claim(&mut db, 120).unwrap().unwrap();
+    db.execute_batch(
+        "CREATE TEMP TRIGGER deny_receipt BEFORE INSERT ON audit
+        WHEN NEW.event='simulated' BEGIN SELECT RAISE(ABORT,'fixture'); END;",
+    )
+    .unwrap();
+    assert!(finish(&db, &job, 122).is_err());
+    assert_eq!(state(&mut db), "claimed");
+    db.execute_batch("DROP TRIGGER deny_receipt").unwrap();
+    finish(&db, &job, 239).unwrap();
+    drop(db);
+    let mut db = open(&f.file()).unwrap();
+    assert!(finish(&db, &job, 239).is_err());
+    assert!(claim(&mut db, 240).unwrap().is_none());
+    assert_eq!(state(&mut db), "simulated");
+    let linked: i64 = db
+        .query_row(
+            "SELECT count(*) FROM audit WHERE brand=?1 AND id=?2 AND attempt=?3
+         AND ((event='claimed' AND rev=?4) OR (event='simulated' AND rev=?4+1))",
+            rusqlite::params![job.brand, job.id, job.attempt, job.rev],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(linked, 2);
+    assert!(
+        db.execute(
+            "INSERT INTO audit(brand,id,event,at,rev,attempt)
+        SELECT brand,id,event,at,rev,'other' FROM audit WHERE event='simulated'",
+            []
+        )
+        .is_err()
+    );
+    assert!(
+        db.execute(
+            "INSERT INTO audit(brand,id,event,at,rev,attempt)
+        SELECT brand,'other',event,at,rev,attempt FROM audit WHERE event='simulated'",
+            []
+        )
+        .is_err()
+    );
+    assert_eq!(verify(&db).unwrap()["audit"], 6);
+}
+#[test]
 fn account_order_and_missed_boundary() {
     let mut db = open(Path::new(":memory:")).unwrap();
     let b = brand(&mut db, "A");
@@ -157,6 +284,99 @@ fn wal_restore_fences_pending() {
     assert_eq!(state(&mut reopened), "simulated");
     assert!(claim(&mut reopened, 120).unwrap().is_none())
 }
+fn legacy_profile(path: &Path) -> Connection {
+    let db = Connection::open(path).unwrap();
+    db.execute_batch(include_str!("../migrations/001.sql"))
+        .unwrap();
+    db.execute_batch(
+        "
+        INSERT INTO brands VALUES ('legacy','Legacy');
+        INSERT INTO posts(brand,id,account,original,body,at,state,rev,attempt,lease) VALUES
+        ('legacy','done','x','done','done',120,'simulated',5,'old-result',NULL),
+        ('legacy','pending','x','pending','pending',120,'scheduled',3,NULL,NULL),
+        ('legacy','started','threads','started','started',120,'claimed',4,'old-job',240);
+        CREATE TABLE staged_posts(id TEXT PRIMARY KEY);
+        INSERT INTO staged_posts VALUES ('pending');",
+    )
+    .unwrap();
+    db
+}
+fn schema_version(path: &Path) -> i64 {
+    Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+        .unwrap()
+        .query_row("PRAGMA user_version", [], |r| r.get(0))
+        .unwrap()
+}
+#[test]
+fn legacy_backup_stays_v1_and_only_the_restored_copy_is_fenced() {
+    let f = Fixture::new();
+    let path = f.file();
+    let backup = f.path.join("backup.db");
+    let target = f.path.join("restore.db");
+    let before = verify(&legacy_profile(&path)).unwrap();
+    assert_eq!(inspect(&path).unwrap(), before);
+    assert_eq!(copy_db(&path, &backup, false).unwrap(), before);
+    let restored = copy_db(&backup, &target, true).unwrap();
+    assert_eq!(restored["audit"], 5);
+    assert_eq!(schema_version(&path), 1);
+    assert_eq!(schema_version(&backup), 1);
+    assert_eq!(schema_version(&target), 2);
+    let mut db = open(&target).unwrap();
+    assert!(claim(&mut db, 120).unwrap().is_none());
+    let snapshot = ok(&mut db, json!({"op":"snapshot"}));
+    let rows = &snapshot["posts"];
+    assert_eq!(rows[0]["state"], "uncertain");
+    assert_eq!(rows[1]["state"], "uncertain");
+    assert_eq!(rows[2]["state"], "simulated");
+    assert_eq!(
+        db.query_row(
+            "SELECT attempt FROM audit WHERE event='simulated'",
+            [],
+            |r| r.get::<_, String>(0)
+        )
+        .unwrap(),
+        "old-result"
+    );
+    let mut original = open(&path).unwrap();
+    assert_eq!(verify(&original).unwrap(), before);
+    assert_eq!(schema_version(&path), 2);
+    assert_eq!(
+        original
+            .query_row("SELECT count(*) FROM staged_posts", [], |r| r
+                .get::<_, i64>(0))
+            .unwrap(),
+        1
+    );
+    let snapshot = ok(&mut original, json!({"op":"snapshot"}));
+    let rows = &snapshot["posts"];
+    assert_eq!(rows[0]["state"], "claimed");
+    assert_eq!(rows[1]["state"], "scheduled");
+    assert_eq!(rows[1]["at"], 120);
+    assert!(rows[1].get("local").is_none());
+    assert_eq!(claim(&mut original, 120).unwrap().unwrap().id, "pending");
+}
+#[test]
+fn duplicate_legacy_receipts_roll_back_the_entire_migration() {
+    let f = Fixture::new();
+    let path = f.file();
+    let target = f.path.join("restore.db");
+    let db = legacy_profile(&path);
+    db.execute(
+        "INSERT INTO audit(brand,id,event,at,rev)
+        SELECT brand,id,event,at,rev FROM audit WHERE event='simulated'",
+        [],
+    )
+    .unwrap();
+    drop(db);
+    assert!(open(&path).is_err());
+    assert!(copy_db(&path, &target, true).is_err());
+    assert!(!target.exists());
+    assert_eq!(schema_version(&path), 1);
+    let db = Connection::open(&path).unwrap();
+    assert!(db.prepare("SELECT local_zone FROM posts").is_err());
+    assert!(db.prepare("SELECT attempt FROM audit").is_err());
+    assert_eq!(verify(&db).unwrap()["audit"], 4);
+}
 #[test]
 fn rollback_on_failure_and_foreign_schema() {
     let f = Fixture::new();
@@ -182,6 +402,14 @@ fn rollback_on_failure_and_foreign_schema() {
         .unwrap();
     assert!(open(&stranger).is_err());
     assert!(copy_db(&stranger, &f.path.join("bad.db"), true).is_err());
+    let incomplete = f.path.join("incomplete.db");
+    open(&incomplete)
+        .unwrap()
+        .execute_batch("DROP TRIGGER on_changed")
+        .unwrap();
+    assert!(open(&incomplete).is_err());
+    assert!(inspect(&incomplete).is_err());
+    assert!(copy_db(&incomplete, &f.path.join("incomplete-restore.db"), true).is_err());
 }
 #[test]
 fn dst_and_riyadh() {
@@ -192,6 +420,144 @@ fn dst_and_riyadh() {
     for t in ["2026-03-08T02:30", "2026-11-01T01:30"] {
         assert!(local_time("America/New_York", t).is_err());
     }
+}
+fn local_request(b: &str, key: &str, zone: &str, wall: &str) -> Value {
+    json!({"op":"schedule","brand":b,"id":key,"rev":2,"local":{"zone":zone,"wall":wall}})
+}
+#[test]
+fn invalid_local_times_leave_the_batch_and_audit_unchanged() {
+    let mut db = open(Path::new(":memory:")).unwrap();
+    let b = brand(&mut db, "Times");
+    for key in ["first", "second"] {
+        ok(&mut db, draft(&b, key));
+        ok(&mut db, cmd(&b, key, "approve", 1));
+    }
+    let before = verify(&db).unwrap();
+    let valid = local_request(&b, "first", "Asia/Riyadh", "2030-01-01T03:00");
+    let mut gap = local_request(&b, "second", "America/New_York", "2030-03-10T02:30");
+    gap["local"]["offsetSeconds"] = json!(-18000);
+    let bulk = json!({"op":"bulk","brand":b,"items":[valid,gap]});
+    assert_eq!(
+        dispatch_at(&mut db, bulk, 100).unwrap_err(),
+        "nonexistent local time"
+    );
+    let mut fold = local_request(&b, "second", "America/New_York", "2030-11-03T01:30");
+    assert_eq!(
+        dispatch_at(&mut db, fold.clone(), 100).unwrap_err(),
+        "ambiguous local time (choose offsetSeconds -14400 or -18000)"
+    );
+    fold["local"]["offsetSeconds"] = json!(3600);
+    assert_eq!(
+        dispatch_at(&mut db, fold, 100).unwrap_err(),
+        "offset mismatch"
+    );
+    let mut mixed = valid.clone();
+    mixed["at"] = json!(1893456000);
+    assert!(dispatch_at(&mut db, mixed, 100).is_err());
+    for fields in [
+        json!({"offsetSeconds": 0}),
+        json!({"offsetSeconds": 4294978096_i64}),
+        json!({"offsetSeconds": null}),
+        json!({"offsetSeconds": "10800"}),
+        json!({"offsetMinutes": 180}),
+        json!({"zone": "Invalid/Zone"}),
+        json!({"wall": "2030-02-29T03:00"}),
+        json!({"wall": "2030-1-1T03:00"}),
+    ] {
+        let mut req = valid.clone();
+        req["local"]
+            .as_object_mut()
+            .unwrap()
+            .extend(fields.as_object().unwrap().clone());
+        assert!(dispatch_at(&mut db, req, 100).is_err());
+    }
+    assert!(dispatch_at(&mut db, valid, 1893456001).is_err());
+    assert_eq!(verify(&db).unwrap(), before);
+    assert_eq!(state(&mut db), "approved");
+}
+#[test]
+fn conflicting_fold_choices_save_one_instant_across_restart_and_restore() {
+    let f = Fixture::new();
+    let mut db = open(&f.file()).unwrap();
+    let b = brand(&mut db, "Times");
+    ok(&mut db, draft(&b, "one"));
+    ok(&mut db, cmd(&b, "one", "approve", 1));
+    let gate = Arc::new(Barrier::new(2));
+    let workers: Vec<_> = [-14400, -18000]
+        .into_iter()
+        .map(|offset| {
+            let mut req = local_request(&b, "one", "America/New_York", "2030-11-03T01:30");
+            req["local"]["offsetSeconds"] = json!(offset);
+            let g = gate.clone();
+            let path = f.file();
+            thread::spawn(move || {
+                let mut db = open(&path).unwrap();
+                g.wait();
+                dispatch_at(&mut db, req, 100)
+            })
+        })
+        .collect();
+    let results: Vec<_> = workers.into_iter().map(|w| w.join().unwrap()).collect();
+    assert_eq!(results.iter().filter(|v| v.is_ok()).count(), 1);
+    assert_eq!(
+        results.iter().find_map(|v| v.as_ref().err()).unwrap(),
+        "conflict"
+    );
+    let winner = results.into_iter().find_map(Result::ok).unwrap();
+    let at = match winner["local"]["offsetSeconds"].as_i64().unwrap() {
+        -14400 => 1919914200,
+        -18000 => 1919917800,
+        _ => panic!("unexpected offset"),
+    };
+    assert_eq!(winner["at"], at);
+    assert_eq!(winner["rev"], 3);
+    assert_eq!(verify(&db).unwrap()["audit"], 4);
+    drop(db);
+    let mut db = open(&f.file()).unwrap();
+    assert_eq!(ok(&mut db, json!({"op":"snapshot"}))["posts"][0], winner);
+    let copy = f.path.join("restore.db");
+    copy_db(&f.file(), &copy, true).unwrap();
+    let mut restored = open(&copy).unwrap();
+    let row = &ok(&mut restored, json!({"op":"snapshot"}))["posts"][0];
+    assert_eq!(row["state"], "uncertain");
+    assert_eq!(row["local"], winner["local"]);
+    assert!(claim(&mut restored, at).unwrap().is_none());
+    assert!(claim(&mut db, at - 1).unwrap().is_none());
+    let job = claim(&mut db, at).unwrap().unwrap();
+    assert!(dispatch_at(&mut db, cmd(&b, "one", "cancel", job.rev), at).is_err());
+    finish(&db, &job, at).unwrap();
+}
+#[test]
+fn reschedule_handles_half_hour_folds_and_clears_stale_zone() {
+    let mut db = open(Path::new(":memory:")).unwrap();
+    let b = brand(&mut db, "Times");
+    ok(&mut db, draft(&b, "one"));
+    ok(&mut db, cmd(&b, "one", "approve", 1));
+    let riyadh = local_request(&b, "one", "Asia/Riyadh", "2030-01-01T03:00");
+    let rows = ok(&mut db, json!({"op":"bulk","brand":b,"items":[riyadh]}));
+    assert_eq!(rows[0]["at"], 1893456000);
+    assert_eq!(rows[0]["local"]["offsetSeconds"], 10800);
+    let mut req = local_request(&b, "one", "Australia/Lord_Howe", "2030-04-07T01:45");
+    req["op"] = json!("reschedule");
+    for (rev, offset, at) in [(3, 39600, 1901717100), (4, 37800, 1901718900)] {
+        req["rev"] = json!(rev);
+        req["local"]["offsetSeconds"] = json!(offset);
+        let row = ok(&mut db, req.clone());
+        assert_eq!(row["local"], req["local"]);
+        assert_eq!(row["at"], at);
+    }
+    let utc = ok(&mut db, cmd(&b, "one", "reschedule", 5));
+    assert_eq!(utc["at"], 120);
+    assert!(utc.get("local").is_none());
+    req["rev"] = json!(6);
+    ok(&mut db, req.clone());
+    assert_eq!(
+        ok(&mut db, cmd(&b, "one", "cancel", 7))["local"],
+        req["local"]
+    );
+    let reopened = ok(&mut db, cmd(&b, "one", "reopen", 8));
+    assert_eq!(reopened["at"], 0);
+    assert!(reopened.get("local").is_none());
 }
 #[test]
 fn concurrent_edits() {

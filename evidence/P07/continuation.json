@@ -1,0 +1,76 @@
+{
+  "host": "Windows x64, offline Cargo, loopback with Edge",
+  "before": [
+    "receipt_commit_failure_never_reports_completion failed before explicit commit",
+    "replacing_a_required_object_with_the_same_name_fails_verification failed before definition validation"
+  ],
+  "after": [
+    {
+      "command": "cargo fmt --manifest-path native/Cargo.toml -- --check",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "command": "cargo test --offline --locked -j 2 --manifest-path native/Cargo.toml",
+      "exit": 0,
+      "results": [
+        "test media::tests::explicit_consent_only ... ok",
+        "test media::tests::synthetic_provider ... ok",
+        "test interrupted_restore_is_never_published ... ok",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test dst_and_riyadh ... ok",
+        "test account_order_and_missed_boundary ... ok",
+        "test consent_and_isolation ... ok",
+        "test reschedule_handles_half_hour_folds_and_clears_stale_zone ... ok",
+        "test receipt_commit_failure_never_reports_completion ... ok",
+        "test invalid_local_times_leave_the_batch_and_audit_unchanged ... ok",
+        "test concurrent_edits ... ok",
+        "test concurrent_bulk_schedule_conflict_has_one_winner ... ok",
+        "test duplicate_legacy_receipts_roll_back_the_entire_migration ... ok",
+        "test simulation_receipt_commits_atomically_and_only_once ... ok",
+        "test late_or_clock_regressed_completion_fences_only_the_matching_claim ... ok",
+        "test two_workers_and_expired_lease ... ok",
+        "test rollback_on_failure_and_foreign_schema ... ok",
+        "test sqlite_full_rolls_back_the_entire_batch ... ok",
+        "test replacing_a_required_object_with_the_same_name_fails_verification ... ok",
+        "test conflicting_fold_choices_save_one_instant_across_restart_and_restore ... ok",
+        "test legacy_backup_stays_v1_and_only_the_restored_copy_is_fenced ... ok",
+        "test wal_restore_fences_pending ... ok",
+        "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s",
+        "test counter_edges ... ok",
+        "test truncated_is_not_a_new_profile ... ok",
+        "test subprocess_stops_after_claim ... ok",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "command": "cargo clippy --offline --locked -j 2 --manifest-path native/Cargo.toml --all-targets -- -D warnings",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "command": "cargo build --locked --offline --manifest-path native/Cargo.toml --bin postral",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "command": "cargo build --locked --offline --manifest-path server/Cargo.toml",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "command": "node --test server/tests/loopback.cjs",
+      "exit": 0,
+      "results": [
+        "ok 1 - Postral personal binary",
+        "# tests 8",
+        "# pass 8",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0"
+      ]
+    }
+  ]
+}
