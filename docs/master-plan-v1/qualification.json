@@ -4,8 +4,8 @@
       "id": "A",
       "name": "Planning",
       "status": "PARTIAL",
-      "reason": "Two independent admissions for the first slice. Later work still needs detailed acceptance cards.",
-      "reasonAr": "أُجيزت المرحلة الأولى في مراجعتين مستقلتين. لا تزال المراحل اللاحقة بحاجة إلى معايير قبول تفصيلية."
+      "reason": "All 26 work orders have named files and success and failure cases. Independent acceptance of later implementations remains open.",
+      "reasonAr": "لكل أمر من الأوامر الستة والعشرين ملفات محددة وحالات نجاح وإخفاق. ما زالت المراجعة المستقلة للتنفيذ مطلوبة."
     },
     {
       "id": "B",
@@ -25,15 +25,15 @@
       "id": "D",
       "name": "Functional parity",
       "status": "PARTIAL",
-      "reason": "Original counter retained. No full end-to-end service or live publishing comparison.",
-      "reasonAr": "حُفظ عداد النص الأصلي. لا تتوافر مقارنة كاملة لمسار النشر والخدمات."
+      "reason": "68 comparisons, 275 HTTP declarations and paired draft persistence. Full authenticated service flows remain open.",
+      "reasonAr": "شملت المقارنة ٦٨ بندًا و٢٧٥ مسارًا وحفظ المسودات. ما زال الاختبار الكامل مع تسجيل الدخول مطلوبًا."
     },
     {
       "id": "E",
       "name": "Native engineering",
       "status": "PARTIAL",
-      "reason": "15 Rust tests passed. Local rehearsal, no provider delivery or equivalent server migration.",
-      "reasonAr": "اجتاز المحرك ١٥ اختبارًا. تقتصر الجدولة على المحاكاة المحلية."
+      "reason": "25 Windows Rust tests passed. The local scheduler uses simulated receipts. Server migration and delivery integration remain open.",
+      "reasonAr": "اجتاز محرك رست ٢٥ اختبارًا على ويندوز. لا تزال نتائج الجدولة المحلية محاكاة."
     },
     {
       "id": "F",
@@ -53,7 +53,7 @@
       "id": "H",
       "name": "Provider qualification",
       "status": "BLOCKED",
-      "reason": "No live developer credentials or approved test accounts used.",
+      "reason": "Mastodon text and metrics passed synthetic checks. No live developer credentials or approved test accounts used.",
       "reasonAr": "لم تُستخدم حسابات اختبار معتمدة أو بيانات اعتماد حقيقية لمزوّدي النشر."
     },
     {
@@ -72,6 +72,71 @@
     }
   ],
   "tests": [
+    {
+      "name": "Native v2 / 24 Rust tests and loopback",
+      "status": "PASS",
+      "evidence": "evidence/P07/continuation.json"
+    },
+    {
+      "name": "Paused worker / 25 Rust tests, fmt and Clippy",
+      "status": "PASS",
+      "evidence": "evidence/P20/suspend.json"
+    },
+    {
+      "name": "Local SDK / consent and scheduling",
+      "status": "PASS",
+      "evidence": "evidence/P17/local-sdk.json"
+    },
+    {
+      "name": "Mastodon / synthetic delivery and analytics",
+      "status": "PASS",
+      "evidence": "evidence/P17/provider-delivery.json"
+    },
+    {
+      "name": "Seven calendars / contention, restart and recovery",
+      "status": "PASS",
+      "evidence": "evidence/P20/reliability.json"
+    },
+    {
+      "name": "WAL interruption / migration and bulk recovery",
+      "status": "PASS",
+      "evidence": "evidence/P20/interruption.json"
+    },
+    {
+      "name": "Linux / Rust and C image conversion",
+      "status": "PASS",
+      "evidence": "evidence/P09/native-media.md"
+    },
+    {
+      "name": "Windows v2 / extracted installer payload digest",
+      "status": "PASS",
+      "evidence": "evidence/P11/continuation-package.json"
+    },
+    {
+      "name": "Windows v2 / WebView2 and restart",
+      "status": "PASS",
+      "evidence": "evidence/P11/continuation-webview.json"
+    },
+    {
+      "name": "Paired service and PostgreSQL subset",
+      "status": "PARTIAL",
+      "evidence": "evidence/P05/roundtrip.json"
+    },
+    {
+      "name": "Reference comparisons",
+      "status": "PARTIAL",
+      "evidence": "evidence/P05/parity.json"
+    },
+    {
+      "name": "Independent reliability review",
+      "status": "PARTIAL",
+      "evidence": "evidence/P22/reliability-review.md"
+    },
+    {
+      "name": "Independent recheck of draft concurrency and interruption cases",
+      "status": "PARTIAL",
+      "evidence": "evidence/P22/second-recheck.md"
+    },
     {
       "name": "Acquired counter",
       "status": "PASS",
@@ -539,7 +604,7 @@
     "Licensing and hosted media entitlements are unresolved."
   ],
   "next": [
-    "Verify organization, draft and calendar behavior on the full isolated service graph.",
+    "Test authentication through calendar readback with real Redis, Temporal and PostgreSQL, then compare recorded destinations.",
     "Capture per-provider request/response fixtures and approved sandbox behavior.",
     "Validate clean installation on each OS, localization and full performance targets."
   ],
@@ -555,7 +620,7 @@
     "يلزم التحقق من حقوق الأصول وتراخيص خدمات الوسائط."
   ],
   "nextAr": [
-    "اختبار إنشاء مؤسسة وحفظ مسوّدة وعرض التقويم في بيئة خدمات معزولة.",
+    "اختبار تسجيل الدخول وحفظ المسودات وعرض التقويم باستخدام خدمات البيانات والجدولة الفعلية ومراجعة وجهات الاتصال.",
     "التحقق من طلبات كل مزوّد واستجاباته في بيئة اختبار معتمدة.",
     "اختبار التثبيت على أجهزة نظيفة ومراجعة العربية وقياس الأداء الكامل."
   ]

@@ -1,6 +1,7 @@
 """Produce scope-level credit only from inspected local test and build records."""
 import json,hashlib,subprocess as sp,re
 from pathlib import Path as P
+from continuation import assess
 d=P('docs/master-plan-v1')
 def read(f):return json.loads(P(f).read_text('utf-8-sig'))
 def save(f,v):P(f).write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n','utf8')
@@ -20,6 +21,11 @@ assert recorded.pop('Postral-Manifest.json')==hashlib.sha256(P(archive).read_byt
 assert recorded=={name:row['sha256'] for name,row in receipt['artifacts'].items()}
 assert 'offline bundle clone and ref comparison' in receipt['verified']
 proofs['25']=archive
+proofs.update({'00':'docs/master-plan-v1/continuation.md','05':'evidence/P05/parity.json',
+ '07':'evidence/P07/continuation.json','09':'evidence/P09/native-media.md','10':'docs/provider-delivery.md',
+ '11':'evidence/P11/continuation-webview.json','14':'evidence/P20/reliability.json',
+ '17':'evidence/P17/local-sdk.json','20':'evidence/P20/reliability.json',
+ '22':'evidence/P22/reliability-review.md','23':'evidence/P22/continuation-recheck.md'})
 for n,file in proofs.items():
  assert P(file).is_file(),file
  p['P'+n]={'01':'PASS','19':'BLOCKED'}.get(n,'PARTIAL')
@@ -96,17 +102,18 @@ mark('2500','PARTIAL','evidence/P06/tests.txt','Domain isolation tests. No team 
 mark('2800','PARTIAL','evidence/P17/release.txt','Local tools only.')
 mark('3600 3700','PARTIAL','evidence/P22/review.md','Fresh reviews and local repairs. Additional milestones need independent review.')
 mark('3800 3900 4000','PARTIAL','evidence/P24/binaries.json','Private engineering artifacts and independent gates.')
+assess(read,mark)
 save(d/'progress.json',p);save(d/'credit.json',evidence)
 q={}
 q['gates']=[dict(id=k,name=name,status=status,reason=why) for k,name,status,why in [
-('A','Planning','PARTIAL','Two independent admissions for the first slice. Later work still needs detailed acceptance cards.'),
+('A','Planning','PARTIAL','All 26 work orders have named files and success and failure cases. Independent acceptance of later implementations remains open.'),
 ('B','Primary source','PASS','All 1,115 files match v2.31.0. Original history was verified separately. Auxiliary access varies.'),
 ('C','Identity independence','PARTIAL','Seven static checks passed, local assets reviewed. Legacy surfaces, rendered app and runtime traffic still open.'),
-('D','Functional parity','PARTIAL','Original counter retained. No full end-to-end service or live publishing comparison.'),
-('E','Native engineering','PARTIAL','15 Rust tests passed. Local rehearsal, no provider delivery or equivalent server migration.'),
+('D','Functional parity','PARTIAL','68 comparisons, 275 HTTP declarations and paired draft persistence. Full authenticated service flows remain open.'),
+('E','Native engineering','PARTIAL','25 Windows Rust tests passed. The local scheduler uses simulated receipts. Server migration and delivery integration remain open.'),
 ('F','Desktop','PARTIAL','Real WebView2 and close/restart passed. Unsigned development binary, no clean-host install or upgrade.'),
 ('G','Server','PARTIAL','One owner on loopback verified. Multi-user deployment and PostgreSQL service parity open.'),
-('H','Provider qualification','BLOCKED','No live developer credentials or approved test accounts used.'),
+('H','Provider qualification','BLOCKED','Mastodon text and metrics passed synthetic checks. No live developer credentials or approved test accounts used.'),
 ('I','Mobile','BLOCKED','Mobile-width web test only. Native app rights, pairing and device verification open.'),
 ('J','Public release','BLOCKED','No release authorization. Parity, clean installation, rights and live integrations open.')]]
 q['tests']=[]
@@ -125,6 +132,29 @@ for g,reason in zip(q['gates'],[
 def test(name,status,path):
  assert P(path).is_file(),path
  q['tests'].append(dict(name=name,status=status,evidence=path))
+q['gates'][0]['reasonAr']='لكل أمر من الأوامر الستة والعشرين ملفات محددة وحالات نجاح وإخفاق. ما زالت المراجعة المستقلة للتنفيذ مطلوبة.'
+q['gates'][3]['reasonAr']='شملت المقارنة ٦٨ بندًا و٢٧٥ مسارًا وحفظ المسودات. ما زال الاختبار الكامل مع تسجيل الدخول مطلوبًا.'
+q['gates'][4]['reasonAr']='اجتاز محرك رست ٢٥ اختبارًا على ويندوز. لا تزال نتائج الجدولة المحلية محاكاة.'
+package=read('evidence/P11/continuation-package.json')
+gui=read('evidence/P11/continuation-webview.json')
+assert gui['sha256']==package['files'][0]['sha256']==package['extracted']['postral-desktop.exe']
+for name,path in [('LICENSE.txt','LICENSE'),('Studio-NOTICES.txt','prototype/NOTICES.txt')]:
+ assert package['extracted'][name]==hashlib.sha256(P(path).read_bytes()).hexdigest()
+assert len(gui['runs'])==2 and 'hidden worker tick' in gui['runs'][0]['checks']
+for title,path in [
+ ('Native v2 / 24 Rust tests and loopback','P07/continuation.json'),
+ ('Paused worker / 25 Rust tests, fmt and Clippy','P20/suspend.json'),
+ ('Local SDK / consent and scheduling','P17/local-sdk.json'),
+ ('Mastodon / synthetic delivery and analytics','P17/provider-delivery.json'),
+ ('Seven calendars / contention, restart and recovery','P20/reliability.json'),
+ ('WAL interruption / migration and bulk recovery','P20/interruption.json'),
+ ('Linux / Rust and C image conversion','P09/native-media.md'),
+ ('Windows v2 / extracted installer payload digest','P11/continuation-package.json'),
+ ('Windows v2 / WebView2 and restart','P11/continuation-webview.json')]:test(title,'PASS','evidence/'+path)
+test('Paired service and PostgreSQL subset','PARTIAL','evidence/P05/roundtrip.json')
+test('Reference comparisons','PARTIAL','evidence/P05/parity.json')
+test('Independent reliability review','PARTIAL','evidence/P22/reliability-review.md')
+test('Independent recheck of draft concurrency and interruption cases','PARTIAL','evidence/P22/second-recheck.md')
 for name,path in [('Acquired counter','P00/fixture.json'),('Browser / accessibility','P18/browser.json'),('Identity scope','P03/scan.json'),('Alias and syntax inventory','P03/syntax.txt'),('Identity tests','P03/identity-tests.txt'),('CLI and TypeScript counters','P05/counter.json'),('Source regression suite','P05/reference.txt'),('Rust (15 tests)','P06/tests.txt'),('PostgreSQL restore','P08/pg.txt'),('Staged migration','P08/migration.json'),('Windows WebView2','P11/webview.json'),('Personal server','P12/loopback.tap'),('MCP, SDK, media','P17/release.txt'),('Local extension','P17-extension/final.txt'),('Existing export preserved','P08/no-clobber.json'),('Installer payload match','P11/extract.txt'),('Language keys','P18/keys.json'),('Short two-worker run','P20/short-soak.json'),('Isolated provider limits','providers/limits.json'),('Provider inventory','providers/check.json'),('Provider contract subset','providers/contracts.json')]:test(name,'PASS','evidence/'+path)
 assert txt('P12/compose.txt').count('PASS docker compose')==2
 test('Compose configuration','PASS','evidence/P12/compose.txt')
@@ -198,5 +228,7 @@ if read('evidence/P05/build/frontend.json')['exit']==0:
 q['decisionsAr']=['تُرفع الشفرة إلى مستودع بوسترال الرسمي فقط. لا نشر للمحتوى أو شراء أو تشغيل عام.','تبقى خدمات الخادم ومحوّلات تايب سكربت حتى يثبت تكافؤ الوظائف.','تسري الموافقة على النسخة التي روجعت فقط. جميع نتائج الجدولة محاكاة محلية.']
 q['risksAr']=['يجب مراجعة أي محاولة لم تتأكد نتيجتها قبل إعادة الإرسال.','ملفات العمل والنسخ الاحتياطية غير مشفّرة. استخدم بيانات تجريبية.','يتطلب إثبات الاستقلال رصد اتصالات التطبيق المرجعي كاملًا.','يلزم التحقق من حقوق الأصول وتراخيص خدمات الوسائط.']
 q['nextAr']=['اختبار إنشاء مؤسسة وحفظ مسوّدة وعرض التقويم في بيئة خدمات معزولة.','التحقق من طلبات كل مزوّد واستجاباته في بيئة اختبار معتمدة.','اختبار التثبيت على أجهزة نظيفة ومراجعة العربية وقياس الأداء الكامل.']
+q['next'][0]='Test authentication through calendar readback with real Redis, Temporal and PostgreSQL, then compare recorded destinations.'
+q['nextAr'][0]='اختبار تسجيل الدخول وحفظ المسودات وعرض التقويم باستخدام خدمات البيانات والجدولة الفعلية ومراجعة وجهات الاتصال.'
 save(d/'qualification.json',q)
 print(len(evidence),'scoped evidence links')

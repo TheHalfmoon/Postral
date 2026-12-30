@@ -2,6 +2,14 @@
 
 This is an amendment to the [master plan](Plan.md). Keep the original Git tree and every existing requirement ID. A source comparison is useful even when a service is unavailable. Only an observed behavior can close a behavioral requirement. No simulation can satisfy a live provider test.
 
+## How to apply the cases
+
+Use the [register](register.json) to look up a requirement by ID. Its scenario links to a work order. For that specific behavior, inspect the listed files and original sources, run the positive case, force the negative case, and compare resulting data, user-visible changes and external effects. Record the fixture, environment, outcome and limitations alongside the test evidence. Use the rollback step if the negative case fails. A shared scenario never grants credit to sibling requirements.
+
+Run `python -B tools/milestones.py` then `python -B tools/check_start.py` from a full checkout. [The trace check](../../tools/acceptance.py) compares all 455 requirement identities, ownership, source references and original behaviors against the founder-reviewed commit. It rejects deleted or merged parity rows, unexplained loss of credit, missing proof paths and missing scenario files. Rebuild [the dashboard](dashboard.html) with `python -B tools/dashboard.py` and the Markdown progress page with `python -B tools/github-report.py`. Review changed evidence before accepting either output.
+
+Section 33 requests representative tests. A verified case in that section means the named test exercised a condition and checked its consequences. Endurance, live integrations and platform qualification each require their own evidence. The [independent assessment](../../evidence/P22/reliability-review.md) records the initial gaps.
+
 ## P01, P02 and P05
 
 Use the full GitHub clone with line-ending conversion disabled. Run the commands in [repository checks](../repository.md). Reuse the exact import through Git objects. Do not fetch a second working copy for static comparisons.

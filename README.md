@@ -8,6 +8,9 @@ Organize a portfolio, prepare text, approve revisions and rehearse schedules wit
 
 ## Start here
 
+- [Continuation review](docs/master-plan-v1/implementation_readiness_report.md) links the engineering decisions to the existing plan. The [paired comparison](docs/parity.md) separates source matches from tested behaviors. The [PostgreSQL exercise](docs/pg-roundtrip.md) compares persisted drafts and calendar entries across restarts.
+- [Provider delivery](docs/provider-delivery.md) is a separate opt-in TypeScript interface for Mastodon text and public metrics. It can make real requests with supplied credentials. Only synthetic local endpoints were used for verification. The [SDK](docs/sdk.md) edits and schedules local revisions.
+- [Image conversion](docs/native-media.md) uses Rust and C on Linux. [Load tests](docs/reliability.md) and [interruption tests](docs/interruption.md) describe synthetic workloads and recovery boundaries.
 - [Windows Studio](docs/desktop.md) embeds the editor, calendar, Rust scheduler and SQLite. Choose a brand, save a draft, approve it and set a rehearsal time. Closing the window normally keeps the tray worker alive. Quit from the tray before changing installations.
 - [Web studio](docs/personal-server.md) runs on a private loopback endpoint for a single owner. The owner token can access all brands in that profile.
 - [Browser prototype](prototype/index.html) works offline, with browser storage separate from the desktop database. [Draft extension](extensions/local-draft/README.md) prepares JSON without browser account access.

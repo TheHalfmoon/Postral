@@ -13,7 +13,7 @@ def check():
  assert read('evidence/P00/fixture.json')==dict(sha256=h,equal=True,tests=6)
  assert 'claim=1 duplicate=0 bleed=0 held=1' in Path('evidence/P00/probe.txt').read_text(encoding='utf8')
  assert (d/'Plan.md').read_text('utf8').splitlines().count('## Detailed Implementation Plan')==1
- sp.run([sys.executable,'tools/plan.py'],check=True)
+ sp.run([sys.executable,'-B','tools/plan.py'],check=True)
  a=read(d/'register.json')
  assert len(a['orders'])==26 and len(a['layers'])==11
  assert sum(len(r['requirements']) for r in a['orders'])==len(a['requirements'])

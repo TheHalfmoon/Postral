@@ -1,5 +1,9 @@
 # Postral engineering handoff
 
+The [continuation checkpoint](checkpoint.md) and [live register summary](progress.md) supersede the counts and build state in this historical evaluation. Review [the actual comparisons](parity.md), [database persistence](pg-roundtrip.md), [durable scheduling](scheduling.md) and [Mastodon delivery boundaries](provider-delivery.md) before using an engineering build.
+
+## Earlier evaluation
+
 **30 December 2026 · Engineering evaluation**
 
 Use this build to rehearse a multi-brand publishing day with synthetic drafts. The Windows desktop, personal web studio and CLI can save and revise text, tie approval to a revision, schedule work and record a simulated outcome. They have no live social delivery path. The original full application is retained for migration and comparison. **Do not adopt the build as the production publisher.**

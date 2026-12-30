@@ -20,7 +20,7 @@ pr=load('providers')
 sources=load('sources')
 paths=set()
 for row in reg['orders']+reg['requirements']+reg['parity']+qual.get('tests',[]):
-    for path in [*row.get('source',[]),row.get('evidence'),row.get('implementation')]:
+    for path in [*row.get('source',[]),*row.get('files',[]),row.get('evidence'),row.get('implementation'),row.get('comparison',{}).get('evidence')]:
         if path and isinstance(path,str): paths.add(path)
 paths.update('docs/master-plan-v1/'+x for x in ['Plan.md','mandate.txt','engineering.md','market.md','providers.md','providers.json','sources.json','register.json','qualification.json'])
 paths.update(['evidence/providers/check.json','evidence/providers/contracts.json'])
@@ -177,6 +177,7 @@ function detail(r){
  if(page==='sources')return field('Revision','الإصدار',code(r.revision))+field('Origin','المصدر',code(r.url))+field('License','الترخيص',b(r.license))+field('Basis','الأساس',b(r.basis))+field('Components','المكوّنات',b(r.components))+field('Decision','القرار',b(r.decision))+field('Integration','الدمج',b(r.integration))+field('Dependencies','الاعتماديات',b(r.dependencies));
  const req=page==='parity'?d.requirements.find(x=>x.id===r.id):null;
  const order=d.orders.find(x=>x.id===(r.order||req?.order));
+ const comparison=r.comparison||d.parity.find(x=>x.id===r.id)?.comparison;
  const subject=req||r, g=subject.gate||order?.gate;
  const gateRow=gates.find(x=>x.id===g);
  return field('Work order','أمر العمل',order&&page!=='orders'?navButton('orders',order.id,order.id+' · '+order.need):'')+
@@ -185,6 +186,13 @@ function detail(r){
  field('Approach','النهج',r.approach?b(r.approach):'')+
  field('Architecture','البنية',subject.architecture?file(d.docs+'Plan.md'):'')+
  field('Implementation','التنفيذ',file(subject.implementation||order?.implementation))+
+ field('Review files','ملفات المراجعة',(order?.files||[]).map(x=>file(x)).join(' · '))+
+ field('Expected outcome','النتيجة المتوقعة',b(order?.positive||''))+
+ field('Failure case','حالة الإخفاق',b(order?.negative||''))+
+ field('Comparison','المقارنة',comparison?b(comparison.result)+' · '+file(comparison.evidence):'')+
+ field('Paired examples','أمثلة المقارنة',comparison?b(Object.entries(comparison.fixtureGroups).map(([name,n])=>name+' × '+n).join(', ')):'')+
+ field('Observation','الملاحظة',b(comparison?.observation||''))+
+ field('Still to verify','بانتظار التحقق',b(comparison?.pendingRuntime||''))+
  field('Prerequisites','المتطلبات السابقة',refs(subject.dependencies,'orders'))+
  field('Requirements','المتطلبات',refs(r.requirements,'requirements'))+
  field('Trace','التتبّع',req?navButton('requirements',req.id):d.parity.some(x=>x.id===r.id)&&page==='requirements'?navButton('parity',r.id):'')+

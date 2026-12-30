@@ -1,6 +1,7 @@
 """Materialize PRD, parity and work orders. Do not infer tested behavior from a filename."""
 from pathlib import Path
 import re,json,hashlib
+from acceptance import bind
 d=Path('docs/master-plan-v1')
 def read(n):return json.loads((d/n).read_text('utf-8'))
 def write(n,v):(d/n).write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n','utf8')
@@ -76,5 +77,6 @@ for o in orders:
  if o['id'] in order_proof:o['evidence']=order_proof[o['id']]
 for r in reqs+parity:
  if r['id'] in credits:r.update(credits[r['id']])
+bind(orders,reqs,parity)
 write('register.json',dict(orders=orders,requirements=reqs,layers=layers,parity=parity))
 print(len(reqs),'requirements',len(orders),'orders',len(parity),'parity rows',len(layers),'dependency layers')
