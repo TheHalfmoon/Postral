@@ -1,0 +1,148 @@
+{
+  "status": "PARTIAL",
+  "comparison": "MATCH",
+  "referenceTree": "6f77abbb596cc4581063bd4926987b94f358d8b0",
+  "scope": "Draft service, repository and calendar handler on separate PostgreSQL databases. See docs/pg-roundtrip.md.",
+  "input": {
+    "text": "Draft • مسودة 🗓️",
+    "date": "2030-02-01T08:15:00.000Z",
+    "window": {
+      "startDate": "2030-02-01T00:00:00.000Z",
+      "endDate": "2030-02-01T23:59:59.999Z"
+    },
+    "adjacent": {
+      "startDate": "2030-02-02T00:00:00.000Z",
+      "endDate": "2030-02-02T23:59:59.999Z"
+    }
+  },
+  "reference": {
+    "version": {
+      "node": "v22.22.1",
+      "postgres": "180007",
+      "prisma": {
+        "client": "6.5.0",
+        "engine": "173f8d54f8d52e692c7e27e72a88314ec7aeff60"
+      },
+      "typescript": "5.5.4"
+    },
+    "observed": {
+      "organization": "A",
+      "inRange": 1,
+      "adjacent": 0,
+      "otherOwner": 0,
+      "row": {
+        "id": "<generated>",
+        "content": "Draft • مسودة 🗓️",
+        "publishDate": "2030-02-01T08:15:00.000Z",
+        "releaseURL": null,
+        "releaseId": null,
+        "state": "DRAFT",
+        "error": null,
+        "note": null,
+        "intervalInDays": null,
+        "group": "<group>",
+        "creationMethod": "WEB",
+        "settings": "{\"__type\":\"threads\"}",
+        "tags": [],
+        "integration": {
+          "id": "channel-A",
+          "providerIdentifier": "threads",
+          "name": "Disconnected",
+          "picture": null
+        }
+      }
+    },
+    "stableIdAndGroupAfterRefreshAndRestart": true,
+    "foreignEditStatus": 404,
+    "staleEdit": "accepted",
+    "finalContent": "stale edit",
+    "create": {
+      "workflowLists": 1,
+      "workflowStarts": 0,
+      "createdMetrics": 1
+    },
+    "afterRestart": {
+      "workflowLists": 2,
+      "workflowStarts": 0,
+      "createdMetrics": 2
+    }
+  },
+  "current": {
+    "version": {
+      "node": "v22.22.1",
+      "postgres": "180007",
+      "prisma": {
+        "client": "6.5.0",
+        "engine": "173f8d54f8d52e692c7e27e72a88314ec7aeff60"
+      },
+      "typescript": "5.5.4"
+    },
+    "observed": {
+      "organization": "A",
+      "inRange": 1,
+      "adjacent": 0,
+      "otherOwner": 0,
+      "row": {
+        "id": "<generated>",
+        "content": "Draft • مسودة 🗓️",
+        "publishDate": "2030-02-01T08:15:00.000Z",
+        "releaseURL": null,
+        "releaseId": null,
+        "state": "DRAFT",
+        "error": null,
+        "note": null,
+        "intervalInDays": null,
+        "group": "<group>",
+        "creationMethod": "WEB",
+        "settings": "{\"__type\":\"threads\"}",
+        "tags": [],
+        "integration": {
+          "id": "channel-A",
+          "providerIdentifier": "threads",
+          "name": "Disconnected",
+          "picture": null
+        }
+      }
+    },
+    "stableIdAndGroupAfterRefreshAndRestart": true,
+    "foreignEditStatus": 404,
+    "staleEdit": "accepted",
+    "finalContent": "stale edit",
+    "create": {
+      "workflowLists": 1,
+      "workflowStarts": 0,
+      "createdMetrics": 1
+    },
+    "afterRestart": {
+      "workflowLists": 2,
+      "workflowStarts": 0,
+      "createdMetrics": 2
+    }
+  },
+  "sources": {
+    "libraries/nestjs-libraries/src/database/prisma/schema.prisma": {
+      "reference": "ac0e919367f7986e47e26662640b0a4758b6a4d533719a5e77c521de5a841187",
+      "current": "ac0e919367f7986e47e26662640b0a4758b6a4d533719a5e77c521de5a841187"
+    },
+    "libraries/nestjs-libraries/src/database/prisma/prisma.service.ts": {
+      "reference": "ae3a387e6c1e93f7a0bae67262ed425949d5d379dab793d3ff6bdfe1cb375123",
+      "current": "ae3a387e6c1e93f7a0bae67262ed425949d5d379dab793d3ff6bdfe1cb375123"
+    },
+    "libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts": {
+      "reference": "1cc60119658a9a80b0205f3fa238f807e5706bd6a608777e863bd16240779a3c",
+      "current": "1310761f0f62e36436ac76cbcf2ea1ca8e00549a873e16839f474bb3dcb823a0"
+    },
+    "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts": {
+      "reference": "df1a30c5087fbc5cf5c96d7377af7c5bf7db97755627ffb32c3e8dcca1f86805",
+      "current": "536701e23070d50852c0547f484c8c9b4fd5be8f48b32ef4151ffcb282f66a7c"
+    },
+    "apps/backend/src/api/routes/posts.controller.ts": {
+      "reference": "1dab716ce89cc4b3c960927537bff755074ee291eba4d761408f9b5056766a1a",
+      "current": "b996b6e6d730b645d4288c6f10906e3bb0fd54d6acc659da16bd2fa039527302"
+    },
+    "libraries/helpers/src/utils/posts.list.minify.ts": {
+      "reference": "a637f242064af102773a43a4f824900583dc6228153eeb0ad7276335abc1c59b",
+      "current": "a637f242064af102773a43a4f824900583dc6228153eeb0ad7276335abc1c59b"
+    }
+  }
+}
