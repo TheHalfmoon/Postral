@@ -226,3 +226,83 @@ fn concurrent_edits() {
         1
     )
 }
+
+#[test]
+fn sqlite_full_rolls_back_the_entire_batch() {
+    let f = Fixture::new();
+    let mut db = open(&f.file()).unwrap();
+    let b = brand(&mut db, "A");
+    let before = verify(&db).unwrap();
+    let pages: i64 = db
+        .query_row("PRAGMA page_count", [], |row| row.get(0))
+        .unwrap();
+    let cap: i64 = db
+        .query_row(&format!("PRAGMA max_page_count={pages}"), [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    assert_eq!(cap, pages);
+    let batch: Vec<_> = (0..50)
+        .map(|n| {
+            let mut item = draft(&b, &format!("item-{n}"));
+            item["body"] = json!("س".repeat(450));
+            item
+        })
+        .collect();
+    let write = json!({"op":"bulk", "brand":b, "items":batch});
+    assert_eq!(
+        dispatch_at(&mut db, write.clone(), 100).unwrap_err(),
+        "storage error"
+    );
+    drop(db);
+    let mut db = open(&f.file()).unwrap();
+    assert_eq!(verify(&db).unwrap(), before);
+    db.execute_batch("PRAGMA max_page_count=10000").unwrap();
+    assert_eq!(ok(&mut db, write).as_array().unwrap().len(), 50);
+    assert_eq!(verify(&db).unwrap()["posts"], 50);
+}
+
+#[test]
+fn concurrent_bulk_schedule_conflict_has_one_winner() {
+    let f = Fixture::new();
+    let mut db = open(&f.file()).unwrap();
+    let b = brand(&mut db, "Test");
+    for key in ["one", "two"] {
+        ok(&mut db, draft(&b, key));
+        ok(&mut db, cmd(&b, key, "approve", 1));
+    }
+    let before = verify(&db).unwrap();
+    let stale = json!({"op":"bulk","brand":b,"items":[cmd(&b,"one","schedule",2),cmd(&b,"two","schedule",1)]});
+    assert!(dispatch_at(&mut db, stale, 100).is_err());
+    assert_eq!(verify(&db).unwrap(), before);
+    let batch = json!({"op":"bulk","brand":b,"items":[cmd(&b,"one","schedule",2),cmd(&b,"two","schedule",2)]});
+    let barrier = Arc::new(Barrier::new(2));
+    let handles: Vec<_> = (0..2)
+        .map(|_| {
+            let path = f.file();
+            let gate = barrier.clone();
+            let request = batch.clone();
+            thread::spawn(move || {
+                let mut db = open(&path).unwrap();
+                gate.wait();
+                dispatch_at(&mut db, request, 100).is_ok()
+            })
+        })
+        .collect();
+    assert_eq!(
+        handles
+            .into_iter()
+            .map(|t| t.join().unwrap())
+            .filter(|&ok| ok)
+            .count(),
+        1
+    );
+    let mut keys = vec![];
+    while let Some(job) = claim(&mut db, 120).unwrap() {
+        finish(&db, &job, 120).unwrap();
+        keys.push(job.id);
+        assert!(keys.len() <= 2);
+    }
+    keys.sort();
+    assert_eq!(keys, ["one", "two"]);
+}

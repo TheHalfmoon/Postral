@@ -1,0 +1,338 @@
+{
+  "revision": "fac8de3eda2c79babfba1e962f0e4730479120e7",
+  "method": "Isolated maxLength only",
+  "checks": 42,
+  "live": false,
+  "cases": [
+    {
+      "provider": "bluesky",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        300
+      ]
+    },
+    {
+      "provider": "devto",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        100000
+      ]
+    },
+    {
+      "provider": "discord",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        1980
+      ]
+    },
+    {
+      "provider": "dribbble",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        40000
+      ]
+    },
+    {
+      "provider": "facebook",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        63206
+      ]
+    },
+    {
+      "provider": "gmb",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        1500
+      ]
+    },
+    {
+      "provider": "hashnode",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        10000
+      ]
+    },
+    {
+      "provider": "instagram",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        2200
+      ]
+    },
+    {
+      "provider": "instagram-standalone",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        2200
+      ]
+    },
+    {
+      "provider": "kick",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        500
+      ]
+    },
+    {
+      "provider": "lemmy",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        10000
+      ]
+    },
+    {
+      "provider": "linkedin",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        3000
+      ]
+    },
+    {
+      "provider": "linkedin-page",
+      "registered": true,
+      "inheritedFrom": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts",
+      "methodUnchanged": true,
+      "limits": [
+        3000
+      ]
+    },
+    {
+      "provider": "listmonk",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        100000000
+      ]
+    },
+    {
+      "provider": "mastodon",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        500
+      ]
+    },
+    {
+      "provider": "mastodon-custom",
+      "registered": false,
+      "inheritedFrom": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts",
+      "methodUnchanged": true,
+      "limits": [
+        500
+      ]
+    },
+    {
+      "provider": "medium",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        100000
+      ]
+    },
+    {
+      "provider": "mewe",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        63206
+      ]
+    },
+    {
+      "provider": "moltbook",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        300
+      ]
+    },
+    {
+      "provider": "nostr",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        100000
+      ]
+    },
+    {
+      "provider": "pinterest",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        500
+      ]
+    },
+    {
+      "provider": "reddit",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        10000
+      ]
+    },
+    {
+      "provider": "skool",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        5000
+      ]
+    },
+    {
+      "provider": "slack",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        400000
+      ]
+    },
+    {
+      "provider": "telegram",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        4096
+      ]
+    },
+    {
+      "provider": "threads",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        500
+      ]
+    },
+    {
+      "provider": "tiktok",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        2000
+      ]
+    },
+    {
+      "provider": "tiktok-business",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        2200
+      ]
+    },
+    {
+      "provider": "tumblr",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        32768
+      ]
+    },
+    {
+      "provider": "twitch",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        500
+      ]
+    },
+    {
+      "provider": "vk",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        2048
+      ]
+    },
+    {
+      "provider": "whop",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        50000
+      ]
+    },
+    {
+      "provider": "wordpress",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        100000
+      ]
+    },
+    {
+      "provider": "wrapcast",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        800
+      ]
+    },
+    {
+      "provider": "x",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        280,
+        280,
+        4000,
+        4000,
+        280,
+        100000,
+        100000
+      ]
+    },
+    {
+      "provider": "youtube",
+      "registered": true,
+      "inheritedFrom": null,
+      "methodUnchanged": true,
+      "limits": [
+        5000
+      ]
+    }
+  ]
+}
