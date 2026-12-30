@@ -1,0 +1,13 @@
+{
+  "name": "@postral/provider-delivery",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": { "node": ">=22.18.0" },
+  "exports": "./index.ts",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test checks.ts"
+  }
+}
