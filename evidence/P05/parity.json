@@ -7,7 +7,7 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "b9ade60b89032997e4e048a16e83f668dc0cd60deca9477a6e70c754059afb27",
+  "inventorySha256": "478fc57efe740cb1b9602bcb110af0f2b4bb993286f7d10cf067810084d4e1bf",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
@@ -94,6 +94,29 @@
       "posts": 6,
       "auth": 2,
       "sdk": 2
+    },
+    "differences": {
+      "VALIDATION_CORRECTION": 7,
+      "OPTIONAL_DIAGNOSTIC": 1,
+      "BREAKING_DEFAULT": 2
+    },
+    "coverage": {
+      "pairedHandlers": 41,
+      "changedHandlersWithoutPair": [
+        "BillingController.sync",
+        "BillingController.cancel",
+        "BillingController.addSubscription",
+        "NoAuthIntegrationsController.startConnectLink",
+        "UsersController.getSelf"
+      ],
+      "fixtureLinks": 194,
+      "rowsByFixtureCount": {
+        "1": 42,
+        "2": 18,
+        "6": 5,
+        "14": 2,
+        "58": 1
+      }
     },
     "externalCalls": 0,
     "endToEndRuns": 0
@@ -2614,7 +2637,10 @@
         "GET /admin/stats AdminController.getStats"
       ],
       "signatureSha256": "f27d3fa7b286c1443223a9c4a75443b7a7f80e28ad7d2c886b1944c185b8e9af",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "AdminController.listPlatforms"
+      ]
     },
     "apps/backend/src/api/routes/analytics.controller.ts": {
       "result": "MATCH",
@@ -2624,7 +2650,10 @@
         "GET /analytics/post/:postId AnalyticsController.getPostAnalytics"
       ],
       "signatureSha256": "23ed3d51b893f71edd2558f31155774c099313647d9038658214cb49b7c508fc",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "AnalyticsController.getPostAnalytics"
+      ]
     },
     "apps/backend/src/api/routes/announcements.controller.ts": {
       "result": "MATCH",
@@ -2634,7 +2663,10 @@
         "DELETE /announcements/:id AnnouncementsController.deleteAnnouncement"
       ],
       "signatureSha256": "2ddb1903ee12af1cc13cd7d73cf558a9791897fe7cee54a63d2ada8eaf7de9f1",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "AnnouncementsController.getAnnouncements"
+      ]
     },
     "apps/backend/src/api/routes/approved-apps.controller.ts": {
       "result": "MATCH",
@@ -2643,7 +2675,10 @@
         "DELETE /user/approved-apps/:id ApprovedAppsController.revoke"
       ],
       "signatureSha256": "0d55e6e2f995e6e85f37fe4f0f1a2e3b1dbbbc6ac3ed0a731153f88084fd2c39",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "ApprovedAppsController.list"
+      ]
     },
     "apps/backend/src/api/routes/auth.controller.ts": {
       "result": "MATCH",
@@ -2666,6 +2701,10 @@
       "signatureSha256": "bd114ecfd62d070b9f1a3353ddff2c4d1cdce7b6857d68ded986377d7ed7ca09",
       "changedBodies": [
         "AuthController.mobileCallback"
+      ],
+      "pairedHandlers": [
+        "AuthController.canRegister",
+        "AuthController.mobileCallback"
       ]
     },
     "apps/backend/src/api/routes/automations.controller.ts": {
@@ -2681,7 +2720,10 @@
         "DELETE /automations/:id AutomationsController.deleteAutomation"
       ],
       "signatureSha256": "3902a3eb3260cb6c362e0c2eca2ccee69106a327d9481d7d8be589a45959f92d",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "AutomationsController.getAutomations"
+      ]
     },
     "apps/backend/src/api/routes/autopost.controller.ts": {
       "result": "MATCH",
@@ -2694,7 +2736,10 @@
         "POST /autopost/send AutopostController.sendWebhook"
       ],
       "signatureSha256": "3d58de7debc4ed8852871fbc04b4810eb061f6c40111bb178f08ea04b86ad0a0",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "AutopostController.getAutoposts"
+      ]
     },
     "apps/backend/src/api/routes/billing.controller.ts": {
       "result": "DIFFERENT",
@@ -3203,6 +3248,9 @@
           ],
           "signature": "@Post('/add-subscription')\n  async addSubscription(\n    @Body() body: { subscription: string },\n    @GetUserFromRequest() user: User,\n    @GetOrgFromRequest() org: Organization\n  )"
         }
+      ],
+      "pairedHandlers": [
+        "BillingController.isTrialFinished"
       ]
     },
     "apps/backend/src/api/routes/clipping.controller.ts": {
@@ -3213,7 +3261,10 @@
         "GET /clipping/:id ClippingController.getClipping"
       ],
       "signatureSha256": "7ca1b86b905a805172bac111a1c1372814902384af3e481089b294b7b74bc8f8",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "ClippingController.getClippings"
+      ]
     },
     "apps/backend/src/api/routes/clipping.widget.controller.ts": {
       "result": "MATCH",
@@ -3221,7 +3272,10 @@
         "GET /clipping-widget/status ClippingWidgetController.status"
       ],
       "signatureSha256": "da4446e545e0931c22b4184685f68afe2be78fc13753eb1cd10e060015873c9c",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "ClippingWidgetController.status"
+      ]
     },
     "apps/backend/src/api/routes/copilot.controller.ts": {
       "result": "MATCH",
@@ -3233,7 +3287,11 @@
         "GET /copilot/list CopilotController.getList"
       ],
       "signatureSha256": "af30626c25f14a2a023debb80460b2216f42b1bef713cc423470d77fc8e32bf9",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "CopilotController.chatAgent",
+        "CopilotController.agent"
+      ]
     },
     "apps/backend/src/api/routes/enterprise.controller.ts": {
       "result": "MATCH",
@@ -3243,7 +3301,10 @@
         "POST /enterprise/delete-channel EnterpriseController.deleteChannel"
       ],
       "signatureSha256": "511679057dda66a3429f7165774034daafaf28ce02b6d12b6913ee58bf2bc5ee",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "EnterpriseController.deleteChannel"
+      ]
     },
     "apps/backend/src/api/routes/integrations.controller.ts": {
       "result": "MATCH",
@@ -3276,7 +3337,11 @@
         "GET /integrations/moltbook/status IntegrationsController.moltbookStatus"
       ],
       "signatureSha256": "d01e0cfbf06096e10def05c658f93bd031774361a1a8bd4c233dcbe1984bbd7c",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "IntegrationsController.updateIntegrationGroup",
+        "IntegrationsController.getIntegrationList"
+      ]
     },
     "apps/backend/src/api/routes/media.controller.ts": {
       "result": "MATCH",
@@ -3296,7 +3361,10 @@
         "GET /media/generate-video/:type/allowed MediaController.generateVideoAllowed"
       ],
       "signatureSha256": "1c0f60e8fb615cde98cd273c4f5c1af9fafd33f34523d5f7ed0a3446ab51ec5e",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "MediaController.getMedia"
+      ]
     },
     "apps/backend/src/api/routes/media.widget.controller.ts": {
       "result": "MATCH",
@@ -3305,7 +3373,10 @@
         "GET /media-widget/status MediaWidgetController.status"
       ],
       "signatureSha256": "7252793024ca7548256b0e368ad751e0fb6c1cad7dd7d37e57887c29a7186048",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "MediaWidgetController.status"
+      ]
     },
     "apps/backend/src/api/routes/monitor.controller.ts": {
       "result": "MATCH",
@@ -3313,7 +3384,10 @@
         "GET /monitor/queue/:name MonitorController.getMessagesGroup"
       ],
       "signatureSha256": "9b62cf9a520c12971187001adb4f70a056cddd23e64e2875da930983f0fb5ccd",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "MonitorController.getMessagesGroup"
+      ]
     },
     "apps/backend/src/api/routes/no.auth.integrations.controller.ts": {
       "result": "MATCH",
@@ -3328,6 +3402,9 @@
       "signatureSha256": "96c4e747e145955aab744a5c38a49f28a87c9ee186ddbf42be5c11f6ca9ead0e",
       "changedBodies": [
         "NoAuthIntegrationsController.startConnectLink"
+      ],
+      "pairedHandlers": [
+        "NoAuthIntegrationsController.getIntegrations"
       ]
     },
     "apps/backend/src/api/routes/notifications.controller.ts": {
@@ -3337,7 +3414,10 @@
         "GET /notifications/list NotificationsController.notifications"
       ],
       "signatureSha256": "ab6e732bc8e35cca37a1a739aa8d3ecf440e387c2f86d09ef768ff6d7c43489c",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "NotificationsController.notifications"
+      ]
     },
     "apps/backend/src/api/routes/oauth-app.controller.ts": {
       "result": "MATCH",
@@ -3349,7 +3429,10 @@
         "POST /user/oauth-app/rotate-secret OAuthAppController.rotateSecret"
       ],
       "signatureSha256": "9984758702a83c2180969915b75de66eccc70f9b3acab1df77a7641c914a5424",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "OAuthAppController.getApp"
+      ]
     },
     "apps/backend/src/api/routes/oauth.controller.ts": {
       "result": "MATCH",
@@ -3364,7 +3447,10 @@
         "POST /oauth/authorize OAuthAuthorizedController.approveOrDeny"
       ],
       "signatureSha256": "75066cb0fb15b9f902123ade170e00cb757575930b01514ecc02279f2b8c5ebb",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "OAuthController.userinfoPost"
+      ]
     },
     "apps/backend/src/api/routes/payment.controller.ts": {
       "result": "MATCH",
@@ -3372,7 +3458,10 @@
         "POST /payment/:provider PaymentController.webhook"
       ],
       "signatureSha256": "a94e3b21f4f957f034a16f101d842cd6bd4071807894424d3393d7da22708006",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "PaymentController.webhook"
+      ]
     },
     "apps/backend/src/api/routes/posts.controller.ts": {
       "result": "MATCH",
@@ -3407,7 +3496,14 @@
         "POST /posts/separate-posts PostsController.separatePosts"
       ],
       "signatureSha256": "70de635a36d9eeb7c5eb244af45d4b1ad9e60c7cb8b3f4d50486768f83f952d5",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "PostsController.createComment",
+        "PostsController.resolveComment",
+        "PostsController.findSlotIntegration",
+        "PostsController.getPostGroupDebugExport",
+        "PostsController.createPost"
+      ]
     },
     "apps/backend/src/api/routes/public.controller.ts": {
       "result": "MATCH",
@@ -3426,7 +3522,10 @@
         "GET /public/stream PublicController.streamFile"
       ],
       "signatureSha256": "1be47a3c2b6e68a97238554e692fc9cb5762395d4d4bfbea6d13455e6412fb0c",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "PublicController.getComments"
+      ]
     },
     "apps/backend/src/api/routes/root.controller.ts": {
       "result": "MATCH",
@@ -3434,7 +3533,10 @@
         "GET / RootController.getRoot"
       ],
       "signatureSha256": "d44857ff2b871bc38fcb703bb0341c9683d0b361318938952d6897e34def6510",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "RootController.getRoot"
+      ]
     },
     "apps/backend/src/api/routes/sets.controller.ts": {
       "result": "MATCH",
@@ -3445,7 +3547,10 @@
         "DELETE /sets/:id SetsController.deleteSet"
       ],
       "signatureSha256": "9d02ea4a13d2f547ffff2f5d8d6e906fcc7cc45e40d7a2bea9d86d67a3d48317",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "SetsController.getSets"
+      ]
     },
     "apps/backend/src/api/routes/settings.controller.ts": {
       "result": "MATCH",
@@ -3461,7 +3566,10 @@
         "POST /settings/auto-link-preview SettingsController.updateAutoLinkPreview"
       ],
       "signatureSha256": "e7d7eb5fc16796118a176dd488a58c54086d415e07ae28c019902593c283b58f",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "SettingsController.getTeam"
+      ]
     },
     "apps/backend/src/api/routes/signature.controller.ts": {
       "result": "MATCH",
@@ -3473,7 +3581,10 @@
         "PUT /signatures/:id SignatureController.updateSignature"
       ],
       "signatureSha256": "58a0368bccebbc677b06cedd225dc46f58f4f6862c9f1eb70497a1cdd2e9c524",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "SignatureController.getSignatures"
+      ]
     },
     "apps/backend/src/api/routes/stripe.controller.ts": {
       "result": "MATCH",
@@ -3481,7 +3592,10 @@
         "POST /stripe/ StripeController.stripe"
       ],
       "signatureSha256": "757b9039336aae1b33edf6d31875eefa0a8ac8ecc8ced0a0a06c342038288194",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "StripeController.stripe"
+      ]
     },
     "apps/backend/src/api/routes/third-party.controller.ts": {
       "result": "MATCH",
@@ -3495,7 +3609,10 @@
         "POST /third-party/:identifier ThirdPartyController.addApiKey"
       ],
       "signatureSha256": "35b09ce03cbe1e01fe03465c86dacb3bbb17b156effb84421de98452a5839ea8",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "ThirdPartyController.getThirdPartyList"
+      ]
     },
     "apps/backend/src/api/routes/users.controller.ts": {
       "result": "MATCH",
@@ -3527,6 +3644,10 @@
       "signatureSha256": "68b7391d79c16443bcb3c3d76339e0b3f23345b75b9af8d33cbf32943a3a70a9",
       "changedBodies": [
         "UsersController.getSelf"
+      ],
+      "pairedHandlers": [
+        "UsersController.getOrgs",
+        "UsersController.changeOrg"
       ]
     },
     "apps/backend/src/api/routes/webhooks.controller.ts": {
@@ -3539,7 +3660,10 @@
         "POST /webhooks/send WebhookController.sendWebhook"
       ],
       "signatureSha256": "65c00b7f28620efdfe0d0e1cf19bd42312f65184c446bc728d358b3bc83830e2",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "WebhookController.getStatistics"
+      ]
     },
     "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts": {
       "result": "MATCH",
@@ -3584,7 +3708,10 @@
         "POST /public/v1/integration-trigger/:id PublicIntegrationsController.triggerIntegrationTool"
       ],
       "signatureSha256": "54d5f08eeff69b1b629e3e71609255317a9148993f85da64492644575f7bfac4",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "PublicIntegrationsController.listGroups"
+      ]
     },
     "apps/orchestrator/src/health.controller.ts": {
       "result": "MATCH",
@@ -3592,7 +3719,10 @@
         "GET /health/status HealthController.getHealthStatus"
       ],
       "signatureSha256": "2982839197cdd8bdd8bf13eb61bb734ae13b1c75fac625180f0c5ed46b4c55d7",
-      "changedBodies": []
+      "changedBodies": [],
+      "pairedHandlers": [
+        "HealthController.getHealthStatus"
+      ]
     }
   },
   "fixtures": [
@@ -5976,7 +6106,15 @@
       ],
       "reference": true,
       "current": "Item must be a video",
-      "result": "DIFFERENT"
+      "result": "DIFFERENT",
+      "review": {
+        "id": "video-name",
+        "classification": "VALIDATION_CORRECTION",
+        "reason": "An mp4 substring in a text filename is insufficient.",
+        "rows": [
+          "PR-FUNC-1619"
+        ]
+      }
     },
     {
       "group": "video",
@@ -5990,7 +6128,15 @@
       ],
       "reference": true,
       "current": "Item must be a video",
-      "result": "DIFFERENT"
+      "result": "DIFFERENT",
+      "review": {
+        "id": "video-host",
+        "classification": "VALIDATION_CORRECTION",
+        "reason": "The hostname has no file path.",
+        "rows": [
+          "PR-FUNC-1619"
+        ]
+      }
     },
     {
       "group": "video",
@@ -6004,7 +6150,15 @@
       ],
       "reference": true,
       "current": "Item must be a video",
-      "result": "DIFFERENT"
+      "result": "DIFFERENT",
+      "review": {
+        "id": "video-stem",
+        "classification": "VALIDATION_CORRECTION",
+        "reason": "A bare extension has no filename stem.",
+        "rows": [
+          "PR-FUNC-1619"
+        ]
+      }
     },
     {
       "group": "video",
@@ -6018,7 +6172,15 @@
       ],
       "reference": "Item must be a video",
       "current": true,
-      "result": "DIFFERENT"
+      "result": "DIFFERENT",
+      "review": {
+        "id": "video-url-case",
+        "classification": "VALIDATION_CORRECTION",
+        "reason": "Ignore the query and accept the uppercase extension.",
+        "rows": [
+          "PR-FUNC-1619"
+        ]
+      }
     },
     {
       "group": "video",
@@ -6046,7 +6208,15 @@
       ],
       "reference": "Item must be a video",
       "current": true,
-      "result": "DIFFERENT"
+      "result": "DIFFERENT",
+      "review": {
+        "id": "video-file-case",
+        "classification": "VALIDATION_CORRECTION",
+        "reason": "Accept the uppercase extension on a local name.",
+        "rows": [
+          "PR-FUNC-1619"
+        ]
+      }
     },
     {
       "group": "video",
@@ -6074,7 +6244,15 @@
       ],
       "reference": true,
       "current": "Item must be a video",
-      "result": "DIFFERENT"
+      "result": "DIFFERENT",
+      "review": {
+        "id": "video-query",
+        "classification": "VALIDATION_CORRECTION",
+        "reason": "A query parameter does not change the filename.",
+        "rows": [
+          "PR-FUNC-1619"
+        ]
+      }
     },
     {
       "group": "video",
@@ -6088,7 +6266,15 @@
       ],
       "reference": true,
       "current": "Item must be a video",
-      "result": "DIFFERENT"
+      "result": "DIFFERENT",
+      "review": {
+        "id": "video-folder",
+        "classification": "VALIDATION_CORRECTION",
+        "reason": "A parent folder does not establish the extension.",
+        "rows": [
+          "PR-FUNC-1619"
+        ]
+      }
     },
     {
       "group": "config",
@@ -6328,7 +6514,15 @@
         "temporal-postgresql",
         "temporal-ui"
       ],
-      "result": "DIFFERENT"
+      "result": "DIFFERENT",
+      "review": {
+        "id": "compose-spotlight",
+        "classification": "OPTIONAL_DIAGNOSTIC",
+        "reason": "Spotlight requires the diagnostics profile.",
+        "rows": [
+          "PR-FUNC-1635"
+        ]
+      }
     },
     {
       "group": "posts",
@@ -6865,7 +7059,16 @@
         "status": 302,
         "location": "postral://auth/callback?code=sample+%2B&state=state%261"
       },
-      "result": "DIFFERENT"
+      "result": "DIFFERENT",
+      "review": {
+        "id": "mobile-callback",
+        "classification": "BREAKING_DEFAULT",
+        "reason": "A client registered only for the old scheme needs a new callback registration.",
+        "rows": [
+          "PR-FUNC-1602",
+          "SRC-3f601d3fb9"
+        ]
+      }
     },
     {
       "group": "auth",
@@ -6907,7 +7110,15 @@
         "url": "http://localhost:3000/public/v1/posts?page=0&state=draft+%2B+queued&label=%D8%B9%D8%B1%D8%A8%D9%8A",
         "method": "GET"
       },
-      "result": "DIFFERENT"
+      "result": "DIFFERENT",
+      "review": {
+        "id": "sdk-base",
+        "classification": "BREAKING_DEFAULT",
+        "reason": "A hosted client must set the server base explicitly.",
+        "rows": [
+          "PR-FUNC-1629"
+        ]
+      }
     },
     {
       "group": "sdk",
@@ -7338,7 +7549,7 @@
     "apps/frontend/src/app/(app)/auth/activate/[code]/page.tsx": {
       "result": "changed",
       "reference": "568c0dcdfc3592e24f6eb76043d82494658b71073af06027da44f053efba638a",
-      "current": "7640645833b87a9aa95f9446d1338848ed92a40f74cd9ec697bd9da4864fbe36"
+      "current": "6098f5a6b631361fddb37ed9579b0b1be48d9064eba7007befb46d770eb57a1e"
     },
     "apps/frontend/src/app/(app)/auth/activate/page.tsx": {
       "result": "changed",
@@ -7358,7 +7569,7 @@
     "apps/frontend/src/app/(app)/auth/layout.tsx": {
       "result": "changed",
       "reference": "1ba2831719933a0752e19a595bbd2f364aea03598e065f6fcff4bb82a3050b9d",
-      "current": "7bc0971bbeed856e314604c1ff4f609932feadf5548af3cabee10a74303edc66"
+      "current": "366a52507c2cfe3cbe769d8c4113fef2940921f3b68c8d59863ab655717cfe20"
     },
     "apps/frontend/src/app/(app)/auth/login-required/page.tsx": {
       "result": "same",
@@ -7367,12 +7578,12 @@
     "apps/frontend/src/app/(app)/auth/login/page.tsx": {
       "result": "changed",
       "reference": "42857f98e2307209477a5b322219b64802fc41d618777a9a555a4371140b3c87",
-      "current": "119c59e04b3f6e59004cd810b37a33bc5b4d663a8d76cf005bf8310006fb352a"
+      "current": "f1308ded8ea1b9afa4196b03feb597c957548ae710262358fa8fd2496b48f1f4"
     },
     "apps/frontend/src/app/(app)/auth/page.tsx": {
       "result": "changed",
       "reference": "3d901b2ebf081530ff9185755b9015a749b5a1036ade50fa43e0add812534698",
-      "current": "41600647f0abf5b92a0ec66494609b4dd59569f905e17782c26b793b1bf62487"
+      "current": "9086d7dade6a0d608ba1d892fe3ae94aaa24679a59ff6579987e7aa3d5d3e1f7"
     },
     "apps/frontend/src/app/(app)/auth/return.url.component.tsx": {
       "result": "same",
@@ -8247,7 +8458,7 @@
     "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts": {
       "result": "changed",
       "reference": "df1a30c5087fbc5cf5c96d7377af7c5bf7db97755627ffb32c3e8dcca1f86805",
-      "current": "9b3eca558bc219252e9b2611b06f5bb95366009a3194d554d128239a08b6bcda"
+      "current": "61799b8f200b0274f9a08e4529e15473d60c69cf9b2de9e9eec7bfa87a70fbe7"
     },
     "libraries/nestjs-libraries/src/dtos/auth/create.org.user.dto.ts": {
       "result": "same",
@@ -8373,7 +8584,7 @@
     "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts": {
       "result": "changed",
       "reference": "a979836a5458082399f7961b0ce3d20cb1988c6c76dd13d6113690cba09ec296",
-      "current": "47ed26bb5a09a8ab7e569e1bc0d8616b504a6dc8b0431bce632f94848b3f8759"
+      "current": "5baad83e33df5b45cb8d5ff9a269e6a3e1dc0882582a8965e0f1356dfa3e982d"
     },
     "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts": {
       "result": "changed",

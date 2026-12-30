@@ -125,6 +125,7 @@ function contracts(side, path) {
   return entries;
 }
 const routes = {};
+const invoked = [new Set(), new Set()];
 const withoutBody = entries => entries.map(({ body, ...signature }) => signature);
 for (const path of controllers) {
   const a = contracts(before, path), b = contracts(after, path);
@@ -175,7 +176,17 @@ function methods(path, cls, name, environment = {}, approve = s => s) {
   const [a, b] = [before, after].map(side => methodSource(side, path, cls, name));
   assert.equal(a.path, b.path);
   assert.equal(approve(a.code), b.code, 'Review changed method before execution: ' + cls + '.' + name);
-  return { source: a.path, pair: [a, b].map(m => evaluate(m.code, environment)) };
+  const handler = cls + '.' + name;
+  return { source: a.path, pair: [a, b].map((m, index) => {
+    const fn = evaluate(m.code, environment);
+    // Count actual calls to decorated handlers only. A private helper or
+    // another example calling the same method adds no endpoint coverage.
+    if (!routes[path]?.endpoints.some(e => e.endsWith(' ' + handler))) return fn;
+    return function (...args) {
+      invoked[index].add(path + '#' + handler);
+      return fn.apply(this, args);
+    };
+  }) };
 }
 const fixtures = [];
 const json = value => JSON.parse(JSON.stringify(value));
@@ -299,8 +310,11 @@ async function exercise() {
       { URLSearchParams, process: { env: { MOBILE_APP_SCHEME: scheme } } },
       s => s.replace('postiz://auth/callback', 'postral://auth/callback'));
     const args = ['sample +', 'state&1'];
-    record('auth', route('auth'), { scheme, args }, pair.map(fn =>
-      fn(...args, { redirect: (status, location) => ({ status, location }) })), !scheme);
+    const results = pair.map(fn => fn(...args, { redirect: (status, location) => ({ status, location }) }));
+    assert.deepEqual(results, ['postiz', 'postral'].map(name => ({
+      status: 302, location: (scheme || name + '://auth/callback') + '?code=sample+%2B&state=state%261',
+    })));
+    record('auth', route('auth'), { scheme, args }, results, !scheme);
   }
   // No SDK import or HTTP. Compile just the query encoder and default class.
   const sdkSource = side => ast(side, sdk).statements.filter(n => ts.isFunctionDeclaration(n) ||
@@ -315,8 +329,13 @@ async function exercise() {
   });
   for (const endpoint of [null, 'http://fixture.invalid']) {
     const filters = { page: 0, state: 'draft + queued', label: 'عربي', skip: null };
-    record('sdk', sdk, { endpoint, filters }, await Promise.all(clients.map(Client =>
-      new Client('fixture', endpoint || undefined).postList(filters))), !endpoint);
+    const results = await Promise.all(clients.map(Client =>
+      new Client('fixture', endpoint || undefined).postList(filters)));
+    assert.deepEqual(json(results), ['https://api.postiz.com', 'http://localhost:3000'].map(base => ({
+      method: 'GET', url: (endpoint || base) +
+        '/public/v1/posts?page=0&state=draft+%2B+queued&label=%D8%B9%D8%B1%D8%A8%D9%8A',
+    })));
+    record('sdk', sdk, { endpoint, filters }, results, !endpoint);
   }
 }
 
@@ -628,6 +647,11 @@ function buildExamples() {
         return services.map(n => n.replace(/^postiz(?=-|$)/, 'postral')).sort();
       });
     const removed = file === 'docker-compose.yaml';
+    if (removed) {
+      assert.equal(serviceLists[0].length, 9);
+      assert(serviceLists[0].includes('spotlight'));
+      assert.match(after.get(file), /^  spotlight:\n    profiles: \["diagnostics"\]$/m);
+    }
     assert.deepEqual(serviceLists[0].filter(name => !removed || name !== 'spotlight'), serviceLists[1]);
     record('compose', file, { operation: 'config --services', renamed: 'postiz to postral' }, serviceLists, removed);
   }
@@ -681,6 +705,37 @@ function tally(values) {
   for (const value of values) counts[value] = (counts[value] || 0) + 1;
   return counts;
 }
+// Each exception must identify a reviewed input. Do not turn a new difference
+// into a match merely because another input in the same group already differs.
+function reviewDifferences(rows) {
+  const reviewed = new Map([
+    ['mp4-not-video.txt', ['video-name', 'An mp4 substring in a text filename is insufficient.']],
+    ['https://example.mp4', ['video-host', 'The hostname has no file path.']],
+    ['.mp4', ['video-stem', 'A bare extension has no filename stem.']],
+    ['https://media.invalid/clip.MP4?download=1', ['video-url-case', 'Ignore the query and accept the uppercase extension.']],
+    ['a.MP4', ['video-file-case', 'Accept the uppercase extension on a local name.']],
+    ['a.png?format=mp4', ['video-query', 'A query parameter does not change the filename.']],
+    ['folder.mp4/a.txt', ['video-folder', 'A parent folder does not establish the extension.']],
+    ['compose', ['compose-spotlight', 'Spotlight requires the diagnostics profile.']],
+    ['auth', ['mobile-callback', 'A client registered only for the old scheme needs a new callback registration.']],
+    ['sdk', ['sdk-base', 'A hosted client must set the server base explicitly.']],
+  ]);
+  const differences = fixtures.filter(f => f.result === 'DIFFERENT');
+  for (const f of differences) {
+    const key = f.group === 'video' ? f.input[0][0].path : f.group;
+    assert(reviewed.has(key), 'Unreviewed or repeated difference: ' + key);
+    const [id, reason] = reviewed.get(key);
+    reviewed.delete(key);
+    const classification = f.group === 'video' ? 'VALIDATION_CORRECTION' :
+      f.group === 'compose' ? 'OPTIONAL_DIAGNOSTIC' : 'BREAKING_DEFAULT';
+    const linked = rows.filter(r => r.fixtureGroups[f.group] &&
+      [...r.source, ...r.supplemental].includes(f.path)).map(r => r.id);
+    assert(linked.length, id);
+    f.review = { id, classification, reason, rows: linked };
+  }
+  assert.equal(reviewed.size, 0, 'A reviewed difference disappeared');
+  return tally(differences.map(f => f.review.classification));
+}
 function compareRow({ id, feature, source }) {
   const key = id.startsWith('SRC-') ? feature.replace(/\.controller\.ts$/, '') : Number(id.slice(-2));
   const runtimeCase = typeof key === 'number' ? pending[key - 1] : controllerCases[key];
@@ -716,6 +771,13 @@ async function main() {
   await exercise();
   const rows = parity.map(compareRow);
   assert(rows.every(row => Object.keys(row.fixtureGroups).length > 0), 'Every comparison needs a paired example');
+  assert.deepEqual(invoked[0], invoked[1], 'Different controller handlers ran on each side');
+  for (const [path, entry] of Object.entries(routes)) {
+    entry.pairedHandlers = entry.endpoints.map(e => e.split(' ').at(-1))
+      .filter(handler => invoked[0].has(path + '#' + handler));
+    assert(entry.pairedHandlers.length, 'No paired handler in ' + path);
+  }
+  const counts = rows.map(row => Object.values(row.fixtures).reduce((n, count) => n + count, 0));
   const summary = {
     rows: rows.length, rowsWithFixtures: rows.filter(r => r.scope.includes('isolated fixtures')).length,
     results: tally(rows.map(r => r.result)),
@@ -724,6 +786,14 @@ async function main() {
     routes: Object.values(routes).reduce((n, c) => n + c.endpoints.length, 0),
     changedBodies: Object.values(routes).flatMap(c => c.changedBodies),
     fixtures: tally(fixtures.map(f => f.result)), groups: tally(fixtures.map(f => f.group)),
+    differences: reviewDifferences(rows),
+    coverage: {
+      pairedHandlers: invoked[0].size,
+      changedHandlersWithoutPair: Object.values(routes).flatMap(r =>
+        r.changedBodies.filter(handler => !r.pairedHandlers.includes(handler))),
+      fixtureLinks: counts.reduce((sum, n) => sum + n, 0),
+      rowsByFixtureCount: tally(counts),
+    },
     externalCalls: 0, endToEndRuns: 0,
   };
   const report = {

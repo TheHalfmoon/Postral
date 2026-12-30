@@ -3,8 +3,8 @@
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
-[[ $# == 1 && ( $1 == --check || $1 == --write ) ]] || {
-  echo 'Specify --check or --write.' >&2
+[[ $# == 1 && ( $1 == --check || $1 == --check-portable || $1 == --write ) ]] || {
+  echo 'Specify --check, --check-portable or --write.' >&2
   exit 2
 }
 repo=$PWD
@@ -50,6 +50,10 @@ run pg_ctl -D db -m fast -w stop
 dest="$repo/evidence/P05/roundtrip.json"
 if [[ $1 == --write ]]; then
   cp report.json "$dest"
+elif [[ $1 == --check-portable ]]; then
+  # Hosted Ubuntu may ship different Node and PostgreSQL versions. Retain
+  # their provenance in the logs and compare the full behavioral evidence.
+  run node "$repo/tools/pg-roundtrip.compare.cjs" "$dest" report.json
 else
   diff -u "$dest" report.json
 fi

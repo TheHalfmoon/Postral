@@ -173,7 +173,7 @@
     },
     "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts": {
       "reference": "df1a30c5087fbc5cf5c96d7377af7c5bf7db97755627ffb32c3e8dcca1f86805",
-      "current": "9b3eca558bc219252e9b2611b06f5bb95366009a3194d554d128239a08b6bcda"
+      "current": "61799b8f200b0274f9a08e4529e15473d60c69cf9b2de9e9eec7bfa87a70fbe7"
     },
     "libraries/nestjs-libraries/src/dtos/posts/create.post.dto.ts": {
       "reference": "0a9e23d369764e8dd47527259763656f6169d7166d40fa3d624612d804447b71",

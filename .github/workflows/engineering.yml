@@ -35,7 +35,19 @@ jobs:
         if: success() || failure()
         run: |
           test -x "$(pg_config --bindir)/initdb"
-          bash tools/pg-roundtrip.sh --check
+          node --test tools/pg-roundtrip.test.cjs
+          bash tools/pg-roundtrip.sh --check-portable
+      - name: Verify bilingual routes and accessible navigation at desktop and phone widths
+        if: success() || failure()
+        run: |
+          npm install --prefix "$RUNNER_TEMP/web" --ignore-scripts --no-fund --no-audit playwright-core@1.58.2
+          POSTRAL_PLAYWRIGHT="$RUNNER_TEMP/web/node_modules/playwright-core" node --test marketing/test.mjs
+      - name: Verify scoped image uploads and scheduled drafts across PostgreSQL restarts
+        if: success() || failure()
+        run: node commercial/browser/storage.cjs
+      - name: Exercise trial, ledger, quotas, roles and logical restoration
+        if: success() || failure()
+        run: bash commercial/db/test.sh
 
   rehearsal:
     if: github.repository == 'TheHalfmoon/Postral' && github.ref == 'refs/heads/main' && !github.event.repository.private

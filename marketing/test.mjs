@@ -278,7 +278,7 @@ test('the actual app proxy honors a one-time language choice across all account 
 });
 
 test(
-  'Headless Edge renders each route at desktop and phone sizes',
+  'Chromium checks both languages, navigation, accessibility and missing routes on desktop and phone',
   { skip: !process.env.POSTRAL_PLAYWRIGHT },
   async (t) => {
     const origin = await start(t);
@@ -287,7 +287,7 @@ test(
     );
     const owned = await chromium.launchServer({
       host: '127.0.0.1',
-      channel: 'msedge',
+      channel: process.platform === 'win32' ? 'msedge' : 'chrome',
       headless: true,
       args: ['--disk-cache-size=1048576', '--disable-background-networking'],
     });
@@ -319,6 +319,8 @@ test(
       [360, 800],
     ]) {
       await page.setViewportSize({ width, height });
+      const audits = [];
+      const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
       for (const path of paths) {
         await page.goto(origin + path);
         const result = await page.evaluate(() => ({
@@ -339,6 +341,14 @@ test(
           },
           width + path + JSON.stringify(result)
         );
+        await page.evaluate(axe);
+        const issues = await page.evaluate(async () => {
+          const results = await window.axe.run(document, {
+            runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+          });
+          return results.violations.map(v => [v.id, v.nodes.slice(0, 3).map(n=>n.target)]);
+        });
+        if (issues.length) audits.push({path,width,issues});
         if (
           process.env.POSTRAL_CAPTURE &&
           ['/en/', '/ar/', '/ar/pricing'].includes(path)
@@ -352,7 +362,18 @@ test(
               '.png',
           });
         }
+        const alternate = path.replace(/^\/(en|ar)\//, path.startsWith('/en/') ? '/ar/' : '/en/');
+        const language = page.locator('.lang');
+        await language.focus();
+        await language.press('Enter');
+        await page.waitForURL(origin + alternate);
+        assert.equal(await page.locator('html').getAttribute('lang'), alternate.slice(1,3));
+        const missing = await page.request.get(origin + path.replace(/\/$/, '') + '/missing-destination');
+        assert.equal(missing.status(),404);
       }
+      if (audits.length) console.log('Accessibility issues', JSON.stringify(audits.slice(0, 3)));
+      assert.equal(audits.length, 0);
+      console.log('PASS 58 public pages with keyboard navigation, missing targets and axe WCAG 2.1 A/AA rules at', width);
       await page.goto(origin + '/en/');
       await page.locator('.lang').click();
       assert.equal(page.url(), origin + '/ar/');
