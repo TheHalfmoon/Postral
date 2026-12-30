@@ -51,6 +51,51 @@ fn state(db: &mut Connection) -> Value {
     ok(db, json!({"op":"snapshot"}))["posts"][0]["state"].clone()
 }
 #[test]
+fn suspended_worker_rechecks_a_long_clock_gap_before_finishing() {
+    // Freeze all worker progress at the barrier, as on a sleeping laptop.
+    // Advance only the scheduler clock, leaving the same connection open.
+    let f = Fixture::new();
+    let path = f.file();
+    let mut db = open(&path).unwrap();
+    let b = brand(&mut db, "Sleep");
+    schedule(&mut db, &b, "active");
+    schedule(&mut db, &b, "overdue");
+    let wake = 120 + 24 * 3600;
+    ok(&mut db, draft(&b, "future"));
+    ok(&mut db, cmd(&b, "future", "approve", 1));
+    let mut future = cmd(&b, "future", "schedule", 2);
+    future["at"] = json!(wake + 60);
+    ok(&mut db, future);
+    let (ready, paused) = std::sync::mpsc::sync_channel(0);
+    let (resume, clock) = std::sync::mpsc::sync_channel(0);
+    let worker = thread::spawn(move || {
+        let mut conn = open(&path).unwrap();
+        let job = claim(&mut conn, 120).unwrap().unwrap();
+        ready.send(()).unwrap();
+        let now = clock.recv().unwrap();
+        assert!(finish(&conn, &job, now).is_err());
+        assert!(claim(&mut conn, now).unwrap().is_none());
+    });
+    paused.recv().unwrap();
+    resume.send(wake).unwrap();
+    worker.join().unwrap();
+    let count = |db: &Connection, state: &str| {
+        db.query_row("SELECT count(*) FROM posts WHERE state=?", [state], |r| {
+            r.get::<_, i64>(0)
+        })
+        .unwrap()
+    };
+    for s in ["uncertain", "missed", "scheduled"] {
+        assert_eq!(count(&db, s), 1, "{s}");
+    }
+    assert_eq!(count(&db, "simulated"), 0);
+    let next = claim(&mut db, wake + 60).unwrap().unwrap();
+    finish(&db, &next, wake + 60).unwrap();
+    assert_eq!(count(&db, "simulated"), 1);
+    assert!(claim(&mut db, wake + 61).unwrap().is_none());
+    verify(&db).unwrap();
+}
+#[test]
 fn consent_and_isolation() {
     let mut db = open(Path::new(":memory:")).unwrap();
     let b = brand(&mut db, "MedScale");

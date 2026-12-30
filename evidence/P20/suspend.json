@@ -1,0 +1,27 @@
+{
+  "scope": "Windows offline, paused worker with a synthetic 24-hour clock advance. No physical host suspension.",
+  "checks": [
+    {
+      "command": "cargo fmt --manifest-path native/Cargo.toml -- --check",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "command": "cargo test --manifest-path native/Cargo.toml --locked --offline -j 1",
+      "exit": 0,
+      "results": [
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.01s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test suspended_worker_rechecks_a_long_clock_gap_before_finishing ... ok",
+        "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.59s",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.71s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "command": "cargo clippy --manifest-path native/Cargo.toml --locked --offline --all-targets -j 1 -- -D warnings",
+      "exit": 0,
+      "results": []
+    }
+  ]
+}
