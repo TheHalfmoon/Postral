@@ -1,0 +1,371 @@
+﻿{
+  "baseline": "fac8de3eda2c79babfba1e962f0e4730479120e7",
+  "counts": {
+    "sources": 998,
+    "vendor": 10,
+    "translation_keys": 202,
+    "agent": 11,
+    "api": 4,
+    "access": 10,
+    "extension_out_of_scope": 16,
+    "binary_pending_visual_review": 49,
+    "mcp": 4,
+    "copyright": 1,
+    "schema_comment": 1,
+    "billing": 11,
+    "temporal": 1,
+    "built_text_files": 837
+  },
+  "issues": [
+    [
+      "chunks\\26128-69a9b820f83d9c49.js",
+      10,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\26678.c96d0d24f1428f02.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\28453.02cf65eba93253e5.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\29544-79949e1e24e0e26c.js",
+      16,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\32134.3b9b9a77b15da5fa.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\35731.d741b2e89cb4b860.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\36129.89d344445203a256.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\44525.2bf893da2eb6aba4.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\45392.66136a3bd0fd3b01.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\57354.456aa73966968fb7.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\5840.68f9822c5efa0ba3.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\60620.63622369568f3bb1.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\61919-08f2f1a409cd1887.js",
+      19,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\63715.781433d4505bf4ec.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\71768.a81fbf13ee2d36d5.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\75547.220338e942d3e182.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\8110.231ac7aa9d03fc92.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\92204.3a6a31a9d436b4cf.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\94505.796678f1361bb223.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\app\\(app)\\layout-6c11189c7528b83a.js",
+      22,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\app\\(extension)\\modal\\layout-abd28008eea36ed1.js",
+      8,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\app\\(app)\\(site)\\layout-998316bdc35d26d7.js",
+      6,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\app\\(app)\\auth\\page-71873f768bc590be.js",
+      7,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\app\\(app)\\integrations\\social\\[provider]\\page-d258728dea08c6a3.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\app\\(app)\\(site)\\settings\\page-2e26f6bafef41732.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\app\\(app)\\(site)\\billing\\lifetime\\page-1a2a41f298327aab.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\app\\(app)\\(site)\\agents\\[id]\\page-6023c7150bd5842b.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\app\\(app)\\(site)\\admin\\errors\\page-d5c8587d90b40571.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\app\\(app)\\(site)\\admin\\stats\\page-7acc0aff2defd350.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\app\\(app)\\(preview)\\p\\[id]\\layout-bcf894b6f2038052.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\app\\(app)\\(preview)\\p\\[id]\\page-c0a026e9cc7e8ffa.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\1297.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\1568.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\1805.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\2012.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\239.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\2639.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\2900.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\328.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\3735.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\4122.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\4443.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\4593.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\4898.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\5146.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\5265.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\5368.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\5636.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\5677.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\5712.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\5789.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\584.js",
+      19,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\5932.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\625.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\71.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\7266.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\7568.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\8069.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\8338.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\8341.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\8413.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\8463.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\8595.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\8920.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\9069.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\9275.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "chunks\\9591.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "app\\(extension)\\modal\\[style]\\[platform]\\page.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "app\\(app)\\(site)\\settings\\page.js",
+      1,
+      "unclassified identity"
+    ],
+    [
+      "app\\(app)\\(site)\\agents\\[id]\\page.js",
+      1,
+      "unclassified identity"
+    ]
+  ]
+}

@@ -22,7 +22,8 @@ for d in ['docs/founder-report.md','docs/master-plan-v1/dashboard.html','docs/ma
  if d.endswith('.html'):
   assert '"base":"../../"' in s
   s=s.replace('"base":"../../"','"base":"'+root.as_uri()+'/"',1)
- (out/target).write_text(s,encoding='utf8',newline='\n')
+ if d.endswith('.html'):(out/target).write_text(s,encoding='utf8',newline='\n')
+ else:shutil.copyfile(d,out/target)
 name='Postral-Windows-x64.zip'
 with ZipFile(out/name,'x',compression=ZIP_DEFLATED,compresslevel=6) as z:
  for p in paths[:3]:z.write(p,'Postral/'+p.name)
@@ -69,11 +70,16 @@ for line in lines:
  meta,path=line.split(b'\t',1);mode,kind,oid=meta.split()
  assert kind==b'blob'
  entries.append((path.decode('utf8'),oid.decode('ascii')))
-with ZipFile(source,'x',compression=ZIP_DEFLATED,compresslevel=5) as z:
+with ZipFile(source,'x',compression=ZIP_DEFLATED,compresslevel=5) as z,sp.Popen(['git','cat-file','--batch'],stdin=sp.PIPE,stdout=sp.PIPE) as reader:
  for f,oid in entries:
-  blob=P(f).read_bytes()
-  if hashlib.sha1(b'blob '+str(len(blob)).encode()+b'\0'+blob).hexdigest()!=oid:blob=git('cat-file','blob',oid)
+  reader.stdin.write((oid+'\n').encode('ascii'));reader.stdin.flush()
+  actual,kind,size=reader.stdout.readline().split()
+  assert actual.decode()==oid and kind==b'blob'
+  blob=reader.stdout.read(int(size))
+  assert reader.stdout.read(1)==b'\n'
   z.writestr('Postral/'+f,blob)
+ reader.stdin.close()
+ assert reader.wait()==0
 with ZipFile(source) as z:
  assert z.testzip() is None and len(entries)==len(z.infolist())
  for f,oid in entries:

@@ -159,8 +159,8 @@ function qa(){
 function issues(){
  const blocked=gates.concat(list(q.platforms),list(q.tests)).filter(x=>['BLOCKED','FAIL','FAILED'].includes(x.status));
  return heading(title('issues'),t('Blocked and failed results are listed separately from reported risks.','تُعرض النتائج المتعذّرة وغير المجتازة بشكل منفصل عن المخاطر المسجّلة.'))+
- '<div class="split">'+section(t('Open blockers','العوائق القائمة'),blocked.map(x=>'<div class="item">'+badge(x.status)+' '+b(x.name)+'<span class="dim">'+(x.evidence?file(x.evidence):b(x.reason))+'</span></div>').join(''))+
- section(t('Risks','المخاطر'),items(q.risks))+section(t('Next actions','الإجراءات التالية'),items(q.next))+section(t('Founder decisions','قرارات المؤسس'),items(q.decisions))+'</div>';
+ '<div class="split">'+section(t('Open blockers','العوائق القائمة'),blocked.map(x=>'<div class="item">'+badge(x.status)+' '+b(x.id?gateName(x):x.name)+'<span class="dim">'+(x.evidence?file(x.evidence):b(arabic&&x.reasonAr?x.reasonAr:x.reason))+'</span></div>').join(''))+
+ section(t('Risks','المخاطر'),items(t(q.risks,q.risksAr||q.risks)))+section(t('Next actions','الإجراءات التالية'),items(t(q.next,q.nextAr||q.next)))+section(t('Founder decisions','قرارات المؤسس'),items(t(q.decisions,q.decisionsAr||q.decisions)))+'</div>';
 }
 const field=(en,ar,body)=>body?'<dt>'+t(en,ar)+'</dt><dd>'+body+'</dd>':'';
 const setOf=(array,f=b)=>list(array).map(f).join('<br>');

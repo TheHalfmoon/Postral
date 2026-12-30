@@ -22,6 +22,8 @@ Use a new private directory per run. Keep original evidence and archives for com
 $env:CARGO_TARGET_DIR='D:\Postral-work\target'
 rtk proxy python tools/baseline.py --postral jest sdk backend orchestrator commands
 rtk proxy python tools/build-web.py
+rtk proxy node tools/reference-preview.cjs
+rtk proxy python -B tools/artifact-identity.py
 rtk proxy node tools/providers.mjs
 rtk proxy node tools/provider-limits.cjs
 rtk proxy python -X utf8 tools/qualify.py identity pg client desktop server web bench soak
@@ -40,6 +42,6 @@ Keep the resulting source regression log in evidence/P05/reference.txt. tools/mi
 
 ## Remaining qualifications
 
-The historical probes in docs/master-plan-v1/experiments.md describe conditions at intake. See docs/founder-report.md and evidence/P20 for the later measurements. For the full reference, start with an isolated PostgreSQL, Redis and Temporal deployment and an explicit private configuration. Capture first-run network destinations, local sign-in, organization creation, draft and calendar behavior. Keep that stack fenced from real external publication. Capture user-visible and storage parity before retiring any TypeScript behavior.
+The historical probes in docs/master-plan-v1/experiments.md describe conditions at intake. See docs/founder-report.md and evidence/P20 for the later measurements. The reference preview test uses a local synthetic API. For the full reference, start with an isolated PostgreSQL, Redis and Temporal deployment and an explicit private configuration. Capture first-run network destinations, local sign-in, organization creation, draft and calendar behavior. Keep that stack fenced from real external publication. Capture user-visible and storage parity before retiring any TypeScript behavior.
 
 The browser suite covers a small profile. The database load suite directly inserts synthetic fixtures. Neither certifies a 110,001-row real-world UI. No system sleep, long endurance, unauthorized account use, public deployment or payment was part of this test. No signing, clean-host or human translation approval is implied.

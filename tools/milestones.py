@@ -116,6 +116,13 @@ def test(name,status,path):
 for name,path in [('Acquired counter','P00/fixture.json'),('Browser / accessibility','P18/browser.json'),('Identity scope','P03/scan.json'),('Alias and syntax inventory','P03/syntax.txt'),('Identity tests','P03/identity-tests.txt'),('CLI and TypeScript counters','P05/counter.json'),('Source regression suite','P05/reference.txt'),('Rust (15 tests)','P06/tests.txt'),('PostgreSQL restore','P08/pg.txt'),('Staged migration','P08/migration.json'),('Windows WebView2','P11/webview.json'),('Personal server','P12/loopback.tap'),('MCP, SDK, media','P17/release.txt'),('Local extension','P17-extension/final.txt'),('Existing export preserved','P08/no-clobber.json'),('Installer payload match','P11/extract.txt'),('Language keys','P18/keys.json'),('Short two-worker run','P20/short-soak.json'),('Isolated provider limits','providers/limits.json'),('Provider inventory','providers/check.json'),('Provider contract subset','providers/contracts.json')]:test(name,'PASS','evidence/'+path)
 assert txt('P12/compose.txt').count('PASS docker compose')==2
 test('Compose configuration','PASS','evidence/P12/compose.txt')
+outputs=read('evidence/P03/compiled-context.json')
+assert outputs['glyphPrefixes']>=19 and len(outputs['records'])==6 and all(v['files'] for v in outputs['records'])
+test('Compiled identity context','PARTIAL' if all(not v['unknown'] and not v['destinations'] and not v['assetMatches'] for v in outputs['records']) else 'FAIL','evidence/P03/compiled-context.json')
+if P('evidence/P05/preview.json').exists():
+ smoke=read('evidence/P05/preview.json')
+ ok=not smoke['blocked'] and not smoke['pageErrors'] and [v['locale'] for v in smoke['results']]==['en','ar'] and all(v['visiblePost'] and v.get('localizedDate') and v['visibleLegacyMatches']==0 for v in smoke['results'])
+ test('Next preview / synthetic API','PASS' if ok else 'FAIL','evidence/P05/preview.json')
 assert sum(map(int,re.findall(r'test result: ok\. (\d+) passed; 0 failed',txt('P21/linux.txt'))))==15
 assert all(x in txt('P21/linux.tap') for x in ['# pass 7','# fail 0','# skipped 0','# cancelled 0'])
 test('Ubuntu / native tests','PASS','evidence/P21/linux.txt')
@@ -159,5 +166,10 @@ q['platforms']=[dict(name=n,status=s,reason=why) for n,s,why in [('Windows 11 x6
 q['decisions']=['No publishing, push, purchase or public deployment.','Retain TypeScript and server services until parity. Zero social adapters retired.','Treat local approvals as revision-specific, simulations as local events.']
 q['risks']=['Uncertain delivery must be reconciled. No automatic replay.','Local profiles and backups are unencrypted. Use synthetic data.','Operator independence needs runtime capture on the full reference.','Licensing and hosted media entitlements are unresolved.']
 q['next']=['Complete the reference build and isolated service roundtrip.','Capture per-provider request/response fixtures and approved sandbox behavior.','Validate clean installation on each OS, localization and full performance targets.']
+if read('evidence/P05/build/frontend.json')['exit']==0:
+ q['next'][0]='Verify organization, draft and calendar behavior on the full isolated service graph.'
+q['decisionsAr']=['لا نشر للمحتوى أو الشفرة، ولا شراء أو إتاحة عامة.','تبقى خدمات الخادم ومحوّلات تايب سكربت حتى يثبت تكافؤ الوظائف.','تسري الموافقة على النسخة التي روجعت فقط. جميع نتائج الجدولة محاكاة محلية.']
+q['risksAr']=['يجب مراجعة أي محاولة لم تتأكد نتيجتها قبل إعادة الإرسال.','ملفات العمل والنسخ الاحتياطية غير مشفّرة. استخدم بيانات تجريبية.','يتطلب إثبات الاستقلال رصد اتصالات التطبيق المرجعي كاملًا.','يلزم التحقق من حقوق الأصول وتراخيص خدمات الوسائط.']
+q['nextAr']=['اختبار إنشاء مؤسسة وحفظ مسوّدة وعرض التقويم في بيئة خدمات معزولة.','التحقق من طلبات كل مزوّد واستجاباته في بيئة اختبار معتمدة.','اختبار التثبيت على أجهزة نظيفة ومراجعة العربية وقياس الأداء الكامل.']
 save(d/'qualification.json',q)
 print(len(evidence),'scoped evidence links')
