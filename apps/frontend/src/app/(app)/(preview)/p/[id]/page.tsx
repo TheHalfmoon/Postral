@@ -110,7 +110,7 @@ export default async function Auth(
                       <div className="w-[50px] h-[50px] z-[20]">
                         <img
                           className="w-full h-full relative z-[20] bg-newBgColor aspect-square rounded-full"
-                          alt=<bdi>{post[0].integration.name}</bdi>
+                          alt={post[0].integration.name}
                           src={post[0].integration.picture}
                         />
                       </div>

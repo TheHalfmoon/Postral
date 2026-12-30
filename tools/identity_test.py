@@ -57,6 +57,9 @@ class Identity(unittest.TestCase):
     def test_mark(self):
         preview = Path('apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx').read_text('utf8')
         self.assertIn('>Postral</span>', preview)
+        self.assertIn('alt={post[0].integration.name}', preview)
+        self.assertIn('<bdi>{post[0].integration.name}</bdi>', preview)
+        self.assertIn('<bdi dir="ltr">@{post[0].integration.profile}</bdi>', preview)
         self.assertNotIn('M24.9659 30.4263', preview)
         icon = Path(ASSETS + 'logo.svg').read_bytes()
         self.assertEqual(icon, git('show', 'postral-plan-public-v1:prototype/icon.svg'))

@@ -319,7 +319,7 @@ export const Logo = () => (
             s = s.replace("t('post', 'Post')", "t('add_comment', 'Add comment')")
         if name.endswith('/(preview)/p/[id]/page.tsx'):
             s = s.replace('@{post[0].integration.profile}', '<bdi dir="ltr">@{post[0].integration.profile}</bdi>')
-            s = s.replace('{post[0].integration.name}', '<bdi>{post[0].integration.name}</bdi>')
+            s = re.sub(r'(?m)^(\s+)\{post\[0\]\.integration\.name\}$', r'\1<bdi>{post[0].integration.name}</bdi>', s)
             s = re.sub(r"import \{ getT \} from [^;]+;", """import { cookies } from 'next/headers';
 import { cookieName, fallbackLng, languages } from '@postral/react/translation/i18n.config';
 import { PreviewLocale } from '@postral/frontend/components/preview/preview.comments.context';""",s)
