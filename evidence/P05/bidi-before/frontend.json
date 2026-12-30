@@ -1,0 +1,7 @@
+{
+  "cwd": "apps/frontend",
+  "command": "next build --webpack",
+  "exit": 0,
+  "seconds": 210.99,
+  "revision": "aa6555def65b92db14a0011e86a220410581ef1f"
+}

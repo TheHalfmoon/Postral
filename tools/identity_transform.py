@@ -315,6 +315,8 @@ export const Logo = () => (
         for start, end, replacement in reversed(PANELS.get(name[len(WEB):], [])):
             lines[start-1:end] = [replacement + '\n'] if replacement else []
         s = ''.join(lines)
+        if name == WEB + 'app/global.scss':
+            s = s.replace("html[dir='rtl'] [dir='ltr'] {", "html[dir='rtl'] [dir='ltr']:not(bdi) {")
         if name.endswith('/preview/comments.components.tsx'):
             s = s.replace("t('post', 'Post')", "t('add_comment', 'Add comment')")
         if name.endswith('/(preview)/p/[id]/page.tsx'):

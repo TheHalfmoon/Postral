@@ -1,0 +1,9 @@
+{
+  "revision": "aa6555def65b92db14a0011e86a220410581ef1f",
+  "scope": "Arabic public preview, isolated account handle",
+  "browser": "Edge",
+  "expected": "ltr",
+  "actual": "rtl",
+  "status": "FAIL",
+  "cause": "global.scss applied an important direction override to every descendant with dir=ltr."
+}

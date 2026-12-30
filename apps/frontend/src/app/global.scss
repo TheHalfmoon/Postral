@@ -541,7 +541,7 @@ html[dir='rtl'] .lbox {
   direction: ltr !important;
 }
 
-html[dir='rtl'] [dir='ltr'] {
+html[dir='rtl'] [dir='ltr']:not(bdi) {
   direction: rtl !important;
 }
 //
