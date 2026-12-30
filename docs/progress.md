@@ -91,6 +91,7 @@ This table keeps earlier failures and later reruns together. The [build history]
 | Compose configuration | PASS | [compose.txt](../evidence/P12/compose.txt) |
 | Engineering archive / source inventory and digest record | PASS | [rehearsal-manifest.json](../evidence/P24/rehearsal-manifest.json) |
 | Fresh GitHub checkout / Windows native, loopback and core kit | PASS | [fresh-windows.json](../evidence/P24/fresh-windows.json) |
+| Windows portable kit / desktop binary and offline UI | PASS | [portable-desktop.json](../evidence/P24/portable-desktop.json) |
 | Compiled identity context | PARTIAL | [compiled-context.json](../evidence/P03/compiled-context.json) |
 | Next preview / synthetic API | PASS | [preview.json](../evidence/P05/preview.json) |
 | Ubuntu / native tests | PASS | [linux.txt](../evidence/P21/linux.txt) |

@@ -137,6 +137,12 @@ assert sum(int(s.split()[3]) for s in local['commands'][0]['results'])==15
 assert '# pass 8' in local['commands'][-1]['results'] and '# fail 0' in local['commands'][-1]['results']
 assert local['kit']['result']=='PASS' and len(local['kit']['sha256'])==64
 test('Fresh GitHub checkout / Windows native, loopback and core kit','PASS',fresh)
+portable='evidence/P24/portable-desktop.json'
+kit=read(portable)
+assert kit['result']=='PASS' and kit['contents']['host']=='Windows'
+assert kit['contents']['sha256']['postral-desktop.exe']==desktop['sha256']
+assert kit['contents']['sha256']['prototype/index.html']==hashlib.sha256(P('prototype/index.html').read_bytes()).hexdigest()
+test('Windows portable kit / desktop binary and offline UI','PASS',portable)
 outputs=read('evidence/P03/compiled-context.json')
 assert outputs['glyphPrefixes']>=19 and len(outputs['records'])==6 and all(v['files'] for v in outputs['records'])
 test('Compiled identity context','PARTIAL' if all(not v['unknown'] and not v['destinations'] and not v['assetMatches'] for v in outputs['records']) else 'FAIL','evidence/P03/compiled-context.json')

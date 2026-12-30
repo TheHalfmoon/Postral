@@ -1,0 +1,35 @@
+{
+  "command": "python tools/build-portable.py --desktop ../Postral-Desktop.zip",
+  "artifactSha256": "b3aad6141c160b1de01988ad31d0393af360b6cf5fb17a1014989ef409f9042e",
+  "contents": {
+    "commit": "473bfa79257db20c5c53cd7eaa965615ef840e93",
+    "source": "https://github.com/TheHalfmoon/Postral/tree/473bfa79257db20c5c53cd7eaa965615ef840e93",
+    "host": "Windows",
+    "architecture": "AMD64",
+    "build": "Unsigned local engineering test. Synthetic data only.",
+    "sha256": {
+      "postral.exe": "af79dc70678a14407de4569ea3876f51e0423707cc6b72380abbf5e5555bdbfa",
+      "postral-personal.exe": "de7938f672fc18af18ae2d6bd1120e501fbd982498d23fe4526fa23ad35323af",
+      "postral-desktop.exe": "f50b6c28c897cef7b7df93eb8ac728571db90ce43538012dc64ae6a403822d5e",
+      "LICENSE": "d322fb1066693d8ed25495d11029f443aa793316852749e1389773c1946251b3",
+      "prototype/NOTICES.txt": "02103630b73b1e01bb52be47786b5060f80ee62c8e21c717c411df884b6b4494",
+      "prototype/index.html": "56c6005c027ab5c418ce5d16c64b1485c2a4f72d9a394eb78945ab244d859157",
+      "docs/local-api.md": "7322ccbdc8b27b56ca3afa59279ae5a5e8afa2e5f4e609d2ae2fdcbaba6100e1",
+      "docs/personal-server.md": "101cc7dc1bfc8d7054b883fea1cbc56b312b45b1783c58e93bbbc8c5a5d23a87",
+      "docs/founder-report.md": "ef8548c8af1dafe1eb1e981af587ac0b0874a29a613317f43cf721eaa61f87e6",
+      "docs/migration-and-operations.md": "6c95183d54f453c9f492cc72926cc826add838ecc89b63bc93ac0c691ab6da2f",
+      "START-HERE.txt": "f3b233d83c01260abc438cc3983b42c490fb891934a8b39010e52f00581e7f2d",
+      "docs/desktop.md": "c65da8dc3308aa0a42ec6b18e7eda8ff3253ebb76a141815ef7a671fb8a8cace"
+    }
+  },
+  "tests": [
+    "15 Rust tests",
+    "8 loopback checks including browser",
+    "extracted CLI backup and restore",
+    "desktop SHA-256 matched WebView2 rehearsal",
+    "bundled offline Studio matched committed file",
+    "all per-file digests"
+  ],
+  "result": "PASS",
+  "scope": "Windows x64 debug profile. Existing local build cache. No distribution, signing or clean install."
+}

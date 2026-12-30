@@ -193,6 +193,11 @@
       "evidence": "evidence/P24/fresh-windows.json"
     },
     {
+      "name": "Windows portable kit / desktop binary and offline UI",
+      "status": "PASS",
+      "evidence": "evidence/P24/portable-desktop.json"
+    },
+    {
       "name": "Compiled identity context",
       "status": "PARTIAL",
       "evidence": "evidence/P03/compiled-context.json"

@@ -30,6 +30,10 @@ The fresh GitHub clone at [fd4ab3f6](https://github.com/TheHalfmoon/Postral/comm
 
 A separate local Windows process built the native CLI and server with Cargo offline from the clean public clone. It passed all 15 Rust cases and eight loopback checks including the Edge test. The [run record](../evidence/P24/fresh-windows.json) includes the commit, tool versions and timings. The portable core ZIP at d7642c66 passed digest and extracted CLI recovery checks. A second invocation refused to overwrite the existing archive.
 
+The [Windows desktop kit record](../evidence/P24/portable-desktop.json) comes from 473bfa79 with the local Cargo build cache. The executable matched the SHA-256 from the WebView2 rehearsal. The CLI and server used a debug profile. All member digests and the extracted CLI recovery check passed. The installation and performance limits in the [engineering report](founder-report.md) still apply.
+
+The [first hosted build request](https://github.com/TheHalfmoon/Postral/actions/runs/52836253292) targets fd4ab3f6. On 30 December 2026 at 20:57 UTC, GitHub reported Windows, Ubuntu and macOS queued with no runner assigned. No hosted result was counted. GitHub reported [a separate incident affecting self-hosted and larger runners](https://www.githubstatus.com/incidents/7tc25rmr251l). Its relevance to these standard jobs is unknown.
+
 ## Engineering packages
 
 The [rehearsal manifest](../evidence/P24/rehearsal-manifest.json) and [SHA-256 list](../evidence/P24/rehearsal-sha256.txt) describe the packaging test at [aa6555de](https://github.com/TheHalfmoon/Postral/commit/aa6555def65b92db14a0011e86a220410581ef1f). The packaging tool used the clean public checkout and locally compiled engineering binaries. It compared all 1,348 archived source files with committed objects, checked the executable digests, extracted the Windows CLI and tested creating a brand, taking a snapshot, backing up, restoring and verifying the restored profile. The Linux archive matched its executable digests. The Git bundle cloned and passed its connectivity check. The second verifier checked all eleven digests and opened the dashboard.
