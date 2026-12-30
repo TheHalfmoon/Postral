@@ -420,7 +420,7 @@ export const RenderPreviewDate: FC<{ date: string }> = ({ date }) => {
     return brand(s).replace('__RIGHTSHOLDER__', 'Gitroom')
 
 
-def artwork():
+def artwork(*, render=False):
     icon = git('show', 'postral-plan-public-v1:prototype/icon.svg')
     if hashlib.sha256(icon).hexdigest() != '6235faa96f764bbaca7c904f9301de5db000b79f9545cb1d793af16e6be6db2e':
         raise ValueError('Design source mismatch')
@@ -433,6 +433,13 @@ def artwork():
         yield 'logo-text.svg', mark.replace('</svg>', '''<text x="110" y="73" font-size="70" font-family="sans-serif" font-weight="bold" fill="#123435">Postral</text>
 </svg>''').encode()
         for ext in ('png', 'ico'):
+            # Rendering is platform dependent. Replay the exact accepted raster
+            # objects on hosts without ImageMagick, including Linux CI.
+            if not render:
+                oid = {'png':'cd25f26f136ae298f5b76c07ef2480022ed44163',
+                       'ico':'72b7e180e10f55b77ceb4477e6f63acfe4f98ba0'}[ext]
+                yield 'favicon.' + ext, git('cat-file', 'blob', oid)
+                continue
             outfile = Path(temp, 'favicon.' + ext)
             sizes = ['-define', 'icon:auto-resize=64,48,32,16'] if ext == 'ico' else []
             subprocess.run(['magick', '-background', 'none', '-density', '384',
@@ -467,7 +474,7 @@ def plan():
     for name, data in source.items():
         if name in REMOVED or name.startswith(ASSETS + 'auth/'):
             changes[name] = None
-        elif name in ROOTS or name.endswith(('.ts', '.tsx', '.json', '.md', '.js', '.mjs', '.swcrc', '.example', '.yaml')):
+        elif name in ROOTS or name == WEB + 'app/global.scss' or name.endswith(('.ts', '.tsx', '.json', '.md', '.js', '.mjs', '.swcrc', '.example', '.yaml')):
             after = rewrite(name, data.decode()).encode()
             if data != after:
                 changes[name] = after

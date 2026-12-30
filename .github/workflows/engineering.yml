@@ -14,7 +14,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2025, macos-15]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 28
+    timeout-minutes: 40
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/target
       CARGO_INCREMENTAL: 0
@@ -23,8 +23,10 @@ jobs:
       POSTRAL_UI_DEPS: ${{ github.workspace }}/prototype
       POSTRAL_PACKAGE_DIR: ${{ github.workspace }}/target/installer
     steps:
+      - name: Preserve byte-identical source files
+        run: git config --global core.autocrlf false
       - name: Check out reviewed source and planning tag
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -33,15 +35,17 @@ jobs:
           rustc --version
           cargo --version
           node --version
-          python3 --version
+          python --version
       - name: Replay the imported tree and plan checks
         if: runner.os == 'Linux'
         run: |
           python3 -B tools/check_start.py
           python3 -B tools/identity_test.py -v
+          python3 -B tools/github-report.py --check
           node tools/providers.mjs
           node tools/providers.contracts.mjs
           npm ci --prefix prototype --ignore-scripts --no-fund --no-audit
+          node prototype/verify.cjs
           python3 extensions/local-draft/build.py Postral-Draft.zip
       - name: Run Rust state, queue and recovery tests
         run: cargo test --locked --manifest-path native/Cargo.toml
@@ -60,3 +64,13 @@ jobs:
       - name: Report macOS binary architecture
         if: runner.os == 'macOS'
         run: file target/debug/postral-desktop
+      - name: Check the package file list and exercise recovery
+        run: python -B tools/ci-kit.py
+      - name: Retain unsigned test binaries for one day
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Postral-${{ matrix.os }}-${{ github.sha }}
+          path: ${{ runner.temp }}/postral-ci/kit.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
