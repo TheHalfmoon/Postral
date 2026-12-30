@@ -8,9 +8,21 @@ r=read(d/'register.json')
 p={}
 def txt(path):return P('evidence',path).read_text('utf-8-sig')
 proofs={'00':'docs/master-plan-v1/goldfish_review_report.md','01':'docs/master-plan-v1/tree.json','02':'evidence/P02/backend.json','03':'evidence/P03/scan.json','04':'docs/identity-reference.md','05':'evidence/P05/counter.json','06':'evidence/P06/tests.txt','07':'evidence/P20/short-soak.json','08':'evidence/P08/migration.json','09':'evidence/P17/release.txt','10':'evidence/providers/check.json','11':'evidence/P11/webview.json','12':'evidence/P12/loopback.tap','13':'evidence/P18/browser.json','14':'evidence/P06/tests.txt','15':'evidence/P05/counter.json','16':'evidence/P06/tests.txt','17':'evidence/P17/release.txt','18':'evidence/P18/keys.json','19':'docs/master-plan-v1/sources.json','20':'evidence/P20/bench.json','21':'evidence/P11/extract.txt','22':'evidence/P22/review.md','23':'evidence/P06/tests.txt','24':'evidence/P24/binaries.json','25':'docs/checkpoint.md'}
+archive='evidence/P24/rehearsal-manifest.json'
+receipt=read(archive)
+assert receipt['referenceTree']=='6f77abbb596cc4581063bd4926987b94f358d8b0'
+assert receipt['planning']==sp.check_output(['git','rev-parse','postral-plan-public-v1^{commit}'],text=True).strip()
+assert re.fullmatch('[0-9a-f]{40}',receipt['commit'])
+tracked=sp.check_output(['git','ls-tree','-rz',receipt['commit']]).count(b'\0')
+assert receipt['archived_blobs']==tracked and tracked>1300
+recorded={line.split('  ',1)[1]:line[:64] for line in txt('P24/rehearsal-sha256.txt').splitlines()}
+assert recorded.pop('Postral-Manifest.json')==hashlib.sha256(P(archive).read_bytes()).hexdigest()
+assert recorded=={name:row['sha256'] for name,row in receipt['artifacts'].items()}
+assert 'offline bundle clone and ref comparison' in receipt['verified']
+proofs['25']=archive
 for n,file in proofs.items():
  assert P(file).is_file(),file
- p['P'+n]={'01':'PASS','19':'BLOCKED','25':'BLOCKED'}.get(n,'PARTIAL')
+ p['P'+n]={'01':'PASS','19':'BLOCKED'}.get(n,'PARTIAL')
 evidence={}
 def mark(numbers,status,proof,scope):
  assert P(proof).exists(),proof
@@ -116,12 +128,21 @@ def test(name,status,path):
 for name,path in [('Acquired counter','P00/fixture.json'),('Browser / accessibility','P18/browser.json'),('Identity scope','P03/scan.json'),('Alias and syntax inventory','P03/syntax.txt'),('Identity tests','P03/identity-tests.txt'),('CLI and TypeScript counters','P05/counter.json'),('Source regression suite','P05/reference.txt'),('Rust (15 tests)','P06/tests.txt'),('PostgreSQL restore','P08/pg.txt'),('Staged migration','P08/migration.json'),('Windows WebView2','P11/webview.json'),('Personal server','P12/loopback.tap'),('MCP, SDK, media','P17/release.txt'),('Local extension','P17-extension/final.txt'),('Existing export preserved','P08/no-clobber.json'),('Installer payload match','P11/extract.txt'),('Language keys','P18/keys.json'),('Short two-worker run','P20/short-soak.json'),('Isolated provider limits','providers/limits.json'),('Provider inventory','providers/check.json'),('Provider contract subset','providers/contracts.json')]:test(name,'PASS','evidence/'+path)
 assert txt('P12/compose.txt').count('PASS docker compose')==2
 test('Compose configuration','PASS','evidence/P12/compose.txt')
+test('Engineering archive / source inventory and digest record','PASS',archive)
+fresh='evidence/P24/fresh-windows.json'
+local=read(fresh)
+assert local['cleanAfter'] and local['cargoOffline'] and len(local['commands'])==4
+assert all(item['exit']==0 for item in local['commands'])
+assert sum(int(s.split()[3]) for s in local['commands'][0]['results'])==15
+assert '# pass 8' in local['commands'][-1]['results'] and '# fail 0' in local['commands'][-1]['results']
+assert local['kit']['result']=='PASS' and len(local['kit']['sha256'])==64
+test('Fresh GitHub checkout / Windows native, loopback and core kit','PASS',fresh)
 outputs=read('evidence/P03/compiled-context.json')
 assert outputs['glyphPrefixes']>=19 and len(outputs['records'])==6 and all(v['files'] for v in outputs['records'])
 test('Compiled identity context','PARTIAL' if all(not v['unknown'] and not v['destinations'] and not v['assetMatches'] for v in outputs['records']) else 'FAIL','evidence/P03/compiled-context.json')
 if P('evidence/P05/preview.json').exists():
  smoke=read('evidence/P05/preview.json')
- ok=not smoke['blocked'] and not smoke['pageErrors'] and [v['locale'] for v in smoke['results']]==['en','ar'] and all(v['visiblePost'] and v.get('localizedDate') and v['visibleLegacyMatches']==0 for v in smoke['results'])
+ ok=not smoke['blocked'] and not smoke['pageErrors'] and [v['locale'] for v in smoke['results']]==['en','ar'] and all(v['visiblePost'] and v.get('localizedDate') and v.get('handleDirection')=='ltr' and v.get('commentAction') and v['visibleLegacyMatches']==0 for v in smoke['results'])
  test('Next preview / synthetic API','PASS' if ok else 'FAIL','evidence/P05/preview.json')
 assert sum(map(int,re.findall(r'test result: ok\. (\d+) passed; 0 failed',txt('P21/linux.txt'))))==15
 assert all(x in txt('P21/linux.tap') for x in ['# pass 7','# fail 0','# skipped 0','# cancelled 0'])

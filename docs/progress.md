@@ -59,7 +59,7 @@ The [register](master-plan-v1/register.json) covers 455 requirements and 68 pari
 | P22 | Challenge delivery claims | PARTIAL | Log each discrepancy against exact revision | [Evidence](../evidence/P22/review.md) |
 | P23 | Resolve confirmed discrepancies | PARTIAL | Reproduce before, rerun after and review changes | [Evidence](../evidence/P06/tests.txt) |
 | P24 | Inspect a candidate | PARTIAL | Compare hashes, source offer, readiness and clean install | [Evidence](../evidence/P24/binaries.json) |
-| P25 | Recover a verified handoff | BLOCKED | Restore archive in fresh path and rerun acceptance | [Evidence](../docs/checkpoint.md) |
+| P25 | Recover a verified handoff | PARTIAL | Restore archive in fresh path and rerun acceptance | [Evidence](../evidence/P24/rehearsal-manifest.json) |
 
 ## Recorded checks
 
@@ -89,6 +89,8 @@ This table keeps earlier failures and later reruns together. The [build history]
 | Provider inventory | PASS | [check.json](../evidence/providers/check.json) |
 | Provider contract subset | PASS | [contracts.json](../evidence/providers/contracts.json) |
 | Compose configuration | PASS | [compose.txt](../evidence/P12/compose.txt) |
+| Engineering archive / source inventory and digest record | PASS | [rehearsal-manifest.json](../evidence/P24/rehearsal-manifest.json) |
+| Fresh GitHub checkout / Windows native, loopback and core kit | PASS | [fresh-windows.json](../evidence/P24/fresh-windows.json) |
 | Compiled identity context | PARTIAL | [compiled-context.json](../evidence/P03/compiled-context.json) |
 | Next preview / synthetic API | PASS | [preview.json](../evidence/P05/preview.json) |
 | Ubuntu / native tests | PASS | [linux.txt](../evidence/P21/linux.txt) |

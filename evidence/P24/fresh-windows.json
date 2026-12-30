@@ -1,0 +1,59 @@
+{
+  "commit": "aa6555def65b92db14a0011e86a220410581ef1f",
+  "repo": "https://github.com/TheHalfmoon/Postral.git",
+  "host": "Windows x64, independent checkout, local runner",
+  "cargoOffline": true,
+  "node": "v22.24.0",
+  "rust": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "commands": [
+    {
+      "command": "cargo test --locked --manifest-path native/Cargo.toml",
+      "exit": 0,
+      "seconds": 61.72,
+      "results": [
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "command": "cargo build --locked --manifest-path native/Cargo.toml --bin postral",
+      "exit": 0,
+      "seconds": 0.59,
+      "results": []
+    },
+    {
+      "command": "cargo build --locked --manifest-path server/Cargo.toml",
+      "exit": 0,
+      "seconds": 67.69,
+      "results": []
+    },
+    {
+      "command": "node --test server/tests/loopback.cjs",
+      "exit": 0,
+      "seconds": 10.19,
+      "results": [
+        "# pass 8",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0"
+      ]
+    }
+  ],
+  "cleanAfter": true,
+  "browser": "Edge, POSTRAL_TEST_BROWSER=1",
+  "kit": {
+    "command": "python tools/build-portable.py ../Postral-Core.zip",
+    "commit": "d7642c66f33f01ab2cb3e400428a9143498fa4bf",
+    "sha256": "d849bdda7133dd9cebe64647a8f849a17326945e05c6c679bb963b809519ea98",
+    "files": 9,
+    "tests": [
+      "all per-file digests",
+      "extracted CLI backup and restore",
+      "second run refused overwrite, digest unchanged"
+    ],
+    "result": "PASS"
+  }
+}

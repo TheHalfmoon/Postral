@@ -1259,7 +1259,7 @@
       "need": "Recover a verified handoff",
       "implementation": "evidence",
       "verification": "Restore archive in fresh path and rerun acceptance",
-      "evidence": "docs/checkpoint.md",
+      "evidence": "evidence/P24/rehearsal-manifest.json",
       "source": [
         "README.md",
         "apps/frontend/README.md",
@@ -1275,7 +1275,7 @@
       "acceptance": "Restore archive in fresh path and rerun acceptance",
       "failure": "Missing authorization or artifact",
       "rollback": "Keep release private and return to P23",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "sections": [
         "41",
         "42"

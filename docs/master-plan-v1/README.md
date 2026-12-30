@@ -2,11 +2,11 @@
 
 The [founder engineering report](../founder-report.md), [recovery checkpoint](../checkpoint.md) and [independent findings](../../evidence/P22/review.md) supersede early feasibility observations for the tested Windows build. The tagged planning decision remains a historical record.
 
-Start with [Plan.md](Plan.md) and the [bilingual dashboard](dashboard.html). [Open the offline Studio prototype](../../prototype/index.html) with synthetic data. It demonstrates review and local scheduling. It does not send a post. For actual release status use [qualification.json](qualification.json). No production permission is implied.
+Read [progress and check results on GitHub](../progress.md). Start with [Plan.md](Plan.md) and the [bilingual dashboard](dashboard.html). [Open the offline Studio prototype](../../prototype/index.html) with synthetic data. It demonstrates review and local scheduling. It does not send a post. For actual release status use [qualification.json](qualification.json). No production permission is implied.
 
 |Question|Where to look|
 |---|---|
-|Which goals, rights and constraints did the founder set?|[Original directive](mandate.txt), [scope, authorization and ADRs](Plan.md), [upstream license](../../LICENSE)|
+|Which goals, rights and constraints did the founder set?|[Directive and publication amendment](mandate.txt), [scope, authorization and ADRs](Plan.md), [upstream license](../../LICENSE)|
 |What was acquired, discovered or deferred?|[Source registry](sources.json), [tags, branches and deltas](discovery.json), [blob inventory](tree.json), [dependencies](dependencies.json), [workspace lock](../../pnpm-lock.yaml)|
 |Who is the customer, what works elsewhere and what costs money?|[Competitive research and functional matrix](market.md), journeys in Plan.md|
 |What must be preserved and how does each requirement relate to delivery?|[Requirements, ownership, parity, work orders, verification, evidence and dependency layers](register.json), generated from [tools/plan.py](../../tools/plan.py)|

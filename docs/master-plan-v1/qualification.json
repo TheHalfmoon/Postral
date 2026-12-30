@@ -183,6 +183,16 @@
       "evidence": "evidence/P12/compose.txt"
     },
     {
+      "name": "Engineering archive / source inventory and digest record",
+      "status": "PASS",
+      "evidence": "evidence/P24/rehearsal-manifest.json"
+    },
+    {
+      "name": "Fresh GitHub checkout / Windows native, loopback and core kit",
+      "status": "PASS",
+      "evidence": "evidence/P24/fresh-windows.json"
+    },
+    {
       "name": "Compiled identity context",
       "status": "PARTIAL",
       "evidence": "evidence/P03/compiled-context.json"

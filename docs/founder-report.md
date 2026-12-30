@@ -52,7 +52,7 @@ The engineering index in docs/master-plan-v1 maps 24 review disciplines, 38 sour
 
 A migration rehearsal staged two organizations, two provider references, two posts and a media record. Eligible queued text became a draft. The original date stayed in staging. The importer rejected a brand mismatch, protected an existing file and quarantined a post with attachments. Media bytes, identities and complete histories did not migrate. Never activate a cloned schedule as a second authority. The restore CLI writes a separate verified profile and holds work before making it available. See docs/migration-and-operations.md and evidence/P22/review.md.
 
-The adapted TypeScript frontend completed a production build in 191.36 seconds. Edge rendered an English and Arabic public preview with a synthetic API. The viewer profile changed the UTC timestamp to the following month in Riyadh. Both views passed the language, direction and date checks without browser errors. See evidence/P05/preview.json. The real multi-service workflow remains open.
+The adapted TypeScript frontend completed a production build in 204.89 seconds. Edge rendered an English and Arabic public preview with a synthetic API. The viewer profile changed the UTC timestamp to the following month in Riyadh. Both views passed the language, direction and date checks without browser errors. The Arabic test also checked the localized comment action and an isolated left-to-right account handle. See evidence/P05/preview.json. The real multi-service workflow remains open.
 
 ## Performance and reliability
 
