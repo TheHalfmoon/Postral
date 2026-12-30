@@ -15,6 +15,8 @@
 | [b32a87e3](https://github.com/TheHalfmoon/Postral/commit/b32a87e37b60e2feca549dbfd0a99b9df64b6697) | [Analytics reports](../../commercial/analytics/README.md) and hosted stack harness |
 | [09c977db](https://github.com/TheHalfmoon/Postral/commit/09c977dbe226e5a68dfe2b248adc5dc1bd8121c0) | AI Studio, owner consent, daily metering and logical restore drill |
 | [a44e69fc](https://github.com/TheHalfmoon/Postral/commit/a44e69fc0852f9aa5060d2db824eb7a2915df1ff) | Cloud profiles and permission checks, auth locale handoff, provider retries, receipt validation and missing analytics values |
+| [01f8a34e](https://github.com/TheHalfmoon/Postral/commit/01f8a34e415464e5e9c74e0bcddabeac50ce76ae) | Commercial register, English and Arabic dashboards, operations and acceptance follow-up |
+| [6ec2f0cd](https://github.com/TheHalfmoon/Postral/commit/6ec2f0cd1816f1b6b7d8cbba60e674a99c0cfc71) | Owner review of single text drafts, PostgreSQL decision conflicts, browser component checks and a third Cloud migration |
 
 ## What ran
 
@@ -34,6 +36,8 @@ The [draft review API](../../apps/backend/src/api/routes/commercial.routes.ts) a
 Both dashboard suites ran locally. The original suite covered 36 views and 463 local links. The commercial suite checked six language and viewport combinations down to 320 pixels, keyboard controls, filters, search, deep links and horizontal overflow. Later changes to capability descriptions and evidence paths use the same templates. Rerun before release.
 
 ## Hosted verification and release holds
+
+At 23:25 UTC on 30 December 2026 the [Cloud application check for 6ec2f0cd](https://github.com/TheHalfmoon/Postral/actions/runs/52861649432) had no assigned runner. All three Cloud runs and four earlier engineering runs were queued. No hosted success or failure is inferred. The revision was verified on remote main with a clean checkout. Temporary research extracts and the synthetic PostgreSQL cluster were cleared. The checkout, existing tools and original reference occupied roughly 3.50 GB in logical file sizes, including 2.86 GB of previously measured workspace dependencies. Physical allocation can differ because of hard links. Shared caches and the host virtual disk are excluded.
 
 [Earlier engineering run](https://github.com/TheHalfmoon/Postral/actions/runs/52852397405) and [initial Cloud run](https://github.com/TheHalfmoon/Postral/actions/runs/52857647037) were queued during a [GitHub runner assignment incident](https://www.githubstatus.com/incidents/7tc25rmr251l). The [registry revision check](https://github.com/TheHalfmoon/Postral/actions/runs/52860512981) was also queued. See [Cloud history](https://github.com/TheHalfmoon/Postral/actions/workflows/cloud.yml) for the current state and commit. A dispatch alone is zero passing checks. Inspect the exact SHA and result before crediting the [retained stack](../../commercial/stack/README.md). The isolated runner uses synthetic accounts, a closed network namespace, SMTP capture and a disconnected social channel.
 
