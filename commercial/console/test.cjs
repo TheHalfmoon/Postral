@@ -129,6 +129,10 @@ function mount(responses, operator = false) {
   };
   const { AccountConsole } = load('components/commercial/console.tsx', {
     '@postral/helpers/utils/custom.fetch': { useFetch: () => request },
+    './subscription': load('components/commercial/subscription.tsx', {
+      '@postral/helpers/utils/custom.fetch': { useFetch: () => request },
+      './subscription.module.css': {},
+    }),
     '@postral/helpers/commercial/catalog.json': catalog,
     './planner': { Planner: () => null },
     './media': { WorkspaceMedia: () => null },
@@ -232,6 +236,7 @@ test('ordinary organization members and admins see empty state and no trial cont
     assert.equal(screen.queryByRole('textbox'), null);
     assert.equal(document.querySelector('form'), null);
     assert.equal(screen.queryByText('Subscription history'), null);
+    assert.equal(screen.queryByTestId('subscription-toggle'), null);
     for (const title of ['Channels', 'Scheduled', 'Drafts', 'Published'])
       assert.equal(metric(title), '0');
     assert.deepEqual(calls, [getAccount]);
@@ -467,6 +472,128 @@ const created = (result) => ({ ...ok(result), status: 201 });
 const byId = (id) => screen.getByTestId(id);
 const clickId = (id) => fireEvent.click(byId(id));
 const fill = (id, value) => fireEvent.change(byId(id), { target: { value } });
+
+const statement = {
+  orgId: enrolled.orgId,
+  contract: {
+    ...enrolled.contract,
+    cycle: 'trial',
+    starts: '2030-01-01T00:00:00Z',
+    currency: 'USD',
+    monthlyCents: 1500,
+    annualCents: null,
+    version: catalog.version,
+  },
+  quota: {
+    channels: { used: 3, limit: 5, remaining: 2 },
+    scheduled: { used: 2, limit: 300, remaining: 298 },
+    storageBytes: { used: 1700, limit: 2147483648, remaining: 2147481948 },
+    localDrafts: { used: 1, limit: 5, remaining: 4 },
+  },
+  history: [{ kind: 'trial', at: '2030-01-01T00:00:00Z', amountCents: null }],
+  reconciliation: { status: 'ok', issues: [] },
+};
+test('owner opens the real subscription panel on demand and reads quotes separately from payments, limits and history', async () => {
+  const calls = mount([ok(enrolled), ok(statement)]);
+  await screen.findByTestId('subscription-toggle');
+  assert.deepEqual(calls, [getAccount]);
+  clickId('subscription-toggle');
+  const detail = await screen.findByTestId('subscription-detail');
+  assert.equal(calls[1].url, '/commercial/subscription');
+  assert.equal(calls[1].options.cache, 'no-store');
+  assert.equal(calls[1].options.body, undefined);
+  assert.equal(calls[1].options.method, undefined);
+  assert.equal(byId('subscription-state').textContent, 'Trial');
+  assert.match(detail.textContent, /Remaining 298/);
+  assert.match(detail.textContent, /2,147,483,648/);
+  assert.ok(detail.querySelector('time[datetime="2030-01-15T00:00:00Z"]'));
+  assert.match(byId('subscription-price').textContent, /USD\s*15\.00/);
+  assert.match(byId('subscription-price').textContent, /No price listed/);
+  assert.match(byId('subscription-payments').textContent, /no payments/);
+  assert.doesNotMatch(byId('subscription-history').textContent, /USD/);
+  fireEvent.click(button('العربية'));
+  assert.equal(byId('subscription-state').textContent, 'فترة تجريبية');
+  assert.ok(byId('subscription-payments').textContent.includes('مدفوعات'));
+  assert.equal(calls.length, 2);
+  clickId('subscription-toggle');
+  assert.equal(screen.queryByTestId('subscription-detail'), null);
+});
+
+test('subscription review displays only recognized issues and explicit refund amounts, then clears revoked data', async () => {
+  const snapshot = {
+    ...statement,
+    contract: { ...statement.contract, cycle: 'monthly', state: 'expired' },
+    history: [
+      {
+        kind: 'refund',
+        at: '2030-01-02T00:00:00Z',
+        amountCents: 450,
+        token: 'REDACT_ME',
+      },
+    ],
+    reconciliation: { status: 'review', issues: ['sequence', 'REDACT_ME'] },
+  };
+  const calls = mount([ok(enrolled), ok(snapshot), error(403)]);
+  await screen.findByTestId('subscription-toggle');
+  clickId('subscription-toggle');
+  await screen.findByTestId('subscription-detail');
+  assert.equal(byId('subscription-state').textContent, 'Expired');
+  assert.match(screen.getByRole('alert').textContent, /Event order/);
+  assert.match(
+    byId('subscription-history').textContent,
+    /Refund recorded.*USD\s*4\.50/
+  );
+  assert.doesNotMatch(document.body.textContent, /REDACT_ME/);
+  clickId('subscription-refresh');
+  await screen.findByTestId('subscription-error');
+  assert.equal(screen.queryByTestId('subscription-detail'), null);
+  assert.doesNotMatch(
+    document.body.textContent,
+    /Refund recorded|Private server detail/
+  );
+  assert.equal(calls.length, 3);
+});
+
+test('no contract, another organization and malformed usage cannot yield invented billing details', async () => {
+  const empty = {
+    orgId: account.orgId,
+    contract: null,
+    quota: null,
+    history: [],
+    reconciliation: { status: 'none', issues: [] },
+  };
+  mount([
+    ok(account),
+    ok(empty),
+    ok({ ...statement, orgId: 'foreign' }),
+    ok({ ...statement, quota: {} }),
+  ]);
+  await screen.findByTestId('subscription-toggle');
+  clickId('subscription-toggle');
+  await screen.findByTestId('subscription-detail');
+  assert.match(byId('subscription-state').textContent, /No subscription yet/);
+  assert.equal(screen.queryByTestId('subscription-price'), null);
+  for (let n = 0; n < 2; n++) {
+    clickId('subscription-refresh');
+    await screen.findByTestId('subscription-error');
+    assert.equal(screen.queryByTestId('subscription-price'), null);
+  }
+});
+
+test('closing the panel aborts the pending statement and discards its late response', async () => {
+  let finish;
+  const pending = new Promise((resolve) => {
+    finish = resolve;
+  });
+  const calls = mount([ok(enrolled), pending]);
+  await screen.findByTestId('subscription-toggle');
+  clickId('subscription-toggle');
+  clickId('subscription-toggle');
+  assert.ok(calls[1].options.signal.aborted);
+  await act(async () => finish(ok(statement)));
+  assert.equal(screen.queryByTestId('subscription-detail'), null);
+  assert.equal(calls.length, 2);
+});
 function mountPlanner({
   write,
   reviewRows = [],
@@ -513,6 +640,10 @@ function mountPlanner({
   const { AccountConsole } = load('components/commercial/console.tsx', {
     ...shared,
     '@postral/helpers/commercial/catalog.json': catalog,
+    './subscription': load('components/commercial/subscription.tsx', {
+      ...shared,
+      './subscription.module.css': {},
+    }),
     './planner': planner,
     './media': media,
     './console.module.css': {},

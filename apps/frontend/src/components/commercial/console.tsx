@@ -6,6 +6,7 @@ import catalog from '@postral/helpers/commercial/catalog.json';
 import styles from './console.module.css';
 import { Planner } from './planner';
 import { WorkspaceMedia } from './media';
+import { Subscription } from './subscription';
 
 type Overview = {
   orgId: string;
@@ -110,6 +111,17 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
         {metric(t('Drafts','المسودات'),data.posts?.DRAFT??0)}
         {metric(t('Published','المنشور'),data.posts?.PUBLISHED??0)}
       </div>
+      {data.role === 'SUPERADMIN' && (
+        <Subscription key={data.orgId} orgId={data.orgId} ar={ar} activity={activity}>
+          {data.history.length > 0 && <>
+            <h3>{t('Subscription history','سجل الاشتراك')}</h3>
+            {data.history.map((event,i)=><div className={styles.row} key={i}>
+              {labels[event.kind] || t('Subscription update','تحديث الاشتراك')}
+              <time dateTime={event.at}>{date(event.at)}</time>
+            </div>)}
+          </>}
+        </Subscription>
+      )}
       <nav><a href="/studio">{t('AI Studio','استوديو الذكاء الاصطناعي')}</a><a href="/launches">{t('Open calendar','فتح التقويم')}</a><a href="/media">{t('Media library','مكتبة الوسائط')}</a>
         <a href="/analytics">{t('Analytics','التحليلات')}</a><a href="/settings">{t('Team settings','إعدادات الفريق')}</a></nav>
       <section><h2>{t('Workspaces','مساحات العمل')}</h2>
@@ -120,8 +132,6 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
         <Planner key={data.orgId} orgId={data.orgId} ar={ar} onChange={() => setActivity(v => v + 1)} />
         <WorkspaceMedia key={'media-' + data.orgId} orgId={data.orgId} ar={ar} spaces={data.spaces.filter(s => s.role === 'owner')} />
       </>}
-      {data.history.length>0 && <section><h2>{t('Subscription history','سجل الاشتراك')}</h2>
-        {data.history.map((event,i)=><div className={styles.row} key={i}>{labels[event.kind]||event.kind}<time>{date(event.at)}</time></div>)}</section>}
     </>}
     {data && 'recentFailures' in data && <>
       <div className={styles.grid}>

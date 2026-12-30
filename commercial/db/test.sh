@@ -82,6 +82,7 @@ pg_ctl -D "$lab/db" -m fast -w stop >/dev/null
 start
 sql -v after_restart=1 -f commercial/db/ai.sql
 sql -f commercial/db/events.sql
+sql -f commercial/db/reconciliation.sql
 echo "PASS subscription transactions after PostgreSQL restart"
 (
   cd "$lab"

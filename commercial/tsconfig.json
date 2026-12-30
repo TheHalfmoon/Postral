@@ -20,6 +20,7 @@
     "../apps/backend/src/services/auth/permissions/cloud.profile.ts",
     "../apps/frontend/src/components/layout/user.context.tsx",
     "../apps/backend/src/api/routes/commercial-media.routes.ts",
-    "../apps/frontend/src/components/commercial/access.tsx"
+    "../apps/frontend/src/components/commercial/access.tsx",
+    "../apps/backend/src/api/routes/commercial-billing.routes.ts"
   ]
 }

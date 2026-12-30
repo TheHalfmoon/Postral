@@ -53,6 +53,7 @@ function controllerClass(name='commercial', transport) {
     assert(modules.has(name), 'Unexpected controller import ' + name);
     return modules.get(name);
   }, transport);
+  if (name === 'commercial-billing') return exported.CommercialBillingRoutes;
   return name === 'commercial' ? exported.CommercialRoutes : exported.StudioRoutes;
 }
 
@@ -178,6 +179,16 @@ async function run(db) {
   assert.match(created.spaceId, /^[a-f0-9-]{36}$/);
   const overview = await routes.overview(org, owner);
   await studioChecks(db,org,owner,member,created.spaceId);
+  const Billing = controllerClass('commercial-billing');
+  const billing = new Billing(db);
+  await rejected(403, () => billing.subscription(org, member));
+  const subscriptionDetail = await billing.subscription(org,owner);
+  assert.equal(subscriptionDetail.orgId, org.id);
+  assert.equal(subscriptionDetail.contract.state,'trial');
+  assert.equal(subscriptionDetail.quota.channels.limit, catalog.plans[catalog.trialPlan].limits.channels);
+  assert.deepEqual(subscriptionDetail.reconciliation,{status:'ok',issues:[]});
+  assert.equal(subscriptionDetail.history.length,1);
+  console.log('PASS billing controller + Prisma · owner trial summary, quota and member denial');
   await require('./review-test.cjs')(db,routes,org,owner,member,created.spaceId);
   await require('./schedule-test.cjs')(db,routes,org,owner,member,created.spaceId);
   assert.equal(overview.orgId, org.id);

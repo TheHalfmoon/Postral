@@ -12,11 +12,13 @@ PASS local draft quota · five durable attempts, replay at cap and pending compl
 PASS renewal preserves plan, conflicting and foreign events rejected, inactive queue denied, draft retained
 PASS activation, duplicate, ordering, ownership, upgrade, downgrade, grace, renewal, refund, opt-in resume and cancellation
 PASS delayed failure keeps the original deadline and expired access stays closed
+PASS owner billing summary, trial and current quota, expired and cancelled access, bounded redacted history, sequence and provider drift
 PASS subscription transactions after PostgreSQL restart
 PASS Cloud self + permissions · FREE, actual channel limit, owner role, closed paid AI and no unrelated membership
 PASS Cloud controller + Prisma · preview gate, member permissions, stale organization and legacy billing refusal
 PASS Cloud self + permissions · CREATOR, actual channel limit, owner role, closed paid AI and no unrelated membership
 PASS Studio controller + Prisma · synthetic model only, consent, owner, duplicate, failure metering, final slot race and zero posts
+PASS billing controller + Prisma · owner trial summary, quota and member denial
 PASS review controller + Prisma · scoped latest 30, owner revocation, duplicate race, stale edit, return and no queue or receipts
 PASS draft controller + Prisma · race, replay, deleted key, tenant, actor, workspace, content and date
 PASS schedule controller + Prisma · owner targets, reviewed UTC instant, stale and revoked denial, concurrent single hold and no receipt
