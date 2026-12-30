@@ -52,6 +52,9 @@ class Identity(unittest.TestCase):
         self.assertTrue(json.loads(Path('apps/sdk/package.json').read_bytes())['private'])
 
     def test_mark(self):
+        preview = Path('apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx').read_text('utf8')
+        self.assertIn('>Postral</span>', preview)
+        self.assertNotIn('M24.9659 30.4263', preview)
         icon = Path(ASSETS + 'logo.svg').read_bytes()
         self.assertEqual(icon, git('show', '0df4f1ba:prototype/icon.svg'))
         self.assertEqual(Path(ASSETS + 'favicon.ico').read_bytes()[:4], b'\x00\x00\x01\x00')

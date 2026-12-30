@@ -93,6 +93,9 @@ def translation(s):
 # Reviewed spans in immutable S01 blobs, inclusive. These cannot run on other revisions.
 # Use private configuration for optional services and keep licensing/billing checks.
 PANELS = {
+    'app/(app)/(preview)/p/[id]/page.tsx': [
+        (73, 98, '            <span dir="ltr" className="text-2xl font-bold tracking-tight">Postral</span>'),
+    ],
     'app/(app)/auth/layout.tsx': [
         (6, 6, ''),
         (32, 40, '''        <aside className="hidden lg:flex flex-1 items-center justify-center rounded-xl bg-[#123435]">

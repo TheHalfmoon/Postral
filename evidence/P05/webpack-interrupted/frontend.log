@@ -1,0 +1,8 @@
+▲ Next.js 16.4.6 (webpack)
+✓ Running next.config.js took 742ms
+- Experiments (use with caution):
+  · cpus: 1
+  · proxyTimeout: 90000
+  ✓ webpackMemoryOptimizations
+
+  Creating an optimized production build ...
