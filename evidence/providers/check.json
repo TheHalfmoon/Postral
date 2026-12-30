@@ -1,0 +1,12 @@
+{
+  "revision": "fac8de3eda2c79babfba1e962f0e4730479120e7",
+  "sha256": "c5a96e62da72df1c183cf7b5aa1de157217c6eae62e97c9ece79e71d4fe6b9a4",
+  "files": 36,
+  "registered": 35,
+  "channelAnalyticsDeclarations": 12,
+  "postAnalyticsDeclarations": 22,
+  "liveQualified": 0,
+  "externalCalls": 0,
+  "staticAssertions": "PASS",
+  "liveGate": "BLOCKED"
+}

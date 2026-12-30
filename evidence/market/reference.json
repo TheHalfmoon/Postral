@@ -1,0 +1,133 @@
+[
+  {
+    "id": "ZR",
+    "url": "https://docs.postiz.com/general/approvals.md",
+    "utc": "2026-12-30T19:06:06.179526+00:00",
+    "final": "https://docs.postiz.com/general/approvals.md",
+    "status": 200,
+    "client": "curl.exe",
+    "bytes_read": 2399,
+    "sha256": "2aae2c13a8508c00a56a7e66a63d3b6a2c11c6eee74af74c9a55bb03ef68c21a",
+    "title": "",
+    "characters": 2362,
+    "literal_terms_only": [
+      "calendar",
+      "approval",
+      "client",
+      "API",
+      "AI"
+    ]
+  },
+  {
+    "id": "ZG",
+    "url": "https://docs.postiz.com/general/channels/customers.md",
+    "utc": "2026-12-30T19:06:06.181226+00:00",
+    "final": "https://docs.postiz.com/general/channels/customers.md",
+    "status": 200,
+    "client": "curl.exe",
+    "bytes_read": 3089,
+    "sha256": "aaaec231de818e5c4e322362682402265a9772ec1fec8f1494ac1c28be232ba2",
+    "title": "",
+    "characters": 3051,
+    "literal_terms_only": [
+      "calendar",
+      "workflow",
+      "approval",
+      "client",
+      "API",
+      "AI"
+    ]
+  },
+  {
+    "id": "ZC",
+    "url": "https://docs.postiz.com/self-host/configuration/clipping.md",
+    "utc": "2026-12-30T19:06:06.182813+00:00",
+    "final": "https://docs.postiz.com/self-host/configuration/clipping.md",
+    "status": 200,
+    "client": "curl.exe",
+    "bytes_read": 4890,
+    "sha256": "90bca4378ffad21a7794603417ff0766f7462f0ac4248da4a8c03589bc505189",
+    "title": "",
+    "characters": 4765,
+    "literal_terms_only": [
+      "workflow",
+      "client",
+      "API",
+      "video",
+      "library",
+      "AI"
+    ]
+  },
+  {
+    "id": "ZE",
+    "url": "https://docs.postiz.com/self-host/configuration/polotno.md",
+    "utc": "2026-12-30T19:06:06.183996+00:00",
+    "final": "https://docs.postiz.com/self-host/configuration/polotno.md",
+    "status": 200,
+    "client": "curl.exe",
+    "bytes_read": 2892,
+    "sha256": "3d0dbe0d5882bc31973d79fa3b3c49fdc4e16c2a738a02a0d04cba3565da6608",
+    "title": "",
+    "characters": 2800,
+    "literal_terms_only": [
+      "API",
+      "video",
+      "AI"
+    ]
+  },
+  {
+    "id": "ZP",
+    "url": "https://docs.postiz.com/self-host/providers/overview.md",
+    "utc": "2026-12-30T19:06:06.185155+00:00",
+    "final": "https://docs.postiz.com/self-host/providers/overview.md",
+    "status": 200,
+    "client": "curl.exe",
+    "bytes_read": 3897,
+    "sha256": "f3bbabba88d42596cc6724fe5337f8da184578e00e98cdf5f39f4f3c354523be",
+    "title": "",
+    "characters": 3738,
+    "literal_terms_only": [
+      "API",
+      "AI"
+    ]
+  },
+  {
+    "id": "ZV",
+    "url": "https://docs.postiz.com/general/analytics.md",
+    "utc": "2026-12-30T19:06:06.186103+00:00",
+    "final": "https://docs.postiz.com/general/analytics.md",
+    "status": 200,
+    "client": "curl.exe",
+    "bytes_read": 7064,
+    "sha256": "5f9da44121e12318d09c919f9a1352f3b2077a3fc7f0c80639541895f5a75bff",
+    "title": "",
+    "characters": 7006,
+    "literal_terms_only": [
+      "calendar",
+      "analytics",
+      "report",
+      "API",
+      "mobile",
+      "video",
+      "AI",
+      "campaign"
+    ]
+  },
+  {
+    "id": "TZ",
+    "url": "https://support.typefully.com/",
+    "utc": "2026-12-30T19:06:06.647588+00:00",
+    "final": "https://support.typefully.com/en/",
+    "status": 200,
+    "client": "curl.exe",
+    "bytes_read": 75846,
+    "sha256": "1c0c0612b810e2b6f601ef7f2eb8e27f4a2747c073a74cc2b591b8369a648572",
+    "title": "Home | Typefully Help Center",
+    "characters": 689,
+    "literal_terms_only": [
+      "brand",
+      "analytics",
+      "API"
+    ]
+  }
+]

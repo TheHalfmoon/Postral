@@ -1,0 +1,4509 @@
+{
+  "revision": "fac8de3eda2c79babfba1e962f0e4730479120e7",
+  "source": "https://github.com/gitroomhq/postiz-app",
+  "scope": "Static TypeScript adapter evidence only. Null means no matching declaration. Hints are unverified. See providers.md.",
+  "providers": [
+    {
+      "id": "bluesky",
+      "identity": {
+        "value": "bluesky",
+        "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:239"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts",
+      "name": "BlueskyProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:63",
+      "displayName": {
+        "value": "Bluesky",
+        "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:240"
+      },
+      "authentication": {
+        "entry": {
+          "value": "customFields",
+          "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:269"
+        },
+        "fields": [
+          {
+            "value": "Service",
+            "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:273"
+          },
+          {
+            "value": "Identifier",
+            "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:280"
+          },
+          {
+            "value": "Password",
+            "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:286"
+          }
+        ],
+        "scopes": {
+          "value": "'write:statuses', 'profile', 'write:media'",
+          "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:244"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "DISABLE_SSRF_PROTECTION",
+            "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:327"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": {
+          "value": "We don’t currently support two-factor authentication. If it’s enabled on Bluesky, you’ll need to disable it.';",
+          "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:241"
+        },
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:245"
+        },
+        "settings": null,
+        "postCodeTerms": [
+          {
+            "value": [
+              "video",
+              "image"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:717"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 300,
+        "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:246"
+      },
+      "mediaLimits": {
+        "adapterHints": [
+          {
+            "value": "Bluesky can have maximum 1 video or 4 pictures in one post, it can also be without attachments",
+            "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:235"
+          }
+        ],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:717"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:787"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:856"
+        },
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:293"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:314"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:305"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 6,
+          "source": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts:238"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "devto",
+      "identity": {
+        "value": "devto",
+        "source": "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts:17"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts",
+      "name": "DevToProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:70",
+      "displayName": {
+        "value": "Dev.to",
+        "source": "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts:18"
+      },
+      "authentication": {
+        "entry": {
+          "value": "customFields",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts:59"
+        },
+        "fields": [
+          {
+            "value": "API key",
+            "source": "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts:63"
+          }
+        ],
+        "scopes": {
+          "value": "",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts:21"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "markdown",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts:20"
+        },
+        "settings": {
+          "value": "DevToSettingsDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts:25"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "url",
+              "title",
+              "message"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts:148"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 100000,
+        "source": "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts:22"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts:148"
+        },
+        "comment": null,
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts:190"
+        },
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts:47"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts:70"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts:27"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 3,
+          "source": "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts:16"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "discord",
+      "identity": {
+        "value": "discord",
+        "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts:19"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts",
+      "name": "DiscordProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:58",
+      "displayName": {
+        "value": "Discord",
+        "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts:20"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts:66"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'identify', 'guilds'",
+          "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts:23"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "DISCORD_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts:40"
+          },
+          {
+            "value": "DISCORD_CLIENT_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts:42"
+          },
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts:72"
+          },
+          {
+            "value": "DISCORD_BOT_TOKEN_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts:129"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "markdown",
+          "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts:22"
+        },
+        "settings": {
+          "value": "DiscordDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts:27"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "message",
+              "media"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts:205"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 1980,
+        "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts:24"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts:205"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts:230"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": null,
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts:29"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts:79"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts:66"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 5,
+          "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts:18"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "dribbble",
+      "identity": {
+        "value": "dribbble",
+        "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:22"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts",
+      "name": "DribbbleProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:57",
+      "displayName": {
+        "value": "Dribbble",
+        "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:23"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:112"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'public', 'upload'",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:25"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "PINTEREST_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:61"
+          },
+          {
+            "value": "PINTEREST_CLIENT_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:61"
+          },
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:68"
+          },
+          {
+            "value": "DRIBBBLE_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:116"
+          },
+          {
+            "value": "DRIBBBLE_CLIENT_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:132"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:26"
+        },
+        "settings": {
+          "value": "DribbbleDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:30"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "media",
+              "image",
+              "title",
+              "message"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:161"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 40000,
+        "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:27"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:161"
+        },
+        "comment": null,
+        "resolve": null
+      },
+      "analytics": {
+        "channel": {
+          "value": "analytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:223"
+        },
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:231"
+        },
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:54"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:125"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:112"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 3,
+          "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts:21"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "facebook",
+      "identity": {
+        "value": "facebook",
+        "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:71"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts",
+      "name": "FacebookProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:50",
+      "displayName": {
+        "value": "Facebook Page",
+        "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:72"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:348"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'pages_show_list', 'business_management', 'pages_manage_posts', 'pages_manage_engagement', 'pages_read_engagement', 'read_insights',",
+          "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:79"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "FACEBOOK_APP_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:353"
+          },
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:355"
+          },
+          {
+            "value": "FACEBOOK_APP_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:399"
+          },
+          {
+            "value": "AUTOMATIONS_VERIFY_TOKEN",
+            "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:1560"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:90"
+        },
+        "settings": {
+          "value": "FacebookDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:95"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "video"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:844"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 63206,
+        "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:92"
+      },
+      "mediaLimits": {
+        "adapterHints": [
+          {
+            "value": "Facebook posts can be text only, or include photos or a video. If it's a story, it must have at least one attachment (photo or video), and each media is published as a separate story. Video posts (not stories) can carry an optional title.",
+            "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:65"
+          }
+        ],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:844"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:1204"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": {
+          "value": "analytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:1248"
+        },
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:1312"
+        },
+        "windows": {
+          "value": "analyticsDays",
+          "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:1244"
+        }
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": {
+          "value": "reConnect",
+          "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:367"
+        },
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:336"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:385"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:348"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 500,
+          "source": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts:89"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "gmb",
+      "identity": {
+        "value": "gmb",
+        "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:44"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts",
+      "name": "GmbProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:53",
+      "displayName": {
+        "value": "Google My Business",
+        "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:45"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:166"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'https://www.googleapis.com/auth/userinfo.profile', 'https://www.googleapis.com/auth/userinfo.email', 'https://www.googleapis.com/auth/business.manage',",
+          "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:53"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "GOOGLE_GMB_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:24"
+          },
+          {
+            "value": "YOUTUBE_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:24"
+          },
+          {
+            "value": "GOOGLE_GMB_CLIENT_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:26"
+          },
+          {
+            "value": "YOUTUBE_CLIENT_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:26"
+          },
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:27"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:58"
+        },
+        "settings": {
+          "value": "GmbSettingsDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:59"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "message",
+              "url",
+              "media",
+              "video",
+              "photo",
+              "title"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:443"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 1500,
+        "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:61"
+      },
+      "mediaLimits": {
+        "adapterHints": [
+          {
+            "value": "Google My Business posts can have text content and optionally one image. Posts can be updates, events, or offers.",
+            "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:40"
+          },
+          {
+            "value": "Google My Business posts can only have one image",
+            "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:71"
+          },
+          {
+            "value": "Check for video - GMB doesn't support video in local posts",
+            "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:74"
+          }
+        ],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:443"
+        },
+        "comment": null,
+        "resolve": null
+      },
+      "analytics": {
+        "channel": {
+          "value": "analytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:592"
+        },
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:681"
+        },
+        "windows": {
+          "value": "analyticsDays",
+          "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:588"
+        }
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": {
+          "value": "reConnect",
+          "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:413"
+        },
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:143"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:182"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:166"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [
+          {
+            "value": "value: 'Rate limit exceeded. Please try again later.',",
+            "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:136"
+          }
+        ],
+        "localJobCap": {
+          "value": 3,
+          "source": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts:43"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "hashnode",
+      "identity": {
+        "value": "hashnode",
+        "source": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts:23"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts",
+      "name": "HashnodeProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:71",
+      "displayName": {
+        "value": "Hashnode",
+        "source": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts:24"
+      },
+      "authentication": {
+        "entry": {
+          "value": "customFields",
+          "source": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts:54"
+        },
+        "fields": [
+          {
+            "value": "API key",
+            "source": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts:58"
+          }
+        ],
+        "scopes": {
+          "value": "",
+          "source": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts:26"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "NEXT_PUBLIC_BACKEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts:191"
+          },
+          {
+            "value": "NEXT_PUBLIC_UPLOAD_STATIC_DIRECTORY",
+            "source": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts:191"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "markdown",
+          "source": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts:27"
+        },
+        "settings": {
+          "value": "HashnodeSettingsDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts:31"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "title",
+              "message",
+              "url"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts:164"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 10000,
+        "source": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts:28"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts:164"
+        },
+        "comment": null,
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts:246"
+        },
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts:42"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts:65"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts:33"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 3,
+          "source": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts:22"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "instagram",
+      "identity": {
+        "value": "instagram",
+        "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:46"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts",
+      "name": "InstagramProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:48",
+      "displayName": {
+        "value": "Instagram\\n(Facebook Business)",
+        "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:47"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:505"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'instagram_basic', 'pages_show_list', 'pages_read_engagement', 'business_management', 'instagram_content_publish', 'instagram_manage_comments', 'instagram_manage_insights',",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:55"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "FACEBOOK_APP_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:510"
+          },
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:512"
+          },
+          {
+            "value": "FACEBOOK_APP_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:538"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": {
+          "value": "Instagram must be business and connected to a Facebook page';",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:54"
+        },
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:67"
+        },
+        "settings": {
+          "value": "InstagramDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:68"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "media"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:1287"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 2200,
+        "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:69"
+      },
+      "mediaLimits": {
+        "adapterHints": [
+          {
+            "value": "Instagram should have at least one attachment, if it's a story, it can have only one picture.",
+            "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:38"
+          },
+          {
+            "value": "Instagram carousel only supports up to 20 media attachments",
+            "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:81"
+          },
+          {
+            "value": "Trial Reels can only have one video",
+            "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:85"
+          },
+          {
+            "value": "same; a story, which doesn't support them all, then gets its own",
+            "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:1747"
+          }
+        ],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:1287"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:1349"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": {
+          "value": "analytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:1449"
+        },
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:1668"
+        },
+        "windows": {
+          "value": "analyticsDays",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:1445"
+        }
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": {
+          "value": "reConnect",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:481"
+        },
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:114"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:524"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:505"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [
+          {
+            "value": "'You have reached the maximum of 25 posts per day, allowed for your account',",
+            "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:348"
+          }
+        ],
+        "localJobCap": {
+          "value": 400,
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts:66"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "instagram-standalone",
+      "identity": {
+        "value": "instagram-standalone",
+        "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:38"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts",
+      "name": "InstagramStandaloneProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:49",
+      "displayName": {
+        "value": "Instagram\\n(Standalone)",
+        "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:39"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:128"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'instagram_business_basic', 'instagram_business_content_publish', 'instagram_business_manage_comments', 'instagram_business_manage_insights',",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:44"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "INSTAGRAM_APP_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:133"
+          },
+          {
+            "value": "INSTAGRAM_APP_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:155"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:55"
+        },
+        "settings": {
+          "value": "InstagramDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:53"
+        },
+        "postCodeTerms": [
+          {
+            "value": [],
+            "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:243"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 2200,
+        "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:56"
+      },
+      "mediaLimits": {
+        "adapterHints": [
+          {
+            "value": "Instagram should have at least one attachment, if it's a story, it can have only one picture.",
+            "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:30"
+          },
+          {
+            "value": "Instagram carousel only supports up to 20 media attachments",
+            "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:68"
+          },
+          {
+            "value": "Trial Reels can only have one video",
+            "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:72"
+          }
+        ],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:243"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:298"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": {
+          "value": "analytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:321"
+        },
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:331"
+        },
+        "windows": {
+          "value": "analyticsDays",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:317"
+        }
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:99"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:148"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:128"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 200,
+          "source": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts:52"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "kick",
+      "identity": {
+        "value": "kick",
+        "source": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts:17"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts",
+      "name": "KickProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:60",
+      "displayName": {
+        "value": "Kick",
+        "source": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts:18"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts:71"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'chat:write', 'user:read', 'channel:read'",
+          "source": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts:21"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "KICK_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts:49"
+          },
+          {
+            "value": "KICK_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts:50"
+          },
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts:75"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts:20"
+        },
+        "settings": {
+          "value": "KickDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts:22"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "message",
+              "media",
+              "attachments"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts:157"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 500,
+        "source": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts:24"
+      },
+      "mediaLimits": {
+        "adapterHints": [
+          {
+            "value": "Note: Kick chat doesn't support media attachments directly in messages",
+            "source": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts:166"
+          }
+        ],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts:157"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts:192"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": null,
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts:41"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts:94"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts:71"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 3,
+          "source": "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts:16"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "lemmy",
+      "identity": {
+        "value": "lemmy",
+        "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:24"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts",
+      "name": "LemmyProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:64",
+      "displayName": {
+        "value": "Lemmy",
+        "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:25"
+      },
+      "authentication": {
+        "entry": {
+          "value": "customFields",
+          "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:109"
+        },
+        "fields": [
+          {
+            "value": "Service",
+            "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:113"
+          },
+          {
+            "value": "Identifier",
+            "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:120"
+          },
+          {
+            "value": "Password",
+            "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:126"
+          }
+        ],
+        "scopes": {
+          "value": "",
+          "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:27"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:28"
+        },
+        "settings": {
+          "value": "LemmySettingsDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:32"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "title",
+              "message",
+              "url",
+              "media"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:258"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 10000,
+        "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:29"
+      },
+      "mediaLimits": {
+        "adapterHints": [
+          {
+            "value": "You can set only one picture for a cover",
+            "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:104"
+          }
+        ],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:258"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:317"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:367"
+        },
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:133"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:154"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:145"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [
+          {
+            "value": "value: 'Lemmy rate limit reached, please try again later',",
+            "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:43"
+          }
+        ],
+        "localJobCap": {
+          "value": 3,
+          "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts:23"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "linkedin",
+      "identity": {
+        "value": "linkedin",
+        "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:74"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts",
+      "name": "LinkedinProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:45",
+      "displayName": {
+        "value": "LinkedIn",
+        "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:75"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:197"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'openid', 'profile', 'w_member_social', 'r_basicprofile', 'rw_organization_admin', 'w_organization_social', 'r_organization_social',",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:79"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "LINKEDIN_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:160"
+          },
+          {
+            "value": "LINKEDIN_CLIENT_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:161"
+          },
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:203"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:91"
+        },
+        "settings": {
+          "value": "LinkedinDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:93"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "media"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:1148"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 3000,
+        "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:94"
+      },
+      "mediaLimits": {
+        "adapterHints": [
+          {
+            "value": "LinkedIn can have maximum one attachment when selecting video, when choosing a carousel on LinkedIn minimum amount of attachment must be two, and only pictures, if uploading a video, LinkedIn can have only one attachment",
+            "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:71"
+          },
+          {
+            "value": "Can have maximum 1 media when selecting a video.",
+            "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:116"
+          }
+        ],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:1148"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:1208"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": null,
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:146"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:212"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:197"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 8,
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:88"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "linkedin-page",
+      "identity": {
+        "value": "linkedin-page",
+        "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:28"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts",
+      "name": "LinkedinPageProvider",
+      "parent": "LinkedinProvider",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:46",
+      "displayName": {
+        "value": "LinkedIn Page",
+        "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:29"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:132"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'openid', 'profile', 'w_member_social', 'r_basicprofile', 'rw_organization_admin', 'w_organization_social', 'r_organization_social',",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:37"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "LINKEDIN_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:65"
+          },
+          {
+            "value": "LINKEDIN_CLIENT_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:66"
+          },
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:138"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:47"
+        },
+        "settings": {
+          "value": "LinkedinDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:93"
+        },
+        "postCodeTerms": []
+      },
+      "characterLimits": {
+        "value": 3000,
+        "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts:94"
+      },
+      "mediaLimits": {
+        "adapterHints": [
+          {
+            "value": "LinkedIn can have maximum one attachment when selecting video, when choosing a carousel on LinkedIn minimum amount of attachment must be two, and only pictures, if uploading a video, LinkedIn can have only one attachment",
+            "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:22"
+          }
+        ],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:314"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:342"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": {
+          "value": "analytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:365"
+        },
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:498"
+        },
+        "windows": {
+          "value": "analyticsDays",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:361"
+        }
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": {
+          "value": "reConnect",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:179"
+        },
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:49"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:225"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:132"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 2,
+          "source": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts:36"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "listmonk",
+      "identity": {
+        "value": "listmonk",
+        "source": "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts:23"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts",
+      "name": "ListmonkProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:73",
+      "displayName": {
+        "value": "ListMonk",
+        "source": "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts:24"
+      },
+      "authentication": {
+        "entry": {
+          "value": "customFields",
+          "source": "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts:38"
+        },
+        "fields": [
+          {
+            "value": "URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts:42"
+          },
+          {
+            "value": "Username",
+            "source": "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts:49"
+          },
+          {
+            "value": "Password",
+            "source": "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts:55"
+          }
+        ],
+        "scopes": {
+          "value": "",
+          "source": "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts:26"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "html",
+          "source": "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts:27"
+        },
+        "settings": {
+          "value": "ListmonkDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts:28"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "url",
+              "message",
+              "html"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts:178"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 100000000,
+        "source": "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts:30"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts:178"
+        },
+        "comment": null,
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts:290"
+        },
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts:62"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts:83"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts:74"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 100,
+          "source": "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts:22"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "mastodon",
+      "identity": {
+        "value": "mastodon",
+        "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:37"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts",
+      "name": "MastodonProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:62",
+      "displayName": {
+        "value": "Mastodon",
+        "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:38"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:100"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'write:statuses', 'profile', 'write:media'",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:40"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "MASTODON_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:103"
+          },
+          {
+            "value": "MASTODON_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:105"
+          },
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:106"
+          },
+          {
+            "value": "MASTODON_CLIENT_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:165"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:41"
+        },
+        "settings": null,
+        "postCodeTerms": [
+          {
+            "value": [],
+            "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:564"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 500,
+        "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:42"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:564"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:592"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:610"
+        },
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:78"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:158"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:100"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 10,
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:36"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "mastodon-custom",
+      "identity": {
+        "value": "mastodon-custom",
+        "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.custom.provider.ts:14"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/mastodon.custom.provider.ts",
+      "name": "MastodonCustomProvider",
+      "parent": "MastodonProvider",
+      "registered": false,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:79",
+      "displayName": {
+        "value": "M. Instance",
+        "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.custom.provider.ts:15"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.custom.provider.ts:42"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'write:statuses', 'profile', 'write:media'",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:40"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.custom.provider.ts:24"
+          },
+          {
+            "value": "MASTODON_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.custom.provider.ts:85"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.custom.provider.ts:17"
+        },
+        "settings": null,
+        "postCodeTerms": []
+      },
+      "characterLimits": {
+        "value": 500,
+        "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:42"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.custom.provider.ts:91"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.custom.provider.ts:121"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.custom.provider.ts:139"
+        },
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts:78"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.custom.provider.ts:62"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.custom.provider.ts:42"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 5,
+          "source": "libraries/nestjs-libraries/src/integrations/social/mastodon.custom.provider.ts:16"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "medium",
+      "identity": {
+        "value": "medium",
+        "source": "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts:16"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts",
+      "name": "MediumProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:69",
+      "displayName": {
+        "value": "Medium",
+        "source": "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts:17"
+      },
+      "authentication": {
+        "entry": {
+          "value": "customFields",
+          "source": "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts:47"
+        },
+        "fields": [
+          {
+            "value": "API key",
+            "source": "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts:51"
+          }
+        ],
+        "scopes": {
+          "value": "",
+          "source": "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts:19"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "markdown",
+          "source": "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts:20"
+        },
+        "settings": {
+          "value": "MediumSettingsDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts:21"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "title",
+              "markdown",
+              "message",
+              "url"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts:102"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 100000,
+        "source": "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts:22"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts:102"
+        },
+        "comment": null,
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": null,
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts:35"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts:58"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts:26"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 3,
+          "source": "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts:15"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "mewe",
+      "identity": {
+        "value": "mewe",
+        "source": "libraries/nestjs-libraries/src/integrations/social/mewe.provider.ts:18"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/mewe.provider.ts",
+      "name": "MeweProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:77",
+      "displayName": {
+        "value": "MeWe",
+        "source": "libraries/nestjs-libraries/src/integrations/social/mewe.provider.ts:19"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mewe.provider.ts:83"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mewe.provider.ts:21"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "MEWE_HOST",
+            "source": "libraries/nestjs-libraries/src/integrations/social/mewe.provider.ts:26"
+          },
+          {
+            "value": "MEWE_APP_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/mewe.provider.ts:31"
+          },
+          {
+            "value": "MEWE_API_KEY",
+            "source": "libraries/nestjs-libraries/src/integrations/social/mewe.provider.ts:32"
+          },
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/mewe.provider.ts:90"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mewe.provider.ts:22"
+        },
+        "settings": {
+          "value": "MeweDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mewe.provider.ts:23"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "media",
+              "message"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/mewe.provider.ts:241"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 63206,
+        "source": "libraries/nestjs-libraries/src/integrations/social/mewe.provider.ts:38"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mewe.provider.ts:241"
+        },
+        "comment": null,
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": null,
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mewe.provider.ts:71"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mewe.provider.ts:98"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/mewe.provider.ts:83"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": null
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "moltbook",
+      "identity": {
+        "value": "moltbook",
+        "source": "libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts:17"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts",
+      "name": "MoltbookProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:74",
+      "displayName": {
+        "value": "Moltbook",
+        "source": "libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts:18"
+      },
+      "authentication": {
+        "entry": {
+          "value": "isWeb3",
+          "source": "libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts:22"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "",
+          "source": "libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts:21"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts:23"
+        },
+        "settings": {
+          "value": "MoltbookDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts:19"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "title",
+              "url",
+              "message"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts:110"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 300,
+        "source": "libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts:25"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts:110"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts:157"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": null,
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts:29"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts:90"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts:41"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [
+          {
+            "value": "override maxConcurrentJob = 100; // Moltbook: 100 requests/minute",
+            "source": "libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts:16"
+          }
+        ],
+        "localJobCap": {
+          "value": 100,
+          "source": "libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts:16"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "nostr",
+      "identity": {
+        "value": "nostr",
+        "source": "libraries/nestjs-libraries/src/integrations/social/nostr.provider.ts:31"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/nostr.provider.ts",
+      "name": "NostrProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:67",
+      "displayName": {
+        "value": "Nostr",
+        "source": "libraries/nestjs-libraries/src/integrations/social/nostr.provider.ts:32"
+      },
+      "authentication": {
+        "entry": {
+          "value": "customFields",
+          "source": "libraries/nestjs-libraries/src/integrations/social/nostr.provider.ts:42"
+        },
+        "fields": [
+          {
+            "value": "Nostr private key",
+            "source": "libraries/nestjs-libraries/src/integrations/social/nostr.provider.ts:46"
+          }
+        ],
+        "scopes": {
+          "value": "",
+          "source": "libraries/nestjs-libraries/src/integrations/social/nostr.provider.ts:34"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": {
+          "value": "Make sure you private a HEX key of your Nostr private key, you can get it from websites like iris.to'",
+          "source": "libraries/nestjs-libraries/src/integrations/social/nostr.provider.ts:36"
+        },
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/nostr.provider.ts:35"
+        },
+        "settings": null,
+        "postCodeTerms": [
+          {
+            "value": [],
+            "source": "libraries/nestjs-libraries/src/integrations/social/nostr.provider.ts:172"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 100000,
+        "source": "libraries/nestjs-libraries/src/integrations/social/nostr.provider.ts:38"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/nostr.provider.ts:172"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/nostr.provider.ts:202"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": null,
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/nostr.provider.ts:53"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/nostr.provider.ts:138"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/nostr.provider.ts:65"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 5,
+          "source": "libraries/nestjs-libraries/src/integrations/social/nostr.provider.ts:30"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "pinterest",
+      "identity": {
+        "value": "pinterest",
+        "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:55"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts",
+      "name": "PinterestProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:56",
+      "displayName": {
+        "value": "Pinterest",
+        "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:56"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:219"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'boards:read', 'boards:write', 'pins:read', 'pins:write', 'user_accounts:read',",
+          "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:58"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "PINTEREST_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:187"
+          },
+          {
+            "value": "PINTEREST_CLIENT_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:187"
+          },
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:194"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:111"
+        },
+        "settings": {
+          "value": "PinterestSettingsDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:70"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "media"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:520"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 500,
+        "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:66"
+      },
+      "mediaLimits": {
+        "adapterHints": [
+          {
+            "value": "Pinterest requires at least one media, if posting a video, you must have two attachment, one for video, one for the cover picture, When posting a video, there can be only one, if posting images, there can be maximum 5",
+            "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:49"
+          },
+          {
+            "value": "You can only have up to 5 media items",
+            "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:85"
+          },
+          {
+            "value": "If posting a video you can only have two media items",
+            "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:91"
+          }
+        ],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:520"
+        },
+        "comment": null,
+        "resolve": null
+      },
+      "analytics": {
+        "channel": {
+          "value": "analytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:584"
+        },
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:660"
+        },
+        "windows": {
+          "value": "analyticsDays",
+          "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:580"
+        }
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:180"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:234"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:219"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 10,
+          "source": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts:65"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "reddit",
+      "identity": {
+        "value": "reddit",
+        "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:61"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts",
+      "name": "RedditProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:47",
+      "displayName": {
+        "value": "Reddit",
+        "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:62"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:179"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'read', 'identity', 'submit', 'flair', 'history'",
+          "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:64"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "REDDIT_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:150"
+          },
+          {
+            "value": "REDDIT_CLIENT_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:150"
+          },
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:185"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:77"
+        },
+        "settings": {
+          "value": "RedditSettingsDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:78"
+        },
+        "postCodeTerms": [
+          {
+            "value": [],
+            "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:625"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 10000,
+        "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:80"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:625"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:694"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:742"
+        },
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:143"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:194"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:179"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [
+          {
+            "value": "override maxConcurrentJob = 1; // Reddit has strict rate limits (1 request per second)",
+            "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:60"
+          }
+        ],
+        "localJobCap": {
+          "value": 1,
+          "source": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts:60"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "skool",
+      "identity": {
+        "value": "skool",
+        "source": "libraries/nestjs-libraries/src/integrations/social/skool.provider.ts:18"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/skool.provider.ts",
+      "name": "SkoolProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:76",
+      "displayName": {
+        "value": "Skool",
+        "source": "libraries/nestjs-libraries/src/integrations/social/skool.provider.ts:19"
+      },
+      "authentication": {
+        "entry": {
+          "value": "isChromeExtension",
+          "source": "libraries/nestjs-libraries/src/integrations/social/skool.provider.ts:21"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "",
+          "source": "libraries/nestjs-libraries/src/integrations/social/skool.provider.ts:22"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/skool.provider.ts:23"
+        },
+        "settings": {
+          "value": "SkoolDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/skool.provider.ts:24"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "attachments",
+              "media",
+              "title",
+              "message"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/skool.provider.ts:290"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 5000,
+        "source": "libraries/nestjs-libraries/src/integrations/social/skool.provider.ts:67"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/skool.provider.ts:290"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/skool.provider.ts:338"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": null,
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/skool.provider.ts:71"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/skool.provider.ts:92"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/skool.provider.ts:83"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": null
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "slack",
+      "identity": {
+        "value": "slack",
+        "source": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts:21"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts",
+      "name": "SlackProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:59",
+      "displayName": {
+        "value": "Slack",
+        "source": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts:22"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts:66"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'channels:read', 'chat:write', 'users:read', 'channels:join', 'chat:write.customize',",
+          "source": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts:28"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "SLACK_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts:71"
+          },
+          {
+            "value": "SLACK_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts:97"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts:24"
+        },
+        "settings": {
+          "value": "SlackDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts:35"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "message",
+              "media",
+              "image"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts:181"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 400000,
+        "source": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts:51"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts:181"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts:259"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": null,
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts:55"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts:84"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts:66"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 10,
+          "source": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts:20"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "telegram",
+      "identity": {
+        "value": "telegram",
+        "source": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts:28"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts",
+      "name": "TelegramProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:66",
+      "displayName": {
+        "value": "Telegram",
+        "source": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts:29"
+      },
+      "authentication": {
+        "entry": {
+          "value": "isWeb3",
+          "source": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts:31"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "",
+          "source": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts:32"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "TELEGRAM_TOKEN",
+            "source": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts:21"
+          },
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts:23"
+          },
+          {
+            "value": "STORAGE_PROVIDER",
+            "source": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts:24"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "html",
+          "source": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts:33"
+        },
+        "settings": null,
+        "postCodeTerms": [
+          {
+            "value": [
+              "message",
+              "link"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts:355"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 4096,
+        "source": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts:34"
+      },
+      "mediaLimits": {
+        "adapterHints": [
+          {
+            "value": "if there are multiple media, bot sends them as a media group - max 10 media per group - with the text as a caption (if there are more than 1 group, the caption will only be sent with the first group)",
+            "source": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts:326"
+          }
+        ],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts:355"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts:382"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": null,
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts:38"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts:60"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts:50"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 3,
+          "source": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts:27"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "threads",
+      "identity": {
+        "value": "threads",
+        "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:28"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts",
+      "name": "ThreadsProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:51",
+      "displayName": {
+        "value": "Threads",
+        "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:29"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:128"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'threads_basic', 'threads_content_publish', 'threads_manage_replies', 'threads_manage_insights', // 'threads_profile_discovery',",
+          "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:31"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "THREADS_APP_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:133"
+          },
+          {
+            "value": "THREADS_APP_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:165"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:43"
+        },
+        "settings": {
+          "value": "ThreadsDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:44"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "media"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:659"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 500,
+        "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:45"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:659"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:731"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": {
+          "value": "analytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:779"
+        },
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:882"
+        },
+        "windows": {
+          "value": "analyticsDays",
+          "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:775"
+        }
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:106"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:148"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:128"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 20,
+          "source": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts:38"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "tiktok",
+      "identity": {
+        "value": "tiktok",
+        "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:37"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts",
+      "name": "TiktokProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:54",
+      "displayName": {
+        "value": "Tiktok",
+        "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:38"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:343"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'video.list', 'user.info.basic', 'video.publish', 'video.upload', 'user.info.profile', 'user.info.stats',",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:41"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "TIKTOK_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:300"
+          },
+          {
+            "value": "TIKTOK_CLIENT_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:301"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:51"
+        },
+        "settings": {
+          "value": "TikTokDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:50"
+        },
+        "postCodeTerms": [
+          {
+            "value": [],
+            "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:985"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 2000,
+        "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:52"
+      },
+      "mediaLimits": {
+        "adapterHints": [
+          {
+            "value": "TikTok can have one video or one picture or multiple pictures, it cannot be without an attachment.",
+            "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:30"
+          }
+        ],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:985"
+        },
+        "comment": null,
+        "resolve": {
+          "value": "resolveReleaseId",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:1229"
+        }
+      },
+      "analytics": {
+        "channel": {
+          "value": "analytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:1041"
+        },
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:1315"
+        },
+        "windows": {
+          "value": "analyticsDays",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:1037"
+        }
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:298"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:365"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:343"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [
+          {
+            "value": "value: 'TikTok API rate limit exceeded, please try again later',",
+            "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:127"
+          }
+        ],
+        "localJobCap": {
+          "value": 10000,
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts:49"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "tiktok-business",
+      "identity": {
+        "value": "tiktok-business",
+        "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:40"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts",
+      "name": "TiktokBusinessProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:55",
+      "displayName": {
+        "value": "TikTok",
+        "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:41"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:378"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'user.info.basic', 'user.info.username', 'user.info.stats', 'video.list', 'video.upload', 'video.publish', 'user.insights',",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:44"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "TIKTOK_BUSINESS_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:337"
+          },
+          {
+            "value": "TIKTOK_BUSINESS_CLIENT_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:338"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:67"
+        },
+        "settings": {
+          "value": "TikTokDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:66"
+        },
+        "postCodeTerms": [
+          {
+            "value": [],
+            "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:806"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 2200,
+        "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:68"
+      },
+      "mediaLimits": {
+        "adapterHints": [
+          {
+            "value": "TikTok Business can have one video or one picture or multiple pictures (up to 35), it cannot be without an attachment.",
+            "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:28"
+          }
+        ],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:806"
+        },
+        "comment": null,
+        "resolve": {
+          "value": "resolveReleaseId",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:1220"
+        }
+      },
+      "analytics": {
+        "channel": {
+          "value": "analytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:1050"
+        },
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:1296"
+        },
+        "windows": {
+          "value": "analyticsDays",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:1046"
+        }
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:329"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:395"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:378"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [
+          {
+            "value": "value: 'TikTok API rate limit exceeded, please try again later',",
+            "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:157"
+          }
+        ],
+        "localJobCap": {
+          "value": 10000,
+          "source": "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts:65"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "tumblr",
+      "identity": {
+        "value": "tumblr",
+        "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:90"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts",
+      "name": "TumblrProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:78",
+      "displayName": {
+        "value": "Tumblr",
+        "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:91"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:272"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'write', 'offline_access'",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:93"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "TUMBLR_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:252"
+          },
+          {
+            "value": "TUMBLR_CLIENT_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:253"
+          },
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:502"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:97"
+        },
+        "settings": {
+          "value": "TumblrDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:98"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "media"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:372"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 32768,
+        "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:100"
+      },
+      "mediaLimits": {
+        "adapterHints": [
+          {
+            "value": "Tumblr supports up to 30 images in one post.",
+            "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:114"
+          }
+        ],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:372"
+        },
+        "comment": null,
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:409"
+        },
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": {
+          "value": "reConnect",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:354"
+        },
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:247"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:290"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:272"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [
+          {
+            "value": "value: 'Tumblr API rate limit reached.',",
+            "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:233"
+          }
+        ],
+        "localJobCap": {
+          "value": 3,
+          "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts:89"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "twitch",
+      "identity": {
+        "value": "twitch",
+        "source": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts:16"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts",
+      "name": "TwitchProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:61",
+      "displayName": {
+        "value": "Twitch",
+        "source": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts:17"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts:57"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'user:write:chat', 'user:read:chat', 'moderator:manage:announcements'",
+          "source": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts:20"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "TWITCH_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts:35"
+          },
+          {
+            "value": "TWITCH_CLIENT_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts:36"
+          },
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts:60"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts:19"
+        },
+        "settings": {
+          "value": "TwitchDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts:21"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "message"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts:202"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 500,
+        "source": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts:23"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts:202"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts:244"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": null,
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts:27"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts:77"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts:57"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 5,
+          "source": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts:15"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "vk",
+      "identity": {
+        "value": "vk",
+        "source": "libraries/nestjs-libraries/src/integrations/social/vk.provider.ts:23"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/vk.provider.ts",
+      "name": "VkProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:68",
+      "displayName": {
+        "value": "VK",
+        "source": "libraries/nestjs-libraries/src/integrations/social/vk.provider.ts:24"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/vk.provider.ts:82"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'vkid.personal_info', 'email', 'wall', 'status', 'docs', 'photos', 'video',",
+          "source": "libraries/nestjs-libraries/src/integrations/social/vk.provider.ts:26"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "VK_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/vk.provider.ts:46"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/vk.provider.ts:36"
+        },
+        "settings": null,
+        "postCodeTerms": [
+          {
+            "value": [
+              "media",
+              "message",
+              "attachments"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/vk.provider.ts:255"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 2048,
+        "source": "libraries/nestjs-libraries/src/integrations/social/vk.provider.ts:37"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/vk.provider.ts:255"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/vk.provider.ts:297"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/vk.provider.ts:343"
+        },
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/vk.provider.ts:41"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/vk.provider.ts:114"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/vk.provider.ts:82"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 5,
+          "source": "libraries/nestjs-libraries/src/integrations/social/vk.provider.ts:22"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "whop",
+      "identity": {
+        "value": "whop",
+        "source": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts:22"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts",
+      "name": "WhopProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:75",
+      "displayName": {
+        "value": "Whop",
+        "source": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts:23"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts:106"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'openid', 'profile', 'email', 'forum:post:create', 'forum:read', 'company:basic:read'",
+          "source": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts:25"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "WHOP_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts:84"
+          },
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts:118"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": {
+          "value": "Schedule posts to forums';",
+          "source": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts:29"
+        },
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "markdown",
+          "source": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts:27"
+        },
+        "settings": {
+          "value": "WhopDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts:28"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "attachments",
+              "media",
+              "message",
+              "title"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts:342"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 50000,
+        "source": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts:31"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts:342"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts:385"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": null,
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts:76"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts:130"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts:106"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 3,
+          "source": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts:21"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "wordpress",
+      "identity": {
+        "value": "wordpress",
+        "source": "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts:32"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts",
+      "name": "WordpressProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:72",
+      "displayName": {
+        "value": "WordPress",
+        "source": "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts:33"
+      },
+      "authentication": {
+        "entry": {
+          "value": "customFields",
+          "source": "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts:81"
+        },
+        "fields": [
+          {
+            "value": "Domain URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts:85"
+          },
+          {
+            "value": "Username",
+            "source": "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts:91"
+          },
+          {
+            "value": "Password",
+            "source": "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts:97"
+          }
+        ],
+        "scopes": {
+          "value": "",
+          "source": "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts:36"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "html",
+          "source": "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts:35"
+        },
+        "settings": {
+          "value": "WordpressDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts:38"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "image",
+              "media",
+              "title",
+              "message",
+              "link"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts:298"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 100000,
+        "source": "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts:39"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts:298"
+        },
+        "comment": null,
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": null,
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts:56"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts:105"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts:47"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 8,
+          "source": "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts:37"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "wrapcast",
+      "identity": {
+        "value": "wrapcast",
+        "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:46"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts",
+      "name": "FarcasterProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:65",
+      "displayName": {
+        "value": "Farcaster",
+        "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:47"
+      },
+      "authentication": {
+        "entry": {
+          "value": "isWeb3",
+          "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:49"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "",
+          "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:50"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "NEYNAR_SECRET_KEY",
+            "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:23"
+          },
+          {
+            "value": "NEYNAR_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:86"
+          },
+          {
+            "value": "NEYNAR_APP_FID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:97"
+          },
+          {
+            "value": "NEYNAR_APP_MNEMONIC",
+            "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:97"
+          },
+          {
+            "value": "NEYNAR_SPONSOR_SIGNERS",
+            "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:124"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:52"
+        },
+        "settings": {
+          "value": "FarcasterDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:56"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "media",
+              "url",
+              "message"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:179"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 800,
+        "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:53"
+      },
+      "mediaLimits": {
+        "adapterHints": [],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:179"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:221"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": null,
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:263"
+        },
+        "windows": null
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:71"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:162"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:83"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 3,
+          "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts:51"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "x",
+      "identity": {
+        "value": "x",
+        "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:86"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts",
+      "name": "XProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:44",
+      "displayName": {
+        "value": "X",
+        "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:87"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:474"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "",
+          "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:89"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "STRIP_LINKS_FROM_X_POSTS",
+            "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:80"
+          },
+          {
+            "value": "X_OAUTH_VERSION",
+            "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:90"
+          },
+          {
+            "value": "DISABLE_X_ANALYTICS",
+            "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:324"
+          },
+          {
+            "value": "X_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:469"
+          },
+          {
+            "value": "X_CLIENT_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:470"
+          },
+          {
+            "value": "X_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:478"
+          },
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:478"
+          },
+          {
+            "value": "X_API_KEY",
+            "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:486"
+          },
+          {
+            "value": "X_API_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:487"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": {
+          "value": "You will be logged in into your current account, if you would like a different account, change it first on X';",
+          "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:97"
+        },
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "html",
+          "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:102"
+        },
+        "settings": {
+          "value": "XDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:103"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "media"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:1445"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": {
+          "standard": 280,
+          "premium": 4000,
+          "article": 100000
+        },
+        "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:105"
+      },
+      "mediaLimits": {
+        "adapterHints": [
+          {
+            "value": "X can have maximum 4 pictures, or maximum one video, it can also be without attachments, it can also be published as a long-form article (draft or published) when post_type is set to article, in an article pictures go inside the content as <img src=\"...\"> where they should appear (the src must be a picture from the media library, upload it with uploadFromUrlTool first) ${",
+            "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:79"
+          }
+        ],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:1445"
+        },
+        "comment": {
+          "value": "comment",
+          "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:1522"
+        },
+        "resolve": null
+      },
+      "analytics": {
+        "channel": {
+          "value": "analytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:1626"
+        },
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:1711"
+        },
+        "windows": {
+          "value": "analyticsDays",
+          "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:1622"
+        }
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": null,
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:437"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:506"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:474"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [
+          {
+            "value": "// X rate limits are per user (300 posts / 3 hours), not per app, so the cap",
+            "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:91"
+          },
+          {
+            "value": "value: 'X rate limit reached, please try again later',",
+            "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:193"
+          }
+        ],
+        "localJobCap": {
+          "value": 10,
+          "source": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts:96"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    },
+    {
+      "id": "youtube",
+      "identity": {
+        "value": "youtube",
+        "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:68"
+      },
+      "file": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts",
+      "name": "YoutubeProvider",
+      "parent": "SocialAbstract",
+      "registered": true,
+      "registrationSource": "libraries/nestjs-libraries/src/integrations/integration.manager.ts:52",
+      "displayName": {
+        "value": "YouTube",
+        "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:69"
+      },
+      "authentication": {
+        "entry": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:317"
+        },
+        "fields": [],
+        "scopes": {
+          "value": "'https://www.googleapis.com/auth/userinfo.profile', 'https://www.googleapis.com/auth/userinfo.email', 'https://www.googleapis.com/auth/youtube', 'https://www.googleapis.com/auth/youtube.force-ssl', 'https://www.googleapis.com/auth/youtube.readonly', 'https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtubepartner', 'https://www.googleapis.com/auth/yt-analytics.readonly',",
+          "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:74"
+        }
+      },
+      "developerApplication": {
+        "environmentReferences": [
+          {
+            "value": "YOUTUBE_CLIENT_ID",
+            "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:34"
+          },
+          {
+            "value": "YOUTUBE_CLIENT_SECRET",
+            "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:35"
+          },
+          {
+            "value": "FRONTEND_URL",
+            "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:36"
+          }
+        ],
+        "externalRequirements": "UNVERIFIED"
+      },
+      "accountRequirements": {
+        "hint": null,
+        "eligibility": "UNVERIFIED"
+      },
+      "contentFormats": {
+        "editor": {
+          "value": "normal",
+          "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:85"
+        },
+        "settings": {
+          "value": "YoutubeSettingsDto",
+          "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:73"
+        },
+        "postCodeTerms": [
+          {
+            "value": [
+              "video",
+              "thumbnail"
+            ],
+            "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:997"
+          }
+        ]
+      },
+      "characterLimits": {
+        "value": 5000,
+        "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:86"
+      },
+      "mediaLimits": {
+        "adapterHints": [
+          {
+            "value": "YouTube must have on video attachment, it cannot be empty.",
+            "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:62"
+          }
+        ],
+        "externalLimits": "UNVERIFIED"
+      },
+      "publishing": {
+        "post": {
+          "value": "post",
+          "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:997"
+        },
+        "comment": null,
+        "resolve": null
+      },
+      "analytics": {
+        "channel": {
+          "value": "analytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:1062"
+        },
+        "post": {
+          "value": "postAnalytics",
+          "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:1158"
+        },
+        "windows": {
+          "value": "analyticsDays",
+          "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:1058"
+        }
+      },
+      "restrictions": {
+        "validation": null,
+        "reConnect": {
+          "value": "reConnect",
+          "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:441"
+        },
+        "refresh": {
+          "value": "refreshToken",
+          "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:294"
+        },
+        "authenticate": {
+          "value": "authenticate",
+          "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:333"
+        },
+        "authorization": {
+          "value": "generateAuthUrl",
+          "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:317"
+        }
+      },
+      "rateLimits": {
+        "externalLimits": "UNVERIFIED",
+        "sourceHints": [],
+        "localJobCap": {
+          "value": 200,
+          "source": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts:67"
+        }
+      },
+      "approvalRequirements": "UNVERIFIED",
+      "paidApiRequirements": "UNVERIFIED",
+      "qualification": "BLOCKED"
+    }
+  ]
+}

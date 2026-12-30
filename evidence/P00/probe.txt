@@ -1,0 +1,4 @@
+﻿    Finished `dev` profile [unoptimized] target(s) in 2m 17s
+     Running `D:/Postral-work/target\debug\probe.exe`
+insert_ms=401 sqlite=3.54.1
+claim=1 duplicate=0 bleed=0 held=1

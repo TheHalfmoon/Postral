@@ -1,0 +1,126 @@
+{
+  "gates": [
+    {
+      "id": "A",
+      "name": "Planning",
+      "status": "PARTIAL",
+      "reason": "First executable slice reviewed separately from full roadmap."
+    },
+    {
+      "id": "B",
+      "name": "Source acquisition",
+      "status": "PASS",
+      "reason": "Primary tagged tree acquired with Git history. Auxiliary inventories distinguish metadata and local objects."
+    },
+    {
+      "id": "C",
+      "name": "Identity and independence",
+      "status": "PARTIAL",
+      "reason": "Independent prototype. Full reference render and network verification open."
+    },
+    {
+      "id": "D",
+      "name": "Functional parity",
+      "status": "BLOCKED",
+      "reason": "Full reference service and differential tests pending."
+    },
+    {
+      "id": "E",
+      "name": "Native engineering",
+      "status": "PARTIAL",
+      "reason": "SQLite feasibility only at planning."
+    },
+    {
+      "id": "F",
+      "name": "Desktop",
+      "status": "BLOCKED",
+      "reason": "Clean machine tests and installation pending."
+    },
+    {
+      "id": "G",
+      "name": "Server",
+      "status": "BLOCKED",
+      "reason": "Docker engine offline, no end-to-end stack result."
+    },
+    {
+      "id": "H",
+      "name": "Provider qualification",
+      "status": "BLOCKED",
+      "reason": "No approved live or sandbox accounts."
+    },
+    {
+      "id": "I",
+      "name": "Mobile",
+      "status": "BLOCKED",
+      "reason": "Auxiliary repository found. Permission and paired server required."
+    },
+    {
+      "id": "J",
+      "name": "Public release",
+      "status": "BLOCKED",
+      "reason": "No publication authorization. Other gates remain open."
+    }
+  ],
+  "measurements": [
+    {
+      "name": "SQLite insert transaction",
+      "value": 401,
+      "unit": "ms",
+      "context": "100,000 synthetic jobs, one development run. No provider."
+    }
+  ],
+  "tests": [
+    {
+      "name": "Provider inventory",
+      "status": "PASS",
+      "evidence": "evidence/providers/check.json"
+    },
+    {
+      "name": "Provider contracts subset",
+      "status": "PASS",
+      "evidence": "evidence/providers/contracts.json"
+    },
+    {
+      "name": "Counter fixture",
+      "status": "PASS",
+      "evidence": "evidence/P00/fixture.json"
+    },
+    {
+      "name": "SQLite probe",
+      "status": "PASS",
+      "evidence": "evidence/P00/probe.txt"
+    }
+  ],
+  "risks": [
+    "Unknown publication outcomes must be reconciled.",
+    "Paid editor and hosted media dependencies remain conditional.",
+    "A local worker stops with its host."
+  ],
+  "next": [
+    "Reproduce the reference service roundtrip.",
+    "Exercise isolated scheduling and restore.",
+    "Validate Arabic workflows and independent packaging."
+  ],
+  "decisions": [
+    "Private builds only. No spending or social posts.",
+    "Retain TypeScript until verified parity. No adapters retired.",
+    "Optional models and providers require consent."
+  ],
+  "platforms": [
+    {
+      "name": "Windows 11 x64",
+      "status": "PARTIAL",
+      "reason": "Development host"
+    },
+    {
+      "name": "macOS",
+      "status": "BLOCKED",
+      "reason": "No test host"
+    },
+    {
+      "name": "Linux / WSL2",
+      "status": "PARTIAL",
+      "reason": "Ubuntu listed, qualification pending"
+    }
+  ]
+}

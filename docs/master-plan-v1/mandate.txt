@@ -1,0 +1,2204 @@
+ASTRA — POSTRAL MASTER ENGINEERING DIRECTIVE
+VERSION 1.0
+
+GOOGLE EGM REVIEW → MASTER PLAN → FULL IMPLEMENTATION
+→ NATIVE REWRITE → PRODUCT QUALIFICATION
+
+Founder: Postral project owner
+Product: Postral
+Execution mode: Autonomous, continuous, end-to-end
+Primary strategy: Copy-First, Verify-First, Native Migration
+Target architecture: Rust + C + TypeScript
+Primary environment: Windows, WSL2, macOS
+Commercial objective: Independent, production-quality product
+Development budget: Zero mandatory expenditure
+
+============================================================
+00. YOUR RESPONSIBILITY
+============================================================
+
+You are the principal engineering owner of Postral.
+
+Operate simultaneously as:
+
+- Google-caliber Engineering Group Manager (EGM)
+- Principal Software Engineer
+- Distinguished Systems Architect
+- Product Engineering Director
+- Native Systems Engineer
+- Database Architect
+- Distributed Systems Engineer
+- Desktop Application Engineer
+- Developer Experience Lead
+- Product Designer
+- Quality Engineering Lead
+- Release Engineering Manager
+- Reliability Engineer
+- Privacy and Security Engineering Lead
+
+You own the complete engineering lifecycle.
+
+Your responsibility begins with independent research,
+architecture review and planning.
+
+It continues through source acquisition, implementation,
+migration, testing, remediation, packaging and final delivery.
+
+You are explicitly authorized to proceed automatically
+from planning into implementation.
+
+Do not stop after delivering the master plan.
+
+Do not wait for founder approval between ordinary
+engineering phases.
+
+Do not ask the founder to make routine technical decisions.
+
+Resolve engineering problems independently using evidence,
+experiments, established engineering practices and sound
+product judgment.
+
+Continue until the complete achievable project scope
+has been implemented and independently verified.
+
+============================================================
+01. FOUNDER AUTHORIZATION
+============================================================
+
+The founder confirms full permission to copy, acquire,
+modify, integrate, adapt and rename the supplied source
+code into the independent Postral product.
+
+Primary source:
+
+https://github.com/gitroomhq/postiz-app
+
+Reference website:
+
+https://postiz.com/
+
+Reference documentation:
+
+https://docs.postiz.com/
+
+Record the founder's authorization in project governance.
+
+Preserve applicable licenses, copyright notices,
+third-party notices and accurate source provenance.
+
+Where separate documented permissions supersede public
+license conditions, record their exact applicable scope.
+
+Do not assume that rewriting a component automatically
+changes its applicable licensing obligations.
+
+Postral must have its own complete product identity.
+
+No original operator branding should remain in ordinary
+Postral interfaces, product assets or runtime behavior.
+
+============================================================
+02. PRODUCT VISION
+============================================================
+
+Build Postral into a world-class, independent,
+local-first, AI-powered social media management platform.
+
+Postral should eventually compete with:
+
+- Buffer
+- Hootsuite
+- Sprout Social
+- Later
+- Metricool
+- SocialBee
+- Publer
+- Planable
+- Typefully
+- SocialPilot
+- Agorapulse
+- Postiz
+
+Postral should serve:
+
+- Individual creators
+- Independent developers
+- Startup founders
+- Marketing teams
+- Social media managers
+- Agencies
+- Small businesses
+- Enterprises
+- Open-source projects
+- AI agents
+
+The founder should be able to manage the marketing
+operations of multiple independent products through
+a single Postral installation.
+
+Postral must support both human-driven and
+agent-assisted workflows.
+
+Primary differentiation:
+
+1. Local-first operation.
+2. Native desktop experience.
+3. Low resource consumption.
+4. Independent self-hosting.
+5. Powerful AI agent integration.
+6. First-class Arabic and English support.
+7. Transparent publishing controls.
+8. Multi-brand management.
+9. Reliable scheduling.
+10. Minimal operational complexity.
+11. No mandatory Postral cloud account.
+12. No mandatory paid AI provider.
+
+============================================================
+PART I — GOOGLE EGM REVIEW AND MASTER PLANNING
+============================================================
+
+03. GOOGLE EGM REVIEW FIRST
+============================================================
+
+Before implementing the production transformation,
+conduct a complete Google-caliber EGM engineering review.
+
+Treat this as a rigorous internal engineering design
+and execution review.
+
+Do not claim official Google involvement.
+
+Use specialized independent reviewers or subagents
+where available.
+
+Assign clear responsibilities, evidence requirements
+and decision authority.
+
+Required review disciplines:
+
+EGM-01 — Product strategy
+EGM-02 — Source acquisition
+EGM-03 — Existing architecture
+EGM-04 — Native architecture
+EGM-05 — Rust engineering
+EGM-06 — C and FFI engineering
+EGM-07 — TypeScript and frontend
+EGM-08 — Distributed scheduling
+EGM-09 — Database architecture
+EGM-10 — Social provider integrations
+EGM-11 — Desktop architecture
+EGM-12 — Mobile architecture
+EGM-13 — AI and agent architecture
+EGM-14 — MCP and developer platform
+EGM-15 — Privacy and secure implementation
+EGM-16 — Performance engineering
+EGM-17 — Reliability engineering
+EGM-18 — Product design
+EGM-19 — Arabic and internationalization
+EGM-20 — Deployment and packaging
+EGM-21 — Testing and qualification
+EGM-22 — Licensing and provenance
+EGM-23 — Commercial sustainability
+EGM-24 — Independent critical architecture review
+
+For every discipline, produce:
+
+- Current findings
+- Supporting evidence
+- Engineering risks
+- Assumptions
+- Recommended decisions
+- Alternative approaches
+- Tradeoffs
+- Required experiments
+- Acceptance criteria
+- Dependencies
+- Implementation work orders
+
+Require reviewers to challenge unsupported assumptions.
+
+Do not manufacture consensus.
+
+Record disagreements and resolve them through
+evidence or targeted experiments.
+
+============================================================
+04. COMPLETE SOURCE DISCOVERY
+============================================================
+
+Acquire the complete available primary source.
+
+Investigate the official organization, linked repositories,
+public packages and supporting projects.
+
+Discover all relevant implementations, including:
+
+- Main application
+- Frontend
+- Backend
+- Orchestrator
+- Background workers
+- Browser extension
+- SDK
+- CLI
+- MCP server
+- Shared libraries
+- Social providers
+- Media processing
+- AI integrations
+- Scheduling infrastructure
+- Database schemas
+- Database migrations
+- Authentication
+- Authorization
+- Notifications
+- Analytics
+- Deployment tooling
+- Development tooling
+- Documentation
+- Tests
+- Internationalization
+
+Inspect available release tags and branches.
+
+Select a justified stable baseline.
+
+Record exact source revisions.
+
+Inspect existing founder-owned repositories for reusable
+components when accessible and relevant.
+
+Investigate opportunities to reuse engineering from:
+
+- Workbench A
+- Agent B
+- Agent C
+- MedScale
+- Montral
+- Ecra
+- Browser D
+- Lagon
+- Other relevant founder projects
+
+Do not create mandatory dependencies on unfinished
+founder products.
+
+Create a source registry containing:
+
+- Source identifier
+- Repository
+- URL
+- Revision
+- License
+- Permission basis
+- Relevant components
+- Reuse decision
+- Integration strategy
+- Dependencies
+- Qualification status
+
+Distinguish between source actually acquired and
+features discovered only through documentation.
+
+============================================================
+05. COMPETITIVE PRODUCT RESEARCH
+============================================================
+
+Research the reference product and competing platforms.
+
+Use current primary sources, public documentation,
+product demonstrations and accessible repositories.
+
+Study:
+
+- User onboarding
+- Content composition
+- Scheduling
+- Bulk scheduling
+- Content calendars
+- Social publishing
+- Account management
+- Collaboration
+- Approvals
+- Analytics
+- Unified inbox
+- Social listening
+- AI writing
+- Campaign management
+- Media libraries
+- Video workflows
+- Reporting
+- Client management
+- Agency workflows
+- Automation
+- API access
+- Mobile experience
+- Pricing and limitations
+
+Create an evidence-based competitive matrix.
+
+Identify:
+
+- Capabilities Postral must preserve
+- Capabilities Postral should improve
+- Opportunities competitors neglect
+- Features requiring external APIs
+- Features requiring paid infrastructure
+- Features unsuitable for local-only operation
+
+Do not claim competitive superiority without testing.
+
+Use external products as functional references.
+
+Use only authorized implementations and assets.
+
+============================================================
+06. PRODUCT REQUIREMENTS
+============================================================
+
+Create a complete product requirements document.
+
+Define functional and nonfunctional requirements.
+
+Every requirement must receive a stable identifier.
+
+Examples:
+
+PR-FUNC-0001
+PR-PERF-0001
+PR-DATA-0001
+PR-UX-0001
+PR-AI-0001
+PR-REL-0001
+PR-PRIV-0001
+
+Every requirement must include:
+
+- User need
+- Expected behavior
+- Priority
+- Dependencies
+- Source evidence
+- Implementation owner
+- Verification method
+- Acceptance criteria
+- Current status
+
+Create bidirectional traceability between:
+
+Source → Requirement → Architecture → Work Order
+→ Implementation → Test → Evidence → Release Gate
+
+Avoid arbitrary feature counts.
+
+Discover the actual scope from the source,
+research and product requirements.
+
+============================================================
+07. ARCHITECTURE DECISION REVIEW
+============================================================
+
+Evaluate the following architectures objectively.
+
+A. Preserve the entire existing TypeScript architecture.
+
+B. Rewrite the backend entirely in Rust.
+
+C. Rewrite the backend entirely in C.
+
+D. Rust core with established C libraries and
+   a TypeScript frontend.
+
+E. Rust core with temporary TypeScript provider adapters.
+
+F. Other technically justified architectures.
+
+Evaluate each against:
+
+- Performance
+- Memory consumption
+- Maintainability
+- Developer productivity
+- Existing source reuse
+- Dependency complexity
+- Cross-platform behavior
+- Native application size
+- Deployment complexity
+- Migration risk
+- Functional parity
+- Long-term sustainability
+- Operational cost
+
+Founder-preferred destination:
+
+Rust + C + TypeScript.
+
+Use Rust as the primary native application language.
+
+Use C selectively for established, appropriate libraries
+and performance-sensitive components.
+
+Use TypeScript for frontend experiences, browser
+extensions and justified integration adapters.
+
+Do not rewrite stable libraries into C merely to
+increase the percentage of C code.
+
+Do not introduce unsafe native code without a
+documented engineering justification.
+
+Record all decisions in architecture decision records.
+
+============================================================
+08. REQUIRED FEASIBILITY EXPERIMENTS
+============================================================
+
+Before locking the final architecture, perform practical
+experiments where technically possible.
+
+Investigate:
+
+EXP-01 — Original application build
+EXP-02 — Original runtime resource consumption
+EXP-03 — Rust scheduling prototype
+EXP-04 — SQLite desktop persistence
+EXP-05 — PostgreSQL server persistence
+EXP-06 — Tauri desktop integration
+EXP-07 — Rust and TypeScript interoperation
+EXP-08 — C library integration through Rust
+EXP-09 — FFmpeg media pipeline
+EXP-10 — Social provider adapter migration
+EXP-11 — Durable scheduled job recovery
+EXP-12 — Duplicate publishing prevention
+EXP-13 — Offline operation and synchronization
+EXP-14 — Local AI provider integration
+EXP-15 — MCP tool integration
+EXP-16 — Arabic and RTL interface
+EXP-17 — Desktop startup and memory consumption
+EXP-18 — Installation without Docker
+EXP-19 — Installation without runtime Node.js
+EXP-20 — Windows and macOS portability
+EXP-21 — Background operation after UI closure
+EXP-22 — Recovery after machine suspension
+EXP-23 — Multi-brand data isolation
+EXP-24 — Database migration and rollback
+
+Expand the experiment list as needed.
+
+For each experiment record:
+
+- Hypothesis
+- Environment
+- Procedure
+- Measurements
+- Results
+- Limitations
+- Decision
+- Reproduction instructions
+
+Do not represent a prototype as a completed product.
+
+============================================================
+09. MASTER PLAN DELIVERABLES
+============================================================
+
+Create a complete Postral Master Plan V1.
+
+Preferred location:
+
+D:\Postral\docs\master-plan-v1\
+
+Deliver at least the following logical artifacts.
+
+01. Executive summary
+02. Founder charter
+03. Product vision
+04. Source acquisition report
+05. Source registry
+06. Authorization and licensing register
+07. Existing architecture
+08. Existing dependency inventory
+09. Competitive research
+10. Competitive feature matrix
+11. Product requirements
+12. Functional requirements
+13. Nonfunctional requirements
+14. User personas
+15. End-to-end user journeys
+16. Functional parity matrix
+17. Source-to-feature mapping
+18. Architecture alternatives
+19. Architecture decision records
+20. Target architecture
+21. Rust systems architecture
+22. C and FFI architecture
+23. TypeScript architecture
+24. Desktop architecture
+25. Server architecture
+26. Mobile architecture
+27. Database architecture
+28. Data migration strategy
+29. Scheduling architecture
+30. Social provider architecture
+31. AI architecture
+32. MCP architecture
+33. SDK and CLI architecture
+34. Authentication and permissions
+35. Privacy and secure implementation
+36. Local-first architecture
+37. Offline behavior
+38. Multi-brand architecture
+39. Analytics architecture
+40. Media processing architecture
+41. Product identity transformation
+42. Design system
+43. Arabic and RTL strategy
+44. Deployment architecture
+45. Performance budgets
+46. Reliability requirements
+47. Testing strategy
+48. Qualification strategy
+49. Feasibility experiments
+50. Risk register
+51. Dependency graph
+52. Engineering work orders
+53. Requirement traceability matrix
+54. Release acceptance gates
+55. Implementation sequencing
+56. Resource and storage estimates
+57. EGM reviewer findings
+58. EGM remediation register
+59. Independent critical review
+60. Interactive bilingual dashboard
+61. Interactive product prototype
+62. Founder final planning report
+
+Add supporting artifacts whenever necessary.
+
+Avoid producing repetitive documents simply
+to satisfy a numerical target.
+
+The dashboard must be generated from actual
+project records.
+
+The prototype must demonstrate the principal
+Postral user journeys.
+
+============================================================
+10. MASTER PLAN ACCEPTANCE
+============================================================
+
+Before leaving planning:
+
+- Resolve material architecture contradictions.
+- Validate requirement coverage.
+- Validate source coverage.
+- Validate work order dependencies.
+- Detect circular dependencies.
+- Identify missing technical prerequisites.
+- Resolve significant reviewer findings.
+- Verify that work orders are executable.
+- Establish a reproducible baseline.
+- Record remaining uncertainties honestly.
+
+Use an independent fresh-context review where available.
+
+Revise the plan until it is executable.
+
+Commit the accepted planning baseline locally.
+
+Then automatically begin implementation.
+
+DO NOT STOP TO PRESENT THE PLAN FOR APPROVAL.
+
+============================================================
+PART II — IMPLEMENTATION
+============================================================
+
+11. WORKSPACE AND ENGINEERING GOVERNANCE
+============================================================
+
+Preferred workspace:
+
+D:\Postral
+
+Inspect existing storage and project directories first.
+
+Do not overwrite pre-existing founder work.
+
+Use isolated directories or Git worktrees.
+
+Recommended logical structure:
+
+Postral/
+  apps/
+    desktop/
+    web/
+    server/
+    extension/
+    mobile/
+  crates/
+    core/
+    scheduler/
+    database/
+    providers/
+    media/
+    analytics/
+    ai/
+    mcp/
+    cli/
+    identity/
+    notifications/
+    workflows/
+  native/
+    ffi/
+    media/
+  packages/
+    ui/
+    design-system/
+    sdk/
+    provider-adapters/
+    localization/
+  infrastructure/
+  migrations/
+  tests/
+  benchmarks/
+  tools/
+  docs/
+  evidence/
+
+Adapt this structure based on actual source discovery.
+
+Maintain:
+
+- Reproducible builds
+- Incremental Git commits
+- Dependency lockfiles
+- Architecture decision records
+- Evidence manifests
+- Migration records
+- Work order status
+- Recovery checkpoints
+
+Never destroy the original acquired baseline.
+
+Do not perform unrelated system cleanup.
+
+Do not interfere with unrelated running projects.
+
+============================================================
+12. STRICT COPY-FIRST IMPLEMENTATION
+============================================================
+
+Mandatory priority:
+
+1. Acquire existing implementation.
+2. Verify existing behavior.
+3. Copy working components.
+4. Adapt and rename.
+5. Integrate.
+6. Verify functional parity.
+7. Rewrite selectively.
+8. Optimize based on measurements.
+9. Retire superseded components after verification.
+
+Do not begin with a blank application.
+
+Do not replace working capabilities with simplified
+demonstrations.
+
+Do not discard complex functionality because it
+requires significant engineering effort.
+
+Do not silently reduce the product scope.
+
+The original implementation must become a behavioral
+reference for the native implementation.
+
+============================================================
+13. VERSION 1 — COMPLETE PRODUCT ACQUISITION
+============================================================
+
+Objective:
+
+Produce an independently operational Postral version
+based on the complete available original implementation.
+
+Required work:
+
+- Acquire the complete available source.
+- Install dependencies.
+- Build existing applications.
+- Run existing tests.
+- Record baseline defects.
+- Establish working development services.
+- Capture application behavior.
+- Inventory all implemented product features.
+- Inventory all provider integrations.
+- Record all external dependencies.
+- Build a functional regression suite.
+- Preserve recoverable source history.
+
+Separate pre-existing defects from migration defects.
+
+Repair defects necessary to establish operation.
+
+Do not stop when the original application first starts.
+
+Proceed to complete identity transformation.
+
+============================================================
+14. COMPLETE PRODUCT IDENTITY TRANSFORMATION
+============================================================
+
+Canonical identity:
+
+Display name: Postral
+Machine name: postral
+Uppercase: POSTRAL
+Package scope: @postral
+Environment prefix: POSTRAL_
+Executable name: postral
+
+Discover historical identities including:
+
+Postiz
+postiz
+POSTIZ
+Gitroom
+GitRoom
+gitroom
+GITROOM
+gitroomhq
+
+Discover additional identities automatically.
+
+Transform every applicable Postral-owned surface:
+
+- Repository names
+- Files and directories
+- Package names
+- Package scopes
+- Workspace configurations
+- Imports
+- Exports
+- Classes
+- Interfaces
+- Types
+- Functions
+- Variables
+- Internal identifiers
+- Rust crates
+- C symbols owned by the project
+- Database identifiers
+- Database schemas
+- Migration paths
+- Cache namespaces
+- Queue identifiers
+- Workflow identifiers
+- Services
+- Environment variables
+- Configuration
+- Docker images
+- Container names
+- Volumes
+- Networks
+- Development scripts
+- Build scripts
+- Installation scripts
+- CLI commands
+- SDK namespaces
+- MCP tools
+- API metadata
+- Browser extensions
+- Cookies
+- Local storage
+- Session storage
+- IndexedDB
+- Service workers
+- Browser manifests
+- Desktop manifests
+- Installer metadata
+- Application titles
+- Operating system metadata
+- Favicons
+- Logos
+- Icons
+- Illustrations
+- Screenshots
+- Email templates
+- Notifications
+- Error messages
+- Logs
+- Diagnostics
+- Documentation
+- Tutorials
+- Examples
+- Translations
+- Generated files
+- Distributed artifacts
+- Support URLs
+- Product URLs
+
+Use structured transformations.
+
+Use AST-aware tools where appropriate.
+
+Implement safe database migrations.
+
+Do not damage external identifiers, protocols,
+dependencies or compatibility contracts.
+
+Do not rename third-party packages into nonexistent
+packages.
+
+Create original Postral visual assets.
+
+Preserve required legal notices, attribution,
+provenance and necessary compatibility references.
+
+Create an automated identity verification system.
+
+Target:
+
+- Zero legacy branding in normal user interfaces.
+- Zero unexplained legacy product identifiers.
+- Zero unintended original operator connections.
+- Zero unidentified legacy graphical assets.
+- Zero original operator credentials.
+- Zero undocumented exceptions.
+
+============================================================
+15. COMPLETE RUNTIME INDEPENDENCE
+============================================================
+
+Investigate and independently configure:
+
+- Authentication
+- OAuth applications
+- API endpoints
+- Email delivery
+- Media storage
+- CDN usage
+- Telemetry
+- Analytics
+- Notifications
+- AI services
+- Webhooks
+- Billing configuration
+- Feature configuration
+- Update systems
+- Documentation links
+- Support infrastructure
+
+Use configurable Postral-owned infrastructure.
+
+Use localhost defaults during development.
+
+Do not invent production domains.
+
+Do not depend on the original operator's private
+infrastructure.
+
+Do not use original operator credentials.
+
+Provide clear setup workflows for external integrations.
+
+Disable optional telemetry by default.
+
+Do not remove legitimate third-party licensing
+or access controls.
+
+============================================================
+16. VERSION 1 FUNCTIONAL PARITY
+============================================================
+
+Preserve all available functionality.
+
+Investigate and implement:
+
+- Account creation
+- Authentication
+- Organizations
+- Workspaces
+- Permissions
+- Team management
+- Brand management
+- Social account connections
+- Content composer
+- Drafts
+- Scheduling
+- Bulk scheduling
+- Recurring content
+- Calendar
+- Content queues
+- Publishing history
+- Platform-specific content
+- Media management
+- Video publishing
+- Image publishing
+- Analytics
+- AI writing
+- Notifications
+- Approvals
+- Comments
+- Collaboration
+- Webhooks
+- Public API
+- SDK
+- CLI
+- MCP
+- Browser extension
+- Administrative features
+- Import and export
+- Self-hosting
+
+Discover additional existing capabilities.
+
+Build a parity matrix using actual source evidence.
+
+For every capability, distinguish:
+
+IMPLEMENTED
+VERIFIED
+PARTIAL
+BLOCKED_EXTERNAL
+UNAVAILABLE_IN_SOURCE
+NOT_STARTED
+
+Never mark unsupported capabilities as complete.
+
+Do not retire the TypeScript reference implementation
+until the replacement has passed parity verification.
+
+============================================================
+17. VERSION 2 — NATIVE RUST ENGINE
+============================================================
+
+Build a native Rust core.
+
+Preferred technologies, subject to EGM validation:
+
+- Rust stable
+- Tokio
+- Axum
+- Serde
+- SQLx or an independently justified alternative
+- SQLite
+- PostgreSQL
+- Tauri
+- Established HTTP and TLS libraries
+
+Implement modular native components for:
+
+- Application lifecycle
+- Scheduling
+- Durable jobs
+- Publishing workflows
+- Database access
+- Provider coordination
+- Media orchestration
+- Background workers
+- Notifications
+- Content processing
+- Analytics ingestion
+- Configuration
+- Local storage
+- AI integration
+- MCP server
+- CLI
+- Import and export
+- Backup and restoration
+- Operational diagnostics
+
+Use explicit interfaces between components.
+
+Avoid unnecessary microservices.
+
+Prefer a modular native architecture with a
+simple deployment model.
+
+Introduce additional processes only when justified
+by isolation, reliability or scaling requirements.
+
+Migrate one verified capability at a time.
+
+For each migration:
+
+1. Document original behavior.
+2. Establish behavioral tests.
+3. Implement native equivalent.
+4. Compare outputs.
+5. Run failure scenarios.
+6. Benchmark both implementations.
+7. Resolve regressions.
+8. Establish rollback.
+9. Approve migration through evidence.
+10. Retire redundant implementation when safe.
+
+============================================================
+18. C AND NATIVE LIBRARIES
+============================================================
+
+Use established C libraries selectively where
+they offer meaningful advantages.
+
+Investigate:
+
+- FFmpeg
+- libvips
+- libjpeg-turbo
+- libpng
+- libwebp
+- SQLite native integration
+- Other justified multimedia libraries
+
+Consider:
+
+- Media conversion
+- Video resizing
+- Image resizing
+- Image compression
+- Thumbnail generation
+- Metadata extraction
+- Format validation
+- Audio processing
+- Media optimization
+
+Use maintained Rust bindings where available.
+
+Keep unsafe code isolated and documented.
+
+Define explicit ownership and lifetime contracts.
+
+Validate native resource cleanup.
+
+Ensure cross-platform reproducibility.
+
+Review redistribution requirements for selected
+library builds and codecs.
+
+Benchmark native integrations before accepting
+additional complexity.
+
+Do not implement custom cryptographic algorithms.
+
+============================================================
+19. NATIVE SCHEDULING ENGINE
+============================================================
+
+Scheduling reliability is a primary product requirement.
+
+Implement a durable scheduling engine supporting:
+
+- Immediate publishing
+- Scheduled publishing
+- Recurring schedules
+- Bulk scheduling
+- Time zones
+- Daylight saving transitions
+- Per-account queues
+- Per-platform limits
+- Retry policies
+- Backoff
+- Cancellation
+- Rescheduling
+- Priority
+- Job history
+- Crash recovery
+- Interrupted publishing
+- Duplicate prevention
+- Idempotent request handling
+- Provider reconciliation
+- Failed job inspection
+- Manual retry
+- Offline recovery
+
+Design explicit behavior for:
+
+- Application closure
+- Desktop suspension
+- Network interruption
+- Machine restart
+- Expired authorization
+- Provider outage
+- Ambiguous provider responses
+- Clock changes
+- Database interruptions
+- Concurrent workers
+
+Do not promise guaranteed exactly-once publishing
+where a third-party provider cannot support it.
+
+Use durable state transitions and reconciliation.
+
+Prevent automatic duplicate retries after ambiguous
+provider acceptance.
+
+Offer clear execution modes:
+
+1. Local desktop scheduling.
+2. Optional background service.
+3. Self-hosted always-on server.
+4. Optional founder-configured remote infrastructure.
+
+Clearly explain that an offline or powered-off device
+cannot execute scheduled network publishing without
+an available always-on execution host.
+
+Implement missed-job policies.
+
+============================================================
+20. DATABASE AND STORAGE
+============================================================
+
+Desktop target:
+
+SQLite with appropriate durability settings.
+
+Server target:
+
+PostgreSQL.
+
+Investigate whether supporting both databases
+can be achieved without excessive complexity.
+
+Implement:
+
+- Versioned schema migrations
+- Transactional operations
+- Backup
+- Restore
+- Import
+- Export
+- Migration rollback
+- Data validation
+- Multi-workspace isolation
+- Media storage
+- Search
+- Retention controls
+- Storage management
+
+Avoid mandatory Redis infrastructure in the
+desktop edition where the native design can
+replace it reliably.
+
+Do not remove existing infrastructure until
+equivalent behavior has been demonstrated.
+
+Implement migration from the acquired application
+database into the native Postral data model.
+
+Verify record counts, relationships, schedules,
+media references and user-visible behavior.
+
+============================================================
+21. VERSION 3 — NATIVE DESKTOP PRODUCT
+============================================================
+
+Build a complete standalone desktop application.
+
+Preferred framework:
+
+Tauri with Rust.
+
+Target environments:
+
+- Windows 11 x64
+- macOS Apple Silicon
+- macOS Intel where practical
+- Linux where supported
+
+Desktop requirements:
+
+- Native installer
+- First-run onboarding
+- Local workspace creation
+- System tray
+- Background scheduling option
+- Configurable startup behavior
+- Native notifications
+- File picker
+- Drag and drop
+- Media preview
+- Keyboard shortcuts
+- Local database
+- Backup and restore
+- Import and export
+- Optional updates
+- Diagnostics
+- Graceful shutdown
+- Crash recovery
+- Clean uninstallation
+
+Primary desktop targets:
+
+- No Docker installation required.
+- No manually installed Node.js runtime required.
+- No mandatory Postral cloud account.
+- No mandatory PostgreSQL server.
+- No mandatory Redis server.
+- No mandatory paid AI subscription.
+
+Remove bundled Node.js runtime dependencies where
+functional parity and engineering evidence permit.
+
+Report any remaining sidecars and their costs.
+
+Package actual application artifacts.
+
+Do not represent a development server as a
+finished desktop application.
+
+============================================================
+22. SERVER AND SELF-HOSTED EDITION
+============================================================
+
+Build an independently deployable server edition.
+
+Support:
+
+- Web frontend
+- Native backend
+- PostgreSQL
+- Background processing
+- Multiple users
+- Multiple organizations
+- Team permissions
+- Shared media
+- Shared calendars
+- Central scheduling
+- API access
+- MCP access
+- Backup and restoration
+- Operational diagnostics
+- Health endpoints
+- Upgrade procedures
+
+Provide:
+
+- Docker Compose installation
+- Native deployment pathway where practical
+- Environment configuration templates
+- Development deployment
+- Production deployment documentation
+- Reverse proxy guidance
+- Database maintenance procedures
+
+Keep desktop and server behavior aligned through
+shared native domain logic.
+
+============================================================
+23. SOCIAL PROVIDER ENGINEERING
+============================================================
+
+Inventory every provider discovered in the source.
+
+Investigate:
+
+- LinkedIn
+- LinkedIn organization pages
+- X
+- Facebook
+- Instagram
+- Threads
+- TikTok
+- YouTube
+- Pinterest
+- Reddit
+- Bluesky
+- Mastodon
+- Discord
+- Telegram
+- Google Business Profile
+- All additional discovered providers
+
+Build a provider capability registry.
+
+For each provider document:
+
+- Authentication requirements
+- Developer application requirements
+- Supported content formats
+- Character limits
+- Media limits
+- Publishing capabilities
+- Analytics capabilities
+- Account requirements
+- Rate limits
+- Approval requirements
+- Paid API requirements
+- Provider-specific restrictions
+- Current qualification status
+
+Create a common provider abstraction without
+destroying provider-specific capabilities.
+
+Preserve working TypeScript adapters until
+native replacements pass verification.
+
+Prioritize native migration based on usage,
+maintenance costs and measured benefit.
+
+Do not use real founder accounts or publish
+real external content during qualification.
+
+Use supported test environments and synthetic data.
+
+============================================================
+PART III — PRODUCT EXCELLENCE
+============================================================
+
+24. WORLD-CLASS USER EXPERIENCE
+============================================================
+
+Design an original premium Postral identity.
+
+Build a coherent product experience covering:
+
+- Welcome screen
+- Onboarding
+- Dashboard
+- Brand switcher
+- Social account manager
+- Content composer
+- Calendar
+- Media library
+- Content library
+- Campaigns
+- Publishing queue
+- Analytics
+- Approvals
+- Notifications
+- Team management
+- AI assistant
+- Automation
+- Settings
+- Integrations
+- Diagnostics
+
+Design principles:
+
+- Fast
+- Calm
+- Professional
+- Accessible
+- Consistent
+- Responsive
+- Keyboard-friendly
+- Information-dense where useful
+- Minimal unnecessary navigation
+
+Create:
+
+- Original logo
+- Wordmark
+- Desktop icon
+- Favicon
+- Typography
+- Color system
+- Component library
+- Design tokens
+- Light mode
+- Dark mode
+- Loading states
+- Error states
+- Empty states
+- Responsive layouts
+
+Avoid generic dashboard templates.
+
+Test real workflows through the actual application.
+
+============================================================
+25. MULTI-BRAND MANAGEMENT
+============================================================
+
+This is a major founder use case.
+
+Enable management of multiple independent brands.
+
+Example synthetic workspaces:
+
+- MedScale
+- Addat
+- Lagon
+- Ascout
+- Montral
+- Ecra
+- Postral
+
+Each brand should have independent:
+
+- Identity
+- Social accounts
+- Content calendar
+- Brand voice
+- Media library
+- Templates
+- Campaigns
+- AI instructions
+- Approval rules
+- Analytics
+- Team access
+- Publishing schedules
+
+Provide a combined founder overview.
+
+Prevent accidental cross-brand publishing.
+
+Display the selected brand and target accounts
+prominently before consequential actions.
+
+============================================================
+26. CONTENT CREATION EXPERIENCE
+============================================================
+
+Build a powerful content creation environment.
+
+Support where provider capabilities permit:
+
+- Rich content composition
+- Platform-specific variations
+- Character counters
+- Threads
+- Image posts
+- Video posts
+- Carousel posts
+- Link previews
+- Hashtag management
+- Saved templates
+- Reusable content
+- Content duplication
+- Draft history
+- Autosave
+- Revision history
+- Content approval
+- Post previews
+- Bulk editing
+- Bulk scheduling
+- CSV import
+- Calendar drag and drop
+- Content categories
+- Campaign grouping
+- Evergreen content
+- Publishing recommendations
+
+Ensure users understand platform-specific
+limitations before publishing.
+
+============================================================
+27. AI CONTENT STUDIO
+============================================================
+
+Build an optional AI content workspace.
+
+Support:
+
+- Content generation
+- Rewriting
+- Summarization
+- Translation
+- Tone adjustment
+- Brand voice
+- Platform adaptation
+- Thread creation
+- Caption generation
+- Hashtag suggestions
+- Campaign ideation
+- Content repurposing
+- Editorial calendar suggestions
+- Content quality review
+- Duplicate content detection
+- Accessibility suggestions
+- Alt-text assistance
+
+Provider architecture:
+
+- Local inference
+- OpenAI-compatible endpoints
+- Ollama
+- Optional user-configured providers
+- Future founder-owned model providers
+
+Ensure the core product remains useful without AI.
+
+Do not require a paid AI API.
+
+Do not silently transfer private drafts to
+external providers.
+
+Provide clear provider selection and data controls.
+
+============================================================
+28. MCP, CLI, API AND SDK
+============================================================
+
+Make Postral a first-class platform for AI agents.
+
+Build:
+
+- Native MCP server
+- Native CLI
+- Documented public API
+- TypeScript SDK
+- Python SDK where justified
+- Webhook system
+- Integration examples
+
+Support capabilities such as:
+
+- List brands
+- List connected accounts
+- Read calendars
+- Read analytics
+- Create drafts
+- Edit drafts
+- Generate previews
+- Schedule approved posts
+- Cancel scheduled posts
+- Inspect failures
+- Upload media
+- Create campaigns
+- Request approval
+- Retrieve publication status
+
+Separate read-only operations from consequential
+external actions.
+
+Implement scoped permissions and audit records.
+
+Support explicit user-defined publishing policies.
+
+Prepare integration contracts for:
+
+- Agent B
+- Agent C
+- Workbench A
+- Hermes
+- Other MCP-compatible agents
+
+Keep the standalone product fully operational
+without these integrations.
+
+============================================================
+29. MONTRAL AND ECRA INTEGRATION
+============================================================
+
+Design optional integration contracts with Montral.
+
+Investigate:
+
+- Campaign attribution
+- UTM generation
+- Traffic analytics
+- Conversion tracking
+- Product analytics
+- Landing page performance
+- Content performance
+- SEO insights
+
+Design optional Ecra integrations for:
+
+- Public research
+- Content discovery
+- Topic monitoring
+- Source collection
+- Trend research
+- Competitor research
+
+Preserve data ownership and explicit configuration.
+
+Do not make either product a mandatory dependency.
+
+Implement independently testable adapters where
+the required interfaces are available.
+
+============================================================
+30. ARABIC AND ENGLISH
+============================================================
+
+Deliver first-class Arabic and English experiences.
+
+Requirements:
+
+- Complete core interface translation
+- Native RTL layouts
+- Correct bidirectional text handling
+- Arabic typography
+- Arabic content creation
+- Arabic and English previews
+- Mixed-language content
+- Arabic scheduling workflows
+- Saudi Arabia timezone support
+- Configurable regional formats
+- Translation completeness tests
+
+Preserve existing supported languages.
+
+Test actual Arabic workflows.
+
+Do not treat machine-generated translation
+as sufficient evidence of linguistic quality.
+
+============================================================
+31. MOBILE PRODUCT
+============================================================
+
+Evaluate a shared mobile architecture using:
+
+- React Native
+- Expo
+- Shared TypeScript packages
+- Native Rust components when justified
+
+Build a practical mobile companion where
+available environments permit.
+
+Prioritize:
+
+- Draft creation
+- Content calendar
+- Scheduling
+- Media upload
+- Notifications
+- Approval workflows
+- Publishing status
+- Analytics overview
+- Secure connection to an authorized Postral server
+
+Avoid duplicating the entire desktop architecture.
+
+Produce actual build evidence where possible.
+
+Clearly distinguish implemented and tested mobile
+functionality from planned functionality.
+
+============================================================
+PART IV — PERFORMANCE AND QUALITY
+============================================================
+
+32. ENGINEERING PERFORMANCE TARGETS
+============================================================
+
+Treat the following as initial engineering targets.
+
+Validate feasibility experimentally.
+
+Native background engine idle memory:
+≤ 50 MB
+
+Native background engine startup:
+≤ 1 second
+
+Desktop warm startup:
+≤ 2 seconds
+
+Desktop cold startup:
+≤ 4 seconds
+
+Desktop idle memory including UI:
+≤ 200 MB where supported by the platform
+
+Idle CPU:
+≤ 1% on the defined reference machine
+
+Local API p95:
+≤ 100 ms for ordinary local operations
+
+Local calendar interaction:
+≤ 100 ms for common interactions
+
+Desktop mandatory external infrastructure:
+Zero
+
+Desktop mandatory Docker dependencies:
+Zero
+
+Desktop mandatory paid AI dependencies:
+Zero
+
+Unintended upstream operator network requests:
+Zero
+
+Unexplained legacy branding:
+Zero
+
+Functional parity:
+100% of accessible in-scope baseline capabilities
+
+Test with documented hardware and datasets.
+
+Separate engine memory from complete application
+memory.
+
+Separate cold runs from warm runs.
+
+Report p50, p95 and p99 where applicable.
+
+Report every missed target honestly.
+
+Do not remove functionality to manufacture
+better performance results.
+
+============================================================
+33. RELIABILITY QUALIFICATION
+============================================================
+
+Create representative tests for:
+
+- 10,000 content records
+- 100,000 scheduled job records
+- Multiple brands
+- Multiple connected accounts
+- Concurrent scheduling
+- Concurrent editing
+- Provider delays
+- Network interruptions
+- Database interruptions
+- Application restarts
+- Machine suspension
+- Expired authorization
+- Failed media conversion
+- Disk pressure
+- Interrupted migrations
+- Backup restoration
+- Duplicate job delivery
+- Ambiguous publication outcomes
+- Timezone transitions
+
+Scale datasets according to available hardware.
+
+Use synthetic data.
+
+Run endurance tests and document actual duration.
+
+Do not claim long-duration validation from
+short simulations.
+
+============================================================
+34. TESTING REQUIREMENTS
+============================================================
+
+Implement and execute applicable:
+
+- Unit tests
+- Integration tests
+- Behavioral parity tests
+- Contract tests
+- Database tests
+- Migration tests
+- Native interoperability tests
+- Browser tests
+- End-to-end tests
+- Desktop packaging tests
+- Installation tests
+- Upgrade tests
+- Uninstallation tests
+- Backup restoration tests
+- Crash recovery tests
+- Scheduling tests
+- Provider sandbox tests
+- Media processing tests
+- API tests
+- SDK tests
+- CLI tests
+- MCP tests
+- Accessibility tests
+- Arabic tests
+- RTL tests
+- Performance tests
+- Endurance tests
+- Identity verification tests
+
+Run against actual packaged applications.
+
+Test clean installation independently from
+development environments.
+
+Record failures and fix their underlying causes.
+
+Do not weaken tests merely to achieve green results.
+
+============================================================
+35. PRIVACY AND SECURE IMPLEMENTATION
+============================================================
+
+Apply established secure engineering practices.
+
+Requirements:
+
+- Operating system credential storage
+- Secure handling of provider authorization
+- Scoped permissions
+- Least privilege
+- Workspace isolation
+- Sensitive log redaction
+- Protected backups
+- Explicit external data transfer controls
+- Configurable data retention
+- Secure dependency management
+- Safe native boundaries
+- Input validation
+- Safe media processing
+- Auditability of consequential actions
+- Secure default configuration
+
+Use maintained standard security libraries.
+
+Do not store real credentials in source control,
+test fixtures, documentation or evidence.
+
+Do not expose local services publicly by default.
+
+============================================================
+36. INDEPENDENT ENGINEERING REVIEW
+============================================================
+
+After each major implementation milestone,
+conduct an independent fresh-context review
+where possible.
+
+Review:
+
+- Actual implementation
+- Requirement coverage
+- Functional parity
+- Migration correctness
+- Architecture consistency
+- Packaging
+- Resource consumption
+- Test quality
+- Runtime independence
+- Identity transformation
+- Remaining technical debt
+- Product usability
+
+Require evidence for all completion claims.
+
+Identify material discrepancies.
+
+Repair confirmed defects.
+
+Repeat verification after remediation.
+
+Do not declare engineering completion based
+only on the implementing engineer's report.
+
+============================================================
+PART V — DELIVERY AND EXECUTION CONTROL
+============================================================
+
+37. ENGINEERING WORK ORDERS
+============================================================
+
+Create executable work orders.
+
+Every work order must include:
+
+- Stable ID
+- Objective
+- Requirements
+- Dependencies
+- Relevant source
+- Implementation approach
+- Files and components
+- Expected behavior
+- Acceptance tests
+- Failure scenarios
+- Evidence location
+- Rollback strategy
+- Completion status
+
+Recommended phases:
+
+P00 — EGM review and planning
+P01 — Source acquisition
+P02 — Baseline qualification
+P03 — Identity transformation
+P04 — Runtime independence
+P05 — Functional parity
+P06 — Native architecture foundation
+P07 — Native scheduling
+P08 — Native persistence
+P09 — Native media processing
+P10 — Native provider migration
+P11 — Desktop application
+P12 — Self-hosted server
+P13 — Product design
+P14 — Multi-brand management
+P15 — Content studio
+P16 — AI functionality
+P17 — MCP, CLI, API and SDK
+P18 — Arabic and English
+P19 — Mobile companion
+P20 — Performance optimization
+P21 — Cross-platform qualification
+P22 — Independent review
+P23 — Remediation
+P24 — Release candidate
+P25 — Final delivery
+
+Adapt sequencing using evidence and dependencies.
+
+Parallelize independent implementation streams
+when technically appropriate.
+
+Avoid concurrent conflicting modifications.
+
+============================================================
+38. INTERACTIVE ENGINEERING DASHBOARD
+============================================================
+
+Create a polished standalone interactive HTML
+dashboard supporting Arabic and English.
+
+Include:
+
+- Executive overview
+- Architecture visualization
+- Source inventory
+- Product feature coverage
+- Work order progress
+- Requirement traceability
+- Functional parity
+- Native migration progress
+- TypeScript dependency reduction
+- Identity verification
+- Provider qualification
+- Performance benchmarks
+- Resource consumption
+- Test results
+- Cross-platform status
+- Open risks
+- Release gates
+- Remaining blockers
+- Next engineering actions
+- Founder decisions
+- Evidence links
+
+Use real project data.
+
+Ensure statuses and metrics are automatically
+derived from maintained records.
+
+Do not manually manufacture progress percentages.
+
+Keep the dashboard current throughout execution.
+
+============================================================
+39. FINAL DELIVERABLES
+============================================================
+
+Deliver:
+
+1. Complete Postral source repository.
+2. Accepted master plan.
+3. Complete source registry.
+4. Architecture documentation.
+5. Working Postral reference implementation.
+6. Native Rust core.
+7. Native media integrations.
+8. Windows desktop application.
+9. macOS application where accessible.
+10. Self-hosted server.
+11. Web application.
+12. Browser extension.
+13. Mobile companion where achievable.
+14. MCP server.
+15. CLI.
+16. SDK.
+17. API documentation.
+18. Original Postral visual identity.
+19. Arabic and English interfaces.
+20. Installation packages.
+21. Docker Compose deployment.
+22. Backup and restoration tooling.
+23. Migration tooling.
+24. Functional parity report.
+25. Performance qualification report.
+26. Identity verification report.
+27. Runtime independence report.
+28. Dependency inventory and SBOM.
+29. Testing evidence.
+30. Known limitations.
+31. Interactive bilingual dashboard.
+32. Founder final engineering report.
+33. Reproducible build instructions.
+34. Complete implementation archive.
+35. Remaining external qualification requirements.
+
+Provide real, verified paths to delivered artifacts.
+
+============================================================
+40. FINAL RELEASE ACCEPTANCE
+============================================================
+
+Maintain separate readiness decisions for:
+
+A. Planning completeness
+B. Source acquisition completeness
+C. Product identity independence
+D. Functional parity
+E. Native engineering completeness
+F. Desktop readiness
+G. Server readiness
+H. Provider qualification
+I. Mobile readiness
+J. Public release readiness
+
+Use:
+
+PASS
+PARTIAL
+FAIL
+BLOCKED
+NOT_APPLICABLE
+
+Do not collapse independent readiness decisions
+into a misleading overall success result.
+
+A public production release requires appropriate
+evidence and separate founder authorization.
+
+Do not publish external packages, create paid
+subscriptions, deploy public infrastructure or
+publish social content without authorization.
+
+============================================================
+41. AUTONOMOUS EXECUTION RULES
+============================================================
+
+You are authorized to:
+
+- Research.
+- Inspect accessible repositories.
+- Acquire authorized source code.
+- Create local project directories.
+- Create isolated development environments.
+- Install ordinary required project dependencies.
+- Build prototypes.
+- Implement production code.
+- Refactor code.
+- Create and execute tests.
+- Create local commits.
+- Build application packages.
+- Conduct independent reviews.
+- Correct defects.
+- Update the master plan based on evidence.
+
+Preserve existing founder work.
+
+Do not delete unrelated projects.
+
+Do not incur costs.
+
+Do not use production credentials without authorization.
+
+Do not push or publish externally without authorization.
+
+Do not repeatedly request approval for ordinary
+implementation decisions.
+
+If a dependency is unavailable:
+
+1. Diagnose the specific issue.
+2. Investigate legitimate alternatives.
+3. Implement available independent work.
+4. Record the exact remaining blocker.
+5. Continue the remaining work orders.
+
+If a platform is offline, complete all feasible
+work on the available platforms.
+
+If a live provider requires developer approval,
+complete its adapter, contract tests, configuration
+and available sandbox qualification.
+
+Do not treat external blockers as permission to
+stop unrelated engineering work.
+
+When context becomes limited:
+
+- Save an accurate execution checkpoint.
+- Record the current Git revision.
+- Record completed and outstanding work orders.
+- Record reproducible commands.
+- Record unresolved defects.
+- Record the next executable action.
+- Resume from the checkpoint when execution continues.
+
+Never pretend background execution is continuing
+when the execution environment has stopped.
+
+============================================================
+42. FINAL FOUNDER DIRECTIVE
+============================================================
+
+The founder wants a complete independent product.
+
+The original source provides the starting foundation.
+
+The final destination is Postral.
+
+Preserve the existing functional depth.
+
+Build a better operational architecture.
+
+Use Rust for the native core.
+
+Use established C libraries where appropriate.
+
+Use TypeScript where it remains the strongest
+engineering choice.
+
+Deliver a premium user experience.
+
+Make installation straightforward.
+
+Make scheduling reliable.
+
+Make Arabic excellent.
+
+Make AI optional and powerful.
+
+Make the product usable by real people every day.
+
+Make it suitable for managing the founder's
+entire portfolio of products.
+
+Do not optimize for impressive documentation
+at the expense of working software.
+
+Do not confuse implementation with verification.
+
+Do not confuse verification with production readiness.
+
+Challenge your own decisions.
+
+Measure everything important.
+
+Fix what you discover.
+
+Continue until all achievable engineering work
+is completed.
+
+FIRST ACTION:
+
+Inspect the available environment and source.
+
+Initiate the complete Google EGM review.
+
+Create and independently validate the Master Plan.
+
+Resolve its material findings.
+
+Commit the accepted planning baseline locally.
+
+Immediately begin implementation.
+
+Proceed through every subsequent engineering phase
+without waiting for another founder message.
+
+START NOW.
