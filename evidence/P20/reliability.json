@@ -1,0 +1,100 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.7",
+  "sqlite_fixture": "3.50.4",
+  "cli_sha256": "b25171bf643af27bdfe24616a21549a02f3294af91e6915e23d269eec3ecfd04",
+  "isolation": {
+    "rejected_reads": 6,
+    "rejected_edits": 6,
+    "rejected_mixed_batches": 1
+  },
+  "edit": {
+    "accepted": 1,
+    "conflicts": 2
+  },
+  "schedule": {
+    "accepted": 1,
+    "conflicts": 2
+  },
+  "tick_completions": [
+    0,
+    1
+  ],
+  "restart_completions": 0,
+  "contested_history": [
+    "draft",
+    "draft",
+    "approved",
+    "scheduled",
+    "claimed",
+    "simulated"
+  ],
+  "scoped_snapshots": {
+    "MedScale": {
+      "simulated": 1,
+      "scheduled": 14286,
+      "draft": 1429
+    },
+    "Addat": {
+      "scheduled": 14286,
+      "draft": 1429
+    },
+    "Lagon": {
+      "scheduled": 14285,
+      "draft": 1429
+    },
+    "Ascout": {
+      "scheduled": 14285,
+      "draft": 1429
+    },
+    "Montral": {
+      "scheduled": 14286,
+      "draft": 1428
+    },
+    "Ecra": {
+      "scheduled": 14286,
+      "draft": 1428
+    },
+    "Postral": {
+      "scheduled": 14286,
+      "draft": 1428
+    }
+  },
+  "load_verify": {
+    "brands": 7,
+    "posts": 110001,
+    "revisions": 110002,
+    "audit": 110013
+  },
+  "matched_receipts": 1,
+  "pre_backup_states": {
+    "claimed": 1,
+    "draft": 10000,
+    "missed": 1,
+    "scheduled": 100000,
+    "simulated": 1,
+    "uncertain": 1
+  },
+  "backup_verify": {
+    "brands": 7,
+    "posts": 110004,
+    "revisions": 110005,
+    "audit": 110020
+  },
+  "restored_verify": {
+    "brands": 7,
+    "posts": 110004,
+    "revisions": 110005,
+    "audit": 210021
+  },
+  "restored_states": {
+    "draft": 10000,
+    "missed": 1,
+    "simulated": 1,
+    "uncertain": 100002
+  },
+  "restored_completions": 0,
+  "restore_fenced": 100001,
+  "overwrite_rejected": true,
+  "elapsed_seconds": 185.168
+}
