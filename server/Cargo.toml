@@ -1,0 +1,21 @@
+[package]
+name = "postral-personal"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+description = "Postral single-owner local web studio and rehearsal scheduler"
+publish = false
+
+[dependencies]
+postral = { path = "../native" }
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
+serde_json = "1"
+subtle = "2.6"
+tokio = { version = "1", features = ["rt", "net", "macros", "sync", "signal"] }
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.release]
+strip = true

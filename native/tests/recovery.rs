@@ -42,7 +42,7 @@ fn truncated_is_not_a_new_profile() {
 fn counter_edges() {
     let mut db = open(Path::new(":memory:")).unwrap();
     let b = dispatch(&mut db, json!({"op":"brand","name":"test"})).unwrap();
-    for (s, count) in [("م", 280), ("👋🏽", 140), ("a", 280)] {
+    for (s, count) in [("م", 280), ("👋🏽", 140), ("a", 280), ("e\u{301}", 280)] {
         for n in [count, count + 1] {
             let out = dispatch(
                 &mut db,
@@ -51,6 +51,14 @@ fn counter_edges() {
             assert_eq!(out.is_ok(), n == count)
         }
     }
+    let dotted = format!("{} https://example.com.", "x".repeat(256));
+    assert!(
+        dispatch(
+            &mut db,
+            json!({"op":"draft","brand":b["id"],"id":"dotted","account":"x","body":dotted})
+        )
+        .is_err()
+    );
     let url = format!("{} https://example.com/this_is_a_long_url", "x".repeat(256));
     assert!(
         dispatch(

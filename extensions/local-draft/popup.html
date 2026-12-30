@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" dir="ltr" translate="no">
+<head>
+<meta charset="utf-8">
+<title>Postral Draft</title>
+<link rel="stylesheet" href="popup.css">
+<script defer src="popup.js"></script>
+</head>
+<body>
+<header>
+  <img src="icon.svg" alt="" width="34" height="34">
+  <strong dir="ltr">Postral</strong>
+  <button id="language"></button>
+</header>
+<main>
+  <h1 id="title"></h1>
+  <p id="notice"></p>
+  <label for="brand" id="brandLabel"></label>
+  <input id="brand" dir="ltr" autocomplete="off" spellcheck="false" aria-describedby="feedback" required>
+  <fieldset>
+    <legend id="target"></legend>
+    <div class="row">
+      <label><input type="radio" name="account" value="x" checked> X</label>
+      <label><input type="radio" name="account" value="threads"> Threads</label>
+    </div>
+  </fieldset>
+  <div class="row">
+    <label for="body" id="bodyLabel"></label>
+    <output for="body" id="count" dir="ltr"></output>
+  </div>
+  <textarea id="body" dir="auto" rows="4" spellcheck="false" autocomplete="off" aria-describedby="feedback" required></textarea>
+  <section aria-labelledby="previewLabel">
+    <strong id="previewLabel"></strong>
+    <p id="preview" dir="auto"></p>
+  </section>
+  <p id="feedback" role="status"></p>
+  <div class="row">
+    <button id="copy" disabled></button>
+    <button id="save" disabled></button>
+  </div>
+</main>
+</body>
+</html>

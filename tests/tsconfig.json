@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "commonjs",
+    "esModuleInterop": true,
+    "target": "ES2021",
+    "skipLibCheck": true,
+    "types": ["node", "jest"]
+  },
+  "include": ["./**/*.ts", "../**/*.spec.ts", "../**/*.test.ts"],
+  "exclude": ["../node_modules", "../**/dist", "../**/.next", "../**/target"]
+}

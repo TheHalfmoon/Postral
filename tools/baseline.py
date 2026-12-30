@@ -12,7 +12,8 @@ steps=[('prisma','.','prisma generate --schema libraries/nestjs-libraries/src/da
 for title,cwd,cmd in steps:
  if [k for k in sys.argv[1:] if not k.startswith('--')] and title not in sys.argv[1:]:continue
  if adapted:
-  env.update(POSTRAL_LOW_MEMORY='1',NODE_OPTIONS='--max-old-space-size=1728',RAYON_NUM_THREADS='2',NEXT_TELEMETRY_DISABLED='1')
+  heap=3200
+  env.update(POSTRAL_LOW_MEMORY='1',NODE_OPTIONS=f'--max-old-space-size={heap}',RAYON_NUM_THREADS='2',NEXT_TELEMETRY_DISABLED='1')
   if title=='frontend':cmd+=' --webpack'
  exe,*args=cmd.split()
  runner=root/'node_modules/.bin'/(exe+('.cmd' if os.name=='nt' else ''))

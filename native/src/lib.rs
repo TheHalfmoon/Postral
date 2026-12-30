@@ -104,6 +104,14 @@ pub fn verify(db: &Connection) -> R<Value> {
 }
 // Online snapshot to a new name only. Restore is always into a fresh, fenced profile.
 pub fn copy_db(from: &Path, to: &Path, restore: bool) -> R<Value> {
+    copy_staged(from, to, restore, || {})
+}
+fn copy_staged(from: &Path, to: &Path, restore: bool, after_copy: impl FnOnce()) -> R<Value> {
+    if to.file_name().is_none() || to.try_exists().map_err(|_| "cannot inspect destination")? {
+        return Err("destination unavailable or exists".into());
+    }
+    // Stage on the destination volume. No caller can open a partially restored profile at 'to'.
+    let staged = to.with_file_name(format!(".postral-{}.tmp", Uuid::new_v4()));
     let src = Connection::open_with_flags(from, OpenFlags::SQLITE_OPEN_READ_ONLY).map_err(err)?;
     src.execute_batch("pragma trusted_schema=OFF; BEGIN;")
         .map_err(err)?;
@@ -116,29 +124,92 @@ pub fn copy_db(from: &Path, to: &Path, restore: bool) -> R<Value> {
         file.mode(0o600);
     }
     drop(
-        file.open(to)
+        file.open(&staged)
             .map_err(|_| "destination unavailable or exists")?,
     );
     let result = (|| {
-        let mut dst = Connection::open(to).map_err(err)?;
-        dst.execute_batch("PRAGMA trusted_schema=OFF; PRAGMA foreign_keys=ON;")
-            .map_err(err)?;
+        let mut dst = Connection::open(&staged).map_err(err)?;
+        dst.execute_batch(
+            "PRAGMA trusted_schema=OFF; PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL;",
+        )
+        .map_err(err)?;
         rusqlite::backup::Backup::new(&src, &mut dst)
             .map_err(err)?
             .run_to_completion(128, Duration::from_millis(2), None)
             .map_err(err)?;
-        if verify(&dst)? != counts {
+        after_copy();
+        let journal: String = dst
+            .query_row("PRAGMA journal_mode=DELETE", [], |r| r.get(0))
+            .map_err(err)?;
+        if journal != "delete" || verify(&dst)? != counts {
             return Err("restore mismatch".into());
         }
         if restore {
             dst.execute("UPDATE posts SET state='uncertain',lease=NULL,rev=rev+1 WHERE state IN ('scheduled','claimed')",[]).map_err(err)?;
         }
-        verify(&dst)
+        let checked = verify(&dst)?;
+        dst.close().map_err(|(_, e)| err(e))?;
+        OpenOptions::new()
+            .write(true)
+            .open(&staged)
+            .and_then(|f| f.sync_all())
+            .map_err(|_| "cannot flush snapshot")?;
+        // A single no-replace link publishes the complete database even if a competing
+        // process created 'to' while this backup was running. No fallback to overwrite.
+        std::fs::hard_link(&staged, to)
+            .map_err(|_| "destination exists or hard links unavailable")?;
+        Ok(checked)
     })();
-    if result.is_err() {
-        let _ = std::fs::remove_file(to);
-    }
+    let _ = std::fs::remove_file(&staged);
     result
+}
+#[cfg(test)]
+#[test]
+fn interrupted_restore_is_never_published() {
+    if let Some(path) = std::env::var_os("POSTRAL_STAGED_RESTORE_TEST") {
+        let dir = Path::new(&path);
+        copy_staged(&dir.join("source.db"), &dir.join("new.db"), true, || {
+            std::process::exit(73)
+        })
+        .unwrap();
+        panic!("expected interruption");
+    }
+    let dir = std::env::temp_dir().join(Uuid::new_v4().to_string());
+    std::fs::create_dir(&dir).unwrap();
+    let source = dir.join("source.db");
+    let target = dir.join("new.db");
+    let mut db = open(&source).unwrap();
+    let b = dispatch(&mut db, json!({"op":"brand","name":"fixture"})).unwrap();
+    for (op, rev) in [("draft", 0), ("approve", 1), ("schedule", 2)] {
+        dispatch_at(&mut db,json!({"op":op,"rev":rev,"at":100,"id":"one","brand":b["id"],"account":"x","body":"pending"}),10).unwrap();
+    }
+    drop(db);
+    let rc = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "interrupted_restore_is_never_published"])
+        .env("POSTRAL_STAGED_RESTORE_TEST", &dir)
+        .status()
+        .unwrap();
+    assert_eq!(rc.code(), Some(73));
+    assert!(!target.exists());
+    assert!(
+        copy_staged(&source, &target, true, || std::fs::write(&target, b"other")
+            .unwrap())
+        .is_err()
+    );
+    assert_eq!(std::fs::read(&target).unwrap(), b"other");
+    std::fs::remove_file(&target).unwrap();
+    copy_db(&source, &target, true).unwrap();
+    let mut db = open(&target).unwrap();
+    assert!(claim(&mut db, 101).unwrap().is_none());
+    assert_eq!(
+        dispatch(&mut db, json!({"op":"snapshot"})).unwrap()["posts"][0]["state"],
+        "uncertain"
+    );
+    drop(db);
+    for f in std::fs::read_dir(&dir).unwrap() {
+        std::fs::remove_file(f.unwrap().path()).unwrap();
+    }
+    std::fs::remove_dir(&dir).unwrap();
 }
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Post {
@@ -213,10 +284,15 @@ fn body<'a>(v: &'a Value, account: &str) -> R<&'a str> {
     Ok(s)
 }
 fn rehearsal_weight(text: &str) -> usize {
+    use unicode_normalization::UnicodeNormalization;
     use unicode_segmentation::UnicodeSegmentation;
-    text.split_inclusive(char::is_whitespace)
+    let normalized: String = text.nfc().collect();
+    normalized
+        .split_inclusive(char::is_whitespace)
         .map(|part| {
-            let token = part.trim_end();
+            let token = part
+                .trim_end()
+                .trim_end_matches(['.', ',', '!', '?', ':', ';', '،', '؟', '。']);
             if let Some(host) = token
                 .strip_prefix("https://")
                 .or_else(|| token.strip_prefix("http://"))
@@ -226,7 +302,11 @@ fn rehearsal_weight(text: &str) -> usize {
                     .next()
                     .is_some_and(|s| s.contains('.') && !s.starts_with('.'))
                 {
-                    return 23 + part[token.len()..].chars().count();
+                    return 23
+                        + part[token.len()..]
+                            .chars()
+                            .map(|x| if (x as u32) <= 4351 { 1 } else { 2 })
+                            .sum::<usize>();
                 }
             }
             part.graphemes(true)

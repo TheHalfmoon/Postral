@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Postral Draft",
+  "version": "0.1.0",
+  "description": "Compose a local Postral draft in English or Arabic and export JSON offline.",
+  "icons": { "128": "icon.png" },
+  "action": {
+    "default_title": "Postral Draft",
+    "default_popup": "popup.html",
+    "default_icon": "icon.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+  }
+}

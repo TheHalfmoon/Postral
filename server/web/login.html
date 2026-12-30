@@ -1,0 +1,30 @@
+<style>
+  #signin{max-width:30rem;margin:clamp(2rem,11vh,9rem) auto;padding:1.6rem;background:var(--panel);border:1px solid var(--line);border-radius:20px}
+  #signin h1{font-size:1.7rem;margin:2rem 0 .6rem}
+  #signin a{color:var(--accent)}
+  #signin label{font-weight:600}
+  #signin .error:empty{display:none}
+  #signin footer{margin-top:1.4rem;text-align:center}
+  #signin [lang="ar"]{letter-spacing:normal}
+  #ownerbar{padding:.4rem 1rem;background:var(--soft);justify-content:space-between;flex-wrap:wrap}
+  #ownerbar button{padding:4px 12px}
+  [hidden]{display:none!important}
+  @media(max-width:500px){#signin{margin:1rem;padding:1.2rem}}
+</style>
+<section id="signin" aria-labelledby="title">
+  <div class="word" id="word"></div>
+  <h1 id="title">Personal server<br><bdi lang="ar">الخادم الشخصي</bdi></h1>
+  <p>Enter your server token to open this workspace. Reload to lock it again.</p>
+  <p lang="ar" dir="rtl">أدخل رمز الخادم لفتح مساحة العمل. أعد تحميل الصفحة لقفلها.</p>
+  <label for="token">Owner token · <bdi lang="ar">رمز المالك</bdi></label>
+  <input id="token" type="password" dir="ltr" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus>
+  <p class="error" id="feedback" role="alert"></p>
+  <button id="unlock" class="primary wide">Open workspace · <bdi lang="ar">فتح مساحة العمل</bdi></button>
+  <footer><a href="/license">AGPL-3.0</a> · <a href="/notices">Notices · <bdi lang="ar">الإشعارات</bdi></a></footer>
+</section>
+<header id="ownerbar" hidden>
+  <small>Personal server · <bdi lang="ar">الخادم الشخصي</bdi></small>
+  <button id="lock">Lock · <bdi lang="ar">قفل</bdi></button>
+</header>
+<script src="/owner.js"></script>
+</body></html>

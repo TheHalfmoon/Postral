@@ -1,0 +1,179 @@
+'use strict'
+// QA only. Start a fresh, hidden WebView2 profile with a temporary loopback CDP port.
+const fs = require('node:fs')
+const path = require('node:path')
+const cp = require('node:child_process')
+const { createHash } = require('node:crypto')
+const assert = require('node:assert/strict')
+const root = path.join(__dirname, '..')
+const work = path.resolve(process.env.POSTRAL_PACKAGE_DIR || 'D:/Postral-work/desktop')
+const { chromium } = require(path.resolve(process.env.POSTRAL_UI_DEPS || 'D:/Postral-work/ui', '../node_modules/playwright'))
+const exe = path.resolve(process.argv[2] || 'D:/Postral-work/target/debug/postral-desktop.exe')
+fs.mkdirSync(work, { recursive: true })
+const dir = fs.mkdtempSync(path.join(work, 'qa-'))
+const brand = 'استوديو تجريبي'
+const body = 'مرحباً 👋 Postral'
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+const report = { sha256: createHash('sha256').update(fs.readFileSync(exe)).digest('hex'), runs: [] }
+
+async function until(check, message, limit = 15000) {
+  const deadline = Date.now() + limit
+  while (Date.now() < deadline) {
+    const value = await check()
+    if (value) return value
+    await wait(100)
+  }
+  throw new Error(message)
+}
+
+// Restrict the close request to the invisible Postral window owned by this test.
+function closeWindow(child) {
+  const close = [
+    'import ctypes, sys',
+    'from ctypes import wintypes as W',
+    'u = ctypes.windll.user32',
+    'pid = W.DWORD()',
+    'sent = []',
+    '@ctypes.WINFUNCTYPE(W.BOOL, W.HWND, W.LPARAM)',
+    'def visit(hwnd, _):',
+    '    title = ctypes.create_unicode_buffer(256)',
+    '    u.GetWindowThreadProcessId(W.HWND(hwnd), ctypes.byref(pid))',
+    '    if pid.value == int(sys.argv[1]):',
+    '        u.GetWindowTextW(W.HWND(hwnd), title, 256)',
+    '        if title.value.startswith("Postral") and not u.IsWindowVisible(W.HWND(hwnd)):',
+    '            sent.append(u.PostMessageW(W.HWND(hwnd), 0x10, 0, 0))',
+    '    return True',
+    'u.EnumWindows(visit, 0)',
+    'if not any(sent): raise SystemExit("No hidden Postral test window")'
+  ].join('\n')
+  cp.execFileSync('python.exe', ['-c', close, String(child.pid)], { windowsHide: true })
+}
+
+function waitForWebViewExit() {
+  // WebView2 can outlive its host. Do not reuse a crashed profile while a renderer owns it.
+  const check = [
+    '$ErrorActionPreference = "Stop"',
+    '$deadline = [DateTime]::UtcNow.AddSeconds(90)',
+    'do {',
+    '  $remaining = @(Get-CimInstance -ClassName Win32_Process -Filter "Name=\'msedgewebview2.exe\'" |',
+    '    Where-Object { $_.CommandLine -and $_.CommandLine.Contains($env:POSTRAL_TEST_PROFILE) })',
+    '  if (!$remaining.Count) { exit 0 }',
+    '  Start-Sleep -Milliseconds 750',
+    '} while ([DateTime]::UtcNow -lt $deadline)',
+    'throw "WebView2 test profile still in use"'
+  ].join('\n')
+  cp.execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', check], {
+    windowsHide: true, env: { ...process.env, POSTRAL_TEST_PROFILE: dir }
+  })
+}
+
+async function launch(first) {
+  const start = Date.now()
+  const child = cp.spawn(exe, first ? ['--background'] : ['--background', '--exit-on-close'], {
+    windowsHide: true, cwd: dir,
+    env: { ...process.env, POSTRAL_DB: path.join(dir, 'test.db'),
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=0 --remote-debugging-address=127.0.0.1' }
+  })
+  child.stderr.on('data', data => process.stderr.write(data))
+  let browser
+  try {
+    const portFile = path.join(dir, 'WebView2/EBWebView/DevToolsActivePort')
+    const endpoint = await until(() => {
+      assert.equal(child.exitCode, null, 'Desktop stopped during startup')
+      if (fs.existsSync(portFile)) {
+        const [port, uri] = fs.readFileSync(portFile, 'utf8').trim().split(/\r?\n/)
+        if (/^\d+$/.test(port) && /^\/devtools\/browser\/[\w-]+$/.test(uri))
+          return 'ws://127.0.0.1:' + port + uri
+      }
+    }, 'No WebView2 debugging endpoint in the isolated profile', 60000)
+    const elapsedToDebugEndpointMs = Date.now() - start
+    browser = await chromium.connectOverCDP(endpoint)
+    const page = await until(() => browser.contexts().flatMap(c => c.pages())
+      .find(p => /^http:\/\/tauri\.localhost\/(index.html)?$/.test(p.url())), 'Studio URL missing', 45000)
+    page.setDefaultTimeout(30000)
+    const click = name => page.locator('[data-do="' + name + '"]').first().dispatchEvent('click')
+    const invoke = request => page.evaluate(request => window.__TAURI__.core.invoke('dispatch', { request }), request)
+    const snapshot = () => invoke({ op: 'snapshot' })
+    const post = async () => (await snapshot()).posts[0]
+    const mark = first ? '#name' : '[data-do="post"]'
+    try { await page.waitForSelector(mark, { state: 'attached' }) }
+    catch (error) { console.error((await page.textContent('body')).slice(0, 300)); throw error }
+    const run = { first, elapsedToDebugEndpointMs, elapsedToSelectorMs: Date.now() - start, url: page.url() }
+    assert.equal(await page.evaluate(() => localStorage.getItem('postral.rehearsal.v1')), null)
+    assert.match(await page.textContent('.notice'), /Desktop rehearsal|محاكاة سطح المكتب/)
+    if (first) {
+      assert.deepEqual((await snapshot()).brands, [])
+      await click('lang')
+      assert.equal(await page.getAttribute('html', 'dir'), 'rtl')
+      await page.fill('#name', brand)
+      await page.evaluate(() => document.querySelector('#brandForm').requestSubmit())
+      await click('compose')
+      await page.fill('#body', body)
+      await page.dispatchEvent('#save', 'click')
+      await click('post')
+      await click('approve')
+      await page.waitForSelector('#time', { state: 'attached' })
+      const p = await post()
+      assert.equal(p.body, body)
+      assert.equal(p.state, 'approved')
+      closeWindow(child)
+      await wait(1000)
+      assert.equal(child.exitCode, null)
+      await invoke({ op: 'schedule', brand: p.brand, id: p.id, rev: p.rev, at: Math.floor(Date.now()/1000) + 3 })
+      assert.equal((await post()).state, 'scheduled')
+      await until(async () => (await post()).state === 'simulated', 'Scheduler did not finish')
+      await assert.rejects(invoke({ op: 'tick' }))
+      run.checks = ['native onboarding', 'Arabic RTL', 'draft', 'approval', 'window close keeps host alive', 'scheduled via IPC', 'hidden worker tick', 'unsupported command rejected']
+    } else {
+      assert.equal((await snapshot()).brands[0].name, brand)
+      const committed = (await snapshot()).posts.find(p=>p.body===body)
+      assert.equal(committed.state, 'simulated')
+      await until(async()=> (await snapshot()).posts.filter(p=>p.state==='uncertain').length===2, 'expiry and restore holds missing')
+      await page.reload()
+      await page.locator('[data-do="filter"][data-id="uncertain"]').dispatchEvent('click')
+      assert.equal(await page.locator('.item .uncertain').count(),2)
+      await page.locator('[data-do="post"][data-id="expired"]').dispatchEvent('click')
+      assert.match(await page.textContent('dialog'),/لم تتأكد نتيجة المحاولة/)
+      assert.equal(await page.locator('dialog [data-do="copy"]').count(),0)
+      assert.equal(await page.getAttribute('html', 'dir'), 'rtl')
+      run.checks = ['restart', 'SQLite content and state', 'RTL preference retained','restored hold and expired claim','manual review guidance in Arabic']
+    }
+    assert.equal(await page.evaluate(() => localStorage.getItem('postral.rehearsal.v1')), null)
+    if (first) {
+      // Kill only our isolated QA process after the synthetic commit, then reopen its database.
+      await browser.close()
+      browser = null
+      assert.ok(child.kill())
+      await until(() => child.exitCode !== null || child.signalCode, 'Crash simulation timeout')
+      run.checks.push('forced stop after commit')
+    } else {
+      closeWindow(child)
+      await until(() => child.exitCode !== null, 'Desktop shutdown timeout')
+      assert.equal(child.exitCode, 0)
+      run.checks.push('window close exits cleanly')
+    }
+    report.runs.push(run)
+  } finally {
+    if (browser) await browser.close().catch(() => {})
+    if (child.exitCode === null && !child.signalCode) child.kill()
+    waitForWebViewExit()
+    const stalePort = path.join(dir, 'WebView2/EBWebView/DevToolsActivePort')
+    if (fs.existsSync(stalePort)) fs.unlinkSync(stalePort)
+  }
+}
+
+;(async () => {
+  await launch(true)
+  // Add two controlled recovery fixtures to this test's private database only.
+  cp.execFileSync('python.exe',['-c',[
+    'import sqlite3,sys',
+    'c=sqlite3.connect(sys.argv[1])',
+    'b=c.execute("select id from brands").fetchone()[0]',
+    'c.executemany("insert into posts(brand,id,account,original,body,at,state,lease) values(?,?,?,?,?,?,?,?)",[(b,k,"threads",k,k,100,s,l) for k,s,l in [("expired","claimed",120),("restored","uncertain",None)]])',
+    'c.commit()',
+    'c.close()'
+  ].join('\n'),path.join(dir,'test.db')],{windowsHide:true})
+  await launch(false)
+  fs.writeFileSync(path.join(root, 'evidence/P11/webview.json'), JSON.stringify(report, null, 2) + '\n')
+  console.log(report)
+})().catch(error => { console.error(error, dir); process.exitCode = 1 })

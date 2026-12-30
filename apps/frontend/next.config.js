@@ -50,12 +50,13 @@ const nextConfig = {
   },
   reactStrictMode: false,
   // Enable production sourcemaps for Sentry
-  productionBrowserSourceMaps: true,
+  productionBrowserSourceMaps: process.env.POSTRAL_ENABLE_SENTRY_BUILD === '1',
 
   // Custom webpack config to ensure sourcemaps are generated properly
   webpack: (config, { buildId, dev, isServer, defaultLoaders }) => {
     // Enable sourcemaps for both client and server in production
-    if (!dev) {
+    if (process.env.POSTRAL_LOW_MEMORY === '1') config.parallelism = 1;
+    if (!dev && process.env.POSTRAL_ENABLE_SENTRY_BUILD === '1') {
       config.devtool = isServer ? 'source-map' : 'hidden-source-map';
     }
 
@@ -84,7 +85,7 @@ const nextConfig = {
   },
 };
 
-export default withSentryConfig(nextConfig, {
+export default process.env.POSTRAL_ENABLE_SENTRY_BUILD !== '1' ? nextConfig : withSentryConfig(nextConfig, {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
   authToken: process.env.SENTRY_AUTH_TOKEN,

@@ -6,6 +6,8 @@ describe('preserve source-backed composer behavior', () => {
     ['threads', '👋🏽', 2],
     ['x', '👋🏽', 2],
     ['x', 'مرحبا', 5],
+    ['x', 'e\u0301'.repeat(141), 141],
+    ['x', 'x'.repeat(256) + ' https://example.com.', 281],
     ['other', '👋🏽', 4],
     ['x', 'https://example.com/this_is_a_long_url', 23],
     ['threads', 'مرحبا Postral', 13],

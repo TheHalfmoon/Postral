@@ -3,7 +3,8 @@
 set -euo pipefail
 umask 077
 schema=$(realpath "$1")
-dest=$(realpath "$2")
+dest=$(realpath -s "$2")
+if [[ -e "$dest" || -L "$dest" ]]; then echo 'Use a fresh export file.' >&2; exit 2; fi
 repo=$(cd "$(dirname "$0")/.." && pwd)
 export PATH="$(pg_config --bindir):$PATH"
 lab=$(mktemp -d /tmp/postral-pg.XXXXXXXX)
@@ -26,7 +27,7 @@ BEGIN;
 UPDATE "Post" SET content='interrupted';
 ROLLBACK;
 SQL
-psql -v ON_ERROR_STOP=1 -XAtq -f "$repo/tools/export.sql" >"$dest"
+(set -C; psql -v ON_ERROR_STOP=1 -XAtq -f "$repo/tools/export.sql" >"$dest")
 pg_dump -Fc -f "$lab/pg.dump"
 createdb restored
 pg_restore --exit-on-error -d restored "$lab/pg.dump"
