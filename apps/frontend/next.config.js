@@ -4,6 +4,7 @@ import { withSentryConfig } from '@sentry/nextjs';
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: {
+    ...(process.env.POSTRAL_LOW_MEMORY === '1' ? { cpus: 1, webpackMemoryOptimizations: true } : {}),
     proxyTimeout: 90_000,
   },
   // Document-Policy header for browser profiling

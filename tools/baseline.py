@@ -1,13 +1,19 @@
 """Run original compile steps without telemetry hooks or publication. Use only in the disposable working clone."""
 from pathlib import Path
 import json,sys,os,time,subprocess as sp,shutil
-root=Path.cwd();ev=root/'evidence/P02';ev.mkdir(parents=True,exist_ok=True)
+root=Path.cwd()
+adapted='--postral' in sys.argv
+ev=root/('evidence/P05/build' if adapted else 'evidence/P02')
+ev.mkdir(parents=True,exist_ok=True)
 env={k:v for k,v in os.environ.items() if k.upper() in 'SYSTEMROOT PATH APPDATA LOCALAPPDATA USERPROFILE HOMEDRIVE HOMEPATH TMP TEMP WINDIR COMSPEC PATHEXT PROGRAMDATA PROGRAMFILES PROGRAMFILES(X86) PROCESSOR_ARCHITECTURE NUMBER_OF_PROCESSORS'.split()}
 env.update(CI='true',NEXT_TELEMETRY_DISABLED='1',CHECKPOINT_DISABLE='1',PRISMA_HIDE_UPDATE_MESSAGE='true',NODE_OPTIONS='--max-old-space-size=4096',NEXT_PUBLIC_BACKEND_URL='http://localhost:3000',NEXT_PUBLIC_FRONTEND_URL='http://localhost:4200',FRONTEND_URL='http://localhost:4200',BACKEND_INTERNAL_URL='http://localhost:3000',DATABASE_URL='postgresql://localhost:5432/postral_fixture')
 assert not (root/'.env').exists()
 steps=[('prisma','.','prisma generate --schema libraries/nestjs-libraries/src/database/prisma/schema.prisma'),('jest','.','jest --coverage --detectOpenHandles --reporters=default --reporters=jest-junit --runInBand'),('sdk','apps/sdk','tsup'),('backend','apps/backend','nest build'),('orchestrator','apps/orchestrator','nest build'),('commands','apps/commands','nest build'),('frontend','apps/frontend','next build')]
 for title,cwd,cmd in steps:
- if len(sys.argv)>1 and title not in sys.argv[1:]:continue
+ if [k for k in sys.argv[1:] if not k.startswith('--')] and title not in sys.argv[1:]:continue
+ if adapted:
+  env.update(POSTRAL_LOW_MEMORY='1',NODE_OPTIONS='--max-old-space-size=1728',RAYON_NUM_THREADS='2',NEXT_TELEMETRY_DISABLED='1')
+  if title=='frontend':cmd+=' --webpack'
  exe,*args=cmd.split()
  runner=root/'node_modules/.bin'/(exe+('.cmd' if os.name=='nt' else ''))
  before=time.monotonic();print(title,flush=True)

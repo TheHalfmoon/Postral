@@ -185,6 +185,12 @@ PANELS.update({
 
 
 def rewrite(name, s):
+    if name == 'apps/frontend/next.config.js':
+        s = s.replace("    proxyTimeout: 90_000,", "    ...(process.env.POSTRAL_LOW_MEMORY === '1' ? { cpus: 1, webpackMemoryOptimizations: true } : {}),\n    proxyTimeout: 90_000,")
+    if name == 'apps/commands/src/tasks/agent.run.ts':
+        # Apply the approved baseline repair after the operator rename.
+        assert ".createGraph('hello', true)" in s
+        return Path(__file__).with_name('command-repair.txt').read_text('utf8')
     if name.endswith('/translation.json'):
         return translation(s)
     if name.endswith('package.json'):
