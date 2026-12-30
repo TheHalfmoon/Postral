@@ -2,6 +2,8 @@
 
 ## Continuation from 03ef5998
 
+The [continuation results](continuation-results.md) link the tested commit, workflow run, requirement counts, independent reviews and remaining verification work.
+
 Use the [current evidence index](progress.md) for requirement counts and the [register](master-plan-v1/register.json) for each work order's success case, failure case and source files. The [EGM review](master-plan-v1/implementation_readiness_report.md) and [independent recheck](../evidence/P22/continuation-recheck.md) describe the accepted changes and remaining limits.
 
 All 68 comparisons now have [paired records](parity.md). A [PostgreSQL test](pg-roundtrip.md) compares selected real draft and calendar operations with no real Temporal worker. The [v2 scheduler](scheduling.md) and [client](sdk.md) handle ambiguous wall times and approved revisions. The new [Windows executable](../evidence/P11/continuation-webview.json) matches the [extracted installer payload](../evidence/P11/continuation-package.json). [Load](reliability.md), [interrupted writes](interruption.md) and [Linux media conversion](native-media.md) are separate test scopes. The [Mastodon adapter](provider-delivery.md) is opt-in and separate from the local simulation worker.
