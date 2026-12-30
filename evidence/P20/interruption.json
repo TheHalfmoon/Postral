@@ -1,0 +1,48 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "sqlite_fixture": "3.50.4",
+  "cli_sha256": "b25171bf643af27bdfe24616a21549a02f3294af91e6915e23d269eec3ecfd04",
+  "migration": {
+    "exit_code": 1,
+    "complete_wal_frames": 276,
+    "commit_frames": 0,
+    "recovered_version": 1,
+    "recovered_counts": {
+      "audit": 121,
+      "brands": 1,
+      "posts": 121,
+      "revisions": 121
+    },
+    "exact_recovery": true,
+    "retry_counts": {
+      "audit": 121,
+      "brands": 1,
+      "posts": 121,
+      "revisions": 121
+    },
+    "retry_version": 2,
+    "backfilled_attempts": 120
+  },
+  "bulk": {
+    "exit_code": 1,
+    "complete_wal_frames": 240,
+    "commit_frames": 0,
+    "recovered_version": 2,
+    "recovered_counts": {
+      "audit": 121,
+      "brands": 1,
+      "posts": 121,
+      "revisions": 121
+    },
+    "exact_recovery": true,
+    "retry_counts": {
+      "audit": 241,
+      "brands": 1,
+      "posts": 241,
+      "revisions": 241
+    },
+    "retried_drafts": 120,
+    "replayed": 0
+  },
+  "elapsed_seconds": 37.459
+}
