@@ -1,0 +1,7 @@
+[96msrc/tasks/agent.run.ts[0m:[93m13[0m:[93m47[0m - [91merror[0m[90m TS2339: [0mProperty 'createGraph' does not exist on type 'AgentGraphService'.
+
+[7m13[0m     console.log(await this._agentGraphService.createGraph('hello', true));
+[7m  [0m [91m                                              ~~~~~~~~~~~[0m
+
+Found 1 error(s).
+

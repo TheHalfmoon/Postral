@@ -1,0 +1,7 @@
+{
+  "cwd": "apps/sdk",
+  "command": "tsup",
+  "exit": 0,
+  "seconds": 19.09,
+  "revision": "0df4f1ba6c6ac7dc63b9603433cacd4d3b85f54d"
+}

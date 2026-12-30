@@ -1,0 +1,7 @@
+{
+  "cwd": ".",
+  "command": "prisma generate --schema libraries/nestjs-libraries/src/database/prisma/schema.prisma",
+  "exit": 0,
+  "seconds": 8.52,
+  "revision": "0df4f1ba6c6ac7dc63b9603433cacd4d3b85f54d"
+}

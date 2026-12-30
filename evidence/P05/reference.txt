@@ -1,0 +1,22 @@
+﻿  preserve source-backed composer behavior
+    √ threads counts 👋🏽 (18 ms)
+    √ x counts 👋🏽 (19 ms)
+    √ x counts مرحبا (2 ms)
+    √ other counts 👋🏽 (2 ms)
+    √ x counts https://example.com/this_is_a_long_url (29 ms)
+    √ threads counts مرحبا Postral (2 ms)
+    √ ordinary targets keep the requested end (3 ms)
+    √ link parsing excludes mailbox names and punctuation (45 ms)
+
+-----------------|---------|----------|---------|---------|-------------------
+File             | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------------|---------|----------|---------|---------|-------------------
+All files        |   84.84 |    23.07 |   57.14 |   82.75 |                   
+ count.length.ts |   88.23 |       60 |     100 |   85.71 | 16-31             
+ strip.links.ts  |   81.25 |        0 |      25 |      80 | 44,48,52          
+-----------------|---------|----------|---------|---------|-------------------
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        185.287 s
+Ran all test suites.

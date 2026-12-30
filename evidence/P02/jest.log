@@ -1,0 +1,10 @@
+Error: Jest: Failed to parse the TypeScript config file D:\Postral\jest.config.ts
+  TSError: ⨯ Unable to compile TypeScript:
+jest.config.ts(1,33): error TS2307: Cannot find module '@nx/jest' or its corresponding type declarations.
+
+    at readConfigFileAndSetRootDir (D:\Postral\node_modules\jest-config\build\readConfigFileAndSetRootDir.js:116:13)
+    at async readInitialOptions (D:\Postral\node_modules\jest-config\build\index.js:403:13)
+    at async readConfig (D:\Postral\node_modules\jest-config\build\index.js:147:48)
+    at async readConfigs (D:\Postral\node_modules\jest-config\build\index.js:424:26)
+    at async runCLI (D:\Postral\node_modules\@jest\core\build\cli\index.js:151:59)
+    at async Object.run (D:\Postral\node_modules\jest-cli\build\run.js:130:37)

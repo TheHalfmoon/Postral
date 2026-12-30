@@ -1,0 +1,7 @@
+{
+  "cwd": "apps/commands",
+  "command": "nest build",
+  "exit": 1,
+  "seconds": 70.87,
+  "revision": "0df4f1ba6c6ac7dc63b9603433cacd4d3b85f54d"
+}

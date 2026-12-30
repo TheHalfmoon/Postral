@@ -1,0 +1,7 @@
+{
+  "cwd": "apps/frontend",
+  "command": "next build",
+  "exit": 4294967295,
+  "seconds": 148.69,
+  "revision": "0df4f1ba6c6ac7dc63b9603433cacd4d3b85f54d"
+}

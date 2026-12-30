@@ -1,0 +1,15 @@
+﻿waiting for server to start.... done
+server started
+                                                             version                                                             
+---------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Ubuntu 18.7-0ubuntu0.26.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit
+(1 row)
+
+ tables 
+--------
+     91
+(1 row)
+
+PostgreSQL dump, restore and deterministic export matched.
+waiting for server to shut down.... done
+server stopped

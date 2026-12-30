@@ -1,0 +1,7 @@
+{
+  "identifier": "studio",
+  "description": "The bundled studio uses only the host dispatch command. No plugin permissions.",
+  "windows": ["main"],
+  "local": true,
+  "permissions": []
+}

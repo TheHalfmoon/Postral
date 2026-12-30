@@ -16,6 +16,7 @@ const esc=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAl
 const isolate=(s:string)=>`<bdi>${esc(s)}</bdi>`
 const stateLabel=(state:string):string=>({
   all:t('All posts','الكل'),draft:t('Draft','مسودة'),approved:t('Approved','معتمد'),scheduled:t('Scheduled','مجدول'),
+  claimed:t('In progress','قيد التنفيذ'),uncertain:t('Review required','يتطلب المراجعة'),
   simulated:t('Simulated','تمت المحاكاة'),canceled:t('Canceled','ملغى'),missed:t('Missed','فات موعده')
 } as Record<string,string>)[state]||t('Unknown','غير معروف')
 const paths:Record<string,string>={
@@ -62,7 +63,7 @@ const findBrand=(id:string)=>db.brands.find(b=>b.id===id)!
 const current=()=>findBrand(brand)
 const posts=()=>db.posts.filter(p=>p.brand===brand)
 const avatar=(b:Brand)=>`<span aria-hidden="true" class="avatar a${db.brands.indexOf(b)%4}">${esc([...b.name][0].toUpperCase())}</span>`
-const states=['draft','approved','scheduled','simulated','missed','canceled']
+const states=['draft','approved','scheduled','claimed','uncertain','simulated','missed','canceled']
 const status=(p:Post)=>`<span class="status ${states.includes(p.state)?p.state:''}">${stateLabel(p.state)}</span>`
 const title=(id:string)=>id==='queue'?t('Post queue','قائمة المنشورات'):id==='calendar'?t('Calendar','التقويم'):t('All brands','كل العلامات')
 const empty=(label:string,desc:string,action:string)=>`<div class="empty"><div class="paper">${icon(screen)}</div><h2>${label}</h2><p>${desc}</p>${action}</div>`
@@ -152,6 +153,8 @@ function review(p:Post){
   const time=localDate(now()+3600).toISOString().slice(0,16)
   const target=`${recipient(p.account)}<div class="toolbar">${status(p)}<small>${t('Revision','الإصدار')} ${p.rev}</small></div><div class="preview" dir="auto">${esc(p.body)}</div>${p.at?`<p>${format(p.at)} · ${zone()}</p>`:''}${notice()}${alertBox}`
   let actions=btn('copy',t('Duplicate','نسخ إلى مسودة'))
+  if(p.state==='claimed') actions=t('Close this panel to refresh the result.','أغلق هذه النافذة لتحديث النتيجة.')
+  if(p.state==='uncertain') actions=t('The outcome is unconfirmed. Check the original queue and activity history before creating a new draft. This attempt will not run again automatically.','لم تتأكد نتيجة المحاولة. راجع قائمة الانتظار الأصلية وسجل النشاط قبل إنشاء مسودة جديدة. لن تتكرر المحاولة تلقائيًا.')
   if(p.state==='draft') actions+=btn('edit',t('Edit','تعديل'))+btn('approve',t('Approve draft','اعتماد المسودة'),'','primary')
   if(p.state==='scheduled') actions+=btn('cancel',t('Cancel schedule','إلغاء الجدولة'),'','danger')
   const schedule=p.state==='approved'?`<form id="schedule"><label for="time">${t('Rehearsal time','موعد المحاكاة')} · ${zone()}</label>
@@ -272,4 +275,4 @@ document.addEventListener('click',e=>{
   get(`[data-do="${action}"]${action==='filter'?'[data-id="'+id+'"]':''}`)?.focus()
 })
 void load()
-setInterval(()=>{if(!pending&&!modal.open&&db.posts.some(p=>p.state==='scheduled'&&p.at&&p.at<=now()))void load(false)},5000)
+setInterval(()=>{if(!pending&&!modal.open&&db.posts.some(p=>p.state==='claimed'||(p.state==='scheduled'&&p.at&&p.at<=now())))void load(false)},5000)
