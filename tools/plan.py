@@ -57,7 +57,10 @@ for row in rows.splitlines():
    reqs.append(dict(base,id=rid,reference='mandate.txt §'+section,behavior=item,acceptance=(item+' • '+test if i else test),dependencies=orders[-1]['dependencies'],status=status.get(rid,'NOT_STARTED')))
    if section=='16' and i:
     pattern={'Account creation':'auth.controller','Authentication':'/auth/','Organizations':'organization','Workspaces':'organization','Permissions':'polic|permission','Team management':'team|user.organization','Brand management':'organization','Social account connections':'integrations.controller','Content composer':'new-launch','Drafts':'posts.service','Scheduling':'post.workflow','Bulk scheduling':'bulk','Recurring content':'autopost','Calendar':'calendar','Content queues':'queue|post.workflow','Publishing history':'posts.repository','Platform-specific content':'new-launch/providers','Media management':'media.controller','Video publishing':'video','Image publishing':'media.controller','Analytics':'analytics.controller','AI writing':'copilot','Notifications':'notifications.controller','Approvals':'approval|comments','Comments':'comment','Collaboration':'comment|team','Webhooks':'webhooks.controller','Public API':'public.controller','SDK':'apps/sdk','CLI':'apps/commands','MCP':'start.mcp','Browser extension':'apps/extension/manifest.json','Administrative features':'admin.controller','Import and export':'import|export','Self-hosting':'docker-compose'}[item]
-    paths=match(pattern);reqs[-1]['source']=paths or ['mandate.txt §16']
+    paths=match(pattern)
+    if item=='Bulk scheduling':paths=match(r'/(posts\.controller|create\.post\.dto)\.ts$')
+    if item=='AI writing':paths=match(r'/(copilot\.controller|openai\.service|mastra\.service)\.ts$')
+    reqs[-1]['source']=paths or ['mandate.txt §16']
     parity.append(dict(id=rid,feature=item,source=paths,reference='candidate' if paths else 'needs inspection',status=status.get(rid,'NOT_STARTED')))
 for x in orders:x['requirements']=[r['id'] for r in reqs if r['order']==x['id']]
 for f in match(r'\.controller\.ts$'):

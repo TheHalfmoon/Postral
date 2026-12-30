@@ -36,6 +36,9 @@ def assess(read, mark):
     comparison = read(parity)
     assert comparison['summary']['controllers'] == {'MATCH': 33}
     assert comparison['summary']['routes'] == 275 and len(comparison['rows']) == 68
+    assert comparison['summary']['rowsWithFixtures'] == 68
+    assert comparison['summary']['fixtures'] == dict(MATCH=132, DIFFERENT=10)
+    assert all(row['fixtureGroups'] and row['pendingRuntime'] for row in comparison['rows'])
     assert read(pg)['referenceTree'] == comparison['referenceTree']
     assert read(pg)['comparison'] == dict(legacy='MATCH', declaredVersion='INTENTIONAL_DIFFERENCE')
     fault = 'evidence/P20/interruption.json'
@@ -61,7 +64,7 @@ def assess(read, mark):
          'All work orders have positive and negative cases. Individual execution and final independent admission remain open.')
     mark('1300 1603 1610 1614', 'PARTIAL', pg,
          'Paired PostgreSQL service and calendar persistence with two organizations. Temporal and metrics substituted.')
-    for suffix in '1606 1613 1616 1623 1627 2806'.split():
+    for suffix in '1601 1604 1605 1606 1613 1616 1623 1625 1626 1627 1633 2806'.split():
         case = next(c for c in comparison['rows'] if c['id'].endswith('-' + ('1627' if suffix == '2806' else suffix)))
         assert case['fixtureGroups']
         mark(suffix, 'PARTIAL', parity, 'Isolated TypeScript fixtures only. ' + case['pendingRuntime'])
@@ -91,6 +94,8 @@ def assess(read, mark):
          'PARTIAL', provider, 'Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open.')
     mark('2320', 'PARTIAL', 'evidence/providers/limits.json',
          'The acquired methods were compared on isolated inputs. Current vendor limits require separate verification.')
+    mark('2308 2328', 'PARTIAL', parity,
+         'YouTube single-video filename validation on synthetic inputs. No content decoding, permission checks or provider requests.')
     mark('2603', 'PARTIAL', 'evidence/P05/counter.json', 'A subset of text counting cases across the original and native implementations.')
     mark('2613 2616 2619 2804 2808 2810 2812 2813 2815 2816 3420 3503 3504', 'PARTIAL', sdk,
          'Local client with explicit grants and versioned approval, edits and schedule commands. No hosted role policy.')

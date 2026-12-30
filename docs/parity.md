@@ -1,29 +1,31 @@
 # P05 · Reference comparison
 
 **PARTIAL.** The [report](../evidence/P05/parity.json) covers all 68 [register](master-plan-v1/register.json)
-IDs. Twenty-nine rows have isolated executable examples. The other 39 have source or declaration evidence
-only. Every row still has an open runtime case. Keep the TypeScript implementation available.
+IDs. All 35 features and 33 controller files now have at least one paired executable example.
+Each row retains an open runtime case. No full end-to-end result is claimed. Keep the TypeScript implementation available.
 
 ## Findings
 
 | Check | Result | Limit |
 | --- | --- | --- |
-| 35 requested capabilities and 33 controller files | 68 rows compared | Search hits can include irrelevant files. Bulk scheduling has no register hit. |
-| 329 distinct source paths | 55 identical, 204 changed only by the workspace namespace substitution, 48 other edits, 22 absent | The absent files are 19 authentication images, two testimonial components and a developer guidance file. The three guarded draft files are now explicit edits. |
+| 35 requested capabilities and 33 controller files | 68 rows compared | Several features use the same handler. A paired helper or validation case covers only one part of a workflow. |
+| 331 distinct paths | 57 identical, 205 namespace edits, 48 other edits, 21 absent | The 19 authentication images and two testimonial components remain recorded. The earlier guidance file was a false AI match. Its removal remains in Git history. |
 | Nest declarations in 33 files | All 275 HTTP routes matched in order | Three decorated handler bodies changed. Guards, filters and middleware were not run. |
 | Counter, slicer, links and post codecs | 18 of 18 examples matched | Both sides use the same installed dependencies. Calendar and history tests round-trip synthetic JSON. |
 | Provider methods | 42 length cases across 36 adapter entries and six inline-image cases matched | Includes inherited methods and X account and article variants. Registration, payloads and live support remain open. |
-| Controller bodies | 19 of 20 examples matched | Services, validation results, exceptions and redirects are test doubles. |
+| Controller bodies | 51 of 52 examples matched | Includes membership filtering, queue slots, unavailable AI, admin denial, group projection and health failures. Services, validation results, exceptions and redirects are test doubles. |
 | SDK list request construction | One of two examples matched | A recording function intercepted requests before transport. |
+| YouTube single-video validation | 7 of 14 examples matched | The previous method accepted any path containing lowercase mp4. Postral checks the last filename before query and fragment, handles uppercase MP4 and rejects a bare hostname or extension. File content and provider acceptance still need independent checks. |
+| CLI, MCP and extension build | 6 of 6 examples matched | Config diagnostics with synthetic settings, event-stream negotiation and in-memory Arabic and English locale packaging. The original extension background worker was never loaded. |
+| Compose service selection | One of two examples matched | The development services agree after renaming. Spotlight is optional under the diagnostics profile in Postral. The comparison uses Compose configuration only. No services started. |
 
-**Two defaults differ in 88 comparisons.** The mobile callback returned a 302 to
+**132 of 142 examples matched.** Seven filename cases and the main Compose profile differ as described above. Two more differences concern defaults. The mobile callback returned a 302 to
 `postiz://auth/callback` on the baseline and `postral://auth/callback` on the current app.
 With an explicit scheme the redirect and query encoding matched. The SDK changed its default
 base from the hosted API to `http://localhost:3000`. With the same explicit base the request
-method, path and encoded filters matched. The callback is linked from two rows. This accounts
-for three rows with fixture differences. Counts across rows overlap.
+method, path and encoded filters matched. The callback is linked from two rows. Five register rows have fixture differences. Counts across rows overlap.
 
-The separate [PostgreSQL comparison](pg-roundtrip.md) tests real persistence. Unversioned saves preserve the original behavior. The opt-in single-draft version check intentionally rejects a stale edit. Its additional cases are outside the 88 isolated comparisons.
+The separate [PostgreSQL comparison](pg-roundtrip.md) tests real persistence. Unversioned saves preserve the original behavior. The opt-in single-draft version check intentionally rejects a stale edit. Its additional cases are outside the 142 isolated comparisons.
 
 The other changed route bodies update billing cancellation mail and the unauthenticated
 channel-limit response. Outside those bodies, the research command now checks consent and
@@ -31,7 +33,7 @@ configuration, preview comments have their own translation catalog, and Compose 
 local engineering image. Matching method signatures cannot establish that the application
 starts or that clients see equivalent responses.
 
-The empty bulk scheduling search result deserves further investigation. The
+The bulk scheduling row now links to the actual contract. The
 [post DTO](../libraries/nestjs-libraries/src/dtos/posts/create.post.dto.ts) allows an array of posts
 and per-channel dates. The [posts handler](../apps/backend/src/api/routes/posts.controller.ts)
 accepted two items with a successful validation double and stopped before writing when the
@@ -43,7 +45,7 @@ workspace behavior, and comment resolution does not establish required approval.
 ## Reproduce offline
 
 Use the repository root, a complete local Git object store, Node 22 and the frozen workspace
-dependencies. The recorded run used Node 22.24.0. The script needs no private configuration.
+dependencies or the [small runner dependencies](continued-checks.md). Use Docker Compose v2 on Linux or Ubuntu WSL on Windows. Set POSTRAL_WSL_DISTRO to select another distribution. The runner passes both manifests over standard input with an empty environment and a synthetic placeholder. It does not require a running Docker daemon. The recorded run used Node 22.24.0.
 
 ```sh
 rtk proxy node tools/compare-reference.cjs --check

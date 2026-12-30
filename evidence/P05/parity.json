@@ -7,23 +7,21 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "8ad8ebb7989e4dcedbc6e37e07860c3724196e04e4bb190ce6361363a05b3e91",
+  "inventorySha256": "81c626db8a081d971782739b13b563c739e4c68a03c4746469cc232e32f2754c",
   "summary": {
     "rows": 68,
-    "rowsWithFixtures": 29,
+    "rowsWithFixtures": 68,
     "results": {
       "SOURCE_DIFFERENCE": 21,
-      "FIXTURE_DIFFERENCE": 3,
+      "FIXTURE_DIFFERENCE": 5,
       "NAMESPACE_ONLY": 38,
-      "REGISTER_GAP": 1,
-      "MISSING_PATHS": 1,
       "SOURCE_MATCH": 4
     },
     "sources": {
-      "missing": 22,
-      "namespaceOnly": 204,
+      "namespaceOnly": 205,
       "changed": 48,
-      "same": 55
+      "same": 57,
+      "missing": 21
     },
     "controllers": {
       "MATCH": 33
@@ -35,8 +33,8 @@
       "NoAuthIntegrationsController.startConnectLink"
     ],
     "fixtures": {
-      "MATCH": 86,
-      "DIFFERENT": 2
+      "MATCH": 132,
+      "DIFFERENT": 10
     },
     "groups": {
       "length": 10,
@@ -57,6 +55,37 @@
       "clipping.widget": 1,
       "media.widget": 1,
       "autopost": 1,
+      "announcements": 1,
+      "automations": 1,
+      "billing": 2,
+      "clipping": 1,
+      "integrations": 1,
+      "media": 1,
+      "no.auth.integrations": 1,
+      "oauth-app": 1,
+      "oauth": 1,
+      "payment": 1,
+      "public": 1,
+      "stripe": 1,
+      "third-party": 1,
+      "users": 1,
+      "public.integrations": 1,
+      "admin": 2,
+      "enterprise": 1,
+      "copilot": 2,
+      "health": 2,
+      "registration": 2,
+      "channels": 1,
+      "select": 1,
+      "slots": 1,
+      "comment": 1,
+      "resolve": 2,
+      "export": 1,
+      "video": 14,
+      "config": 2,
+      "mcp": 2,
+      "extensionLocales": 2,
+      "compose": 2,
       "posts": 6,
       "auth": 2,
       "sdk": 2
@@ -80,7 +109,8 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 2
@@ -88,8 +118,12 @@
       "changedBodies": [
         "AuthController.mobileCallback"
       ],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "registration": 2
+      },
+      "fixtures": {
+        "MATCH": 2
+      },
       "observation": "Registration and OAuth share candidate files. The changed callback is separate from registration.",
       "pendingRuntime": "Register a new and duplicate address. Compare activation state and errors.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -220,14 +254,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "users": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "observation": "The generated fallback email now uses the reserved postral.invalid domain. Account lookup error text changed.",
       "pendingRuntime": "Create two organizations and compare memberships after reloading.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -251,14 +290,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "select": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "observation": "Organization switching is a candidate for workspace behavior. Independent workspace semantics are unconfirmed.",
       "pendingRuntime": "Switch organizations with an open draft. Verify the active calendar and persisted selection.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -275,22 +319,28 @@
         "apps/backend/src/services/auth/permissions/subscription.exception.ts"
       ],
       "supplemental": [
-        "apps/backend/src/api/routes/settings.controller.ts"
+        "apps/backend/src/api/routes/settings.controller.ts",
+        "apps/backend/src/api/routes/admin.controller.ts"
       ],
       "counts": {
         "same": 2,
-        "namespaceOnly": 4
+        "namespaceOnly": 5
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
-        "MATCH": 1
+        "MATCH": 2
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "admin": 2
+      },
+      "fixtures": {
+        "MATCH": 2
+      },
       "pendingRuntime": "Run the same team edit as owner and reader. Compare denials and saved roles.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -349,14 +399,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "integrations": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "observation": "Organization and channel grouping are candidates. No standalone brand model established by this comparison.",
       "pendingRuntime": "Rename a channel group and switch portfolios. Check scoped content and account visibility.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -377,7 +432,8 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 3
@@ -385,8 +441,12 @@
       "changedBodies": [
         "NoAuthIntegrationsController.startConnectLink"
       ],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "channels": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "observation": "The channel-limit error text changed. Provider consent was not exercised.",
       "pendingRuntime": "Connect and disconnect a sandbox channel. Compare channel status after consent cancellation.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -612,12 +672,12 @@
     {
       "id": "PR-FUNC-1612",
       "feature": "Bulk scheduling",
-      "result": "REGISTER_GAP",
-      "source": [],
-      "supplemental": [
+      "result": "SOURCE_DIFFERENCE",
+      "source": [
         "apps/backend/src/api/routes/posts.controller.ts",
         "libraries/nestjs-libraries/src/dtos/posts/create.post.dto.ts"
       ],
+      "supplemental": [],
       "counts": {
         "namespaceOnly": 1,
         "changed": 1
@@ -637,7 +697,7 @@
       "fixtures": {
         "MATCH": 6
       },
-      "observation": "No register path. CreatePostDto accepts posts[] and per-channel dates. The controller double only compares validation and forwarding.",
+      "observation": "CreatePostDto accepts posts[] and per-channel dates. The controller double compares validation and forwarding only.",
       "pendingRuntime": "Submit two scheduled items with distinct dates, then one invalid item. Compare writes and errors.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -733,18 +793,28 @@
         "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts",
         "libraries/nestjs-libraries/src/temporal/email.queues.ts"
       ],
-      "supplemental": [],
+      "supplemental": [
+        "apps/backend/src/api/routes/posts.controller.ts"
+      ],
       "counts": {
-        "namespaceOnly": 15,
+        "namespaceOnly": 16,
         "same": 1
       },
       "scope": [
-        "source"
+        "source",
+        "route signatures",
+        "isolated fixtures"
       ],
-      "contracts": {},
+      "contracts": {
+        "MATCH": 1
+      },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "slots": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "pendingRuntime": "Restart a worker during a synthetic job. Compare retry state and duplicate receipts.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -943,27 +1013,34 @@
       "source": [
         "apps/backend/src/api/routes/media.controller.ts"
       ],
-      "supplemental": [],
+      "supplemental": [
+        "apps/backend/src/api/routes/media.controller.ts"
+      ],
       "counts": {
         "namespaceOnly": 1
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "media": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "pendingRuntime": "Upload, reuse and delete a fixture image. Check retained references and thumbnails.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
     {
       "id": "PR-FUNC-1619",
       "feature": "Video publishing",
-      "result": "NAMESPACE_ONLY",
+      "result": "FIXTURE_DIFFERENCE",
       "source": [
         "apps/frontend/public/no-video-youtube.png",
         "apps/frontend/src/components/launches/ai.video.tsx",
@@ -989,22 +1066,31 @@
         "libraries/react-shared-libraries/src/helpers/video.or.image.tsx"
       ],
       "supplemental": [
-        "apps/backend/src/api/routes/media.controller.ts"
+        "apps/backend/src/api/routes/media.controller.ts",
+        "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts"
       ],
       "counts": {
         "same": 6,
-        "namespaceOnly": 17
+        "namespaceOnly": 17,
+        "changed": 1
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "video": 14
+      },
+      "fixtures": {
+        "MATCH": 7,
+        "DIFFERENT": 7
+      },
+      "observation": "YouTube filename validation now checks the extension before any query or fragment and accepts uppercase MP4. It does not decode media or qualify an upload.",
       "pendingRuntime": "Submit a sample video to a provider double. Compare processing, failure and retry state.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -1075,27 +1161,33 @@
     {
       "id": "PR-FUNC-1622",
       "feature": "AI writing",
-      "result": "MISSING_PATHS",
+      "result": "NAMESPACE_ONLY",
       "source": [
-        ".github/copilot-instructions.md",
-        "apps/backend/src/api/routes/copilot.controller.ts"
+        "apps/backend/src/api/routes/copilot.controller.ts",
+        "libraries/nestjs-libraries/src/chat/mastra.service.ts",
+        "libraries/nestjs-libraries/src/openai/openai.service.ts"
       ],
       "supplemental": [],
       "counts": {
-        "missing": 1,
-        "namespaceOnly": 1
+        "namespaceOnly": 2,
+        "same": 1
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
-      "observation": "The removed repository guidance file matched the filename search. It is unrelated to writing at runtime.",
+      "fixtureGroups": {
+        "copilot": 2
+      },
+      "fixtures": {
+        "MATCH": 2
+      },
+      "observation": "With no credentials both endpoints warn and return. Model output and usage accounting remain untested.",
       "pendingRuntime": "Replay a deterministic writing response and a timeout. Compare draft changes and credits.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -1148,14 +1240,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "resolve": 2
+      },
+      "fixtures": {
+        "MATCH": 2
+      },
       "observation": "Review comments are candidates. A mandatory approval state has not been demonstrated.",
       "pendingRuntime": "Resolve a review comment and edit the draft. Determine whether either workflow gates publishing.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -1172,7 +1269,7 @@
         "libraries/nestjs-libraries/src/dtos/comments/add.comment.dto.ts"
       ],
       "supplemental": [
-        "apps/backend/src/api/routes/posts.controller.ts"
+        "apps/backend/src/api/routes/public.controller.ts"
       ],
       "counts": {
         "namespaceOnly": 2,
@@ -1181,14 +1278,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "public": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "observation": "The preview now builds a per-preview locale catalog and the comment button label changed.",
       "pendingRuntime": "Post and resolve a preview comment. Compare author, thread and resolved status.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -1220,14 +1322,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 2
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "comment": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "observation": "Comment localization changed. The team settings controller declaration matched.",
       "pendingRuntime": "Have two members comment and edit concurrently. Compare saved revisions and visibility.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -1277,14 +1384,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 2
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "public.integrations": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "observation": "The versioned controller is additional to the public preview controller returned by the register.",
       "pendingRuntime": "Exercise v1 list, create and delete on fixtures. Compare status, pagination and errors.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -1347,12 +1459,17 @@
         "namespaceOnly": 3
       },
       "scope": [
-        "source"
+        "source",
+        "isolated fixtures"
       ],
       "contracts": {},
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "config": 2
+      },
+      "fixtures": {
+        "MATCH": 2
+      },
       "observation": "The agent command now requires explicit research consent, organization, prompt and provider configuration.",
       "pendingRuntime": "Run config:check with synthetic settings. Compare diagnostics, exit and command discovery. Verify the research task stays disabled by default.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -1369,12 +1486,17 @@
         "changed": 1
       },
       "scope": [
-        "source"
+        "source",
+        "isolated fixtures"
       ],
       "contracts": {},
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "mcp": 2
+      },
+      "fixtures": {
+        "MATCH": 2
+      },
       "observation": "The advertised MCP server name changed. No client session ran.",
       "pendingRuntime": "List tools and call a read-only tool in an isolated client. Compare capabilities and errors.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -1386,18 +1508,25 @@
       "source": [
         "apps/extension/manifest.json"
       ],
-      "supplemental": [],
+      "supplemental": [
+        "apps/extension/custom-vite-plugins.ts"
+      ],
       "counts": {
-        "same": 1
+        "same": 2
       },
       "scope": [
-        "source"
+        "source",
+        "isolated fixtures"
       ],
       "contracts": {},
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
-      "observation": "Manifest only. No extension code executed or browser permissions granted.",
+      "fixtureGroups": {
+        "extensionLocales": 2
+      },
+      "fixtures": {
+        "MATCH": 2
+      },
+      "observation": "Isolated localization plugin with two in-memory locales. No browser permissions granted or background worker executed.",
       "pendingRuntime": "Review permissions first. Compare approved popup flows using only a disposable browser profile.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -1414,14 +1543,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "admin": 2
+      },
+      "fixtures": {
+        "MATCH": 2
+      },
       "pendingRuntime": "Compare error filters and statistics with a synthetic admin and ordinary user.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -1442,14 +1576,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 2
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "export": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "observation": "Debug export and media import are separate candidate flows.",
       "pendingRuntime": "Round-trip a debug post group with attachments. Compare IDs, dates and unresolved references.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -1457,7 +1596,7 @@
     {
       "id": "PR-FUNC-1635",
       "feature": "Self-hosting",
-      "result": "SOURCE_DIFFERENCE",
+      "result": "FIXTURE_DIFFERENCE",
       "source": [
         "docker-compose.dev.yaml",
         "docker-compose.yaml"
@@ -1467,13 +1606,19 @@
         "changed": 2
       },
       "scope": [
-        "source"
+        "source",
+        "isolated fixtures"
       ],
       "contracts": {},
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
-      "observation": "Compose selects a local engineering image with pulling disabled for the application.",
+      "fixtureGroups": {
+        "compose": 2
+      },
+      "fixtures": {
+        "MATCH": 1,
+        "DIFFERENT": 1
+      },
+      "observation": "Compose omits Spotlight on the main profile. The development service list matches after namespace changes. No containers started.",
       "pendingRuntime": "Start isolated services from empty storage. Restart and compare retained drafts and worker health.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -1490,14 +1635,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "admin": 2
+      },
+      "fixtures": {
+        "MATCH": 2
+      },
       "pendingRuntime": "Compare paginated errors and statistics for two roles.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -1543,14 +1693,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "announcements": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "pendingRuntime": "Create, list and delete one announcement. Check audience visibility.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -1629,14 +1784,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "automations": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "pendingRuntime": "Create and disable a rule. Check trigger counts after editing it.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -1682,7 +1842,8 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
@@ -1690,8 +1851,12 @@
       "changedBodies": [
         "BillingController.cancel"
       ],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "billing": 2
+      },
+      "fixtures": {
+        "MATCH": 2
+      },
       "observation": "Cancellation email text changed.",
       "pendingRuntime": "Replay a cancellation against a billing double. Capture email and renewal state.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -1709,14 +1874,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "clipping": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "pendingRuntime": "Submit a clip and compare list and detail during processing and failure.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -1762,14 +1932,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "copilot": 2
+      },
+      "fixtures": {
+        "MATCH": 2
+      },
       "pendingRuntime": "Stream a synthetic answer. Compare thread history and credit balance after interruption.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -1786,14 +1961,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "enterprise": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "pendingRuntime": "Exercise provision and remove flows with isolated synthetic tenant data.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -1810,14 +1990,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "integrations": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "pendingRuntime": "Edit channel group, nickname and activation. Compare the reloaded list.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -1834,14 +2019,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "media": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "pendingRuntime": "Compare multipart upload results and missing media behavior after deletion.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -1916,7 +2106,8 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
@@ -1924,8 +2115,12 @@
       "changedBodies": [
         "NoAuthIntegrationsController.startConnectLink"
       ],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "no.auth.integrations": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "observation": "Channel-limit messages changed.",
       "pendingRuntime": "Use a synthetic connection link. Compare expiry and channel limit responses.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -1972,14 +2167,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "oauth-app": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "pendingRuntime": "Create, edit and remove a local test application. Compare lifecycle responses.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -1996,14 +2196,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "oauth": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "pendingRuntime": "Complete a consent round trip with a local client. Compare profile responses.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -2020,14 +2225,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "payment": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "pendingRuntime": "Replay a synthetic payment notification through a stub. Compare errors and receipts.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -2073,14 +2283,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "public": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "pendingRuntime": "Open a shared preview and submit a comment. Compare the returned thread.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -2213,14 +2428,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "stripe": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "pendingRuntime": "Replay a recorded synthetic billing event via a double. Compare handling of duplicates.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -2237,14 +2457,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "third-party": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "pendingRuntime": "Import a fixture asset through an adapter double. Compare media references.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -2261,14 +2486,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "users": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "pendingRuntime": "Change organization and timezone. Compare persisted profile after logout and login.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     },
@@ -2314,14 +2544,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "public.integrations": 1
+      },
+      "fixtures": {
+        "MATCH": 1
+      },
       "observation": "Besides package references, the connection page comment changed.",
       "pendingRuntime": "Compare post lifecycle, upload status and analytics through v1.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -2339,14 +2574,19 @@
       },
       "scope": [
         "source",
-        "route signatures"
+        "route signatures",
+        "isolated fixtures"
       ],
       "contracts": {
         "MATCH": 1
       },
       "changedBodies": [],
-      "fixtureGroups": {},
-      "fixtures": {},
+      "fixtureGroups": {
+        "health": 2
+      },
+      "fixtures": {
+        "MATCH": 2
+      },
       "pendingRuntime": "Compare health status and body with an available and disconnected Temporal fixture.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
     }
@@ -4289,6 +4529,1318 @@
       "result": "MATCH"
     },
     {
+      "group": "announcements",
+      "path": "apps/backend/src/api/routes/announcements.controller.ts",
+      "input": {
+        "action": "getAnnouncements",
+        "params": []
+      },
+      "reference": {
+        "operation": "getAnnouncements",
+        "args": []
+      },
+      "current": {
+        "operation": "getAnnouncements",
+        "args": []
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "automations",
+      "path": "apps/backend/src/api/routes/automations.controller.ts",
+      "input": {
+        "action": "getAutomations",
+        "params": [
+          {
+            "id": "org-1"
+          }
+        ]
+      },
+      "reference": {
+        "operation": "getAutomations",
+        "args": [
+          "org-1"
+        ]
+      },
+      "current": {
+        "operation": "getAutomations",
+        "args": [
+          "org-1"
+        ]
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "billing",
+      "path": "apps/backend/src/api/routes/billing.controller.ts",
+      "input": {
+        "action": "isTrialFinished",
+        "params": [
+          {
+            "isTrailing": true
+          }
+        ]
+      },
+      "reference": {
+        "finished": false
+      },
+      "current": {
+        "finished": false
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "billing",
+      "path": "apps/backend/src/api/routes/billing.controller.ts",
+      "input": {
+        "action": "isTrialFinished",
+        "params": [
+          {
+            "isTrailing": false
+          }
+        ]
+      },
+      "reference": {
+        "finished": true
+      },
+      "current": {
+        "finished": true
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "clipping",
+      "path": "apps/backend/src/api/routes/clipping.controller.ts",
+      "input": {
+        "action": "getClippings",
+        "params": [
+          {
+            "id": "org-1"
+          },
+          2
+        ]
+      },
+      "reference": {
+        "operation": "getClippings",
+        "args": [
+          "org-1",
+          2
+        ]
+      },
+      "current": {
+        "operation": "getClippings",
+        "args": [
+          "org-1",
+          2
+        ]
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "integrations",
+      "path": "apps/backend/src/api/routes/integrations.controller.ts",
+      "input": {
+        "action": "updateIntegrationGroup",
+        "params": [
+          {
+            "id": "org-1"
+          },
+          "channel-2",
+          {
+            "group": "studio"
+          }
+        ]
+      },
+      "reference": {
+        "operation": "updateIntegrationGroup",
+        "args": [
+          "org-1",
+          "channel-2",
+          "studio"
+        ]
+      },
+      "current": {
+        "operation": "updateIntegrationGroup",
+        "args": [
+          "org-1",
+          "channel-2",
+          "studio"
+        ]
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "media",
+      "path": "apps/backend/src/api/routes/media.controller.ts",
+      "input": {
+        "action": "getMedia",
+        "params": [
+          {
+            "id": "org-1"
+          },
+          3,
+          "صورة"
+        ]
+      },
+      "reference": {
+        "operation": "getMedia",
+        "args": [
+          "org-1",
+          3,
+          "صورة"
+        ]
+      },
+      "current": {
+        "operation": "getMedia",
+        "args": [
+          "org-1",
+          3,
+          "صورة"
+        ]
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "no.auth.integrations",
+      "path": "apps/backend/src/api/routes/no.auth.integrations.controller.ts",
+      "input": {
+        "action": "getIntegrations",
+        "params": []
+      },
+      "reference": {
+        "operation": "getAllIntegrations",
+        "args": []
+      },
+      "current": {
+        "operation": "getAllIntegrations",
+        "args": []
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "oauth-app",
+      "path": "apps/backend/src/api/routes/oauth-app.controller.ts",
+      "input": {
+        "action": "getApp",
+        "params": [
+          {
+            "id": "org-1"
+          }
+        ]
+      },
+      "reference": {
+        "operation": "getApp",
+        "args": [
+          "org-1"
+        ]
+      },
+      "current": {
+        "operation": "getApp",
+        "args": [
+          "org-1"
+        ]
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "oauth",
+      "path": "apps/backend/src/api/routes/oauth.controller.ts",
+      "input": {
+        "action": "userinfoPost",
+        "params": [
+          "fixture"
+        ]
+      },
+      "reference": {
+        "operation": "getUserInfo",
+        "args": [
+          "fixture"
+        ]
+      },
+      "current": {
+        "operation": "getUserInfo",
+        "args": [
+          "fixture"
+        ]
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "payment",
+      "path": "apps/backend/src/api/routes/payment.controller.ts",
+      "input": {
+        "action": "webhook",
+        "params": [
+          "fixture",
+          {
+            "rawBody": "example",
+            "headers": {}
+          }
+        ]
+      },
+      "reference": {
+        "operation": "webhook",
+        "args": [
+          "fixture",
+          "example",
+          {}
+        ]
+      },
+      "current": {
+        "operation": "webhook",
+        "args": [
+          "fixture",
+          "example",
+          {}
+        ]
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "public",
+      "path": "apps/backend/src/api/routes/public.controller.ts",
+      "input": {
+        "action": "getComments",
+        "params": [
+          "post-1"
+        ]
+      },
+      "reference": {
+        "comments": {
+          "operation": "getComments",
+          "args": [
+            "post-1"
+          ]
+        }
+      },
+      "current": {
+        "comments": {
+          "operation": "getComments",
+          "args": [
+            "post-1"
+          ]
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "stripe",
+      "path": "apps/backend/src/api/routes/stripe.controller.ts",
+      "input": {
+        "action": "stripe",
+        "params": [
+          {
+            "rawBody": "offline",
+            "headers": {}
+          }
+        ]
+      },
+      "reference": {
+        "operation": "webhook",
+        "args": [
+          "stripe",
+          "offline",
+          {}
+        ]
+      },
+      "current": {
+        "operation": "webhook",
+        "args": [
+          "stripe",
+          "offline",
+          {}
+        ]
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "third-party",
+      "path": "apps/backend/src/api/routes/third-party.controller.ts",
+      "input": {
+        "action": "getThirdPartyList",
+        "params": []
+      },
+      "reference": {
+        "operation": "getAllThirdParties",
+        "args": []
+      },
+      "current": {
+        "operation": "getAllThirdParties",
+        "args": []
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "users",
+      "path": "apps/backend/src/api/routes/users.controller.ts",
+      "input": {
+        "user": {
+          "id": "user-2"
+        },
+        "memberships": [
+          {
+            "id": "org-0",
+            "name": "Team 0",
+            "users": [
+              {
+                "disabled": false
+              }
+            ],
+            "internal": true
+          },
+          {
+            "id": "org-1",
+            "name": "Team 1",
+            "users": [
+              {
+                "disabled": true
+              }
+            ],
+            "internal": true
+          }
+        ]
+      },
+      "reference": [
+        {
+          "id": "org-0",
+          "name": "Team 0",
+          "users": [
+            {
+              "disabled": false
+            }
+          ]
+        }
+      ],
+      "current": [
+        {
+          "id": "org-0",
+          "name": "Team 0",
+          "users": [
+            {
+              "disabled": false
+            }
+          ]
+        }
+      ],
+      "result": "MATCH"
+    },
+    {
+      "group": "public.integrations",
+      "path": "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts",
+      "input": {
+        "org": {
+          "id": "org-1"
+        },
+        "memberships": [
+          {
+            "id": "org-0",
+            "name": "Team 0",
+            "users": [
+              {
+                "disabled": false
+              }
+            ],
+            "internal": true
+          },
+          {
+            "id": "org-1",
+            "name": "Team 1",
+            "users": [
+              {
+                "disabled": true
+              }
+            ],
+            "internal": true
+          }
+        ]
+      },
+      "reference": [
+        {
+          "id": "org-0",
+          "name": "Team 0"
+        },
+        {
+          "id": "org-1",
+          "name": "Team 1"
+        }
+      ],
+      "current": [
+        {
+          "id": "org-0",
+          "name": "Team 0"
+        },
+        {
+          "id": "org-1",
+          "name": "Team 1"
+        }
+      ],
+      "result": "MATCH"
+    },
+    {
+      "group": "admin",
+      "path": "apps/backend/src/api/routes/admin.controller.ts",
+      "input": {
+        "isSuperAdmin": true
+      },
+      "reference": {
+        "response": [
+          "fixture"
+        ],
+        "calls": 1
+      },
+      "current": {
+        "response": [
+          "fixture"
+        ],
+        "calls": 1
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "admin",
+      "path": "apps/backend/src/api/routes/admin.controller.ts",
+      "input": {
+        "isSuperAdmin": false
+      },
+      "reference": {
+        "response": {
+          "status": 400
+        },
+        "calls": 0
+      },
+      "current": {
+        "response": {
+          "status": 400
+        },
+        "calls": 0
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "enterprise",
+      "path": "apps/backend/src/api/routes/enterprise.controller.ts",
+      "input": {
+        "resolved": null
+      },
+      "reference": {
+        "success": false
+      },
+      "current": {
+        "success": false
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "copilot",
+      "path": "apps/backend/src/api/routes/copilot.controller.ts",
+      "input": {
+        "action": "agent",
+        "configured": false
+      },
+      "reference": {
+        "warnings": 1,
+        "returned": "undefined"
+      },
+      "current": {
+        "warnings": 1,
+        "returned": "undefined"
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "copilot",
+      "path": "apps/backend/src/api/routes/copilot.controller.ts",
+      "input": {
+        "action": "chatAgent",
+        "configured": false
+      },
+      "reference": {
+        "warnings": 1,
+        "returned": "undefined"
+      },
+      "current": {
+        "warnings": 1,
+        "returned": "undefined"
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "health",
+      "path": "apps/orchestrator/src/health.controller.ts",
+      "input": {
+        "available": true
+      },
+      "reference": {
+        "code": 200,
+        "body": {
+          "status": "ok"
+        },
+        "closed": 1
+      },
+      "current": {
+        "code": 200,
+        "body": {
+          "status": "ok"
+        },
+        "closed": 1
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "health",
+      "path": "apps/orchestrator/src/health.controller.ts",
+      "input": {
+        "available": false
+      },
+      "reference": {
+        "code": 500,
+        "body": {
+          "status": "error"
+        },
+        "closed": 1
+      },
+      "current": {
+        "code": 500,
+        "body": {
+          "status": "error"
+        },
+        "closed": 1
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "registration",
+      "path": "apps/backend/src/api/routes/auth.controller.ts",
+      "input": {
+        "enabled": true
+      },
+      "reference": {
+        "register": true
+      },
+      "current": {
+        "register": true
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "registration",
+      "path": "apps/backend/src/api/routes/auth.controller.ts",
+      "input": {
+        "enabled": false
+      },
+      "reference": {
+        "register": false
+      },
+      "current": {
+        "register": false
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "channels",
+      "path": "apps/backend/src/api/routes/integrations.controller.ts",
+      "input": {
+        "org": {
+          "id": "org-1"
+        },
+        "list": []
+      },
+      "reference": {
+        "response": {
+          "integrations": []
+        },
+        "calls": [
+          [
+            "list",
+            "org-1"
+          ],
+          [
+            "refresh",
+            "org-1",
+            []
+          ]
+        ]
+      },
+      "current": {
+        "response": {
+          "integrations": []
+        },
+        "calls": [
+          [
+            "list",
+            "org-1"
+          ],
+          [
+            "refresh",
+            "org-1",
+            []
+          ]
+        ]
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "select",
+      "path": "apps/backend/src/api/routes/users.controller.ts",
+      "input": {
+        "org": {
+          "id": "org-1"
+        }
+      },
+      "reference": [
+        [
+          "showorg",
+          "org-1",
+          {
+            "domain": "fixture.invalid",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "none",
+            "expires": "1971-01-01T00:00:00.000Z"
+          }
+        ],
+        200
+      ],
+      "current": [
+        [
+          "showorg",
+          "org-1",
+          {
+            "domain": "fixture.invalid",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "none",
+            "expires": "1971-01-01T00:00:00.000Z"
+          }
+        ],
+        200
+      ],
+      "result": "MATCH"
+    },
+    {
+      "group": "slots",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "findSlotIntegration",
+        "args": [
+          {
+            "id": "org-1"
+          },
+          "channel-1"
+        ]
+      },
+      "reference": {
+        "response": {
+          "date": "fixture"
+        },
+        "calls": [
+          [
+            "org-1",
+            "channel-1"
+          ]
+        ]
+      },
+      "current": {
+        "response": {
+          "date": "fixture"
+        },
+        "calls": [
+          [
+            "org-1",
+            "channel-1"
+          ]
+        ]
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "comment",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "createComment",
+        "args": [
+          {
+            "id": "org-1"
+          },
+          {
+            "id": "user-2"
+          },
+          "post-1",
+          {
+            "comment": "مراجعة"
+          },
+          "192.0.2.1"
+        ]
+      },
+      "reference": {
+        "response": "fixture",
+        "calls": [
+          [
+            "post-1",
+            {
+              "comment": "مراجعة"
+            },
+            "user-2",
+            "192.0.2.1",
+            "org-1"
+          ]
+        ]
+      },
+      "current": {
+        "response": "fixture",
+        "calls": [
+          [
+            "post-1",
+            {
+              "comment": "مراجعة"
+            },
+            "user-2",
+            "192.0.2.1",
+            "org-1"
+          ]
+        ]
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "resolve",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "resolveComment",
+        "args": [
+          {
+            "id": "org-1"
+          },
+          "comment-1",
+          {
+            "resolved": true
+          }
+        ]
+      },
+      "reference": {
+        "response": "fixture",
+        "calls": [
+          [
+            "org-1",
+            "comment-1",
+            true
+          ]
+        ]
+      },
+      "current": {
+        "response": "fixture",
+        "calls": [
+          [
+            "org-1",
+            "comment-1",
+            true
+          ]
+        ]
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "resolve",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "resolveComment",
+        "args": [
+          {
+            "id": "org-1"
+          },
+          "comment-1",
+          {
+            "resolved": false
+          }
+        ]
+      },
+      "reference": {
+        "response": "fixture",
+        "calls": [
+          [
+            "org-1",
+            "comment-1",
+            false
+          ]
+        ]
+      },
+      "current": {
+        "response": "fixture",
+        "calls": [
+          [
+            "org-1",
+            "comment-1",
+            false
+          ]
+        ]
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "export",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "getPostGroupDebugExport",
+        "args": [
+          {
+            "id": "org-1"
+          },
+          {
+            "isSuperAdmin": true
+          },
+          "group-1"
+        ]
+      },
+      "reference": {
+        "response": "fixture",
+        "calls": [
+          [
+            "org-1",
+            "group-1"
+          ]
+        ]
+      },
+      "current": {
+        "response": "fixture",
+        "calls": [
+          [
+            "org-1",
+            "group-1"
+          ]
+        ]
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "video",
+      "path": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts",
+      "input": [],
+      "reference": "You need one media",
+      "current": "You need one media",
+      "result": "MATCH"
+    },
+    {
+      "group": "video",
+      "path": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts",
+      "input": [
+        []
+      ],
+      "reference": "You need one media",
+      "current": "You need one media",
+      "result": "MATCH"
+    },
+    {
+      "group": "video",
+      "path": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts",
+      "input": [
+        [
+          {
+            "path": "a.png"
+          }
+        ]
+      ],
+      "reference": "Item must be a video",
+      "current": "Item must be a video",
+      "result": "MATCH"
+    },
+    {
+      "group": "video",
+      "path": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts",
+      "input": [
+        [
+          {
+            "path": "a.mp4"
+          }
+        ]
+      ],
+      "reference": true,
+      "current": true,
+      "result": "MATCH"
+    },
+    {
+      "group": "video",
+      "path": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts",
+      "input": [
+        [
+          {
+            "path": "a.mp4"
+          },
+          {
+            "path": "b.mp4"
+          }
+        ]
+      ],
+      "reference": "You need one media",
+      "current": "You need one media",
+      "result": "MATCH"
+    },
+    {
+      "group": "video",
+      "path": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts",
+      "input": [
+        [
+          {
+            "path": "mp4-not-video.txt"
+          }
+        ]
+      ],
+      "reference": true,
+      "current": "Item must be a video",
+      "result": "DIFFERENT"
+    },
+    {
+      "group": "video",
+      "path": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts",
+      "input": [
+        [
+          {
+            "path": "https://example.mp4"
+          }
+        ]
+      ],
+      "reference": true,
+      "current": "Item must be a video",
+      "result": "DIFFERENT"
+    },
+    {
+      "group": "video",
+      "path": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts",
+      "input": [
+        [
+          {
+            "path": ".mp4"
+          }
+        ]
+      ],
+      "reference": true,
+      "current": "Item must be a video",
+      "result": "DIFFERENT"
+    },
+    {
+      "group": "video",
+      "path": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts",
+      "input": [
+        [
+          {
+            "path": "https://media.invalid/clip.MP4?download=1"
+          }
+        ]
+      ],
+      "reference": "Item must be a video",
+      "current": true,
+      "result": "DIFFERENT"
+    },
+    {
+      "group": "video",
+      "path": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts",
+      "input": [
+        [
+          {
+            "path": "https://media.invalid/clip.mp4?download=1"
+          }
+        ]
+      ],
+      "reference": true,
+      "current": true,
+      "result": "MATCH"
+    },
+    {
+      "group": "video",
+      "path": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts",
+      "input": [
+        [
+          {
+            "path": "a.MP4"
+          }
+        ]
+      ],
+      "reference": "Item must be a video",
+      "current": true,
+      "result": "DIFFERENT"
+    },
+    {
+      "group": "video",
+      "path": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts",
+      "input": [
+        [
+          {
+            "path": "a.mp4?download=1#t=3"
+          }
+        ]
+      ],
+      "reference": true,
+      "current": true,
+      "result": "MATCH"
+    },
+    {
+      "group": "video",
+      "path": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts",
+      "input": [
+        [
+          {
+            "path": "a.png?format=mp4"
+          }
+        ]
+      ],
+      "reference": true,
+      "current": "Item must be a video",
+      "result": "DIFFERENT"
+    },
+    {
+      "group": "video",
+      "path": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts",
+      "input": [
+        [
+          {
+            "path": "folder.mp4/a.txt"
+          }
+        ]
+      ],
+      "reference": true,
+      "current": "Item must be a video",
+      "result": "DIFFERENT"
+    },
+    {
+      "group": "config",
+      "path": "apps/commands/src/tasks/configuration.ts",
+      "input": [],
+      "reference": {
+        "log": [
+          "read synthetic environment",
+          "check",
+          [
+            "log",
+            "Configuration check complete, no issues found."
+          ],
+          [
+            "log",
+            "Press Ctrl+C to exit."
+          ]
+        ],
+        "returned": true
+      },
+      "current": {
+        "log": [
+          "read synthetic environment",
+          "check",
+          [
+            "log",
+            "Configuration check complete, no issues found."
+          ],
+          [
+            "log",
+            "Press Ctrl+C to exit."
+          ]
+        ],
+        "returned": true
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "config",
+      "path": "apps/commands/src/tasks/configuration.ts",
+      "input": [
+        "missing synthetic setting"
+      ],
+      "reference": {
+        "log": [
+          "read synthetic environment",
+          "check",
+          [
+            "warn",
+            "Configuration issue:",
+            "missing synthetic setting"
+          ],
+          [
+            "error",
+            "Configuration check complete, issues: ",
+            1
+          ],
+          [
+            "log",
+            "Press Ctrl+C to exit."
+          ]
+        ],
+        "returned": true
+      },
+      "current": {
+        "log": [
+          "read synthetic environment",
+          "check",
+          [
+            "warn",
+            "Configuration issue:",
+            "missing synthetic setting"
+          ],
+          [
+            "error",
+            "Configuration check complete, issues: ",
+            1
+          ],
+          [
+            "log",
+            "Press Ctrl+C to exit."
+          ]
+        ],
+        "returned": true
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "mcp",
+      "path": "libraries/nestjs-libraries/src/chat/start.mcp.ts",
+      "input": [],
+      "reference": {
+        "headers": {
+          "accept": "application/json, text/event-stream"
+        },
+        "rawHeaders": [
+          "Accept",
+          "application/json, text/event-stream"
+        ]
+      },
+      "current": {
+        "headers": {
+          "accept": "application/json, text/event-stream"
+        },
+        "rawHeaders": [
+          "Accept",
+          "application/json, text/event-stream"
+        ]
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "mcp",
+      "path": "libraries/nestjs-libraries/src/chat/start.mcp.ts",
+      "input": [
+        "aCcEpT",
+        "application/json"
+      ],
+      "reference": {
+        "headers": {
+          "accept": "application/json, text/event-stream"
+        },
+        "rawHeaders": [
+          "aCcEpT",
+          "application/json, text/event-stream"
+        ]
+      },
+      "current": {
+        "headers": {
+          "accept": "application/json, text/event-stream"
+        },
+        "rawHeaders": [
+          "aCcEpT",
+          "application/json, text/event-stream"
+        ]
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "extensionLocales",
+      "path": "apps/extension/custom-vite-plugins.ts",
+      "input": {
+        "localize": true
+      },
+      "reference": [
+        {
+          "type": "asset",
+          "source": "مسودة",
+          "fileName": "_locales/ar/messages.json"
+        },
+        {
+          "type": "asset",
+          "source": "Draft",
+          "fileName": "_locales/en/messages.json"
+        }
+      ],
+      "current": [
+        {
+          "type": "asset",
+          "source": "مسودة",
+          "fileName": "_locales/ar/messages.json"
+        },
+        {
+          "type": "asset",
+          "source": "Draft",
+          "fileName": "_locales/en/messages.json"
+        }
+      ],
+      "result": "MATCH"
+    },
+    {
+      "group": "extensionLocales",
+      "path": "apps/extension/custom-vite-plugins.ts",
+      "input": {
+        "localize": false
+      },
+      "reference": [],
+      "current": [],
+      "result": "MATCH"
+    },
+    {
+      "group": "compose",
+      "path": "docker-compose.dev.yaml",
+      "input": {
+        "operation": "config --services",
+        "renamed": "postiz to postral"
+      },
+      "reference": [
+        "postral-pg-admin",
+        "postral-postgres",
+        "postral-redis",
+        "postral-redisinsight",
+        "temporal",
+        "temporal-admin-tools",
+        "temporal-elasticsearch",
+        "temporal-postgresql",
+        "temporal-ui"
+      ],
+      "current": [
+        "postral-pg-admin",
+        "postral-postgres",
+        "postral-redis",
+        "postral-redisinsight",
+        "temporal",
+        "temporal-admin-tools",
+        "temporal-elasticsearch",
+        "temporal-postgresql",
+        "temporal-ui"
+      ],
+      "result": "MATCH"
+    },
+    {
+      "group": "compose",
+      "path": "docker-compose.yaml",
+      "input": {
+        "operation": "config --services",
+        "renamed": "postiz to postral"
+      },
+      "reference": [
+        "postral",
+        "postral-postgres",
+        "postral-redis",
+        "spotlight",
+        "temporal",
+        "temporal-admin-tools",
+        "temporal-elasticsearch",
+        "temporal-postgresql",
+        "temporal-ui"
+      ],
+      "current": [
+        "postral",
+        "postral-postgres",
+        "postral-redis",
+        "temporal",
+        "temporal-admin-tools",
+        "temporal-elasticsearch",
+        "temporal-postgresql",
+        "temporal-ui"
+      ],
+      "result": "DIFFERENT"
+    },
+    {
       "group": "posts",
       "path": "apps/backend/src/api/routes/posts.controller.ts",
       "input": {
@@ -4891,11 +6443,6 @@
     }
   ],
   "sources": {
-    ".github/copilot-instructions.md": {
-      "result": "missing",
-      "reference": "8da84c453b7c13b7742009411647eb960ff675e06206c2db833a31d1646039bf",
-      "current": null
-    },
     "apps/backend/src/api/routes/admin.controller.ts": {
       "result": "namespaceOnly",
       "reference": "35d3f76fe5340fcb72357d43557ab97a5307e02b7242ecf8872069d9145a48d5",
@@ -5190,6 +6737,10 @@
     "apps/commands/tsconfig.json": {
       "result": "same",
       "reference": "f895fd09f6cb1ef8ba55e392ad07973879b761cff324065e14f33165baa2e782"
+    },
+    "apps/extension/custom-vite-plugins.ts": {
+      "result": "same",
+      "reference": "c560eec5008ac095e7ff21d4f8b7090ba1280ef93b86068397784a86fcb846c6"
     },
     "apps/extension/manifest.json": {
       "result": "same",
@@ -6148,6 +7699,11 @@
       "reference": "c505a553b0f2212b8ebf7b1645494f551386fbffecdf4744f3eea0b2107c1222",
       "current": "2d2e98cee7762068836ed0be7dfa0e4a4b904d0e4dcff14e43b16f49439c71f6"
     },
+    "libraries/nestjs-libraries/src/chat/mastra.service.ts": {
+      "result": "namespaceOnly",
+      "reference": "c1995e234c2b060433b9f98dd82469a04f50631cf42783b4d79e294078282594",
+      "current": "043acde046aabe2a0b91ad8b0dd864062680049056f8829f36756fe32d16a1d3"
+    },
     "libraries/nestjs-libraries/src/chat/start.mcp.ts": {
       "result": "changed",
       "reference": "bcf67a5ceb5f1e28d2cf16ce66c32dc9321a05a60fbdf75d67e10e8935e613ad",
@@ -6442,7 +7998,11 @@
     "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts": {
       "result": "changed",
       "reference": "092d03e55e62caaca79e9ee70370e4cc98efc53e7aa7727ecf6bf415501dd820",
-      "current": "2894ae21837e0355867f330ba18fb05620061761433e7add62e0435155ce1726"
+      "current": "a2f0569ad15a0bafd58a40d2c3692df2a94aa6d4cf7f12a342bb14c33b5ea782"
+    },
+    "libraries/nestjs-libraries/src/openai/openai.service.ts": {
+      "result": "same",
+      "reference": "a0c789eaefd81eddbbe843242e17dd8e3d6eebaa3b75f20d51e66c3c9536848f"
     },
     "libraries/nestjs-libraries/src/temporal/email.queues.ts": {
       "result": "same",

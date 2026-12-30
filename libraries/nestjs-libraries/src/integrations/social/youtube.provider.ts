@@ -94,7 +94,16 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
     if (items?.[0]?.length !== 1) {
       return 'You need one media';
     }
-    if ((firstItems?.[0]?.path?.indexOf?.('mp4') ?? -1) === -1) {
+    const path = firstItems?.[0]?.path;
+    const filename =
+      typeof path === 'string'
+        ? path
+            .split(/[?#]/, 1)[0]
+            .replace(/^(?:[a-z][a-z0-9+.-]*:)?\/\/[^/]*/i, '')
+            .split(/[\\/]/)
+            .pop()
+        : undefined;
+    if (!filename || !/^.+\.mp4$/i.test(filename)) {
       return 'Item must be a video';
     }
     return true;

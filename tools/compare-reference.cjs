@@ -41,14 +41,15 @@ assert.equal(controllers.length, 33);
 
 // Register paths are search hits. Add specific implementation paths separately.
 const extra = {
-  2: [route('auth')], 3: [route('users')], 4: [route('users')], 5: [route('settings')],
+  2: [route('auth')], 3: [route('users')], 4: [route('users')], 5: [route('settings'), route('admin')],
   6: [route('settings')], 7: [route('integrations')],
   9: [counter, links], 10: [route('posts'), postDto], 11: [route('posts'), postDto],
-  12: [route('posts'), postDto], 14: [minify, route('posts')], 16: [minify, route('posts')],
-  17: [counter, ...providers.map(p => p.file)], 19: [route('media')],
+  14: [minify, route('posts')], 15: [route('posts')], 16: [minify, route('posts')],
+  17: [counter, ...providers.map(p => p.file)], 18: [route('media')],
+  19: [route('media'), providers.find(p => p.file.endsWith('/youtube.provider.ts')).file],
   20: providers.filter(p => ['wordpress', 'listmonk', 'x'].includes(p.id)).map(p => p.file),
-  24: [route('posts')], 25: [route('posts')], 26: [route('posts'), route('settings')],
-  28: [publicV1], 34: [route('posts'), route('third-party')],
+  24: [route('posts')], 25: [route('public')], 26: [route('posts'), route('settings')],
+  28: [publicV1], 32: ['apps/extension/custom-vite-plugins.ts'], 34: [route('posts'), route('third-party')],
 };
 const files = [...new Set([...parity.flatMap(r => r.source), ...Object.values(extra).flat()])].sort();
 const input = files.map(f => referenceTree + ':' + f + '\n').join('');
@@ -248,11 +249,28 @@ async function exercise() {
     ['clipping.widget', 'ClippingWidgetController', 'status', [org, req, '1'], '_clippingService', 'getWidgetProgress'],
     ['media.widget', 'MediaWidgetController', 'status', [org, req], '_mediaService', 'getUploadSession'],
     ['autopost', 'AutopostController', 'getAutoposts', [org], '_autopostsService', 'getAutoposts'],
+    ['announcements', 'AnnouncementsController', 'getAnnouncements', [], '_announcementsService', 'getAnnouncements'],
+    ['automations', 'AutomationsController', 'getAutomations', [org], '_automationService', 'getAutomations'],
+    ['billing', 'BillingController', 'isTrialFinished', [{ isTrailing: true }]],
+    ['billing', 'BillingController', 'isTrialFinished', [{ isTrailing: false }]],
+    ['clipping', 'ClippingController', 'getClippings', [org, 2], '_clippingService', 'getClippings'],
+    ['integrations', 'IntegrationsController', 'updateIntegrationGroup', [org, 'channel-2', { group: 'studio' }], '_integrationService', 'updateIntegrationGroup'],
+    ['media', 'MediaController', 'getMedia', [org, 3, 'صورة'], '_mediaService', 'getMedia'],
+    ['no.auth.integrations', 'NoAuthIntegrationsController', 'getIntegrations', [], '_integrationManager', 'getAllIntegrations'],
+    ['oauth-app', 'OAuthAppController', 'getApp', [org], '_oauthService', 'getApp'],
+    ['oauth', 'OAuthController', 'userinfoPost', ['fixture'], '_oauthService', 'getUserInfo'],
+    ['payment', 'PaymentController', 'webhook', ['fixture', { rawBody: 'example', headers: {} }], '_paymentService', 'webhook'],
+    ['public', 'PublicController', 'getComments', ['post-1'], '_postsService', 'getComments'],
+    ['stripe', 'StripeController', 'stripe', [{ rawBody: 'offline', headers: {} }], '_paymentService', 'webhook'],
+    ['third-party', 'ThirdPartyController', 'getThirdPartyList', [], '_thirdPartyManager', 'getAllThirdParties'],
   ]) {
     const { pair } = methods(route(key), cls, action);
     const receiver = service ? { [service]: { [operation]: (...args) => ({ operation, args }) } } : {};
     record(key, route(key), { action, params }, await Promise.all(pair.map(fn => fn.apply(receiver, json(params)))));
   }
+  await boundaries(org, user);
+  await clientExamples(org, user);
+  buildExamples();
   const posts = methods(route('posts'), 'PostsController', 'createPost', {
     PostValidationException: class extends Error { constructor(data) { super(data.error); this.detail = data; } },
   });
@@ -377,7 +395,250 @@ const controllerCases = {
   health: 'Compare health status and body with an available and disconnected Temporal fixture.',
 };
 
+async function boundaries(org, user) {
+  const users = methods(route('users'), 'UsersController', 'getOrgs');
+  const memberships = [false, true].map((disabled, index) =>
+    ({ id: 'org-' + index, name: 'Team ' + index, users: [{ disabled }], internal: true }));
+  record('users', route('users'), { user, memberships }, await Promise.all(users.pair.map(async fn => {
+    const found = await fn.call({ _orgService: { getOrgsByUserId(id) {
+      assert.equal(id, user.id);
+      return json(memberships);
+    } } }, user);
+    assert.deepEqual(json(found), [{ id: 'org-0', name: 'Team 0', users: [{ disabled: false }] }]);
+    return found;
+  })));
+  const groups = methods(publicV1, 'PublicIntegrationsController', 'listGroups',
+    { Sentry: { metrics: { count() {} } } });
+  record('public.integrations', publicV1, { org, memberships }, await Promise.all(groups.pair.map(async fn => {
+    const result = await fn.call({ _integrationService: { customers(id) {
+      assert.equal(id, org.id);
+      return json(memberships);
+    } } }, org);
+    assert.deepEqual(json(result), memberships.map(({id, name}) => ({id, name})));
+    return result;
+  })));
+  const admin = methods(route('admin'), 'AdminController', 'listPlatforms');
+  const guard = methods(route('admin'), 'AdminController', 'assertSuperAdmin', {
+    HttpException: class extends Error { constructor(message, status) { super(message); this.status = status; } },
+  });
+  for (const isSuperAdmin of [true, false]) {
+    record('admin', route('admin'), { isSuperAdmin }, await Promise.all(admin.pair.map(async (fn, index) => {
+      let calls = 0;
+      const receiver = { assertSuperAdmin: guard.pair[index], _errorsService: { listPlatforms() { calls++; return ['fixture']; } } };
+      let response;
+      try { response = await fn.call(receiver, { isSuperAdmin }); }
+      catch (error) { assert.equal(error.status, 400); response = { status: error.status }; }
+      assert.equal(calls, Number(isSuperAdmin));
+      return { response, calls };
+    })));
+  }
+  const enterprise = methods(route('enterprise'), 'EnterpriseController', 'deleteChannel');
+  record('enterprise', route('enterprise'), { resolved: null }, await Promise.all(enterprise.pair.map(async fn => {
+    let calls = 0;
+    const result = await fn.call({ verifyEnterpriseToken() { calls++; return null; } }, 'fixture');
+    assert.equal(calls, 1);
+    assert.equal(result.success, false);
+    return result;
+  })));
+  for (const action of ['agent', 'chatAgent']) {
+    let warnings = 0;
+    const handlers = methods(route('copilot'), 'CopilotController', action, {
+      process: { env: {} }, Logger: { warn() { warnings++; } },
+    });
+    const observed = [];
+    for (const fn of handlers.pair) {
+      warnings = 0;
+      assert.equal(await fn.call({}, {}, {}, org), undefined);
+      assert.equal(warnings, 1);
+      observed.push({ warnings, returned: 'undefined' });
+    }
+    record('copilot', route('copilot'), { action, configured: false }, observed);
+  }
+  const path = 'apps/orchestrator/src/health.controller.ts';
+  for (const available of [true, false]) {
+    let closed = 0;
+    const health = methods(path, 'HealthController', 'getHealthStatus', {
+      process: { env: {} }, setTimeout() {},
+      Connection: { async connect() {
+        return { workflowService: { async describeNamespace({ namespace }) {
+          assert.equal(namespace, 'default');
+          if (!available) throw new Error('unavailable');
+        } }, async close() { closed++; } };
+      } },
+    });
+    const outputs = [];
+    for (const fn of health.pair) {
+      closed = 0;
+      const value = await fn({ status: code => ({ json: body => ({code, body}) }) });
+      assert.equal(value.code, available ? 200 : 500);
+      assert.equal(closed, 1);
+      outputs.push({ ...value, closed });
+    }
+    record('health', path, { available }, outputs);
+  }
+}
+
+async function clientExamples(org, user) {
+  for (const enabled of [true, false]) {
+    const register = methods(route('auth'), 'AuthController', 'canRegister', { Provider: { LOCAL: 'local' } });
+    record('registration', route('auth'), { enabled }, await Promise.all(register.pair.map(async fn => {
+      const result = await fn.call({ _authService: { canRegister(provider) {
+        assert.equal(provider, 'local');
+        return enabled;
+      } } });
+      assert.equal(result.register, enabled);
+      return result;
+    })));
+  }
+  const connections = methods(route('integrations'), 'IntegrationsController', 'getIntegrationList');
+  record('channels', route('integrations'), { org, list: [] }, await Promise.all(connections.pair.map(async fn => {
+    const calls = [];
+    const response = await fn.call({ _integrationService: {
+      async getIntegrationsList(id) { calls.push(['list', id]); return []; },
+      async fillMissingScopes(id, list) { calls.push(['refresh', id, list]); },
+    } }, org);
+    assert.deepEqual(calls, [['list', org.id], ['refresh', org.id, []]]);
+    assert.equal(response.integrations.length, 0);
+    return { response, calls };
+  })));
+  const selection = methods(route('users'), 'UsersController', 'changeOrg', {
+    process: { env: { FRONTEND_URL: 'https://fixture.invalid' } },
+    Date: class extends Date { static now() { return 0; } },
+    getCookieUrlFromDomain: () => 'fixture.invalid',
+  });
+  record('select', route('users'), { org }, selection.pair.map(fn => {
+    const output = [];
+    fn(org.id, { cookie: (...args) => output.push(args), status(code) {
+      return { send() { output.push(code); } };
+    } });
+    assert.equal(output[0][1], org.id);
+    assert.equal(output[1], 200);
+    return output;
+  }));
+  for (const [group, action, operation, args] of [
+    ['slots', 'findSlotIntegration', 'findFreeDateTime', [org, 'channel-1']],
+    ['comment', 'createComment', 'createPublicComment', [org, user, 'post-1', { comment: 'مراجعة' }, '192.0.2.1']],
+    ['resolve', 'resolveComment', 'resolveComment', [org, 'comment-1', { resolved: true }]],
+    ['resolve', 'resolveComment', 'resolveComment', [org, 'comment-1', { resolved: false }]],
+    ['export', 'getPostGroupDebugExport', 'getPostGroupDebugExport', [org, { isSuperAdmin: true }, 'group-1']],
+  ]) {
+    const { pair } = methods(route('posts'), 'PostsController', action);
+    record(group, route('posts'), { action, args }, await Promise.all(pair.map(async fn => {
+      const calls = [];
+      const response = await fn.call({ _postsService: { [operation](...params) {
+        calls.push(params); return 'fixture';
+      } } }, ...json(args));
+      assert.equal(calls.length, 1);
+      assert(calls[0].includes(org.id));
+      return { response, calls };
+    })));
+  }
+  const youtube = providers.find(p => p.file.endsWith('/youtube.provider.ts'));
+  const validation = methods(youtube.file, youtube.name, 'checkValidity', {}, code => code.replace(
+    "    if ((firstItems?.[0]?.path?.indexOf?.('mp4') ?? -1) === -1) {",
+    text(fs.readFileSync('tools/youtube-validation.txt')).trimEnd()));
+  const one = 'You need one media', invalid = 'Item must be a video';
+  for (const [files, old, current = old] of [
+    [null, one], [[], one], [['a.png'], invalid], [['a.mp4'], true],
+    [['a.mp4', 'b.mp4'], one], [['mp4-not-video.txt'], true, invalid],
+    [['https://example.mp4'], true, invalid], [['.mp4'], true, invalid],
+    [['https://media.invalid/clip.MP4?download=1'], invalid, true],
+    [['https://media.invalid/clip.mp4?download=1'], true],
+    [['a.MP4'], invalid, true], [['a.mp4?download=1#t=3'], true],
+    [['a.png?format=mp4'], true, invalid], [['folder.mp4/a.txt'], true, invalid],
+  ]) {
+    const input = files ? [files.map(path => ({path}))] : [];
+    const result = await Promise.all(validation.pair.map(fn => fn(json(input))));
+    assert.deepEqual(result, [old, current]);
+    record('video', youtube.file, input, result, old !== current);
+  }
+  const config = 'apps/commands/src/tasks/configuration.ts';
+  for (const issues of [[], ['missing synthetic setting']]) {
+    let log;
+    const report = methods(config, 'ConfigurationTask', 'create', {
+      ConfigurationChecker: class {
+        readEnvFromProcess() { log.push('read synthetic environment'); }
+        check() { log.push('check'); }
+        hasIssues() { return Boolean(issues.length); }
+        getIssues() { return issues; }
+        getIssuesCount() { return issues.length; }
+      },
+      console: Object.fromEntries(['warn','log','error'].map(level => [level, (...args) => log.push([level, ...args])])),
+    });
+    record('config', config, issues, report.pair.map(fn => {
+      log = [];
+      const returned = fn();
+      assert.equal(log.some(line => line[0] === 'error'), Boolean(issues.length));
+      return { log, returned };
+    }));
+  }
+  const mcp = 'libraries/nestjs-libraries/src/chat/start.mcp.ts';
+  const source = side => ast(side, mcp).statements.filter(ts.isVariableStatement)
+    .flatMap(s => [...s.declarationList.declarations])
+    .find(d => d.name.getText() === 'fixAcceptHeader').initializer.getText();
+  assert.equal(source(before), source(after));
+  for (const rawHeaders of [[], ['aCcEpT', 'application/json']]) {
+    record('mcp', mcp, rawHeaders, [before, after].map(side => {
+      const input = { headers: {}, rawHeaders: [...rawHeaders] };
+      evaluate('(' + source(side) + ')', {})(input);
+      assert.equal(input.rawHeaders.length, 2);
+      assert.equal(input.rawHeaders[1], input.headers.accept);
+      return input;
+    }));
+  }
+}
+
+function buildExamples() {
+  // Run only the extension's locale packager against a read-only, in-memory tree.
+  const plugin = 'apps/extension/custom-vite-plugins.ts';
+  const source = side => ast(side, plugin).statements.find(n =>
+    ts.isFunctionDeclaration(n) && n.name?.text === 'crxI18n').getText().replace(/^export /, '');
+  assert.equal(source(before), source(after));
+  for (const localize of [true, false]) {
+    record('extensionLocales', plugin, { localize }, [before, after].map(side => {
+      const locales = { 'ar/messages.json': 'مسودة', 'en/messages.json': 'Draft' };
+      const make = evaluate(source(side) + '\ncrxI18n', {
+        __dirname: '/fixture', resolve: require('node:path').posix.resolve,
+        fs: { readdirSync: () => [...Object.keys(locales), 'ignored.txt'],
+          readFileSync: file => locales[file.slice('/fixture/locales/'.length)] },
+      });
+      const plugin = make({ localize, src: 'locales' });
+      const assets = [];
+      if (!localize) assert.equal(plugin, null);
+      else plugin.buildStart.handler.call({ emitFile: asset => assets.push(asset) });
+      assert.deepEqual(json(assets), localize ? Object.entries(locales).map(([file, value]) =>
+        ({ type: 'asset', source: value, fileName: '_locales/' + file })) : []);
+      return assets;
+    }));
+  }
+  // Ask Compose to resolve the configuration. Never start or pull an image,
+  // read an operator environment file, or save the interpolated environment.
+  for (const file of ['docker-compose.dev.yaml', 'docker-compose.yaml']) {
+    const linux = process.platform === 'win32';
+    const args = ['-i', 'PATH=/usr/local/bin:/usr/bin:/bin', 'HOME=/nonexistent',
+      'JWT_SECRET=synthetic-fixture-only', 'docker', 'compose', '--env-file', '/dev/null',
+      '-p', 'postral-fixture', '-f', '-', 'config', '--services'];
+    const serviceLists = [before, after].map(side => {
+        const services = execFileSync(linux ? 'wsl.exe' : 'env', linux ?
+          ['-d', process.env.POSTRAL_WSL_DISTRO || 'Ubuntu', '--', 'env', ...args] : args,
+          { input: side.get(file), windowsHide: true, encoding: 'utf8', timeout: 30000,
+            stdio: ['pipe', 'pipe', 'pipe'] }).trim().split(/\s+/);
+        assert(services.includes('temporal'));
+        assert(services.every(n => /^[\w.-]+$/.test(n)));
+        return services.map(n => n.replace(/^postiz(?=-|$)/, 'postral')).sort();
+      });
+    const removed = file === 'docker-compose.yaml';
+    assert.deepEqual(serviceLists[0].filter(name => !removed || name !== 'spotlight'), serviceLists[1]);
+    record('compose', file, { operation: 'config --services', renamed: 'postiz to postral' }, serviceLists, removed);
+  }
+}
+
 const casesByFeature = {
+  32: ['extensionLocales'], 35: ['compose'],
+  1: ['registration'], 4: ['select'], 5: ['admin'], 8: ['channels'], 15: ['slots'],
+  19: ['video'], 24: ['resolve'], 26: ['comment'], 30: ['config'], 31: ['mcp'], 34: ['export'],
+  3: ['users'], 7: ['integrations'], 18: ['media'], 22: ['copilot'], 25: ['public'],
+  28: ['public.integrations'], 33: ['admin'],
   2: ['auth'], 6: ['settings'], 9: ['length', 'links'], 10: ['posts'], 11: ['posts'],
   12: ['posts'], 13: ['autopost'], 14: ['calendar'], 16: ['history'],
   17: ['limit', 'length', 'inlineImages'], 20: ['inlineImages'], 21: ['analytics'],
@@ -393,12 +654,13 @@ const notes = {
   9: 'Composer and provider guidance changed. Link helper comment examples changed but compiled behavior matched the tested inputs.',
   10: 'The handler accepts incomplete channel settings for drafts but rejects an empty-content flag on both sides.',
   11: 'The handler rejects empty settings, provider errors and over-limit flags in the scheduled cases. No workflow ran.',
-  12: 'No register path. CreatePostDto accepts posts[] and per-channel dates. The controller double only compares validation and forwarding.',
+  12: 'CreatePostDto accepts posts[] and per-channel dates. The controller double compares validation and forwarding only.',
   14: 'Calendar JSON compression and expansion retained the fixture date, tags, text and channel.',
   16: 'Paginated post compression and expansion matched. No provider receipts or storage queries ran.',
   17: 'Adapter limits matched. Mastodon client name and Tumblr and WordPress user agents changed outside the fixtures.',
+  19: 'YouTube filename validation now checks the extension before any query or fragment and accepts uppercase MP4. It does not decode media or qualify an upload.',
   20: 'Inline image decisions matched on three adapters. Upload and rendering remain open.',
-  22: 'The removed repository guidance file matched the filename search. It is unrelated to writing at runtime.',
+  22: 'With no credentials both endpoints warn and return. Model output and usage accounting remain untested.',
   24: 'Review comments are candidates. A mandatory approval state has not been demonstrated.',
   25: 'The preview now builds a per-preview locale catalog and the comment button label changed.',
   26: 'Comment localization changed. The team settings controller declaration matched.',
@@ -406,9 +668,9 @@ const notes = {
   29: 'The SDK default base changes from a hosted API to loopback. An explicit test endpoint produced the same query.',
   30: 'The agent command now requires explicit research consent, organization, prompt and provider configuration.',
   31: 'The advertised MCP server name changed. No client session ran.',
-  32: 'Manifest only. No extension code executed or browser permissions granted.',
+  32: 'Isolated localization plugin with two in-memory locales. No browser permissions granted or background worker executed.',
   34: 'Debug export and media import are separate candidate flows.',
-  35: 'Compose selects a local engineering image with pulling disabled for the application.',
+  35: 'Compose omits Spotlight on the main profile. The development service list matches after namespace changes. No containers started.',
   auth: 'Default mobile return scheme changed. Explicit scheme and query encoding matched.',
   billing: 'Cancellation email text changed.',
   'no.auth.integrations': 'Channel-limit messages changed.',
@@ -429,6 +691,7 @@ function compareRow({ id, feature, source }) {
   const requested = typeof key === 'number' ? casesByFeature[key] || [] : [key];
   const checks = fixtures.filter(f => requested.includes(f.group) && paths.includes(f.path));
   if (typeof key === 'number') assert(requested.every(k => checks.some(f => f.group === k)), id);
+  else assert(checks.length, 'Controller without executable fixture ' + key);
   const counts = tally(paths.map(p => sources[p].result));
   const declarations = controllerFiles.map(p => routes[p].result);
   const differences = checks.filter(f => f.result === 'DIFFERENT').map(f => f.group);
@@ -452,6 +715,7 @@ async function main() {
   assert(process.argv.length === 2 || (process.argv.length === 3 && process.argv[2] === '--check'));
   await exercise();
   const rows = parity.map(compareRow);
+  assert(rows.every(row => Object.keys(row.fixtureGroups).length > 0), 'Every comparison needs a paired example');
   const summary = {
     rows: rows.length, rowsWithFixtures: rows.filter(r => r.scope.includes('isolated fixtures')).length,
     results: tally(rows.map(r => r.result)),

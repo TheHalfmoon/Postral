@@ -8,7 +8,7 @@ Studio can save, approve and schedule synthetic text. The native queue records s
 
 [EGM continuation](master-plan-v1/implementation_readiness_report.md) · [Acceptance cases](master-plan-v1/continuation.md) · [Independent recheck](../evidence/P22/continuation-recheck.md) · [Test scope review](../evidence/P22/reliability-review.md)
 
-All 68 [comparisons](parity.md) have records. 29 include executable examples. 86 examples matched and 2 differed. The 275 route declarations agree. No full end-to-end comparison has passed.
+All 68 [comparisons](parity.md) have records. 68 include executable examples. 132 examples matched and 10 differed. The 275 route declarations agree. No full end-to-end comparison has passed.
 
 [Draft persistence](pg-roundtrip.md) · [Scheduling](scheduling.md) · [Load and recovery](reliability.md) · [Native media](native-media.md) · [Local SDK](sdk.md) · [Mastodon delivery and metrics](provider-delivery.md)
 
@@ -36,8 +36,8 @@ The [register](master-plan-v1/register.json) covers 455 requirements and 68 pari
 | State | Requirements |
 | --- | --- |
 | BLOCKED_EXTERNAL | 7 |
-| NOT_STARTED | 222 |
-| PARTIAL | 202 |
+| NOT_STARTED | 214 |
+| PARTIAL | 210 |
 | VERIFIED | 24 |
 
 ## Work orders
@@ -161,11 +161,11 @@ This table keeps earlier failures and later reruns together. The [build history]
 | حالة المتطلبات | العدد |
 | --- | --- |
 | BLOCKED_EXTERNAL | 7 |
-| NOT_STARTED | 222 |
-| PARTIAL | 202 |
+| NOT_STARTED | 214 |
+| PARTIAL | 210 |
 | VERIFIED | 24 |
 
-تشمل المقارنة 68 بندًا، منها 29 بندًا بأمثلة منفذة. تطابق 86 مثالًا واختلف 2. لم يكتمل اختبار مسار كامل بعد.
+تشمل المقارنة 68 بندًا، منها 68 بندًا بأمثلة منفذة. تطابق 132 مثالًا واختلف 10. لم يكتمل اختبار مسار كامل بعد.
 
 اجتاز موصل ماستودون اختبارات محلية معزولة لإرسال النص وقراءة الإحصاءات. لم يُنشر أي محتوى حقيقي.
 

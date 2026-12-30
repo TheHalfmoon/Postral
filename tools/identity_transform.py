@@ -269,6 +269,12 @@ def draft_guard(name, text):
 
 
 def rewrite(name, s):
+    if name == 'libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts':
+        legacy = "    if ((firstItems?.[0]?.path?.indexOf?.('mp4') ?? -1) === -1) {"
+        if s.count(legacy) != 1:
+            raise RuntimeError('Review YouTube media validation before replay')
+        guard = Path(__file__).with_name('youtube-validation.txt').read_text('utf8').rstrip()
+        s = s.replace(legacy, guard)
     if name == 'apps/frontend/next.config.js':
         s = s.replace('const nextConfig = {', "const nextConfig = {\n  // The Node entry point loads jsdom's stylesheet relative to its own installation.\n  serverExternalPackages: ['isomorphic-dompurify'],")
         s = s.replace('productionBrowserSourceMaps: true,', "productionBrowserSourceMaps: process.env.POSTRAL_ENABLE_SENTRY_BUILD === '1',")

@@ -2312,7 +2312,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P05/parity.json",
       "source": [
         "apps/backend/src/api/routes/auth.controller.ts",
         "apps/backend/src/api/routes/oauth.controller.ts"
@@ -2325,7 +2325,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Isolated TypeScript fixtures only. Register a new and duplicate address. Compare activation state and errors.",
       "scenario": "P05"
     },
     {
@@ -2459,7 +2460,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P05/parity.json",
       "source": [
         "apps/frontend/src/components/layout/organization.selector.tsx",
         "apps/frontend/src/components/new-launch/providers/devto/select.organization.tsx",
@@ -2474,7 +2475,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Isolated TypeScript fixtures only. Switch organizations with an open draft. Verify the active calendar and persisted selection.",
       "scenario": "P05"
     },
     {
@@ -2486,7 +2488,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P05/parity.json",
       "source": [
         "apps/backend/src/services/auth/permissions/permission.exception.class.ts",
         "apps/backend/src/services/auth/permissions/permissions.ability.ts",
@@ -2502,7 +2504,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Isolated TypeScript fixtures only. Run the same team edit as owner and reader. Compare denials and saved roles.",
       "scenario": "P05"
     },
     {
@@ -2792,7 +2795,8 @@
       "verification": "Match every in-scope response and user journey",
       "evidence": "evidence/P06/tests.txt",
       "source": [
-        "mandate.txt §16"
+        "apps/backend/src/api/routes/posts.controller.ts",
+        "libraries/nestjs-libraries/src/dtos/posts/create.post.dto.ts"
       ],
       "id": "PR-FUNC-1612",
       "reference": "mandate.txt §16",
@@ -3169,8 +3173,9 @@
       "verification": "Match every in-scope response and user journey",
       "evidence": "evidence/P06/tests.txt",
       "source": [
-        ".github/copilot-instructions.md",
-        "apps/backend/src/api/routes/copilot.controller.ts"
+        "apps/backend/src/api/routes/copilot.controller.ts",
+        "libraries/nestjs-libraries/src/chat/mastra.service.ts",
+        "libraries/nestjs-libraries/src/openai/openai.service.ts"
       ],
       "id": "PR-FUNC-1622",
       "reference": "mandate.txt §16",
@@ -3246,7 +3251,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P05/parity.json",
       "source": [
         "apps/frontend/src/components/launches/comments/comment.component.tsx",
         "apps/frontend/src/components/new-launch/providers/post-comment.enum.ts",
@@ -3262,7 +3267,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Isolated TypeScript fixtures only. Post and resolve a preview comment. Compare author, thread and resolved status.",
       "scenario": "P05"
     },
     {
@@ -3274,7 +3280,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P05/parity.json",
       "source": [
         "apps/frontend/src/components/launches/comments/comment.component.tsx",
         "apps/frontend/src/components/new-launch/providers/dribbble/dribbble.teams.tsx",
@@ -3295,7 +3301,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Isolated TypeScript fixtures only. Have two members comment and edit concurrently. Compare saved revisions and visibility.",
       "scenario": "P05"
     },
     {
@@ -3472,7 +3479,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P05/parity.json",
       "source": [
         "apps/backend/src/api/routes/admin.controller.ts"
       ],
@@ -3484,7 +3491,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Isolated TypeScript fixtures only. Compare error filters and statistics with a synthetic admin and ordinary user.",
       "scenario": "P05"
     },
     {
@@ -5569,7 +5577,7 @@
       "need": "Understand channel constraints",
       "implementation": "libraries/nestjs-libraries",
       "verification": "Validate every registered adapter and sandbox receipt separately",
-      "evidence": "evidence/P10",
+      "evidence": "evidence/P05/parity.json",
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts",
         "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts",
@@ -5616,7 +5624,8 @@
         "P02",
         "P06"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "YouTube single-video filename validation on synthetic inputs. No content decoding, permission checks or provider requests.",
       "scenario": "P10"
     },
     {
@@ -6757,7 +6766,7 @@
       "need": "Understand channel constraints",
       "implementation": "libraries/nestjs-libraries",
       "verification": "Validate every registered adapter and sandbox receipt separately",
-      "evidence": "evidence/P10",
+      "evidence": "evidence/P05/parity.json",
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts",
         "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts",
@@ -6804,7 +6813,8 @@
         "P02",
         "P06"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "YouTube single-video filename validation on synthetic inputs. No content decoding, permission checks or provider requests.",
       "scenario": "P10"
     },
     {
@@ -14195,10 +14205,14 @@
         "apps/backend/src/api/routes/oauth.controller.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "evidence": "evidence/P05/parity.json",
+      "scope": "Isolated TypeScript fixtures only. Register a new and duplicate address. Compare activation state and errors.",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "registration": 2
+        },
         "pendingRuntime": "Register a new and duplicate address. Compare activation state and errors.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "Registration and OAuth share candidate files. The changed callback is separate from registration.",
@@ -14310,7 +14324,9 @@
       "scope": "Paired PostgreSQL service and calendar persistence with two organizations. Temporal and metrics substituted.",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "users": 1
+        },
         "pendingRuntime": "Create two organizations and compare memberships after reloading.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "The generated fallback email now uses the reserved postral.invalid domain. Account lookup error text changed.",
@@ -14327,10 +14343,14 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations/organization.service.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "evidence": "evidence/P05/parity.json",
+      "scope": "Isolated TypeScript fixtures only. Switch organizations with an open draft. Verify the active calendar and persisted selection.",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "select": 1
+        },
         "pendingRuntime": "Switch organizations with an open draft. Verify the active calendar and persisted selection.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "Organization switching is a candidate for workspace behavior. Independent workspace semantics are unconfirmed.",
@@ -14348,10 +14368,14 @@
         "apps/backend/src/services/auth/permissions/subscription.exception.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "evidence": "evidence/P05/parity.json",
+      "scope": "Isolated TypeScript fixtures only. Run the same team edit as owner and reader. Compare denials and saved roles.",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "admin": 2
+        },
         "pendingRuntime": "Run the same team edit as owner and reader. Compare denials and saved roles.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
@@ -14398,7 +14422,9 @@
       "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification.",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "integrations": 1
+        },
         "pendingRuntime": "Rename a channel group and switch portfolios. Check scoped content and account visibility.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "Organization and channel grouping are candidates. No standalone brand model established by this comparison.",
@@ -14419,7 +14445,9 @@
       "scope": "Provider approval and controlled test environment required.",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "channels": 1
+        },
         "pendingRuntime": "Connect and disconnect a sandbox channel. Compare channel status after consent cancellation.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "The channel-limit error text changed. Provider consent was not exercised.",
@@ -14610,19 +14638,22 @@
     {
       "id": "PR-FUNC-1612",
       "feature": "Bulk scheduling",
-      "source": [],
-      "reference": "needs inspection",
+      "source": [
+        "apps/backend/src/api/routes/posts.controller.ts",
+        "libraries/nestjs-libraries/src/dtos/posts/create.post.dto.ts"
+      ],
+      "reference": "candidate",
       "status": "PARTIAL",
       "evidence": "evidence/P06/tests.txt",
       "scope": "SQLite domain and synthetic recovery cases only.",
       "comparison": {
-        "result": "REGISTER_GAP",
+        "result": "SOURCE_DIFFERENCE",
         "fixtureGroups": {
           "posts": 6
         },
         "pendingRuntime": "Submit two scheduled items with distinct dates, then one invalid item. Compare writes and errors.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "No register path. CreatePostDto accepts posts[] and per-channel dates. The controller double only compares validation and forwarding.",
+        "observation": "CreatePostDto accepts posts[] and per-channel dates. The controller double compares validation and forwarding only.",
         "evidence": "evidence/P05/parity.json"
       }
     },
@@ -14702,7 +14733,9 @@
       "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification.",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "slots": 1
+        },
         "pendingRuntime": "Restart a worker during a synthetic job. Compare retry state and duplicate receipts.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
@@ -14849,7 +14882,9 @@
       "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff.",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "media": 1
+        },
         "pendingRuntime": "Upload, reuse and delete a fixture image. Check retained references and thumbnails.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
@@ -14888,11 +14923,13 @@
       "evidence": "docs/master-plan-v1/providers.md",
       "scope": "Provider approval and controlled test environment required.",
       "comparison": {
-        "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "result": "FIXTURE_DIFFERENCE",
+        "fixtureGroups": {
+          "video": 14
+        },
         "pendingRuntime": "Submit a sample video to a provider double. Compare processing, failure and retry state.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "",
+        "observation": "YouTube filename validation now checks the extension before any query or fragment and accepts uppercase MP4. It does not decode media or qualify an upload.",
         "evidence": "evidence/P05/parity.json"
       }
     },
@@ -14942,19 +14979,22 @@
       "id": "PR-FUNC-1622",
       "feature": "AI writing",
       "source": [
-        ".github/copilot-instructions.md",
-        "apps/backend/src/api/routes/copilot.controller.ts"
+        "apps/backend/src/api/routes/copilot.controller.ts",
+        "libraries/nestjs-libraries/src/chat/mastra.service.ts",
+        "libraries/nestjs-libraries/src/openai/openai.service.ts"
       ],
       "reference": "candidate",
       "status": "PARTIAL",
       "evidence": "evidence/P06/tests.txt",
       "scope": "Local consent gate and synthetic Ollama endpoint. Model quality not evaluated.",
       "comparison": {
-        "result": "MISSING_PATHS",
-        "fixtureGroups": {},
+        "result": "NAMESPACE_ONLY",
+        "fixtureGroups": {
+          "copilot": 2
+        },
         "pendingRuntime": "Replay a deterministic writing response and a timeout. Compare draft changes and credits.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "The removed repository guidance file matched the filename search. It is unrelated to writing at runtime.",
+        "observation": "With no credentials both endpoints warn and return. Model output and usage accounting remain untested.",
         "evidence": "evidence/P05/parity.json"
       }
     },
@@ -14994,7 +15034,9 @@
       "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification.",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "resolve": 2
+        },
         "pendingRuntime": "Resolve a review comment and edit the draft. Determine whether either workflow gates publishing.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "Review comments are candidates. A mandatory approval state has not been demonstrated.",
@@ -15012,10 +15054,14 @@
         "libraries/nestjs-libraries/src/dtos/comments/add.comment.dto.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "evidence": "evidence/P05/parity.json",
+      "scope": "Isolated TypeScript fixtures only. Post and resolve a preview comment. Compare author, thread and resolved status.",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "public": 1
+        },
         "pendingRuntime": "Post and resolve a preview comment. Compare author, thread and resolved status.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "The preview now builds a per-preview locale catalog and the comment button label changed.",
@@ -15038,10 +15084,14 @@
         "libraries/nestjs-libraries/src/dtos/settings/update.team.member.role.dto.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "evidence": "evidence/P05/parity.json",
+      "scope": "Isolated TypeScript fixtures only. Have two members comment and edit concurrently. Compare saved revisions and visibility.",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "comment": 1
+        },
         "pendingRuntime": "Have two members comment and edit concurrently. Compare saved revisions and visibility.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "Comment localization changed. The team settings controller declaration matched.",
@@ -15081,7 +15131,9 @@
       "scope": "One owner on loopback, no shared account or remote access.",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "public.integrations": 1
+        },
         "pendingRuntime": "Exercise v1 list, create and delete on fixtures. Compare status, pagination and errors.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "The versioned controller is additional to the public preview controller returned by the register.",
@@ -15136,7 +15188,9 @@
       "scope": "Local client and restricted tool scope, selected test fixtures.",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "config": 2
+        },
         "pendingRuntime": "Run config:check with synthetic settings. Compare diagnostics, exit and command discovery. Verify the research task stays disabled by default.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "The agent command now requires explicit research consent, organization, prompt and provider configuration.",
@@ -15155,7 +15209,9 @@
       "scope": "Local client and restricted tool scope, selected test fixtures.",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "mcp": 2
+        },
         "pendingRuntime": "List tools and call a read-only tool in an isolated client. Compare capabilities and errors.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "The advertised MCP server name changed. No client session ran.",
@@ -15174,10 +15230,12 @@
       "scope": "Offline handoff only. No connection to browser accounts.",
       "comparison": {
         "result": "SOURCE_MATCH",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "extensionLocales": 2
+        },
         "pendingRuntime": "Review permissions first. Compare approved popup flows using only a disposable browser profile.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Manifest only. No extension code executed or browser permissions granted.",
+        "observation": "Isolated localization plugin with two in-memory locales. No browser permissions granted or background worker executed.",
         "evidence": "evidence/P05/parity.json"
       }
     },
@@ -15188,10 +15246,14 @@
         "apps/backend/src/api/routes/admin.controller.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "evidence": "evidence/P05/parity.json",
+      "scope": "Isolated TypeScript fixtures only. Compare error filters and statistics with a synthetic admin and ordinary user.",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "admin": 2
+        },
         "pendingRuntime": "Compare error filters and statistics with a synthetic admin and ordinary user.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
@@ -15211,7 +15273,9 @@
       "scope": "Minimized export. Text drafts and staged metadata, no media bytes or provider sessions.",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "export": 1
+        },
         "pendingRuntime": "Round-trip a debug post group with attachments. Compare IDs, dates and unresolved references.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "Debug export and media import are separate candidate flows.",
@@ -15230,11 +15294,13 @@
       "evidence": "evidence/P12/loopback.tap",
       "scope": "One owner on loopback, no shared account or remote access.",
       "comparison": {
-        "result": "SOURCE_DIFFERENCE",
-        "fixtureGroups": {},
+        "result": "FIXTURE_DIFFERENCE",
+        "fixtureGroups": {
+          "compose": 2
+        },
         "pendingRuntime": "Start isolated services from empty storage. Restart and compare retained drafts and worker health.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Compose selects a local engineering image with pulling disabled for the application.",
+        "observation": "Compose omits Spotlight on the main profile. The development service list matches after namespace changes. No containers started.",
         "evidence": "evidence/P05/parity.json"
       }
     },
@@ -15249,14 +15315,16 @@
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "admin": 2
+        },
         "pendingRuntime": "Compare paginated errors and statistics for two roles.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     },
     {
       "id": "SRC-aabefa2539",
@@ -15291,14 +15359,16 @@
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "announcements": 1
+        },
         "pendingRuntime": "Create, list and delete one announcement. Check audience visibility.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     },
     {
       "id": "SRC-4632256eae",
@@ -15355,14 +15425,16 @@
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "automations": 1
+        },
         "pendingRuntime": "Create and disable a rule. Check trigger counts after editing it.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     },
     {
       "id": "SRC-89dfffe507",
@@ -15397,14 +15469,16 @@
       "order": "P05",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "billing": 2
+        },
         "pendingRuntime": "Replay a cancellation against a billing double. Capture email and renewal state.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "Cancellation email text changed.",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     },
     {
       "id": "SRC-e836a030de",
@@ -15417,14 +15491,16 @@
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "clipping": 1
+        },
         "pendingRuntime": "Submit a clip and compare list and detail during processing and failure.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     },
     {
       "id": "SRC-f556aad7b9",
@@ -15459,14 +15535,16 @@
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "copilot": 2
+        },
         "pendingRuntime": "Stream a synthetic answer. Compare thread history and credit balance after interruption.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     },
     {
       "id": "SRC-8b367d888b",
@@ -15479,14 +15557,16 @@
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "enterprise": 1
+        },
         "pendingRuntime": "Exercise provision and remove flows with isolated synthetic tenant data.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     },
     {
       "id": "SRC-e62f5266cd",
@@ -15499,14 +15579,16 @@
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "integrations": 1
+        },
         "pendingRuntime": "Edit channel group, nickname and activation. Compare the reloaded list.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     },
     {
       "id": "SRC-221b3d514a",
@@ -15519,14 +15601,16 @@
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "media": 1
+        },
         "pendingRuntime": "Compare multipart upload results and missing media behavior after deletion.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     },
     {
       "id": "SRC-81e1b460de",
@@ -15583,14 +15667,16 @@
       "order": "P05",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "no.auth.integrations": 1
+        },
         "pendingRuntime": "Use a synthetic connection link. Compare expiry and channel limit responses.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "Channel-limit messages changed.",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     },
     {
       "id": "SRC-e0b0b4253d",
@@ -15625,14 +15711,16 @@
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "oauth-app": 1
+        },
         "pendingRuntime": "Create, edit and remove a local test application. Compare lifecycle responses.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     },
     {
       "id": "SRC-5b16120d95",
@@ -15645,14 +15733,16 @@
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "oauth": 1
+        },
         "pendingRuntime": "Complete a consent round trip with a local client. Compare profile responses.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     },
     {
       "id": "SRC-b810080db8",
@@ -15665,14 +15755,16 @@
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "payment": 1
+        },
         "pendingRuntime": "Replay a synthetic payment notification through a stub. Compare errors and receipts.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     },
     {
       "id": "SRC-221421dfb0",
@@ -15707,14 +15799,16 @@
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "public": 1
+        },
         "pendingRuntime": "Open a shared preview and submit a comment. Compare the returned thread.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     },
     {
       "id": "SRC-0ffb565ae7",
@@ -15815,14 +15909,16 @@
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "stripe": 1
+        },
         "pendingRuntime": "Replay a recorded synthetic billing event via a double. Compare handling of duplicates.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     },
     {
       "id": "SRC-f897b1b617",
@@ -15835,14 +15931,16 @@
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "third-party": 1
+        },
         "pendingRuntime": "Import a fixture asset through an adapter double. Compare media references.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     },
     {
       "id": "SRC-5567af1f12",
@@ -15855,14 +15953,16 @@
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "users": 1
+        },
         "pendingRuntime": "Change organization and timezone. Compare persisted profile after logout and login.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     },
     {
       "id": "SRC-467fddd76c",
@@ -15897,14 +15997,16 @@
       "order": "P05",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "public.integrations": 1
+        },
         "pendingRuntime": "Compare post lifecycle, upload status and analytics through v1.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "Besides package references, the connection page comment changed.",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     },
     {
       "id": "SRC-25ac2b8c44",
@@ -15917,14 +16019,16 @@
       "order": "P05",
       "comparison": {
         "result": "SOURCE_MATCH",
-        "fixtureGroups": {},
+        "fixtureGroups": {
+          "health": 2
+        },
         "pendingRuntime": "Compare health status and body with an available and disconnected Temporal fixture.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
         "observation": "",
         "evidence": "evidence/P05/parity.json"
       },
       "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures"
+      "scope": "source, route signatures, isolated fixtures"
     }
   ]
 }

@@ -655,6 +655,18 @@
     "evidence": "evidence/P05/roundtrip.json",
     "scope": "Paired PostgreSQL service and calendar persistence with two organizations. Temporal and metrics substituted."
   },
+  "PR-FUNC-1601": {
+    "evidence": "evidence/P05/parity.json",
+    "scope": "Isolated TypeScript fixtures only. Register a new and duplicate address. Compare activation state and errors."
+  },
+  "PR-FUNC-1604": {
+    "evidence": "evidence/P05/parity.json",
+    "scope": "Isolated TypeScript fixtures only. Switch organizations with an open draft. Verify the active calendar and persisted selection."
+  },
+  "PR-FUNC-1605": {
+    "evidence": "evidence/P05/parity.json",
+    "scope": "Isolated TypeScript fixtures only. Run the same team edit as owner and reader. Compare denials and saved roles."
+  },
   "PR-FUNC-1606": {
     "evidence": "evidence/P05/parity.json",
     "scope": "Isolated TypeScript fixtures only. Invite, accept, change role and remove a member. Check both accounts after reload."
@@ -671,9 +683,21 @@
     "evidence": "evidence/P05/parity.json",
     "scope": "Isolated TypeScript fixtures only. Trigger a synthetic job result. Compare user-specific list, count and read state."
   },
+  "PR-FUNC-1625": {
+    "evidence": "evidence/P05/parity.json",
+    "scope": "Isolated TypeScript fixtures only. Post and resolve a preview comment. Compare author, thread and resolved status."
+  },
+  "PR-FUNC-1626": {
+    "evidence": "evidence/P05/parity.json",
+    "scope": "Isolated TypeScript fixtures only. Have two members comment and edit concurrently. Compare saved revisions and visibility."
+  },
   "PR-FUNC-1627": {
     "evidence": "evidence/P05/parity.json",
     "scope": "Isolated TypeScript fixtures only. Send a synthetic event to a recording sink. Compare payload and failed-delivery behavior."
+  },
+  "PR-FUNC-1633": {
+    "evidence": "evidence/P05/parity.json",
+    "scope": "Isolated TypeScript fixtures only. Compare error filters and statistics with a synthetic admin and ordinary user."
   },
   "PR-API-2806": {
     "evidence": "evidence/P05/parity.json",
@@ -894,6 +918,14 @@
   "PR-FUNC-2320": {
     "evidence": "evidence/providers/limits.json",
     "scope": "The acquired methods were compared on isolated inputs. Current vendor limits require separate verification."
+  },
+  "PR-FUNC-2308": {
+    "evidence": "evidence/P05/parity.json",
+    "scope": "YouTube single-video filename validation on synthetic inputs. No content decoding, permission checks or provider requests."
+  },
+  "PR-FUNC-2328": {
+    "evidence": "evidence/P05/parity.json",
+    "scope": "YouTube single-video filename validation on synthetic inputs. No content decoding, permission checks or provider requests."
   },
   "PR-FUNC-2603": {
     "evidence": "evidence/P05/counter.json",

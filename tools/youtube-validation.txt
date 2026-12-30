@@ -1,0 +1,10 @@
+    const path = firstItems?.[0]?.path;
+    const filename =
+      typeof path === 'string'
+        ? path
+            .split(/[?#]/, 1)[0]
+            .replace(/^(?:[a-z][a-z0-9+.-]*:)?\/\/[^/]*/i, '')
+            .split(/[\\/]/)
+            .pop()
+        : undefined;
+    if (!filename || !/^.+\.mp4$/i.test(filename)) {
