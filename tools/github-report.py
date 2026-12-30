@@ -1,0 +1,68 @@
+"""Render an evidence index that GitHub can display without running the local dashboard."""
+from collections import Counter
+from pathlib import Path
+import json
+import sys
+from urllib.parse import quote
+
+base = Path('docs/master-plan-v1')
+def read(name):
+    return json.loads((base / (name + '.json')).read_text('utf8'))
+
+def link(name, target):
+    assert Path(target).is_file(), target
+    return f'[{name}](../{quote(target)})'
+
+def cell(s):
+    return str(s).replace('|', r'\|').replace('\n', ' ')
+
+def table(labels, rows):
+    def row(values):
+        return '| ' + ' | '.join(map(cell, values)) + ' |'
+    return [row(labels), row(['---'] * len(labels)), *map(row, rows), '']
+
+r = read('register')
+q = read('qualification')
+statuses = {k:v for k,v in read('progress').items() if k.startswith('P') and k[1:].isdigit()}
+evidence = read('order-evidence')
+counts = Counter(t['status'] for t in r['requirements'])
+assert {o['order'] for o in r['orders']} == set(statuses) == set(evidence)
+assert [g['id'] for g in q['gates']] == list('ABCDEFGHIJ')
+lines = [
+    '# Postral engineering progress',
+    '',
+    'Studio can save, approve and schedule synthetic text. The native queue records simulated outcomes only. No provider has passed live qualification.',
+    '',
+    '[Plan](master-plan-v1/Plan.md) · [EGM findings](master-plan-v1/goldfish_review_report.md) · [Engineering report](founder-report.md) · [Recovery review](../evidence/P22/review.md) · [Build checks](https://github.com/TheHalfmoon/Postral/actions/workflows/engineering.yml) · [Checkpoint](checkpoint.md)',
+    '',
+    '## Readiness',
+    '',
+]
+lines += table(['Gate', 'Decision', 'Scope'], (
+    [g['id']+' · '+g['name'], g['status'], g['reason']] for g in q['gates']))
+lines += ['## Requirements', '',
+          f"The [register](master-plan-v1/register.json) covers {len(r['requirements'])} requirements and {len(r['parity'])} parity comparisons. Progress on a part of a workflow does not establish parity.", '']
+lines += table(['State', 'Requirements'], sorted(counts.items()))
+lines += ['## Work orders', '']
+lines += table(['Order', 'Goal', 'Status', 'Next verification', 'Record'], (
+    [o['order'], o['need'], statuses[o['order']], o['verification'],
+     link('Evidence', evidence[o['order']])] for o in r['orders']))
+lines += ['## Recorded checks', '',
+          'This table keeps earlier failures and later reruns together. The [build history](../evidence/P05/build-notes.md) explains changes between runs.', '']
+lines += table(['Check', 'Result', 'Evidence'], (
+    [t['name'], t['status'], link(Path(t['evidence']).name, t['evidence'])] for t in q['tests']))
+lines += ['## Next engineering work', '', *['- '+s for s in q['next']], '',
+          '## حالة المشروع', '',
+          'تعمل المسودات والمراجعة والجدولة محليًا ببيانات تجريبية. نتائج النشر محاكاة، ولم يُعتمد النشر الفعلي على أي منصة.', '']
+lines += table(['البوابة', 'الحالة', 'نتيجة التحقق'], (
+    [g['id'], {'PASS':'اجتاز','PARTIAL':'جزئي','BLOCKED':'متعذّر','FAIL':'أخفق','NOT_APPLICABLE':'لا ينطبق'}[g['status']],g['reasonAr']] for g in q['gates']))
+lines += ['### العمل التالي', '', *['- '+s for s in q['nextAr']], '',
+          '---', 'Regenerate with `python tools/github-report.py`. Check with `python tools/github-report.py --check`.', '']
+body = '\n'.join(lines)
+out = Path('docs/progress.md')
+if '--check' in sys.argv:
+    if out.read_text('utf8') != body:
+        sys.exit('Regenerate docs/progress.md from the current evidence.')
+else:
+    out.write_bytes(body.encode('utf8'))
+print(len(statuses), 'work orders,', len(q['tests']), 'recorded checks and', len(q['gates']), 'decisions')

@@ -1,0 +1,56 @@
+{
+  "commit": "aa6555def65b92db14a0011e86a220410581ef1f",
+  "planning": "31cd73411fcf1efd5a80f1f2a80b86d2e10232b8",
+  "upstream": "fac8de3eda2c79babfba1e962f0e4730479120e7",
+  "referenceTree": "6f77abbb596cc4581063bd4926987b94f358d8b0",
+  "archived_blobs": 1348,
+  "verified": [
+    "source content against Git blob IDs",
+    "ZIP and TAR contents and binary hashes",
+    "extracted Windows CLI brand, snapshot, backup, restore and verify",
+    "offline bundle clone and ref comparison"
+  ],
+  "distribution": "private unsigned engineering rehearsal only",
+  "artifacts": {
+    "Postral-0.1.0-x64-setup.exe": {
+      "bytes": 3284515,
+      "sha256": "295e6e5f794e0e6b065ac93a29ce99d2cc12b995b46dbb87370bc6b4c9d0f0dc"
+    },
+    "Postral-Dashboard.html": {
+      "bytes": 642768,
+      "sha256": "b32295c2cd52e5c16dd58f64d77c927e60d542e4de4f87433f09d363023391c4"
+    },
+    "Postral-Draft.zip": {
+      "bytes": 119695,
+      "sha256": "da344dc28033bcc1ed0b93c6295716ed098b644095a8646a0fd08cca6fbb09e5"
+    },
+    "Postral-Engineering-Report.md": {
+      "bytes": 14035,
+      "sha256": "bd90b6b5667a043ac3aa113c0c441c291bbaf8f9299d9128fb4b730251aa2348"
+    },
+    "Postral-History.bundle": {
+      "bytes": 15208106,
+      "sha256": "58f55a3bf473b88022e9229e0d7cea2df1164490136b30ec2b6563eb2a6f8cef"
+    },
+    "Postral-Linux-x64.tar.gz": {
+      "bytes": 4557629,
+      "sha256": "3cfe8f8891739953c43e9dfc44a956a09d96a1ea9c6875111272972cd81eb224"
+    },
+    "Postral-Master-Plan.md": {
+      "bytes": 17692,
+      "sha256": "110446030f4a9007612ee9d619e1bb80c26120d48ac53268b8a5dcb58c9043a2"
+    },
+    "Postral-Source.zip": {
+      "bytes": 13068057,
+      "sha256": "0610dd93c8d0f58ed857be8779b0c44b95e0288f6d62a6dec0cdd69137c2d1e2"
+    },
+    "Postral-Studio.html": {
+      "bytes": 117672,
+      "sha256": "56c6005c027ab5c418ce5d16c64b1485c2a4f72d9a394eb78945ab244d859157"
+    },
+    "Postral-Windows-x64.zip": {
+      "bytes": 8280777,
+      "sha256": "9534360b7b0c8eac68d12515d56907191fd1c1c885c0f00895f3286e7fb30407"
+    }
+  }
+}

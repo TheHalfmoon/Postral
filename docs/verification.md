@@ -16,7 +16,7 @@ Use a new private directory per run. Keep original evidence and archives for com
 2. Run the commands below. The detached baseline and its intake records are immutable inputs. The frontend build is resource intensive. Review the host's free working memory before starting. The runner records each actual process result. Read the JSON exit fields, since a summary wrapper can succeed after a failed subcommand.
 3. For the Linux part follow docs/linux.md. Capture the shell's combined output inside WSL in evidence/P21/linux.txt and set POSTRAL_LINUX_STAGE to a fresh /mnt/d/Postral-work/linux path. The Windows runner expects the Ubuntu distribution name Ubuntu. It creates a fresh PostgreSQL export and checks that a second run refuses to overwrite it.
 4. For desktop timings run the optional measurement command against the executable extracted from the newly generated package. It repeats the WebView test in a different isolated profile, records 20 idle samples and measures 50 IPC calls. It does not simulate a cold boot. Run the HTTP and Arabic calendar benchmark on the single-owner executable. Both endpoints use disposable test profiles.
-5. Reconcile the hashes, inspect fresh results and regenerate the dashboard. Record changes in a separate local commit before using handoff.py. This script refuses a nonempty output directory. It compares every source file to its Git blob, reads both binary archives, runs an extracted Windows CLI backup and restore, and verifies a fresh bare clone of the bundle. The standalone dashboard points to the local repository. The source copy uses relative links.
+5. Reconcile the hashes, inspect fresh results and regenerate the dashboard. Commit and push the privacy-reviewed test record to the official repository before reproducing the handoff from a clean main checkout. This script refuses a nonempty output directory. It compares every source file to its Git blob, reads both binary archives, runs an extracted Windows CLI backup and restore, and verifies a fresh bare clone of the bundle. The standalone dashboard points to the local repository. The source copy uses relative links.
 
 ```powershell
 $env:CARGO_TARGET_DIR='D:\Postral-work\target'
@@ -35,6 +35,8 @@ rtk proxy python tools/sbom.py
 rtk proxy python tools/milestones.py
 rtk proxy python tools/check_start.py
 rtk proxy python tools/dashboard.py
+rtk proxy python tools/github-report.py
+rtk proxy python tools/github-report.py --check
 rtk proxy node tools/check-dashboard.cjs
 ```
 

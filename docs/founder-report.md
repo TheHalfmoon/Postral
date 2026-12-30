@@ -76,13 +76,13 @@ First profile and reopen times for the final desktop hash were 2,101 and 637 ms,
 
 ## Recovery, packaging and release work
 
-The Windows portable ZIP contains the desktop, CLI, server, SDK files, guidance, notices and dependency inventory. The Linux tarball contains the CLI and server for Ubuntu x86-64. Keep the matching source ZIP and history bundle. The source ZIP retains deployment recipes and the original reference surfaces for review. Never run inherited publishing automation automatically. The history bundle can restore the fork and both source and planning tags with the following command in an unused folder.
+The Windows portable ZIP contains the desktop, CLI, server, SDK files, guidance, notices and dependency inventory. The Linux tarball contains the CLI and server for Ubuntu x86-64. Keep the matching source ZIP and history bundle. The source ZIP retains deployment recipes and the original reference surfaces for review. Never run inherited publishing automation automatically. The history bundle restores main and the planning tag. Its root commit contains the full v2.31.0 source tree. Use an unused folder.
 
 ```powershell
-rtk git clone -b postral .\Postral-History.bundle .\Postral-restored
+rtk git clone -b main .\Postral-History.bundle .\Postral-restored
 ```
 
-Read README.md, docs/checkpoint.md, docs/desktop.md, docs/linux.md and docs/personal-server.md in the source tree. The component-level CycloneDX file in evidence/P24 includes development and target-specific packages. It is an inventory, not a rights clearance. Verification records distinguish signing, installing, extracting and executing.
+See [the verified package manifest](../evidence/P24/rehearsal-manifest.json) for the specific revision tested. Read README.md, docs/checkpoint.md, docs/desktop.md, docs/linux.md and docs/personal-server.md in the source tree. The component-level CycloneDX file in evidence/P24 includes development and target-specific packages. It is an inventory, not a rights clearance. Verification records distinguish signing, installing, extracting and executing.
 
 1. Qualify the complete reference frontend and isolated services. Capture one controlled organization, draft, approval, calendar and recovery journey before enabling a replacement.
 2. Preserve the original workflow authority until request and response fixtures, retries and ambiguous outcomes match. Test each provider independently with an approved environment. No real credentials belong in this project.

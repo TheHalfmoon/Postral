@@ -2,7 +2,7 @@
 
 **Engineering preview · Windows x64 · English and العربية**
 
-[TheHalfmoon/Postral](https://github.com/TheHalfmoon/Postral) is the sole development repository. Start with [the engineering report](docs/founder-report.md), [the reviewed plan](docs/master-plan-v1/Plan.md), [the progress register](docs/master-plan-v1/register.json) or [the next engineering checkpoint](docs/checkpoint.md). Open the dashboard and offline studio from a full clone or source archive to use them locally.
+[TheHalfmoon/Postral](https://github.com/TheHalfmoon/Postral) is the sole development repository. Start with [the bilingual progress page](docs/progress.md), [the engineering report](docs/founder-report.md), [the reviewed plan](docs/master-plan-v1/Plan.md), [the progress register](docs/master-plan-v1/register.json) or [the next engineering checkpoint](docs/checkpoint.md). Open the dashboard and offline studio from a full clone or source archive to use them locally.
 
 Organize a portfolio, prepare text, approve revisions and rehearse schedules without connecting a social account. All native deliveries are simulations. Use synthetic content. The build does not publish to X, Threads or other networks.
 
@@ -19,7 +19,19 @@ Organize a portfolio, prepare text, approve revisions and rehearse schedules wit
 
 ابدأ بإنشاء علامة تجارية، ثم اكتب مسودة وراجع الحساب والوقت قبل الاعتماد والجدولة. يدعم الاستوديو توقيت الرياض والتوقيت العالمي. هذه نسخة هندسية للمحاكاة فقط، ولا تنشر على المنصات الاجتماعية. استخدم بيانات تجريبية لأن ملفات العمل والنسخ الاحتياطية غير مشفّرة. تبقى المهام قيد التشغيل عند إغلاق النافذة إذا كانت أيقونة التطبيق ظاهرة بجانب الساعة. لا يعمل المجدول عند إيقاف الجهاز.
 
+## Verification
+
+The [manual build checks](https://github.com/TheHalfmoon/Postral/actions/workflows/engineering.yml) use read-only repository access on standard public GitHub runners. The workflow builds and tests the native core and local service, compiles the desktop on Windows and macOS and exercises the Windows installer build. It does not upload executables, publish packages or deploy a service. See [the source and archive checks](docs/repository.md) and the [test guide](docs/verification.md) for reproducible commands.
+
 ## Build from source
+
+For a single-machine build, use a clean clone, a current stable Rust compiler with the native C toolchain, Node 22 or later and Python 3.11 or later. Choose a new output file outside the repository. On Windows x64 with WebView2, the following command builds the desktop application, CLI and single-owner server.
+
+```powershell
+python tools/build-portable.py --desktop ../Postral-Windows.zip
+```
+
+For the CLI and server alone, run `python tools/build-portable.py ../Postral-Core.zip`. Both variants run the Rust and loopback tests, create a ZIP, then use the extracted CLI to back up and restore a synthetic profile. They require no production credentials. Keep these unsigned test builds private. Use the [verification guide](docs/verification.md) for the separate installer and full engineering archive.
 
 The tested compiler is Rust 1.100 on Windows 11 with MSVC, Windows SDK and WebView2. Use the locked graph. The verified Studio bundle is checked in. Rebuild it using [the prototype instructions](prototype/README.md) before changing the interface. Tauri copies it during the desktop build. No external Node, PostgreSQL or Docker runtime is required for native Studio.
 
