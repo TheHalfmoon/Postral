@@ -53,6 +53,13 @@ function LayoutContextInner(params: { children: ReactNode }) {
       if (impersonate) {
         setCookie('impersonate', impersonate, 365);
       }
+      // CloudAccess handles its own success and failure states after session cookies are set.
+      if (
+        ['/auth/register', '/auth/login', '/auth/activate'].includes(url) &&
+        new Headers(options.headers).get('x-postral-action') === 'access'
+      ) {
+        return true;
+      }
       if (logout && !isSecured) {
         setCookie('auth', '', -10);
         setCookie('showorg', '', -10);

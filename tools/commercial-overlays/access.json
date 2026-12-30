@@ -1,0 +1,56 @@
+{
+  "apps/frontend/src/app/(app)/auth/page.tsx": [
+    {
+      "old": "import { isGeneralServerSide } from '@postral/helpers/utils/is.general.server.side';",
+      "new": "import { CloudAccess } from '@postral/frontend/components/commercial/access';\nimport { headers } from 'next/headers';\nimport { headerName } from '@postral/react/translation/i18n.config';"
+    },
+    {
+      "old": "export default async function Auth(params: {searchParams: Promise<{provider: string}>}) {",
+      "new": "export default async function Auth({ searchParams }: {\n  searchParams: Promise<Record<string, string | string[] | undefined>>;\n}) {\n  const query = await searchParams;\n  const cloudLocal =\n    process.env.POSTRAL_CLOUD_PREVIEW === '1' &&\n    (!query.provider || query.provider === 'LOCAL' || query.provider === 'local') &&\n    !query.code && !query.state && !query.returnUrl && query.screen !== 'standard';"
+    },
+    {
+      "old": "    if (!canRegister && !(await params?.searchParams)?.provider) {",
+      "new": "    if (!canRegister && (!query.provider || cloudLocal)) {"
+    },
+    {
+      "old": "  return <Register />;",
+      "new": "  if (cloudLocal) {\n    return <CloudAccess\n      mode=\"register\"\n      ar={(await headers()).get(headerName) === 'ar'}\n      termsUrl={process.env.NEXT_PUBLIC_POSTRAL_TERMS_URL}\n      privacyUrl={process.env.NEXT_PUBLIC_POSTRAL_PRIVACY_URL}\n    />;\n  }\n  return <Register />;"
+    }
+  ],
+  "apps/frontend/src/app/(app)/auth/login/page.tsx": [
+    {
+      "old": "import { isGeneralServerSide } from '@postral/helpers/utils/is.general.server.side';",
+      "new": "import { CloudAccess } from '@postral/frontend/components/commercial/access';\nimport { headers } from 'next/headers';\nimport { headerName } from '@postral/react/translation/i18n.config';"
+    },
+    {
+      "old": "export default async function Auth() {",
+      "new": "export default async function Auth({ searchParams }: {\n  searchParams: Promise<Record<string, string | string[] | undefined>>;\n}) {\n  const query = await searchParams;\n  const cloudLocal =\n    process.env.POSTRAL_CLOUD_PREVIEW === '1' &&\n    (!query.provider || query.provider === 'LOCAL' || query.provider === 'local') &&\n    !query.code && !query.state && !query.returnUrl && query.screen !== 'standard';\n  if (cloudLocal) {\n    return <CloudAccess mode=\"login\" ar={(await headers()).get(headerName) === 'ar'} />;\n  }"
+    }
+  ],
+  "apps/frontend/src/app/(app)/auth/activate/[code]/page.tsx": [
+    {
+      "old": "import { isGeneralServerSide } from '@postral/helpers/utils/is.general.server.side';",
+      "new": "import { CloudAccess } from '@postral/frontend/components/commercial/access';\nimport { headers } from 'next/headers';\nimport { headerName } from '@postral/react/translation/i18n.config';"
+    },
+    {
+      "old": "export default async function Auth() {",
+      "new": "export default async function Auth({ params }: { params: Promise<{ code: string }> }) {\n  if (process.env.POSTRAL_CLOUD_PREVIEW === '1') {\n    return <CloudAccess\n      mode=\"activate\"\n      code={(await params).code}\n      ar={(await headers()).get(headerName) === 'ar'}\n    />;\n  }"
+    }
+  ],
+  "apps/frontend/src/app/(app)/auth/layout.tsx": [
+    {
+      "old": "import { getT } from '@postral/react/translation/get.translation.service.backend';",
+      "new": "import { getT } from '@postral/react/translation/get.translation.service.backend';\nimport styles from '@postral/frontend/components/commercial/access.module.css';"
+    },
+    {
+      "old": "      <div className=\"bg-[#0E0E0E] flex flex-1 p-[12px] gap-[12px] min-h-screen w-screen text-white\">",
+      "new": "      <div className={`${styles.frame} bg-[#0E0E0E] flex flex-1 p-[12px] gap-[12px] min-h-screen w-screen text-white`}>"
+    }
+  ],
+  "apps/frontend/src/components/layout/layout.context.tsx": [
+    {
+      "old": "      if (logout && !isSecured) {",
+      "new": "      // CloudAccess handles its own success and failure states after session cookies are set.\n      if (\n        ['/auth/register', '/auth/login', '/auth/activate'].includes(url) &&\n        new Headers(options.headers).get('x-postral-action') === 'access'\n      ) {\n        return true;\n      }\n      if (logout && !isSecured) {"
+    }
+  ]
+}

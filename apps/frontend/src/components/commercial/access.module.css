@@ -1,0 +1,140 @@
+/* Keep the shared auth providers mounted. Only the Cloud form supplies a full page. */
+.frame:has(.access),
+.frame:has(.access) > div,
+.frame:has(.access) > div > div,
+.frame:has(.access) > div > div > div {
+  display: contents;
+}
+.frame:has(.access) > aside,
+.frame:has(.access) > div > div > span {
+  display: none;
+}
+.access {
+  --ink: #113536;
+  --secondary: #435e59;
+  --accent: #c5fa8a;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(1rem, 4vw, 4rem);
+  color-scheme: light;
+  background: #f7f7ed;
+  color: var(--ink);
+  text-align: start;
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+  line-height: 1.55;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.access, .access * { box-sizing: border-box; }
+.access:lang(ar) { font-family: Tahoma, Arial, sans-serif; line-height: 1.8; }
+.sheet {
+  width: min(100%, 64rem);
+  display: grid;
+  grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+  background: white;
+  border: 1px solid #d7dfd2;
+  border-radius: 1.65rem;
+  overflow: hidden;
+  box-shadow: 0 18px 50px -36px #0e413f60;
+}
+.cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--ink);
+  color: white;
+}
+.brand, .brand bdi, .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+.brand { padding: clamp(1rem, 3vw, 2.5rem); }
+.brand bdi {
+  gap: .15rem;
+  font: 750 1.65rem/1.3 'Segoe UI', Arial, sans-serif;
+  letter-spacing: -.05em;
+}
+.brand span { font-size: .9rem; color: var(--accent); }
+.coast { display: block; width: 100%; border-start-start-radius: 60% 40%; }
+.cover:lang(ar) .coast { transform: scaleX(-1); border-radius: 60% 0 0 / 40% 0 0; }
+.panel { align-self: center; padding: clamp(2rem, 4vw, 4.25rem); }
+.panel h1 { margin: 0; font-size: clamp(1.85rem, 3vw, 2.55rem); font-weight: 700; line-height: 1.25; }
+.panel h1:lang(en) { letter-spacing: -.045em; }
+.panel p { margin: .75rem 0 1.5rem; color: var(--secondary); }
+.panel form, .options, .success { display: grid; gap: 1.1rem; }
+.panel a, .password button {
+  color: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.panel a:hover, .password button:hover { text-decoration-thickness: 2px; }
+.panel :focus-visible { outline: 3px solid #127ca2 !important; outline-offset: 3px; }
+.panel label { display: block; font-size: .94rem; font-weight: 650; }
+.panel input, .panel button, .panel .primary {
+  font: inherit;
+  border-radius: .75rem;
+  color: var(--ink);
+}
+.panel input {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  margin-block-start: .35rem;
+  border: 1px solid #9db2ab;
+  padding: .6rem .85rem;
+  background: white;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.panel input[type=email], .password input { direction: ltr; }
+.password { position: relative; }
+.password input { padding-right: 5rem; }
+.password button {
+  position: absolute;
+  inset-block: 0;
+  right: .4rem;
+  background: transparent;
+  border: 0;
+  min-width: 3.75rem;
+  cursor: pointer;
+}
+.password button, .row a { font-size: .875rem; }
+.panel .primary {
+  display: block;
+  border: none;
+  padding: .9rem 1.25rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  text-decoration: none;
+  background: var(--accent);
+}
+.panel .primary:hover { background: #b0ef68; }
+.panel button:disabled { opacity: .7; cursor: progress; }
+.options { margin-top: 1.25rem; text-align: center; font-size: .92rem; }
+.options > div { border-block-start: 1px solid #d7dfd2; padding-block-start: 1.1rem; }
+.panel [role=alert] {
+  padding: .8rem 1rem;
+  background: #ffe4d5;
+  color: #702c14;
+  border-radius: .75rem;
+}
+.success p { margin: 0; }
+@media (max-width: 50rem) {
+  .sheet { grid-template-columns: minmax(0, 1fr); max-width: 32rem; }
+  .coast { display: none; }
+  .panel { padding: clamp(1.25rem, 5vw, 2rem); }
+  .brand { padding: 1rem 1.25rem; }
+}
+@media (max-width: 30rem) {
+  .access { padding: 0; background: white; align-items: start; }
+  .sheet { border: none; border-radius: 0; box-shadow: none; }
+}
