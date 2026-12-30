@@ -6,14 +6,15 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 const revision = 'fac8de3eda2c79babfba1e962f0e4730479120e7';
+const treeId = '6f77abbb596cc4581063bd4926987b94f358d8b0';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const cwd = process.env.POSTRAL_REFERENCE || root;
 const git = (args,input) => execFileSync('git',args,{cwd,input,maxBuffer:16000000});
 const base = 'libraries/nestjs-libraries/src/integrations/';
 const manager = base+'integration.manager.ts';
-const files = git(['ls-tree','-r','--name-only',revision,'--',base+'social/']).toString().split('\n').filter(x=>x.endsWith('.provider.ts'));
+const files = git(['ls-tree','-r','--name-only',treeId,'--',base+'social/']).toString().split('\n').filter(x=>x.endsWith('.provider.ts'));
 const keys = [manager,...files];
-const batch = git(['cat-file','--batch'],keys.map(x=>revision+':'+x+'\n').join(''));
+const batch = git(['cat-file','--batch'],keys.map(x=>treeId+':'+x+'\n').join(''));
 let offset=0;
 const sources = Object.fromEntries(keys.map(file=>{
   const end=batch.indexOf(10,offset);

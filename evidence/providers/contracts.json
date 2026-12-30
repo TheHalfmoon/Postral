@@ -1,5 +1,6 @@
 {
-  "ecraCatalogSha256": "37de1702611992067fd9c4db9799f742c88a254e8f34f2df030e8ab16d75604b",
+  "catalog": "synthetic",
+  "ecraCatalogSha256": "60e73ee9622580daf7f1d9cbe2a660fb55a60dbe79dec31a08851ecc50717ed4",
   "ecraRequestMapping": "PASS",
   "localCampaignUrl": "PASS",
   "transport": "none",

@@ -1,0 +1,28 @@
+{
+  "result": {
+    "tools": [
+      {
+        "name": "ecra.search",
+        "annotations": {
+          "readOnlyHint": true
+        },
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "limit": {
+              "type": "integer",
+              "maximum": 50
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -108,7 +108,7 @@ def check(builds):
                 errors.extend(issues)
     if not counts['sources']:
         raise RuntimeError('No application files found')
-    return {'baseline': S01, 'counts': counts, 'issues': errors}
+    return {'baseline': 'fac8de3eda2c79babfba1e962f0e4730479120e7', 'tree': S01, 'counts': counts, 'issues': errors}
 
 
 if __name__ == '__main__':

@@ -3,7 +3,7 @@ from pathlib import Path as P
 from identity_scan import KEYS,BRAND,DESTINATION
 from collections import Counter
 import subprocess as sp,json,re
-ref='v2.31.0:apps/frontend/'
+ref='6f77abbb596cc4581063bd4926987b94f358d8b0:apps/frontend/'
 paths=['public/postiz-text.svg','public/postiz.svg','src/components/new-layout/logo.tsx','src/components/ui/logo-text.component.tsx','src/app/(app)/(preview)/p/[id]/page.tsx']
 glyphs=set()
 for p in paths:

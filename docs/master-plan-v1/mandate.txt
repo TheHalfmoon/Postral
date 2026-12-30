@@ -2202,3 +2202,12 @@ Proceed through every subsequent engineering phase
 without waiting for another founder message.
 
 START NOW.
+
+PUBLIC REPOSITORY AMENDMENT
+
+The founder designates https://github.com/TheHalfmoon/Postral as the exclusive
+source of truth. Commit and push all Postral planning, EGM reviews, development,
+tests, documentation and progress there. Exclude secrets and private information.
+This supersedes the local-only restriction on source publication. Production
+deployment, public packages and real social posts are outside this authorization.
+Personal names and private project metadata have been omitted.

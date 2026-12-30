@@ -4,7 +4,8 @@ def read(p):return json.loads(Path(p).read_text(encoding='utf-8-sig'))
 def check():
  d=Path('docs/master-plan-v1')
  s=read(d/'sources.json')[0]
- assert sp.check_output(['git','rev-parse','v2.31.0^{commit}'],text=True).strip()==s['revision']
+ assert s['revision']=='fac8de3eda2c79babfba1e962f0e4730479120e7'
+ assert sp.check_output(['git','rev-parse','postral-plan-public-v1~1^{tree}'],text=True).strip()=='6f77abbb596cc4581063bd4926987b94f358d8b0'
  t=read(d/'tree.json');assert len(t)==1115
  c='libraries/helpers/src/utils/count.length.ts'
  h=next(x[2] for x in t if x[0]==c)

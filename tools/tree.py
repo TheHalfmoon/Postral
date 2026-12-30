@@ -3,9 +3,10 @@ import json,hashlib,subprocess as sp
 from pathlib import Path
 sha='fac8de3eda2c79babfba1e962f0e4730479120e7'
 def git(*args):return sp.check_output(['git',*args]).decode('utf8').strip()
-assert git('rev-parse','v2.31.0^{commit}')==sha
+tree_id='6f77abbb596cc4581063bd4926987b94f358d8b0'
+assert git('rev-parse','postral-plan-public-v1~1^{tree}')==tree_id
 d=Path('docs/master-plan-v1')
-raw=git('ls-tree','-r','-z',sha).strip('\0').split('\0')
+raw=git('ls-tree','-r','-z',tree_id).strip('\0').split('\0')
 pairs=[(r.split('\t',1)[0].split()[-1],r.split('\t',1)[1]) for r in raw]
 p=sp.Popen(['git','cat-file','--batch'],stdin=sp.PIPE,stdout=sp.PIPE)
 tree=[];deps={}

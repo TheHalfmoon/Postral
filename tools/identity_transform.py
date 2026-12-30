@@ -8,7 +8,7 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 
-S01 = 'fac8de3eda2c79babfba1e962f0e4730479120e7'
+S01 = '6f77abbb596cc4581063bd4926987b94f358d8b0'
 ROOTS = ('apps', 'libraries', 'package.json', 'tsconfig.base.json', '.env.example',
          'docker-compose.dev.yaml', 'docker-compose.yaml', '.dockerignore', 'Dockerfile.dev')
 WEB = 'apps/frontend/src/'
@@ -28,8 +28,8 @@ def git(*args):
 
 
 def pinned():
-    if git('rev-parse', 'v2.31.0^{commit}').decode().strip() != S01:
-        raise RuntimeError('S01 tag mismatch')
+    if git('rev-parse', 'postral-plan-public-v1~1^{tree}').decode().strip() != S01:
+        raise RuntimeError('S01 source tree mismatch')
     files = git('ls-tree', '-r', '-z', S01, '--', *ROOTS).split(b'\0')[:-1]
     with subprocess.Popen(['git', 'cat-file', '--batch'], stdout=subprocess.PIPE,
                           stdin=subprocess.PIPE) as proc:
@@ -415,7 +415,7 @@ export const RenderPreviewDate: FC<{ date: string }> = ({ date }) => {
 
 
 def artwork():
-    icon = git('show', '0df4f1ba:prototype/icon.svg')
+    icon = git('show', 'postral-plan-public-v1:prototype/icon.svg')
     if hashlib.sha256(icon).hexdigest() != '6235faa96f764bbaca7c904f9301de5db000b79f9545cb1d793af16e6be6db2e':
         raise ValueError('Design source mismatch')
     with TemporaryDirectory() as temp:

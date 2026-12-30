@@ -5,7 +5,7 @@ const {readFileSync} = require('node:fs');
 const {execFileSync} = require('node:child_process');
 const assert = require('node:assert/strict');
 const files = execFileSync('git', ['diff','--name-only','--diff-filter=AM','-z',
-    'v2.31.0','--','apps','libraries']).toString().split('\0').filter(
+    '6f77abbb596cc4581063bd4926987b94f358d8b0','--','apps','libraries']).toString().split('\0').filter(
   name => /\.[cm]?[jt]sx?$/.test(name) && !name.startsWith('apps/extension/')
 );
 const targets = ts.readConfigFile('tsconfig.base.json', ts.sys.readFile).config.compilerOptions.paths;

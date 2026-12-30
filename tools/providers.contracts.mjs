@@ -22,7 +22,7 @@ export function campaignLink({enabled,landingPage,source,campaign}) {
   return url.href;
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
-  const file=process.argv[2] || 'tests/research-catalog.json';
+  const file=process.argv.slice(2).find(a=>a!=='--write') || 'tests/research-catalog.json';
   const catalog=readFileSync(file);
   const tool=JSON.parse(catalog).result.tools.find(t=>t.name==='ecra.search');
   assert.equal(tool.annotations.readOnlyHint,true);
@@ -39,7 +39,7 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   for(const invalid of [{enabled:false},{landingPage:'http://example.invalid/'},{landingPage:'https://example.invalid/?utm_source=old'}]){
     assert.throws(()=>campaignLink({...link,...invalid}));
   }
-  const result={ecraCatalogSha256:createHash('sha256').update(catalog).digest('hex'),ecraRequestMapping:'PASS',localCampaignUrl:'PASS',transport:'none',externalQualification:'BLOCKED'};
+  const result={catalog:file==='tests/research-catalog.json'?'synthetic':'supplied',ecraCatalogSha256:createHash('sha256').update(catalog).digest('hex'),ecraRequestMapping:'PASS',localCampaignUrl:'PASS',transport:'none',externalQualification:'BLOCKED'};
   if(process.argv.includes('--write')) writeFileSync(new URL('../evidence/providers/contracts.json',import.meta.url),JSON.stringify(result,null,2)+'\n');
   console.log(result);
 }

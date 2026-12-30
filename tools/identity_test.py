@@ -39,9 +39,12 @@ class Identity(unittest.TestCase):
         self.assertGreater(report['counts']['sources'], 950)
 
     def test_protected_surfaces(self):
-        for path in ['LICENSE', 'ICLA.md', 'CCLA.md', 'pnpm-lock.yaml', '.github',
+        for path in ['LICENSE', 'ICLA.md', 'CCLA.md', 'pnpm-lock.yaml',
                      'apps/extension', 'libraries/nestjs-libraries/src/database/prisma/schema.prisma']:
             self.assertFalse(git('diff', '--name-only', S01, '--', path), path)
+        for path in ['.github', '.coderabbit.yaml']:
+            self.assertEqual(git('rev-parse', S01 + ':' + path),
+                             git('rev-parse', 'HEAD:reference/automation/' + path))
         packages = ['package.json', 'apps/backend/package.json', 'apps/frontend/package.json',
                     'apps/sdk/package.json', 'apps/orchestrator/package.json', 'apps/commands/package.json']
         for name in packages:
@@ -56,7 +59,7 @@ class Identity(unittest.TestCase):
         self.assertIn('>Postral</span>', preview)
         self.assertNotIn('M24.9659 30.4263', preview)
         icon = Path(ASSETS + 'logo.svg').read_bytes()
-        self.assertEqual(icon, git('show', '0df4f1ba:prototype/icon.svg'))
+        self.assertEqual(icon, git('show', 'postral-plan-public-v1:prototype/icon.svg'))
         self.assertEqual(Path(ASSETS + 'favicon.ico').read_bytes()[:4], b'\x00\x00\x01\x00')
         self.assertEqual(Path(ASSETS + 'favicon.png').read_bytes()[:4], b'\x89PNG')
 

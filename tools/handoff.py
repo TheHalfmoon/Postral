@@ -11,6 +11,7 @@ def digest(data):return hashlib.sha256(data).hexdigest()
 def sha(path):return digest(P(path).read_bytes())
 assert not git('status','--porcelain').strip()
 head=git('rev-parse','HEAD').decode().strip()
+assert head==git('rev-parse','refs/heads/main').decode().strip()
 proof=json.loads(P('evidence/P24/binaries.json').read_text())
 paths=[w/'target/debug/postral-desktop.exe',w/'target/release/postral.exe',w/'target/debug/postral-personal.exe',w/'desktop/Postral-0.1.0-x64-setup.exe',w/'Postral-Draft.zip',P('prototype/index.html')]
 for p in paths:assert proof[p.name]['sha256']==sha(p),p
@@ -87,14 +88,14 @@ with ZipFile(source) as z:
   assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==oid,f
 print('All archived source blobs match',len(entries),flush=True)
 bundle=out/'Postral-History.bundle'
-git('bundle','create',str(bundle),'refs/heads/postral','refs/tags/postral-plan-v1','refs/tags/v2.31.0')
+git('bundle','create',str(bundle),'refs/heads/main','refs/tags/postral-plan-public-v1')
 git('bundle','verify',str(bundle))
 with tempfile.TemporaryDirectory(dir=w) as t:
- git('clone','--quiet','--bare','--branch','postral',str(bundle),t)
- for ref in ['refs/heads/postral','refs/tags/postral-plan-v1','refs/tags/v2.31.0']:
+ git('clone','--quiet','--bare','--branch','main',str(bundle),t)
+ for ref in ['refs/heads/main','refs/tags/postral-plan-public-v1']:
   assert git('-C',t,'rev-parse',ref)==git('rev-parse',ref)
  git('-C',t,'fsck','--connectivity-only')
-report={'commit':head,'planning':git('rev-parse','postral-plan-v1^{commit}').decode().strip(),'upstream':git('rev-parse','v2.31.0^{commit}').decode().strip(),'archived_blobs':len(entries),'verified':['source content against Git blob IDs','ZIP and TAR contents and binary hashes','extracted Windows CLI brand, snapshot, backup, restore and verify','offline bundle clone and ref comparison'],'distribution':'private unsigned engineering rehearsal only','artifacts':{p.name:{'bytes':p.stat().st_size,'sha256':sha(p)} for p in sorted(out.iterdir())}}
+report={'commit':head,'planning':git('rev-parse','postral-plan-public-v1^{commit}').decode().strip(),'upstream':'fac8de3eda2c79babfba1e962f0e4730479120e7','referenceTree':git('rev-parse','postral-plan-public-v1~1^{tree}').decode().strip(),'archived_blobs':len(entries),'verified':['source content against Git blob IDs','ZIP and TAR contents and binary hashes','extracted Windows CLI brand, snapshot, backup, restore and verify','offline bundle clone and ref comparison'],'distribution':'private unsigned engineering rehearsal only','artifacts':{p.name:{'bytes':p.stat().st_size,'sha256':sha(p)} for p in sorted(out.iterdir())}}
 (out/'Postral-Manifest.json').write_text(json.dumps(report,indent=2)+'\n','utf8')
 (out/'SHA256SUMS.txt').write_text(''.join(sha(p)+'  '+p.name+'\n' for p in sorted(out.iterdir()) if p.name!='SHA256SUMS.txt'),'utf8')
 print('Archive checks complete',head,len(entries))

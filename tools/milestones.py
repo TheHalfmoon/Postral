@@ -88,7 +88,7 @@ save(d/'progress.json',p);save(d/'credit.json',evidence)
 q={}
 q['gates']=[dict(id=k,name=name,status=status,reason=why) for k,name,status,why in [
 ('A','Planning','PARTIAL','Two independent admissions for the first slice. Later work still needs detailed acceptance cards.'),
-('B','Primary source','PASS','All 1,115 tracked files at the stable v2.31.0 tag and full Git history. Auxiliary access varies.'),
+('B','Primary source','PASS','All 1,115 files match v2.31.0. Original history was verified separately. Auxiliary access varies.'),
 ('C','Identity independence','PARTIAL','Seven static checks passed, local assets reviewed. Legacy surfaces, rendered app and runtime traffic still open.'),
 ('D','Functional parity','PARTIAL','Original counter retained. No full end-to-end service or live publishing comparison.'),
 ('E','Native engineering','PARTIAL','15 Rust tests passed. Local rehearsal, no provider delivery or equivalent server migration.'),
@@ -163,12 +163,12 @@ test('Personal server and calendar p95 under 100 ms','PASS' if max(http[k]['p95'
 test('Desktop private bytes at most 200 MB','PASS' if ui['idle']['medianPrivateBytes']<=200000000 else 'FAIL','evidence/P20/ui.json')
 measure('Duplicate receipts',soak['duplicate_receipts'],'events',str(soak['scheduled'])+' local simulations')
 q['platforms']=[dict(name=n,status=s,reason=why) for n,s,why in [('Windows 11 x64','PARTIAL','Development package and real WebView2'),('Ubuntu WSL2','PARTIAL','CLI, single-owner server and PostgreSQL 18.7. No GUI.'),('macOS','BLOCKED','No test host'),('Android / iOS','BLOCKED','No native mobile build')]]
-q['decisions']=['No publishing, push, purchase or public deployment.','Retain TypeScript and server services until parity. Zero social adapters retired.','Treat local approvals as revision-specific, simulations as local events.']
+q['decisions']=['Source changes go to TheHalfmoon/Postral. No social posts, purchases or public deployment.','Retain TypeScript and server services until parity. Zero social adapters retired.','Treat local approvals as revision-specific, simulations as local events.']
 q['risks']=['Uncertain delivery must be reconciled. No automatic replay.','Local profiles and backups are unencrypted. Use synthetic data.','Operator independence needs runtime capture on the full reference.','Licensing and hosted media entitlements are unresolved.']
 q['next']=['Complete the reference build and isolated service roundtrip.','Capture per-provider request/response fixtures and approved sandbox behavior.','Validate clean installation on each OS, localization and full performance targets.']
 if read('evidence/P05/build/frontend.json')['exit']==0:
  q['next'][0]='Verify organization, draft and calendar behavior on the full isolated service graph.'
-q['decisionsAr']=['لا نشر للمحتوى أو الشفرة، ولا شراء أو إتاحة عامة.','تبقى خدمات الخادم ومحوّلات تايب سكربت حتى يثبت تكافؤ الوظائف.','تسري الموافقة على النسخة التي روجعت فقط. جميع نتائج الجدولة محاكاة محلية.']
+q['decisionsAr']=['تُرفع الشفرة إلى مستودع بوسترال الرسمي فقط. لا نشر للمحتوى أو شراء أو تشغيل عام.','تبقى خدمات الخادم ومحوّلات تايب سكربت حتى يثبت تكافؤ الوظائف.','تسري الموافقة على النسخة التي روجعت فقط. جميع نتائج الجدولة محاكاة محلية.']
 q['risksAr']=['يجب مراجعة أي محاولة لم تتأكد نتيجتها قبل إعادة الإرسال.','ملفات العمل والنسخ الاحتياطية غير مشفّرة. استخدم بيانات تجريبية.','يتطلب إثبات الاستقلال رصد اتصالات التطبيق المرجعي كاملًا.','يلزم التحقق من حقوق الأصول وتراخيص خدمات الوسائط.']
 q['nextAr']=['اختبار إنشاء مؤسسة وحفظ مسوّدة وعرض التقويم في بيئة خدمات معزولة.','التحقق من طلبات كل مزوّد واستجاباته في بيئة اختبار معتمدة.','اختبار التثبيت على أجهزة نظيفة ومراجعة العربية وقياس الأداء الكامل.']
 save(d/'qualification.json',q)

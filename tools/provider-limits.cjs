@@ -3,7 +3,7 @@ const fs=require('node:fs'), ts=require('typescript'),assert=require('node:asser
 const {execFileSync}=require('node:child_process'),{runInNewContext}=require('node:vm')
 const {revision,providers}=JSON.parse(fs.readFileSync('docs/master-plan-v1/providers.json'))
 assert.equal(revision,'fac8de3eda2c79babfba1e962f0e4730479120e7')
-const sources=execFileSync('git',['cat-file','--batch'],{input:providers.map(p=>revision+':'+p.file+'\n').join(''),maxBuffer:8000000})
+const sources=execFileSync('git',['cat-file','--batch'],{input:providers.map(p=>'6f77abbb596cc4581063bd4926987b94f358d8b0:'+p.file+'\n').join(''),maxBuffer:8000000})
 const before=new Map(),after=new Map()
 let pos=0
 for(const p of providers){

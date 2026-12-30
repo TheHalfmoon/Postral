@@ -1,6 +1,8 @@
 # Postral Studio
 
-**Private engineering build · Windows x64 · English and العربية**
+**Engineering preview · Windows x64 · English and العربية**
+
+[TheHalfmoon/Postral](https://github.com/TheHalfmoon/Postral) is the sole development repository. Start with [the engineering report](docs/founder-report.md), [the reviewed plan](docs/master-plan-v1/Plan.md), [the progress register](docs/master-plan-v1/register.json) or [the next engineering checkpoint](docs/checkpoint.md). Open the dashboard and offline studio from a full clone or source archive to use them locally.
 
 Organize a portfolio, prepare text, approve revisions and rehearse schedules without connecting a social account. All native deliveries are simulations. Use synthetic content. The build does not publish to X, Threads or other networks.
 
@@ -35,4 +37,4 @@ For the retained TypeScript reference, use Node 22.24.0 and pnpm 10.6.1. Run `pn
 
 ## Source and obligations
 
-This repository derives from [the upstream repository](https://github.com/gitroomhq/postiz-app) at v2.31.0, fac8de3eda2c79babfba1e962f0e4730479120e7. The original application, documentation, legal files and history remain recoverable at that tag. Postral changes for this private build were made on 30 December 2026. See [LICENSE](LICENSE), [notices](prototype/NOTICES.txt) and [source register](docs/master-plan-v1/sources.json). Preserve applicable notices and corresponding source obligations. Separate asset, codec and third-party terms require review before any redistribution. No public deployment, publication or release is approved.
+This repository derives from [the upstream repository](https://github.com/gitroomhq/postiz-app) at v2.31.0, fac8de3eda2c79babfba1e962f0e4730479120e7. The parent of the public planning tag postral-plan-public-v1 contains the exact upstream tree. The original project history remains available at its upstream tag. [Revision mapping](docs/public-history.json) connects the recorded test runs with their public commits. Inherited workflows and repository metadata are stored inactive in reference/automation. Postral changes for this private build were made on 30 December 2026. See [LICENSE](LICENSE), [notices](prototype/NOTICES.txt) and [source register](docs/master-plan-v1/sources.json). Preserve applicable notices and corresponding source obligations. Separate asset, codec and third-party terms require review before any redistribution. Only the development repository is authorized for publication. Public deployment, live posting and production releases require separate approval.

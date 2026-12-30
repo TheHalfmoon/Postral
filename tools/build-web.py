@@ -3,7 +3,7 @@ import sys,time,subprocess as sp,json,psutil,os,shutil
 from pathlib import Path
 d=Path("evidence/P05/build");d.mkdir(parents=True,exist_ok=True)
 cmd=[sys.executable,'tools/baseline.py','--postral','frontend']
-report={'start_free_mb':psutil.virtual_memory().available//1048576,'command':' '.join(cmd)}
+report={'start_free_mb':psutil.virtual_memory().available//1048576,'command':' '.join(['python',*cmd[1:]])}
 if report['start_free_mb']<1900:sys.exit('Insufficient physical memory for a new Next build')
 p=sp.Popen(cmd)
 root=psutil.Process(p.pid)

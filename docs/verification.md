@@ -4,7 +4,7 @@ Use a new private directory per run. Keep original evidence and archives for com
 
 ## Inputs
 
-- The history bundle carries postral, postral-plan-v1 and v2.31.0. The source ZIP carries files from the final commit without Git internals. Use a clone of the bundle for any Git-based tests.
+- The history bundle carries main and postral-plan-public-v1. The parent of the planning tag preserves the exact v2.31.0 tree. The source ZIP carries files from the final commit without Git internals. Use a clone of the bundle for any Git-based tests.
 - Restore the frozen dependencies in README.md. The active Windows build uses MSVC, WebView2 and Edge, Rust 1.100.0, Python 3.14, psutil, PyYAML, Node 22.24.0, pnpm 10.6.1, Playwright 1.58.2, ImageMagick 7 and Ubuntu WSL2. Use a fresh D:/Postral-work tree for a new run. Existing builds depend on that location.
 - Install prototype/package-lock.json as described in prototype/README.md. For this layout place the prototype package files under D:/Postral-work/ui and run npm ci there. Install Playwright 1.58.2 under D:/Postral-work and use its Chromium build for the extension test. Refer to extensions/local-draft/README.md. The UI bundle and the Windows installer are independent builds.
 - Supply a reviewed ffmpeg and ffprobe pair on the build PATH for media checks. Neither executable is redistributed. Use only temporary fixtures. See docs/local-api.md. The model test uses a local stand-in. No inference service or social account is needed.

@@ -1,12 +1,12 @@
 # Postral engineering handoff
 
-**Postral project owner · 30 December 2026 · Private engineering evaluation**
+**30 December 2026 · Engineering evaluation**
 
 Use this build to rehearse a multi-brand publishing day with synthetic drafts. The Windows desktop, personal web studio and CLI can save and revise text, tie approval to a revision, schedule work and record a simulated outcome. They have no live social delivery path. The original full application is retained for migration and comparison. **Do not adopt the build as the production publisher.**
 
 ## What to open
 
-Extract Postral-Windows-x64.zip and launch Postral/postral-desktop.exe with WebView2 installed. The Windows setup program is a separate unsigned alternative for an isolated test machine. Postral-Studio.html opens the offline prototype in a browser. Each of the desktop, web server and standalone browser versions has independent storage. Do not expect synchronization. Use Postral-Dashboard.html for the latest saved engineering decisions. The local dashboard links to D:\Postral. If relocating the project, open docs/master-plan-v1/dashboard.html in the extracted source tree.
+Build using README.md or reproduce the archives using docs/verification.md. Archived machine-specific executables are excluded from Git. Extract Postral-Windows-x64.zip and launch Postral/postral-desktop.exe with WebView2 installed. The Windows setup program is a separate unsigned alternative for an isolated test machine. Postral-Studio.html opens the offline prototype in a browser. Each of the desktop, web server and standalone browser versions has independent storage. Do not expect synchronization. Use Postral-Dashboard.html for the latest saved engineering decisions. The local dashboard links to D:\Postral. If relocating the project, open docs/master-plan-v1/dashboard.html in the extracted source tree.
 
 Use two sample brands. Save an Arabic draft under the first, switch brands, then return to check the intended target. Approve the revision, set a Riyadh rehearsal time and close the desktop window. Reopen from the tray to inspect the result. Quit from the tray to stop the worker. A sleeping or powered-off machine cannot execute schedules. Expired claims require review and work over fifteen minutes late is marked missed.
 
@@ -17,7 +17,7 @@ Use two sample brands. Save an Arabic draft under the first, switch brands, then
 |Gate|Decision|Evidence and remaining work|
 |---|---|---|
 |A · Planning|PARTIAL|Two clean fresh-context reviews admitted the first reversible implementation. The full delivery backlog still needs detailed acceptance procedures.|
-|B · Primary source|PASS|All 1,115 tracked blobs and the full Git history at v2.31.0 are preserved. Auxiliary discovery includes metadata-only sources.|
+|B · Primary source|PASS|All 1,115 tracked files match the v2.31.0 Git tree. The full upstream history was verified separately. Auxiliary discovery includes metadata-only sources.|
 |C · Identity|PARTIAL|Replay and static checks passed in their declared scope. Full rendering, operator traffic, binary and asset rights remain open.|
 |D · Functional parity|PARTIAL|The retained application and the local workflows overlap. No end-to-end parity claim for any complete baseline workflow.|
 |E · Native engineering|PARTIAL|Rust, SQLite through C bindings, scheduling, local tools and recovery work in selected tests. Live delivery and team migration remain open.|
@@ -29,11 +29,11 @@ Use two sample brands. Save an Arabic draft under the first, switch brands, then
 
 ## What was preserved and changed
 
-The fork started from gitroomhq/postiz-app at fac8de3eda2c79babfba1e962f0e4730479120e7. The pristine detached source is D:\Postral-upstream-231. Work is on the local postral branch in D:\Postral. The accepted intake is postral-plan-v1 at 0df4f1ba. See Postral-Manifest.json for the archived commit. Internal engineering reviews have no official Google affiliation. The founder authorization is recorded with the original directive. It provides no separate rights-holder waiver. Retain AGPL source and notices. Review external fonts, service marks, codecs, hosted features and SDK terms before distribution.
+The fork started from gitroomhq/postiz-app at fac8de3eda2c79babfba1e962f0e4730479120e7. The official repository is [TheHalfmoon/Postral](https://github.com/TheHalfmoon/Postral) on main. The accepted intake is postral-plan-public-v1 at 31cd7341. See docs/public-history.json for the original evidence identifiers. Internal engineering reviews have no official Google affiliation. The founder authorization is recorded with the original directive. It provides no separate rights-holder waiver. Retain AGPL source and notices. Review external fonts, service marks, codecs, hosted features and SDK terms before distribution.
 
 The frozen dependency installation targeted 3,524 packages. Upstream Prisma generation, SDK, backend and orchestrator builds succeeded. Original Jest stopped on its missing Nx configuration dependency. The commands app referenced a removed graph method. The fork uses a dedicated TypeScript test project, keeps Jest discovery and coverage enabled, and uses the current command API with explicit opt-in. The adapted SDK, backend, orchestrator and commands compiled. Ten regression cases passed across the two imported helpers. Whole-project coverage remains unknown. See evidence/P02 and evidence/P05/build, including individual exit codes. The full reference frontend and its service qualification remain separate from the working local web studio.
 
-The source scan covered 998 files with zero unexplained matches inside the declared scope. Seven identity checks passed and 613 changed files parsed with 3,112 alias references checked. The visual sheet is in evidence/P03. Public interface compatibility identifiers, package coordinates, legal text and selected historic contracts remain. Sixteen inherited extension files are excluded from this audit and from runnable packages. Postral Draft is a separate manual text and JSON popup. It has no site access. Its automated browser check opened the extension URL. The native handoff check used the CLI. Toolbar and operating-system clipboard behavior remain open.
+The source scan covered 998 files with zero unexplained matches inside the declared scope. Seven identity checks passed and 613 changed files parsed with 3,113 alias references checked. The visual sheet is in evidence/P03. Public interface compatibility identifiers, package coordinates, legal text and selected historic contracts remain. Sixteen inherited extension files are excluded from this audit and from runnable packages. Postral Draft is a separate manual text and JSON popup. It has no site access. Its automated browser check opened the extension URL. The native handoff check used the CLI. Toolbar and operating-system clipboard behavior remain open.
 
 The engineering index in docs/master-plan-v1 maps 24 review disciplines, 38 source records, the competitive matrix, 455 requirement records, 26 work orders, 68 parity entries, 11 dependency levels, architecture alternatives and staged experiments. These are planning and evidence counts. Feature equivalence requires behavioral proof. The source registry distinguishes acquired code from documentation and unavailable materials. No TypeScript provider was retired. The native path remains a limited parallel implementation.
 
