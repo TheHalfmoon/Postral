@@ -1,0 +1,399 @@
+{
+  "schema": 1,
+  "scope": "Offline contract checks of extracted provider methods with synthetic inputs and responses.",
+  "limits": "No platform login, real publishing, SDK transport, live measurement, sandbox or production verification.",
+  "sourceSha256LF": {
+    "libraries/nestjs-libraries/src/integrations/social.abstract.ts": "1b145d1084c2619042fa3a81daae038b3af899d05d11ccba26b15ae87423e623",
+    "libraries/helpers/src/utils/has.extension.ts": "48b641be37f81f8cea3d0c5e0cc727a6dcafe283bedaa4c5831806f3dae42e04",
+    "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts": "2db093bee49289ed8e70ddff588182a9ca0ced81b9aa83f74fe6ad8da522f597",
+    "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts": "2d05d6772ff06ecf94f76e35453b40e4c4b7558821ab1983ad1ab6f61b056da2",
+    "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts": "0982f550471a822a8ee353e9acc0e9c95fc726ad4df16958ba8a50f5d6c4dc3c",
+    "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts": "613b2f9db31c2e33867ee69b3e2d69febc93978d161c03a83ee24031d54e94e3",
+    "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts": "88c995f0287be47a344dc71e813599177791ca4b05b3d8d9201efda4a6bd3959",
+    "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts": "47ed26bb5a09a8ab7e569e1bc0d8616b504a6dc8b0431bce632f94848b3f8759"
+  },
+  "members": {
+    "SocialAbstract": [
+      "assetBoolean",
+      "fetch"
+    ],
+    "ThreadsProvider": [
+      "identifier",
+      "handleErrors",
+      "requireThreadId",
+      "createTextContent",
+      "createSingleMediaContent",
+      "postPending",
+      "checkContainerStatus",
+      "checkPostStatus",
+      "finalizePost",
+      "threadPermalink",
+      "analytics",
+      "postAnalytics"
+    ],
+    "MastodonProvider": [
+      "identifier",
+      "handleErrors",
+      "dynamicPostPending",
+      "checkPostStatus",
+      "finalizePost",
+      "dynamicPostAnalytics"
+    ],
+    "BlueskyProvider": [
+      "identifier",
+      "postPending",
+      "checkPostStatus",
+      "finalizePost",
+      "uploadMediaForPost",
+      "comment",
+      "postAnalytics"
+    ],
+    "TelegramProvider": [
+      "identifier",
+      "post",
+      "comment",
+      "sendMessage",
+      "sendMessageInternal",
+      "processMedia",
+      "chunkMedia"
+    ],
+    "LinkedinProvider": [
+      "identifier",
+      "handleErrors",
+      "postPending",
+      "processMediaForPosts",
+      "mediaProcessingStatus",
+      "checkPostStatus",
+      "finalizePost",
+      "createMainPost",
+      "createLinkedInPostPayload",
+      "buildPostContent",
+      "fixText"
+    ],
+    "LinkedinPageProvider": [
+      "identifier",
+      "checkPageId",
+      "postPending",
+      "analytics",
+      "postAnalytics"
+    ]
+  },
+  "providerCount": 6,
+  "scenarioCount": 68,
+  "providers": {
+    "threads": {
+      "scope": "isolated adapter methods",
+      "sandboxVerified": false,
+      "liveVerified": false,
+      "checks": [
+        {
+          "scenario": "text container, AI disclosure, wait, finalize and permalink",
+          "inMemoryFetchCalls": 5
+        },
+        {
+          "scenario": "image and video child order, wait and AI disclosure on carousel only",
+          "inMemoryFetchCalls": 6
+        },
+        {
+          "scenario": "reject ERROR container without publishing",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "reject EXPIRED container without publishing",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "expired authorization requests refresh",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "already published container returns without a second mutation",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "preserve receipt when permalink retrieval fails",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "post metrics preserve measured zero and omit absent values",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "post insights unavailable after failed read",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "daily and period account metrics",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "missing finalize ID blocks completion and permalink lookup",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "missing initial container ID blocks polling",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "failed container read retries once before readiness",
+          "inMemoryFetchCalls": 2
+        }
+      ]
+    },
+    "linkedin": {
+      "scope": "isolated adapter methods",
+      "sandboxVerified": false,
+      "liveVerified": false,
+      "checks": [
+        {
+          "scenario": "arm, witness, publish text and resolve Rest.li receipt",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "interrupted confirmed create blocks a second create",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "expired grant at create",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "media polling, processing failure and no create",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "create reply missing Rest.li header",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no unkeyed create replay after 500",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no unkeyed create replay after 429",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no unkeyed create replay after 503",
+          "inMemoryFetchCalls": 1
+        }
+      ]
+    },
+    "linkedin-page": {
+      "scope": "isolated adapter methods",
+      "sandboxVerified": false,
+      "liveVerified": false,
+      "checks": [
+        {
+          "scenario": "arm, witness, publish text and resolve Rest.li receipt",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "interrupted confirmed create blocks a second create",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "expired grant at create",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "media polling, processing failure and no create",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "create reply missing Rest.li header",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no unkeyed create replay after 500",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no unkeyed create replay after 429",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no unkeyed create replay after 503",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "incomplete page selection blocks a post",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "UGC statistics and engagement ratio",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "share request with missing click measurement",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "social fallback fills missing measurements and preserves measured zero",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "empty social actions do not create likes or comments",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "partial page metrics, missing fields, zero gains and no invented change",
+          "inMemoryFetchCalls": 3
+        }
+      ]
+    },
+    "mastodon": {
+      "scope": "isolated adapter methods",
+      "sandboxVerified": false,
+      "liveVerified": false,
+      "checks": [
+        {
+          "scenario": "distinct keys per publish run and immediately ready text",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "ordered media poll including attached and processing items",
+          "inMemoryFetchCalls": 4
+        },
+        {
+          "scenario": "media check 401",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "media check 422",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "media check 500",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "media check transport loss",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "same keyed multipart status after HTTP 429",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "same keyed multipart status after HTTP 500",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "missing key prevents HTTP 500 retry",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "lost create response is not replayed inside fetch",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "missing status ID blocks completion",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "public post metrics omit unavailable counts and preserve zero",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "unrelated status contributes no metrics",
+          "inMemoryFetchCalls": 1
+        }
+      ]
+    },
+    "bluesky": {
+      "scope": "isolated adapter methods",
+      "sandboxVerified": false,
+      "liveVerified": false,
+      "checks": [
+        {
+          "scenario": "prepare, arm, witness and one AT record submission",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "nested reply preserves original root and direct parent",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "transient preparation failure disarms until the retry budget is spent",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "expired session during preparation",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "one SDK submission and permanent rejection 400",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "one SDK submission and ambiguous result 429",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "one SDK submission and ambiguous result 500",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "video poll disconnect, pending, ready and failed states",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "public AppView URI query and measured metrics",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "mismatched post URI contributes no metrics",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "failed public read yields no sample",
+          "inMemoryFetchCalls": 1
+        }
+      ]
+    },
+    "telegram": {
+      "scope": "isolated adapter methods",
+      "sandboxVerified": false,
+      "liveVerified": false,
+      "checks": [
+        {
+          "scenario": "private channel link and HTML formatting",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "reply uses latest parent instead of root",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "sendPhoto caption and MIME metadata",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "sendVideo caption and MIME metadata",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "sendDocument caption and MIME metadata",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "album groups of ten and two with caption and reply only once",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "missing message ID yields no receipt",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "SDK 400 surfaces once",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "SDK 429 surfaces once",
+          "inMemoryFetchCalls": 0
+        }
+      ]
+    }
+  }
+}

@@ -7,20 +7,20 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "29af61e5826aba7e5b8f0306857033d7e03f57ffa64f478a47d91ddf74a0c991",
+  "inventorySha256": "b9ade60b89032997e4e048a16e83f668dc0cd60deca9477a6e70c754059afb27",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
     "results": {
-      "SOURCE_DIFFERENCE": 20,
+      "SOURCE_DIFFERENCE": 22,
       "FIXTURE_DIFFERENCE": 5,
-      "NAMESPACE_ONLY": 38,
+      "NAMESPACE_ONLY": 36,
       "SOURCE_MATCH": 4,
       "CONTRACT_DIFFERENCE": 1
     },
     "sources": {
-      "namespaceOnly": 205,
-      "changed": 48,
+      "namespaceOnly": 199,
+      "changed": 54,
       "same": 57,
       "missing": 21
     },
@@ -34,7 +34,8 @@
       "BillingController.sync",
       "BillingController.cancel",
       "BillingController.addSubscription",
-      "NoAuthIntegrationsController.startConnectLink"
+      "NoAuthIntegrationsController.startConnectLink",
+      "UsersController.getSelf"
     ],
     "fixtures": {
       "MATCH": 132,
@@ -212,9 +213,9 @@
         "apps/backend/src/api/routes/auth.controller.ts"
       ],
       "counts": {
-        "namespaceOnly": 29,
+        "namespaceOnly": 28,
         "same": 10,
-        "changed": 11,
+        "changed": 12,
         "missing": 21
       },
       "scope": [
@@ -253,8 +254,8 @@
         "apps/backend/src/api/routes/users.controller.ts"
       ],
       "counts": {
-        "namespaceOnly": 3,
-        "changed": 2
+        "namespaceOnly": 2,
+        "changed": 3
       },
       "scope": [
         "source",
@@ -264,7 +265,9 @@
       "contracts": {
         "MATCH": 1
       },
-      "changedBodies": [],
+      "changedBodies": [
+        "UsersController.getSelf"
+      ],
       "fixtureGroups": {
         "users": 1
       },
@@ -289,8 +292,8 @@
         "apps/backend/src/api/routes/users.controller.ts"
       ],
       "counts": {
-        "namespaceOnly": 3,
-        "changed": 2
+        "namespaceOnly": 2,
+        "changed": 3
       },
       "scope": [
         "source",
@@ -300,7 +303,9 @@
       "contracts": {
         "MATCH": 1
       },
-      "changedBodies": [],
+      "changedBodies": [
+        "UsersController.getSelf"
+      ],
       "fixtureGroups": {
         "select": 1
       },
@@ -314,7 +319,7 @@
     {
       "id": "PR-FUNC-1605",
       "feature": "Permissions",
-      "result": "NAMESPACE_ONLY",
+      "result": "SOURCE_DIFFERENCE",
       "source": [
         "apps/backend/src/services/auth/permissions/permission.exception.class.ts",
         "apps/backend/src/services/auth/permissions/permissions.ability.ts",
@@ -328,7 +333,8 @@
       ],
       "counts": {
         "same": 2,
-        "namespaceOnly": 5
+        "namespaceOnly": 4,
+        "changed": 1
       },
       "scope": [
         "source",
@@ -988,8 +994,8 @@
         "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts"
       ],
       "counts": {
-        "namespaceOnly": 92,
-        "changed": 16,
+        "namespaceOnly": 88,
+        "changed": 20,
         "same": 14
       },
       "scope": [
@@ -2482,13 +2488,13 @@
     {
       "id": "SRC-5567af1f12",
       "feature": "users.controller.ts",
-      "result": "NAMESPACE_ONLY",
+      "result": "SOURCE_DIFFERENCE",
       "source": [
         "apps/backend/src/api/routes/users.controller.ts"
       ],
       "supplemental": [],
       "counts": {
-        "namespaceOnly": 1
+        "changed": 1
       },
       "scope": [
         "source",
@@ -2498,7 +2504,9 @@
       "contracts": {
         "MATCH": 1
       },
-      "changedBodies": [],
+      "changedBodies": [
+        "UsersController.getSelf"
+      ],
       "fixtureGroups": {
         "users": 1
       },
@@ -3517,7 +3525,9 @@
         "POST /user/t UsersController.trackEvent"
       ],
       "signatureSha256": "68b7391d79c16443bcb3c3d76339e0b3f23345b75b9af8d33cbf32943a3a70a9",
-      "changedBodies": []
+      "changedBodies": [
+        "UsersController.getSelf"
+      ]
     },
     "apps/backend/src/api/routes/webhooks.controller.ts": {
       "result": "MATCH",
@@ -7067,9 +7077,9 @@
       "current": "4ab2e16a2edaa5d403da319dfbaa6496b7e60f8860da4f21b933c0d549ce0b62"
     },
     "apps/backend/src/api/routes/users.controller.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "6c9b8a0d051f2d8e18c5151efebe95676f4f9cabc025fda1c4826da224509fd0",
-      "current": "9e69a0a9f87f16805f20f5215dd8dff2e5d124bcd9814da097329de30314411f"
+      "current": "21d88c636a4ca6cea09ee8196a497465e1ab69dbbcdd5d3c3bbe856097b28285"
     },
     "apps/backend/src/api/routes/webhooks.controller.ts": {
       "result": "namespaceOnly",
@@ -7110,9 +7120,9 @@
       "current": "ab26fb4c78c68f4617347473b2e8b39ba2ea265eac412bf5dd5b044b88ec6c20"
     },
     "apps/backend/src/services/auth/permissions/permissions.service.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "9f9ff9275b0111a6c15f8143c95e0e2495dfc40bbf6067b10492a9131dfc9c28",
-      "current": "c4f13a734e4370116670971c7fe7c288e6b8a6f99d8efa0987909e560f19c1ae"
+      "current": "88235fc7e791c2464319727ca3f918e86f558348a26574c516124017dda8cbbb"
     },
     "apps/backend/src/services/auth/permissions/subscription.exception.ts": {
       "result": "namespaceOnly",
@@ -8301,9 +8311,9 @@
       "reference": "27b897933bd11284bd032e316467273a4709bcf2710ee201ac4925d322c31abc"
     },
     "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "0969fdbb853aa55d1bb5d2150cd59caf7d0ad266fb8906c9b0260129fa038106",
-      "current": "97eec6034da8cb69e7f27465a786b2f1cd258f6ddd7920912dff1711506c8721"
+      "current": "0982f550471a822a8ee353e9acc0e9c95fc726ad4df16958ba8a50f5d6c4dc3c"
     },
     "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts": {
       "result": "namespaceOnly",
@@ -8361,14 +8371,14 @@
       "current": "064c4a422ad11e04cec4c7c064151768038515cce8c029fcfa3824c72787a8b2"
     },
     "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "a979836a5458082399f7961b0ce3d20cb1988c6c76dd13d6113690cba09ec296",
-      "current": "f428256dd6d6797a76a42e939114f2c9ceb00b6db98230f90442f73bddabb990"
+      "current": "47ed26bb5a09a8ab7e569e1bc0d8616b504a6dc8b0431bce632f94848b3f8759"
     },
     "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "6822b09f2875cc9801e5cb2d273a34d5e390254d5476866e9e1f6e9a636199a6",
-      "current": "1cd01880397681af5106348036be2f415582d46bf0702b629807c77e45306e89"
+      "current": "88c995f0287be47a344dc71e813599177791ca4b05b3d8d9201efda4a6bd3959"
     },
     "libraries/nestjs-libraries/src/integrations/social/listmonk.provider.ts": {
       "result": "namespaceOnly",
@@ -8381,9 +8391,9 @@
       "current": "bf4167aeceb6b3f45c30cf640e331d6e773d4e9fac9b3f02006965c5aa7b987b"
     },
     "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "469f3e32edc5e2a42bf89bd0f5b00f78944a98392e5612a1317966be0cc7eae7",
-      "current": "5bc547c09ab899bbf8e934a741c113f1441b975bab29c6e44d8902e41c896ce7"
+      "current": "2d05d6772ff06ecf94f76e35453b40e4c4b7558821ab1983ad1ab6f61b056da2"
     },
     "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts": {
       "result": "namespaceOnly",
@@ -8433,7 +8443,7 @@
     "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts": {
       "result": "changed",
       "reference": "8d5704478c5ff1fa87d8a5343206756e9df42b5e6c797f293799c3aab4a0a216",
-      "current": "1a88afcaf52860b3b328bef18ae66bd97e60cebf0e24439f1cfac6351ee1ba65"
+      "current": "2db093bee49289ed8e70ddff588182a9ca0ced81b9aa83f74fe6ad8da522f597"
     },
     "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts": {
       "result": "changed",

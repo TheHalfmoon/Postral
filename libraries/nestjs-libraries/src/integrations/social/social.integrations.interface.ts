@@ -79,7 +79,8 @@ export interface AnalyticsBreakdown {
 export interface AnalyticsData {
   label: string;
   data: Array<{ total: string; date: string }>;
-  percentageChange: number;
+  // Absent when the platform supplied no comparison period.
+  percentageChange?: number;
   average?: boolean; // averaged instead of summed, and shown with a %
   ratio?: boolean; // The values are 0-1 ratios, shown as percentages
   notDaily?: boolean; // The points are not one per day (e.g. a start and an end value): the period total is shown, never charted

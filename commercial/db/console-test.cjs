@@ -155,6 +155,8 @@ async function run(db) {
   process.env.POSTRAL_CLOUD_PREVIEW = '0';
   await rejected(404, start);
   process.env.POSTRAL_CLOUD_PREVIEW = '1';
+  const profile = require('./profile-test.cjs')(db,org,owner);
+  await profile(false);
   await rejected(403, () => routes.overview(other, member));
   await rejected(403, () => routes.trial(org, member, 'trial', title, org.id));
   await rejected(403, () => routes.trial(org, owner, 'wrong', title, org.id));
@@ -171,6 +173,7 @@ async function run(db) {
   console.log('PASS Cloud controller + Prisma · preview gate, member permissions, stale organization and legacy billing refusal');
 
   const [created, replay] = await Promise.all([start(), start()]);
+  await profile(true);
   assert.deepEqual(replay, created);
   assert.match(created.spaceId, /^[a-f0-9-]{36}$/);
   const overview = await routes.overview(org, owner);

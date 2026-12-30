@@ -13,6 +13,31 @@ acceptLanguage.languages(languages);
 // This function can be marked `async` if using `await` inside
 export async function proxy(request: NextRequest) {
   const nextUrl = request.nextUrl;
+  // Consume the marketing choice once, before the layout and browser detector
+  // read their shared cookie. The destination always stays on this auth page.
+  if (
+    request.method === 'GET' &&
+    ['/auth', '/auth/login', '/auth/forgot'].includes(nextUrl.pathname)
+  ) {
+    const choices = nextUrl.searchParams.getAll('postralLocale');
+    const selected = choices[0];
+    if (
+      choices.length === 1 &&
+      (selected === 'en' || selected === 'ar') &&
+      languages.includes(selected)
+    ) {
+      const target = nextUrl.clone();
+      target.searchParams.delete('postralLocale');
+      const response = NextResponse.redirect(target);
+      response.headers.set('Cache-Control', 'private, no-store');
+      response.cookies.set(cookieName, selected, {
+        path: '/',
+        sameSite: 'lax',
+        secure: nextUrl.protocol === 'https:',
+      });
+      return response;
+    }
+  }
   // the mobile app's ?loggedAuth= only signs in its /provider/ pages, which
   // are let through below
   const authCookie = request.cookies.get('auth') || request.headers.get('auth');

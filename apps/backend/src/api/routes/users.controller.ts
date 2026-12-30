@@ -9,6 +9,8 @@ import {
   Res,
 } from '@nestjs/common';
 import { GetUserFromRequest } from '@postral/nestjs-libraries/user/user.from.request';
+import { PrismaService } from '@postral/nestjs-libraries/database/prisma/prisma.service';
+import { cloudProfile } from '@postral/backend/services/auth/permissions/cloud.profile';
 import { sign } from 'jsonwebtoken';
 import { Organization, User } from '@prisma/client';
 import { SubscriptionService } from '@postral/nestjs-libraries/database/prisma/subscriptions/subscription.service';
@@ -47,7 +49,8 @@ export class UsersController {
     private _authService: AuthService,
     private _orgService: OrganizationService,
     private _userService: UsersService,
-    private _trackService: TrackService
+    private _trackService: TrackService,
+    private readonly db: PrismaService
   ) {}
 
   @Get('/chatbase-token')
@@ -97,6 +100,17 @@ export class UsersController {
     }
 
     const impersonate = req.cookies.impersonate || req.headers.impersonate;
+    if (process.env.POSTRAL_CLOUD_PREVIEW === '1') {
+      const profile = await cloudProfile(this.db, organization.id, user.id);
+      return {
+        ...user, orgId: organization.id, orgName: organization.name,
+        totalChannels: profile.options.channel, tier: profile.tier,
+        cloudOptions: profile.options, role: profile.role, isLifetime: false,
+        admin: !!user.isSuperAdmin && !impersonate, impersonate: !!impersonate,
+        isTrailing: profile.isTrailing, allowTrial: profile.allowTrial,
+        streakSince: organization.streakSince || null, publicApi: '',
+      };
+    }
     // @ts-ignore
     return {
       ...user,

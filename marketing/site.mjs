@@ -37,20 +37,28 @@ const groups = [
 const source = 'https://github.com/TheHalfmoon/Postral';
 const pathFor = (locale, key) =>
   '/' + locale + '/' + (key === 'home' ? '' : key);
-function origin(value) {
+function webAddress(value, allowQuery = false) {
   const url = new URL(value);
   if (
     !['https:', 'http:'].includes(url.protocol) ||
     url.username ||
     url.password ||
     url.pathname !== '/' ||
-    url.search ||
+    (!allowQuery && url.search) ||
     url.hash
   )
     throw Error('Expected an HTTP(S) origin');
-  return url.origin;
+  return url;
 }
 function render(key, lang, site, app, revision) {
+  // Only configured query parameters cross the site boundary. Visitor input
+  // cannot supply a target, path or language via the marketing request.
+  const authLink = (path) => {
+    const target = new URL(app);
+    target.pathname = path;
+    target.searchParams.set('postralLocale', lang);
+    return target.href.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+  };
   const ar = lang === 'ar';
   const index = Number(ar);
   const t = (en, arabic) => (ar ? arabic : en);
@@ -98,9 +106,9 @@ function render(key, lang, site, app, revision) {
     }[key] ?? 'features';
   const samples = ['home', 'collaboration'].includes(key);
   const action = auth
-    ? `<a class="cta" href="${app}${
+    ? `<a class="cta" href="${authLink(
         key === 'sign-in' ? '/auth/login' : '/auth'
-      }">${t('Continue to', 'متابعة إلى')} <bdi>${new URL(app).host}</bdi></a>`
+      )}">${t('Continue to', 'متابعة إلى')} <bdi>${app.host}</bdi></a>`
     : link(
         next,
         home ? t('Explore the workspace', 'استكشف مساحة العمل') : title(next),
@@ -264,7 +272,7 @@ function render(key, lang, site, app, revision) {
     }
     ${
       key === 'sign-in'
-        ? `<p><a href="${app}/auth/forgot">${t(
+        ? `<p><a href="${authLink('/auth/forgot')}">${t(
             'Recover your password',
             'استعادة كلمة المرور'
           )}</a></p>`
@@ -289,9 +297,12 @@ function render(key, lang, site, app, revision) {
 }
 
 export function createSite(env = process.env) {
-  const site = origin(env.POSTRAL_SITE_URL || 'http://localhost:4300');
-  const app = origin(
-    env.POSTRAL_APP_URL || env.FRONTEND_URL || 'http://localhost:4200'
+  const site = webAddress(
+    env.POSTRAL_SITE_URL || 'http://localhost:4300'
+  ).origin;
+  const app = webAddress(
+    env.POSTRAL_APP_URL || env.FRONTEND_URL || 'http://localhost:4200',
+    true
   );
   const revision = env.POSTRAL_SOURCE_SHA;
   if (revision && !/^[a-f0-9]{40}$/.test(revision))

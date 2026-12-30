@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import { compileFunction } from 'node:vm';
 import { createSite } from './site.mjs';
 
 const config = {
@@ -22,8 +23,8 @@ const catalog = JSON.parse(
     new URL('../libraries/helpers/src/commercial/catalog.json', import.meta.url)
   )
 );
-async function start(t) {
-  const site = createSite(config);
+async function start(t, overrides = {}) {
+  const site = createSite({ ...config, ...overrides });
   site.listen(0, '127.0.0.1');
   await once(site, 'listening');
   t.after(
@@ -73,10 +74,23 @@ test('Every required route, bilingual switch, referenced asset and account hando
       (p) => p.slice(0, 4) === path.slice(0, 4)
     ))
       assert.ok(links.includes(expected), expected);
-    if (path.endsWith('/sign-in'))
-      assert.ok(html.includes('href="https://app.example/auth/login"'));
+    const localeQuery = '?postralLocale=' + (ar ? 'ar' : 'en');
+    if (path.endsWith('/sign-in')) {
+      assert.ok(
+        html.includes(
+          'href="https://app.example/auth/login' + localeQuery + '"'
+        )
+      );
+      assert.ok(
+        html.includes(
+          'href="https://app.example/auth/forgot' + localeQuery + '"'
+        )
+      );
+    }
     if (path.endsWith('/sign-up'))
-      assert.ok(html.includes('href="https://app.example/auth"'));
+      assert.ok(
+        html.includes('href="https://app.example/auth' + localeQuery + '"')
+      );
     if (path.endsWith('/pricing')) {
       assert.ok(html.includes('<bdi>' + catalog.trialDays + '</bdi>'));
       for (const [id, plan] of Object.entries(catalog.plans)) {
@@ -108,6 +122,159 @@ test('Every required route, bilingual switch, referenced asset and account hando
   assert.throws(() =>
     createSite({ POSTRAL_SITE_URL: 'https://site.example/path' })
   );
+  assert.throws(() =>
+    createSite({ POSTRAL_APP_URL: 'https://user@app.example/' })
+  );
+  assert.throws(() =>
+    createSite({ POSTRAL_APP_URL: 'https://app.example/path' })
+  );
+  assert.throws(() =>
+    createSite({ POSTRAL_APP_URL: 'https://app.example/#fragment' })
+  );
+});
+
+function loadAppProxy() {
+  const require = createRequire(import.meta.url);
+  const ts = require('typescript');
+  const next = require('next/server');
+  function load(file, imports) {
+    const compiled = ts.transpileModule(read(file), {
+      fileName: file,
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2020,
+        esModuleInterop: true,
+      },
+      reportDiagnostics: true,
+    });
+    assert.equal(compiled.diagnostics.length, 0);
+    const exports = {};
+    compileFunction(compiled.outputText, ['exports', 'require', 'process'], {
+      filename: file,
+    })(
+      exports,
+      (name) => {
+        assert.ok(
+          Object.hasOwn(imports, name),
+          'Unexpected proxy import ' + name
+        );
+        return imports[name];
+      },
+      { env: {} }
+    );
+    return exports;
+  }
+  function read(file) {
+    return readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+  }
+  const i18n = load(
+    'libraries/react-shared-libraries/src/translation/i18n.config.ts',
+    {}
+  );
+  const { proxy } = load('apps/frontend/src/proxy.ts', {
+    'next/server': next,
+    'accept-language': require('accept-language'),
+    '@postral/react/translation/i18n.config': i18n,
+    '@postral/helpers/subdomain/subdomain.management': {},
+    '@postral/helpers/utils/internal.fetch': {
+      internalFetch: () => assert.fail('No upstream requests expected'),
+    },
+  });
+  return { proxy, NextRequest: next.NextRequest, ...i18n };
+}
+
+test('the actual app proxy honors a one-time language choice across all account links', async (t) => {
+  const app = 'https://app.example:8443';
+  const origin = await start(t, {
+    POSTRAL_APP_URL:
+      app + '/?source=work%20list&tag=one&tag=two&postralLocale=fr',
+  });
+  const { proxy, NextRequest, cookieName, headerName } = loadAppProxy();
+  const languageHeader = 'x-middleware-request-' + headerName;
+  for (const lang of ['en', 'ar']) {
+    const other = lang === 'ar' ? 'en' : 'ar';
+    for (const page of ['sign-in', 'sign-up']) {
+      const html = await (
+        await fetch(
+          origin +
+            '/' +
+            lang +
+            '/' +
+            page +
+            '?postralLocale=' +
+            other +
+            '&target=elsewhere'
+        )
+      ).text();
+      const links = [...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)]
+        .map((match) => match[1].replaceAll('&amp;', '&'))
+        .filter((href) => href.startsWith(app + '/'))
+        .map((href) => new URL(href));
+      assert.deepEqual(
+        links.map((link) => link.pathname),
+        page === 'sign-in' ? ['/auth/login', '/auth/forgot'] : ['/auth']
+      );
+      for (const link of links) {
+        assert.deepEqual(link.searchParams.getAll('postralLocale'), [lang]);
+        assert.equal(link.searchParams.has('target'), false);
+        for (const previous of ['', other]) {
+          const headers = { 'accept-language': other };
+          if (previous) headers.cookie = cookieName + '=' + previous;
+          const first = await proxy(new NextRequest(link, { headers }));
+          assert.equal(first.status, 307);
+          const chosen = first.cookies.get(cookieName);
+          assert.equal(chosen.value, lang);
+          assert.equal(chosen.secure, true);
+          assert.equal(chosen.path, '/');
+          assert.match(first.headers.get('cache-control'), /no-store/);
+          const destination = new URL(first.headers.get('location'));
+          assert.equal(destination.origin, app);
+          assert.equal(destination.pathname, link.pathname);
+          assert.deepEqual(
+            [...destination.searchParams],
+            [
+              ['source', 'work list'],
+              ['tag', 'one'],
+              ['tag', 'two'],
+            ]
+          );
+          headers.cookie = cookieName + '=' + chosen.value;
+          const next = await proxy(new NextRequest(destination, { headers }));
+          assert.equal(next.status, 200);
+          assert.equal(next.headers.get('location'), null);
+          assert.equal(next.headers.get(languageHeader), lang);
+        }
+      }
+    }
+  }
+  const normal = async (path, method = 'GET', expected = 'fr') => {
+    const response = await proxy(
+      new NextRequest(app + path, {
+        method,
+        headers: { 'accept-language': 'fr' },
+      })
+    );
+    assert.equal(response.headers.get(languageHeader), expected);
+    assert.equal(response.headers.get('location'), null);
+    assert.equal(response.cookies.get(cookieName), undefined);
+  };
+  for (const bad of [
+    '',
+    'fr',
+    'ar-EG',
+    'AR',
+    'ar&postralLocale=en',
+    'https%3A%2F%2Fother.example',
+  ]) {
+    await normal('/auth/login?postralLocale=' + bad);
+  }
+  await normal('/auth/activate?postralLocale=ar');
+  await normal('/auth/login?postralLocale=ar', 'POST');
+  const local = await proxy(
+    new NextRequest('http://localhost:4200/auth?postralLocale=ar')
+  );
+  assert.equal(local.cookies.get(cookieName).value, 'ar');
+  assert.ok(!local.cookies.get(cookieName).secure);
 });
 
 test(
@@ -199,7 +366,7 @@ test(
       await page.locator('footer a[href="/ar/sign-up"]').click();
       assert.equal(
         await page.locator('.cta').getAttribute('href'),
-        config.POSTRAL_APP_URL + '/auth'
+        config.POSTRAL_APP_URL + '/auth?postralLocale=ar'
       );
       assert.deepEqual(await page.context().cookies(), []);
     }

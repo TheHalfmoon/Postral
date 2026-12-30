@@ -708,24 +708,22 @@ export abstract class SocialAbstract {
       stripQuery(url)
     );
 
+    // A failed response does not rule out a successful create. Never replay
+    // mutations here unless the endpoint explicitly deduplicates the request.
+    const method = (options.method || 'GET').toUpperCase();
+    const replayable =
+      ['GET', 'HEAD', 'OPTIONS', 'PUT', 'DELETE'].includes(method) ||
+      (method === 'POST' &&
+        new URL(url).pathname === '/api/v1/statuses' &&
+        !!new Headers(options.headers).get('Idempotency-Key')?.trim());
     if (
-      request.status === 429 ||
-      (request.status === 500 && !handleError) ||
-      json.includes('rate_limit_exceeded') ||
-      json.includes('Rate limit')
+      replayable &&
+      (request.status === 429 ||
+        (request.status === 500 && !handleError) ||
+        json.includes('rate_limit_exceeded') ||
+        json.includes('Rate limit') ||
+        handleError?.type === 'retry')
     ) {
-      await timer(5000);
-      return this.fetch(
-        url,
-        options,
-        identifier,
-        totalRetries + 1,
-        ignoreConcurrency,
-        handleError?.value || 'Unknown Error'
-      );
-    }
-
-    if (handleError?.type === 'retry') {
       await timer(5000);
       return this.fetch(
         url,

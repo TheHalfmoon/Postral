@@ -399,6 +399,14 @@ export class MastodonProvider extends SocialAbstract implements SocialProvider {
       })
     ).json();
 
+    if (typeof post?.id !== 'string' || !post.id.trim()) {
+      throw new BadBody(
+        this.identifier,
+        '{}',
+        '{}',
+        'Mastodon returned no status ID. Check your account before posting again to avoid duplicates.'
+      );
+    }
     return {
       status: 'completed',
       postId: post.id,
@@ -633,40 +641,36 @@ export class MastodonProvider extends SocialAbstract implements SocialProvider {
         await this.fetch(`${url}/api/v1/statuses/${postId}`)
       ).json();
 
-      if (!status?.id) {
+      if (status?.id !== postId) {
         return [];
       }
 
       const result: AnalyticsData[] = [];
 
-      if (status.favourites_count !== undefined) {
+      if (Number.isFinite(status.favourites_count)) {
         result.push({
           label: 'Favorites',
-          percentageChange: 0,
           data: [{ total: String(status.favourites_count), date: today }],
         });
       }
 
-      if (status.reblogs_count !== undefined) {
+      if (Number.isFinite(status.reblogs_count)) {
         result.push({
           label: 'Boosts',
-          percentageChange: 0,
           data: [{ total: String(status.reblogs_count), date: today }],
         });
       }
 
-      if (status.replies_count !== undefined) {
+      if (Number.isFinite(status.replies_count)) {
         result.push({
           label: 'Replies',
-          percentageChange: 0,
           data: [{ total: String(status.replies_count), date: today }],
         });
       }
 
-      if (status.quotes_count !== undefined) {
+      if (Number.isFinite(status.quotes_count)) {
         result.push({
           label: 'Quotes',
-          percentageChange: 0,
           data: [{ total: String(status.quotes_count), date: today }],
         });
       }

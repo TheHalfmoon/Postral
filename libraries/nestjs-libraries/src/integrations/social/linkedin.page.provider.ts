@@ -418,8 +418,9 @@ export class LinkedinPageProvider
       )
     ).json();
 
-    const analytics = [...elements2, ...elements, ...elements3].reduce(
+    const analytics = [elements2, elements, elements3].filter(Array.isArray).flat().reduce(
       (all, current) => {
+        if (!Number.isFinite(current?.timeRange?.start)) return all;
         if (
           typeof current?.totalPageStatistics?.views?.allPageViews
             ?.pageViews !== 'undefined'
@@ -446,7 +447,7 @@ export class LinkedinPageProvider
           });
         }
 
-        if (typeof current?.totalShareStatistics !== 'undefined') {
+        if (current?.totalShareStatistics) {
           all['Clicks'].push({
             total: current?.totalShareStatistics.clickCount,
             date: dayjs(current.timeRange.start).format('YYYY-MM-DD'),
@@ -481,18 +482,16 @@ export class LinkedinPageProvider
       }
     );
 
-    return Object.keys(analytics).map((key) => ({
-      label: key,
-      data: analytics[
-        key as 'Page Views' | 'Organic Followers' | 'Paid Followers'
-      ],
-      percentageChange: 5,
-      // every count is per day (followers are the day's gains), engagement
-      // is the day's (clicks + likes + comments + shares) / impressions
-      ...(key === 'Engagement'
-        ? { average: true, ratio: true }
-        : { aggregation: 'sum' as const }),
-    }));
+    return Object.entries(analytics)
+      .map(([label, points]) => ({
+        label,
+        data: points.filter((point) => Number.isFinite(point.total)),
+        // Followers are daily gains. Engagement is a daily ratio.
+        ...(label === 'Engagement'
+          ? { average: true, ratio: true }
+          : { aggregation: 'sum' as const }),
+      }))
+      .filter((row) => row.data.length > 0);
   }
 
   async postAnalytics(
@@ -543,41 +542,41 @@ export class LinkedinPageProvider
     // Process share statistics into time series data
     const analytics = (shareElements || []).reduce(
       (all, current) => {
-        if (typeof current?.totalShareStatistics !== 'undefined') {
+        if (current?.totalShareStatistics) {
           const dateStr = dayjs(current.timeRange?.start).format('YYYY-MM-DD');
 
           all['Impressions'].push({
-            total: current.totalShareStatistics.impressionCount || 0,
+            total: current.totalShareStatistics.impressionCount,
             date: dateStr,
           });
 
           all['Unique Impressions'].push({
-            total: current.totalShareStatistics.uniqueImpressionsCount || 0,
+            total: current.totalShareStatistics.uniqueImpressionsCount,
             date: dateStr,
           });
 
           all['Clicks'].push({
-            total: current.totalShareStatistics.clickCount || 0,
+            total: current.totalShareStatistics.clickCount,
             date: dateStr,
           });
 
           all['Likes'].push({
-            total: current.totalShareStatistics.likeCount || 0,
+            total: current.totalShareStatistics.likeCount,
             date: dateStr,
           });
 
           all['Comments'].push({
-            total: current.totalShareStatistics.commentCount || 0,
+            total: current.totalShareStatistics.commentCount,
             date: dateStr,
           });
 
           all['Shares'].push({
-            total: current.totalShareStatistics.shareCount || 0,
+            total: current.totalShareStatistics.shareCount,
             date: dateStr,
           });
 
           all['Engagement'].push({
-            total: current.totalShareStatistics.engagement || 0,
+            total: current.totalShareStatistics.engagement,
             date: dateStr,
           });
         }
@@ -594,20 +593,19 @@ export class LinkedinPageProvider
       }
     );
 
-    // If no time series data but we have social actions, create a single data point
-    if (
-      Object.values(analytics).every((arr) => arr.length === 0) &&
-      socialActions
-    ) {
-      const today = dayjs().format('YYYY-MM-DD');
-      analytics['Likes'].push({
-        total: socialActions.likesSummary?.totalLikes || 0,
-        date: today,
-      });
-      analytics['Comments'].push({
-        total: socialActions.commentsSummary?.totalFirstLevelComments || 0,
-        date: today,
-      });
+    // A missing measurement is distinct from a measured zero. Only use the
+    // social-actions fallback for fields absent from the share statistics.
+    for (const key of Object.keys(analytics) as (keyof typeof analytics)[]) {
+      analytics[key] = analytics[key].filter((point) => Number.isFinite(point.total));
+    }
+    const today = dayjs().format('YYYY-MM-DD');
+    const likes = socialActions?.likesSummary?.totalLikes;
+    const comments = socialActions?.commentsSummary?.totalFirstLevelComments;
+    if (!analytics.Likes.length && likes !== undefined && Number.isFinite(likes)) {
+      analytics.Likes.push({ total: likes, date: today });
+    }
+    if (!analytics.Comments.length && comments !== undefined && Number.isFinite(comments)) {
+      analytics.Comments.push({ total: comments, date: today });
     }
 
     // Filter out empty analytics
@@ -616,7 +614,6 @@ export class LinkedinPageProvider
       .map(([label, data]) => ({
         label,
         data,
-        percentageChange: 0,
         // engagement is a 0-1 ratio
         ...(label === 'Engagement' ? { average: true, ratio: true } : {}),
       }));

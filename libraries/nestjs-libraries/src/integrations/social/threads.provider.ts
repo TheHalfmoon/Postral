@@ -298,7 +298,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       )
     ).json();
 
-    return mediaId;
+    return this.requireThreadId(mediaId);
   }
 
   private async createCarouselContent(
@@ -346,7 +346,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       )
     ).json();
 
-    return containerId;
+    return this.requireThreadId(containerId);
   }
 
   private async createTextContent(
@@ -381,7 +381,19 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       })
     ).json();
 
-    return contentId;
+    return this.requireThreadId(contentId);
+  }
+
+  private requireThreadId(value: unknown): string {
+    if (typeof value !== 'string' || !value.trim()) {
+      throw new BadBody(
+        this.identifier,
+        '{}',
+        '{}',
+        'Threads returned no ID. Check your account before posting again to avoid duplicates.'
+      );
+    }
+    return value.trim();
   }
 
   private async publishThread(
@@ -400,6 +412,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       )
     ).json();
 
+    this.requireThreadId(threadId);
     const { permalink } = await (
       await this.fetch(
         `https://graph.threads.net/v1.0/${threadId}?fields=id,permalink&access_token=${accessToken}`
@@ -587,14 +600,15 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       return { status: 'pending', pendingData };
     }
 
-    // a previous finalizePost published but died before reporting: the post is
-    // live, never publish again
+    // The container is published, but a container ID cannot stand in for a
+    // missing post receipt. Stop here without publishing it a second time.
     if (status === 'PUBLISHED') {
-      return {
-        status: 'completed',
-        postId: pendingData.containerId!,
-        releaseURL: `https://www.threads.net/@${integration.profile}`,
-      };
+      throw new BadBody(
+        this.identifier,
+        '{}',
+        '{}',
+        'Threads reports the post is already published but its post ID is unavailable. Check your account before posting again.'
+      );
     }
 
     return { status: 'ready', pendingData };
@@ -634,7 +648,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
 
       return {
         status: 'pending',
-        pendingData: { step: 'container', containerId },
+        pendingData: { step: 'container', containerId: this.requireThreadId(containerId) },
       };
     }
 
@@ -647,6 +661,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       )
     ).json();
 
+    this.requireThreadId(threadId);
     return {
       status: 'completed',
       postId: threadId,
@@ -794,20 +809,24 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       )
     ).json();
 
-    return (
-      data?.map((d: any) => ({
-        label: capitalize(d.name),
-        percentageChange: 5,
-        // views comes per day, the others as one total of the period
-        aggregation: 'sum',
-        data: d.total_value
-          ? [{ total: d.total_value.value, date: end.format('YYYY-MM-DD') }]
-          : d.values.map((v: any) => ({
+    if (!Array.isArray(data)) return [];
+    return data.flatMap((d: any) => {
+      if (!d?.name) return [];
+      // Views are daily. The other metrics may be one total for the period.
+      const points = Number.isFinite(d.total_value?.value)
+        ? [{ total: d.total_value.value, date: end.format('YYYY-MM-DD') }]
+        : (Array.isArray(d.values) ? d.values : [])
+            .filter((v: any) =>
+              Number.isFinite(v?.value) && v.end_time && dayjs(v.end_time).isValid()
+            )
+            .map((v: any) => ({
               total: v.value,
               date: dayjs(v.end_time).format('YYYY-MM-DD'),
-            })),
-      })) || []
-    );
+            }));
+      return points.length
+        ? [{ label: capitalize(d.name), aggregation: 'sum' as const, data: points }]
+        : [];
+    });
   }
 
   @Plug({
@@ -903,7 +922,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
 
       for (const metric of data) {
         const value = metric.values?.[0]?.value ?? metric.total_value?.value;
-        if (value === undefined) continue;
+        if (!Number.isFinite(value)) continue;
 
         let label = '';
 
@@ -928,7 +947,6 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
         if (label) {
           result.push({
             label,
-            percentageChange: 0,
             data: [{ total: String(value), date: today }],
           });
         }

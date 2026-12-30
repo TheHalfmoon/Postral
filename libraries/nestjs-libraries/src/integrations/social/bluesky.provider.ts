@@ -872,48 +872,43 @@ export class BlueskyProvider extends SocialAbstract implements SocialProvider {
 
       const post = data?.posts?.[0];
 
-      if (!post) {
+      if (post?.uri !== postId) {
         return [];
       }
 
       const result: AnalyticsData[] = [];
 
-      if (post.likeCount !== undefined) {
+      if (Number.isFinite(post.likeCount)) {
         result.push({
           label: 'Likes',
-          percentageChange: 0,
           data: [{ total: String(post.likeCount), date: today }],
         });
       }
 
-      if (post.repostCount !== undefined) {
+      if (Number.isFinite(post.repostCount)) {
         result.push({
           label: 'Reposts',
-          percentageChange: 0,
           data: [{ total: String(post.repostCount), date: today }],
         });
       }
 
-      if (post.replyCount !== undefined) {
+      if (Number.isFinite(post.replyCount)) {
         result.push({
           label: 'Replies',
-          percentageChange: 0,
           data: [{ total: String(post.replyCount), date: today }],
         });
       }
 
-      if (post.quoteCount !== undefined) {
+      if (Number.isFinite(post.quoteCount)) {
         result.push({
           label: 'Quotes',
-          percentageChange: 0,
           data: [{ total: String(post.quoteCount), date: today }],
         });
       }
 
-      if (post.bookmarkCount !== undefined) {
+      if (Number.isFinite(post.bookmarkCount)) {
         result.push({
           label: 'Bookmarks',
-          percentageChange: 0,
           data: [{ total: String(post.bookmarkCount), date: today }],
         });
       }

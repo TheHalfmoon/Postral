@@ -53,7 +53,7 @@ If the channel is not found, the result contains output.errors.
             analytics: z.array(
               z.object({
                 label: z.string().describe('The metric name'),
-                percentageChange: z.number(),
+                percentageChange: z.number().optional(),
                 total: z
                   .string()
                   .optional()
@@ -134,7 +134,9 @@ If the channel is not found, the result contains output.errors.
             output: {
               analytics: (analytics || []).map((p) => ({
                 label: p.label || '',
-                percentageChange: p.percentageChange || 0,
+                ...(Number.isFinite(p.percentageChange)
+                  ? { percentageChange: p.percentageChange }
+                  : {}),
                 ...(p.total !== undefined ? { total: String(p.total) } : {}),
                 ...(p.aggregation ? { aggregation: p.aggregation } : {}),
                 ...(p.ratio ? { ratio: true } : {}),

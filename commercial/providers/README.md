@@ -1,0 +1,43 @@
+# Offline provider contracts
+
+These 68 scenarios execute selected TypeScript methods from six provider adapters. All response bodies, status codes, identifiers, timestamps and SDK exchanges are synthetic. No publishing account is connected. The results establish local behavior only. They do not qualify a provider, a production workflow, a sandbox or a live delivery.
+
+## Replay
+
+Run from the repository root with Node 22 or newer and the existing workspace dependencies.
+
+```sh
+node commercial/providers/check.cjs --check
+```
+
+After an intentional source change, inspect the affected scenarios and refresh the evidence with `node commercial/providers/check.cjs --write`. Run `--check` again and review the diff. The default command checks without writing. Either mode fails on assertion errors, missing members, unexpected fetch counts, unconsumed replies or host fetch attempts.
+
+[Evidence](evidence.json) is keyed by provider identifier. It records scenario names, in-memory HTTP call counts, the selected member list and SHA-256 digests of the TypeScript inputs after LF normalization. A zero call count can mean the operation reached a stubbed SDK method or stopped before an HTTP request. The file contains no request bodies, response bodies, accounts, tokens, timestamps from a real run or live performance measurements.
+
+## Coverage
+
+| Provider | Scenarios | Operations exercised |
+| --- | ---: | --- |
+| `threads` | 13 | Text and mixed carousel requests, disclosure, readiness, publication, ambiguous recovery, expired containers and grants, unavailable links, account and post insights |
+| `linkedin` | 8 | Personal author, prepare and confirm state transitions, Rest.li headers and payload, single-create behavior, rejected and missing receipts, media polling |
+| `linkedin-page` | 14 | Organization author, page selection, shared creation checks, UGC and share statistics, social actions, daily account counts and ratios |
+| `mastodon` | 13 | Instance routes, media polling, status forms, stable keys across retries, missing receipts, public status counts |
+| `bluesky` | 11 | Agent payloads, reply root and parent, preparation recovery, unknown outcomes, video job states and public AppView metrics |
+| `telegram` | 9 | Text formatting, public and private receipts, reply routing, photos, videos, documents, grouped albums, missing message IDs and SDK failures |
+
+## Method
+
+[adapters.cjs](adapters.cjs) reads the checked-in classes and helper declarations using the TypeScript syntax tree. It transpiles the selected original methods and preserves inheritance, including the shared HTTP implementation and LinkedIn Page's use of the personal provider. [check.cjs](check.cjs) calls those methods directly and checks the requests and their returned values or exceptions. Pending state is serialized between selected transitions.
+
+Each scenario starts with a fresh VM context. It exposes an in-memory queue in place of fetch, a fixed UTC clock, immediate recorded delays, local helper functions and narrow SDK substitutes. The fixture supplies synthetic exception types, URL and form handling, heartbeat recording and an inert dispatcher. It checks that heartbeat details exclude query strings. Module loading, process access, dynamic code generation and WebSocket are unavailable to the extracted methods. The host fetch fallback throws. Run this harness only against reviewed repository code. Node's VM is not a security boundary for untrusted code.
+
+The harness skips provider constructors, application imports, decorators and SDK implementations. It does not start Nest, Temporal, a database or background workers. It does not exercise OAuth, real scope grants, storage, binary uploads, SDK networking, facet resolution, dispatcher security, production retry scheduling, actual rate limits, historical comparisons or the accuracy of provider counts. It does not type-check the application.
+
+## Regression expectations
+
+- A single unkeyed LinkedIn create must not issue repeated POSTs on an ambiguous failure. The original shared transport made four identical requests after repeated HTTP 500 replies. Read retries and Mastodon’s keyed status retries remain covered. This does not establish exactly-once delivery across worker restarts.
+- LinkedIn, Mastodon and Threads require an identifier before reporting a completed create. A published Threads container with no post receipt requires account reconciliation. Its container ID cannot be used as the post ID.
+- A measured zero stays visible. Missing measurements and unsupported percentage comparisons are omitted on the covered paths. LinkedIn Page uses social actions only for fields missing from share statistics. Public Mastodon and Bluesky samples must match the requested post.
+- The shared analytics interface and both analytics chat projections allow an absent percentage change. The frontend already accepts that field as optional. Provider scenarios check the adapter output. End-to-end chat and frontend rendering remain outside this suite.
+
+The corresponding reviewed source replacements are in [provider.json](../../tools/commercial-overlays/provider.json).

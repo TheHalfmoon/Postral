@@ -1,4 +1,6 @@
 import { Ability, AbilityBuilder, AbilityClass } from '@casl/ability';
+import { PrismaService } from '@postral/nestjs-libraries/database/prisma/prisma.service';
+import { cloudProfile } from '@postral/backend/services/auth/permissions/cloud.profile';
 import { Injectable } from '@nestjs/common';
 import { pricing } from '@postral/nestjs-libraries/database/prisma/subscriptions/pricing';
 import { SubscriptionService } from '@postral/nestjs-libraries/database/prisma/subscriptions/subscription.service';
@@ -16,9 +18,14 @@ export class PermissionsService {
     private _subscriptionService: SubscriptionService,
     private _postsService: PostsService,
     private _integrationService: IntegrationService,
-    private _webhooksService: WebhooksService
+    private _webhooksService: WebhooksService,
+    private readonly db: PrismaService
   ) {}
   async getPackageOptions(orgId: string) {
+    if (process.env.POSTRAL_CLOUD_PREVIEW === '1') {
+      const { options } = await cloudProfile(this.db, orgId);
+      return { subscription: null, options };
+    }
     const subscription =
       await this._subscriptionService.getSubscriptionByOrganizationId(orgId);
 
@@ -39,6 +46,10 @@ export class PermissionsService {
   // how many more channels the plan takes, counted like the CHANNEL check
   // below; undefined when there is no limit
   async channelsLeft(orgId: string) {
+    if (process.env.POSTRAL_CLOUD_PREVIEW === '1') {
+      const { options, used } = await cloudProfile(this.db, orgId);
+      return Math.max(0, options.channel - used);
+    }
     if (!process.env.STRIPE_PUBLISHABLE_KEY) {
       return undefined;
     }
@@ -63,6 +74,23 @@ export class PermissionsService {
     >(Ability as AbilityClass<AppAbility>);
 
     const isAdmin = ['ADMIN', 'SUPERADMIN'].includes(permission);
+
+    if (process.env.POSTRAL_CLOUD_PREVIEW === '1' && requestedPermission.length) {
+      const { options, used, scheduled } = await cloudProfile(this.db, orgId);
+      for (const [action, section] of requestedPermission) {
+        if (section === Sections.ADMIN && isAdmin) can(action, section);
+        if (section === Sections.TEAM_MEMBERS && options.team_members && isAdmin) can(action, section);
+        // Admission counts approved scheduled roots in the Cloud trigger.
+        if (section === Sections.POSTS_PER_MONTH && scheduled > 0) can(action, section);
+        if (section === Sections.CHANNEL && options.channel > 0) {
+          if (used < options.channel || (refreshChannelId &&
+            await this._integrationService.getIntegrationByInternalId(orgId, refreshChannelId))) {
+            can(action, section);
+          }
+        }
+      }
+      return build();
+    }
 
     if (
       requestedPermission.length === 0 ||

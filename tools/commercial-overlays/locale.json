@@ -1,0 +1,8 @@
+{
+  "apps/frontend/src/proxy.ts": [
+    {
+      "old": "  const nextUrl = request.nextUrl;",
+      "new": "  const nextUrl = request.nextUrl;\n  // Consume the marketing choice once, before the layout and browser detector\n  // read their shared cookie. The destination always stays on this auth page.\n  if (\n    request.method === 'GET' &&\n    ['/auth', '/auth/login', '/auth/forgot'].includes(nextUrl.pathname)\n  ) {\n    const choices = nextUrl.searchParams.getAll('postralLocale');\n    const selected = choices[0];\n    if (\n      choices.length === 1 &&\n      (selected === 'en' || selected === 'ar') &&\n      languages.includes(selected)\n    ) {\n      const target = nextUrl.clone();\n      target.searchParams.delete('postralLocale');\n      const response = NextResponse.redirect(target);\n      response.headers.set('Cache-Control', 'private, no-store');\n      response.cookies.set(cookieName, selected, {\n        path: '/',\n        sameSite: 'lax',\n        secure: nextUrl.protocol === 'https:',\n      });\n      return response;\n    }\n  }"
+    }
+  ]
+}

@@ -157,6 +157,8 @@ def owner(tag, messages):
     profile = api("/user/self", cookie=cookie)
     assert profile["email"] == email and profile["orgId"] and profile["orgName"] == company
     # Both are organization owners. Neither is granted a platform operator role.
+    assert profile["tier"] == "FREE" and profile["totalChannels"] == 0
+    assert not profile["isTrailing"] and profile["allowTrial"]
     assert profile["role"] == "SUPERADMIN" and profile["admin"] is False
     print(f"PASS owner {tag} registration, blocked pre-activation login, SMTP verification, replay denial and session")
     return cookie, profile["orgId"]
@@ -178,6 +180,10 @@ def trial(a, b):
     space = enroll()
     assert space and enroll() == space
     active = api("/commercial/overview", cookie=a[0])
+    profile = api("/user/self", cookie=a[0])
+    assert profile["tier"].lower() == active["contract"]["plan"] == "creator"
+    assert profile["totalChannels"] == active["contract"]["channels"] == 5
+    assert profile["isTrailing"] and not profile["allowTrial"] and not profile["cloudOptions"]["ai"]
     assert active["orgId"] == a[1] and len(active["spaces"]) == 1
     assert active["spaces"][0] == {"id": space, "name": "Studio", "role": "owner", "brands": 1}
     assert [item["kind"] for item in active["history"]] == ["trial"]

@@ -1,0 +1,48 @@
+{
+  "apps/backend/src/api/routes/users.controller.ts": [
+    {
+      "old": "import { sign } from 'jsonwebtoken';",
+      "new": "import { PrismaService } from '@postral/nestjs-libraries/database/prisma/prisma.service';\nimport { cloudProfile } from '@postral/backend/services/auth/permissions/cloud.profile';\nimport { sign } from 'jsonwebtoken';"
+    },
+    {
+      "old": "    private _trackService: TrackService\n",
+      "new": "    private _trackService: TrackService,\n    private readonly db: PrismaService\n"
+    },
+    {
+      "old": "    // @ts-ignore\n    return {\n      ...user,\n      orgId: organization.id,",
+      "new": "    if (process.env.POSTRAL_CLOUD_PREVIEW === '1') {\n      const profile = await cloudProfile(this.db, organization.id, user.id);\n      return {\n        ...user, orgId: organization.id, orgName: organization.name,\n        totalChannels: profile.options.channel, tier: profile.tier,\n        cloudOptions: profile.options, role: profile.role, isLifetime: false,\n        admin: !!user.isSuperAdmin && !impersonate, impersonate: !!impersonate,\n        isTrailing: profile.isTrailing, allowTrial: profile.allowTrial,\n        streakSince: organization.streakSince || null, publicApi: '',\n      };\n    }\n    // @ts-ignore\n    return {\n      ...user,\n      orgId: organization.id,"
+    }
+  ],
+  "apps/frontend/src/components/layout/user.context.tsx": [
+    {
+      "old": "    tier: 'FREE' | 'STANDARD' | 'PRO' | 'ULTIMATE' | 'TEAM';",
+      "new": "    tier: string;\n    cloudOptions?: PricingInnerInterface;"
+    },
+    {
+      "old": "        tier: pricing[user.tier],",
+      "new": "        tier: user.cloudOptions ?? pricing[user.tier],"
+    }
+  ],
+  "apps/backend/src/services/auth/permissions/permissions.service.ts": [
+    {
+      "old": "import { Injectable } from '@nestjs/common';",
+      "new": "import { PrismaService } from '@postral/nestjs-libraries/database/prisma/prisma.service';\nimport { cloudProfile } from '@postral/backend/services/auth/permissions/cloud.profile';\nimport { Injectable } from '@nestjs/common';"
+    },
+    {
+      "old": "    private _webhooksService: WebhooksService\n",
+      "new": "    private _webhooksService: WebhooksService,\n    private readonly db: PrismaService\n"
+    },
+    {
+      "old": "  async getPackageOptions(orgId: string) {",
+      "new": "  async getPackageOptions(orgId: string) {\n    if (process.env.POSTRAL_CLOUD_PREVIEW === '1') {\n      const { options } = await cloudProfile(this.db, orgId);\n      return { subscription: null, options };\n    }"
+    },
+    {
+      "old": "  async channelsLeft(orgId: string) {",
+      "new": "  async channelsLeft(orgId: string) {\n    if (process.env.POSTRAL_CLOUD_PREVIEW === '1') {\n      const { options, used } = await cloudProfile(this.db, orgId);\n      return Math.max(0, options.channel - used);\n    }"
+    },
+    {
+      "old": "    if (\n      requestedPermission.length === 0 ||",
+      "new": "    if (process.env.POSTRAL_CLOUD_PREVIEW === '1' && requestedPermission.length) {\n      const { options, used, scheduled } = await cloudProfile(this.db, orgId);\n      for (const [action, section] of requestedPermission) {\n        if (section === Sections.ADMIN && isAdmin) can(action, section);\n        if (section === Sections.TEAM_MEMBERS && options.team_members && isAdmin) can(action, section);\n        // Admission counts approved scheduled roots in the Cloud trigger.\n        if (section === Sections.POSTS_PER_MONTH && scheduled > 0) can(action, section);\n        if (section === Sections.CHANNEL && options.channel > 0) {\n          if (used < options.channel || (refreshChannelId &&\n            await this._integrationService.getIntegrationByInternalId(orgId, refreshChannelId))) {\n            can(action, section);\n          }\n        }\n      }\n      return build();\n    }\n\n    if (\n      requestedPermission.length === 0 ||"
+    }
+  ]
+}

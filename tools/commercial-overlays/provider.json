@@ -1,0 +1,132 @@
+{
+  "libraries/nestjs-libraries/src/integrations/social.abstract.ts": [
+    {
+      "old": "    );\n\n    if (\n      request.status === 429 ||\n      (request.status === 500 && !handleError) ||\n      json.includes('rate_limit_exceeded') ||\n      json.includes('Rate limit')\n    ) {\n      await timer(5000);\n      return this.fetch(\n        url,\n        options,\n        identifier,\n        totalRetries + 1,\n        ignoreConcurrency,\n        handleError?.value || 'Unknown Error'\n      );\n    }\n\n    if (handleError?.type === 'retry') {\n      await timer(5000);\n      return this.fetch(\n",
+      "new": "    );\n\n    // A failed response does not rule out a successful create. Never replay\n    // mutations here unless the endpoint explicitly deduplicates the request.\n    const method = (options.method || 'GET').toUpperCase();\n    const replayable =\n      ['GET', 'HEAD', 'OPTIONS', 'PUT', 'DELETE'].includes(method) ||\n      (method === 'POST' &&\n        new URL(url).pathname === '/api/v1/statuses' &&\n        !!new Headers(options.headers).get('Idempotency-Key')?.trim());\n    if (\n      replayable &&\n      (request.status === 429 ||\n        (request.status === 500 && !handleError) ||\n        json.includes('rate_limit_exceeded') ||\n        json.includes('Rate limit') ||\n        handleError?.type === 'retry')\n    ) {\n      await timer(5000);\n      return this.fetch(\n"
+    }
+  ],
+  "libraries/nestjs-libraries/src/integrations/social/social.integrations.interface.ts": [
+    {
+      "old": "  label: string;\n  data: Array<{ total: string; date: string }>;\n  percentageChange: number;\n  average?: boolean; // averaged instead of summed, and shown with a %\n  ratio?: boolean; // The values are 0-1 ratios, shown as percentages\n",
+      "new": "  label: string;\n  data: Array<{ total: string; date: string }>;\n  // Absent when the platform supplied no comparison period.\n  percentageChange?: number;\n  average?: boolean; // averaged instead of summed, and shown with a %\n  ratio?: boolean; // The values are 0-1 ratios, shown as percentages\n"
+    }
+  ],
+  "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts": [
+    {
+      "old": "    }\n\n    return response.headers.get('x-restli-id')!;\n  }\n\n",
+      "new": "    }\n\n    const postId = response.headers.get('x-restli-id')?.trim();\n    if (!postId) {\n      throw new BadBody(\n        this.identifier,\n        '{}',\n        '{}',\n        'LinkedIn returned no post ID. Check your account before posting again to avoid duplicates.'\n      );\n    }\n    return postId;\n  }\n\n"
+    }
+  ],
+  "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts": [
+    {
+      "old": "    ).json();\n\n    const analytics = [...elements2, ...elements, ...elements3].reduce(\n      (all, current) => {\n        if (\n          typeof current?.totalPageStatistics?.views?.allPageViews\n",
+      "new": "    ).json();\n\n    const analytics = [elements2, elements, elements3].filter(Array.isArray).flat().reduce(\n      (all, current) => {\n        if (!Number.isFinite(current?.timeRange?.start)) return all;\n        if (\n          typeof current?.totalPageStatistics?.views?.allPageViews\n"
+    },
+    {
+      "old": "        }\n\n        if (typeof current?.totalShareStatistics !== 'undefined') {\n          all['Clicks'].push({\n            total: current?.totalShareStatistics.clickCount,\n",
+      "new": "        }\n\n        if (current?.totalShareStatistics) {\n          all['Clicks'].push({\n            total: current?.totalShareStatistics.clickCount,\n"
+    },
+    {
+      "old": "    );\n\n    return Object.keys(analytics).map((key) => ({\n      label: key,\n      data: analytics[\n        key as 'Page Views' | 'Organic Followers' | 'Paid Followers'\n      ],\n      percentageChange: 5,\n      // every count is per day (followers are the day's gains), engagement\n      // is the day's (clicks + likes + comments + shares) / impressions\n      ...(key === 'Engagement'\n        ? { average: true, ratio: true }\n        : { aggregation: 'sum' as const }),\n    }));\n  }\n\n",
+      "new": "    );\n\n    return Object.entries(analytics)\n      .map(([label, points]) => ({\n        label,\n        data: points.filter((point) => Number.isFinite(point.total)),\n        // Followers are daily gains. Engagement is a daily ratio.\n        ...(label === 'Engagement'\n          ? { average: true, ratio: true }\n          : { aggregation: 'sum' as const }),\n      }))\n      .filter((row) => row.data.length > 0);\n  }\n\n"
+    },
+    {
+      "old": "    const analytics = (shareElements || []).reduce(\n      (all, current) => {\n        if (typeof current?.totalShareStatistics !== 'undefined') {\n          const dateStr = dayjs(current.timeRange?.start).format('YYYY-MM-DD');\n\n          all['Impressions'].push({\n            total: current.totalShareStatistics.impressionCount || 0,\n            date: dateStr,\n          });\n\n          all['Unique Impressions'].push({\n            total: current.totalShareStatistics.uniqueImpressionsCount || 0,\n            date: dateStr,\n          });\n\n          all['Clicks'].push({\n            total: current.totalShareStatistics.clickCount || 0,\n            date: dateStr,\n          });\n\n          all['Likes'].push({\n            total: current.totalShareStatistics.likeCount || 0,\n            date: dateStr,\n          });\n\n          all['Comments'].push({\n            total: current.totalShareStatistics.commentCount || 0,\n            date: dateStr,\n          });\n\n          all['Shares'].push({\n            total: current.totalShareStatistics.shareCount || 0,\n            date: dateStr,\n          });\n\n          all['Engagement'].push({\n            total: current.totalShareStatistics.engagement || 0,\n            date: dateStr,\n          });\n",
+      "new": "    const analytics = (shareElements || []).reduce(\n      (all, current) => {\n        if (current?.totalShareStatistics) {\n          const dateStr = dayjs(current.timeRange?.start).format('YYYY-MM-DD');\n\n          all['Impressions'].push({\n            total: current.totalShareStatistics.impressionCount,\n            date: dateStr,\n          });\n\n          all['Unique Impressions'].push({\n            total: current.totalShareStatistics.uniqueImpressionsCount,\n            date: dateStr,\n          });\n\n          all['Clicks'].push({\n            total: current.totalShareStatistics.clickCount,\n            date: dateStr,\n          });\n\n          all['Likes'].push({\n            total: current.totalShareStatistics.likeCount,\n            date: dateStr,\n          });\n\n          all['Comments'].push({\n            total: current.totalShareStatistics.commentCount,\n            date: dateStr,\n          });\n\n          all['Shares'].push({\n            total: current.totalShareStatistics.shareCount,\n            date: dateStr,\n          });\n\n          all['Engagement'].push({\n            total: current.totalShareStatistics.engagement,\n            date: dateStr,\n          });\n"
+    },
+    {
+      "old": "    );\n\n    // If no time series data but we have social actions, create a single data point\n    if (\n      Object.values(analytics).every((arr) => arr.length === 0) &&\n      socialActions\n    ) {\n      const today = dayjs().format('YYYY-MM-DD');\n      analytics['Likes'].push({\n        total: socialActions.likesSummary?.totalLikes || 0,\n        date: today,\n      });\n      analytics['Comments'].push({\n        total: socialActions.commentsSummary?.totalFirstLevelComments || 0,\n        date: today,\n      });\n    }\n\n",
+      "new": "    );\n\n    // A missing measurement is distinct from a measured zero. Only use the\n    // social-actions fallback for fields absent from the share statistics.\n    for (const key of Object.keys(analytics) as (keyof typeof analytics)[]) {\n      analytics[key] = analytics[key].filter((point) => Number.isFinite(point.total));\n    }\n    const today = dayjs().format('YYYY-MM-DD');\n    const likes = socialActions?.likesSummary?.totalLikes;\n    const comments = socialActions?.commentsSummary?.totalFirstLevelComments;\n    if (!analytics.Likes.length && likes !== undefined && Number.isFinite(likes)) {\n      analytics.Likes.push({ total: likes, date: today });\n    }\n    if (!analytics.Comments.length && comments !== undefined && Number.isFinite(comments)) {\n      analytics.Comments.push({ total: comments, date: today });\n    }\n\n"
+    },
+    {
+      "old": "        label,\n        data,\n        percentageChange: 0,\n        // engagement is a 0-1 ratio\n        ...(label === 'Engagement' ? { average: true, ratio: true } : {}),\n",
+      "new": "        label,\n        data,\n        // engagement is a 0-1 ratio\n        ...(label === 'Engagement' ? { average: true, ratio: true } : {}),\n"
+    }
+  ],
+  "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts": [
+    {
+      "old": "    ).json();\n\n    return {\n      status: 'completed',\n",
+      "new": "    ).json();\n\n    if (typeof post?.id !== 'string' || !post.id.trim()) {\n      throw new BadBody(\n        this.identifier,\n        '{}',\n        '{}',\n        'Mastodon returned no status ID. Check your account before posting again to avoid duplicates.'\n      );\n    }\n    return {\n      status: 'completed',\n"
+    },
+    {
+      "old": "      ).json();\n\n      if (!status?.id) {\n        return [];\n      }\n",
+      "new": "      ).json();\n\n      if (status?.id !== postId) {\n        return [];\n      }\n"
+    },
+    {
+      "old": "      const result: AnalyticsData[] = [];\n\n      if (status.favourites_count !== undefined) {\n        result.push({\n          label: 'Favorites',\n          percentageChange: 0,\n          data: [{ total: String(status.favourites_count), date: today }],\n        });\n      }\n\n      if (status.reblogs_count !== undefined) {\n        result.push({\n          label: 'Boosts',\n          percentageChange: 0,\n          data: [{ total: String(status.reblogs_count), date: today }],\n        });\n      }\n\n      if (status.replies_count !== undefined) {\n        result.push({\n          label: 'Replies',\n          percentageChange: 0,\n          data: [{ total: String(status.replies_count), date: today }],\n        });\n      }\n\n      if (status.quotes_count !== undefined) {\n        result.push({\n          label: 'Quotes',\n          percentageChange: 0,\n          data: [{ total: String(status.quotes_count), date: today }],\n        });\n",
+      "new": "      const result: AnalyticsData[] = [];\n\n      if (Number.isFinite(status.favourites_count)) {\n        result.push({\n          label: 'Favorites',\n          data: [{ total: String(status.favourites_count), date: today }],\n        });\n      }\n\n      if (Number.isFinite(status.reblogs_count)) {\n        result.push({\n          label: 'Boosts',\n          data: [{ total: String(status.reblogs_count), date: today }],\n        });\n      }\n\n      if (Number.isFinite(status.replies_count)) {\n        result.push({\n          label: 'Replies',\n          data: [{ total: String(status.replies_count), date: today }],\n        });\n      }\n\n      if (Number.isFinite(status.quotes_count)) {\n        result.push({\n          label: 'Quotes',\n          data: [{ total: String(status.quotes_count), date: today }],\n        });\n"
+    }
+  ],
+  "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts": [
+    {
+      "old": "    ).json();\n\n    return mediaId;\n  }\n\n",
+      "new": "    ).json();\n\n    return this.requireThreadId(mediaId);\n  }\n\n"
+    },
+    {
+      "old": "    ).json();\n\n    return containerId;\n  }\n\n",
+      "new": "    ).json();\n\n    return this.requireThreadId(containerId);\n  }\n\n"
+    },
+    {
+      "old": "    ).json();\n\n    return contentId;\n  }\n\n",
+      "new": "    ).json();\n\n    return this.requireThreadId(contentId);\n  }\n\n  private requireThreadId(value: unknown): string {\n    if (typeof value !== 'string' || !value.trim()) {\n      throw new BadBody(\n        this.identifier,\n        '{}',\n        '{}',\n        'Threads returned no ID. Check your account before posting again to avoid duplicates.'\n      );\n    }\n    return value.trim();\n  }\n\n"
+    },
+    {
+      "old": "    ).json();\n\n    const { permalink } = await (\n      await this.fetch(\n",
+      "new": "    ).json();\n\n    this.requireThreadId(threadId);\n    const { permalink } = await (\n      await this.fetch(\n"
+    },
+    {
+      "old": "    }\n\n    // a previous finalizePost published but died before reporting: the post is\n    // live, never publish again\n    if (status === 'PUBLISHED') {\n      return {\n        status: 'completed',\n        postId: pendingData.containerId!,\n        releaseURL: `https://www.threads.net/@${integration.profile}`,\n      };\n    }\n\n",
+      "new": "    }\n\n    // The container is published, but a container ID cannot stand in for a\n    // missing post receipt. Stop here without publishing it a second time.\n    if (status === 'PUBLISHED') {\n      throw new BadBody(\n        this.identifier,\n        '{}',\n        '{}',\n        'Threads reports the post is already published but its post ID is unavailable. Check your account before posting again.'\n      );\n    }\n\n"
+    },
+    {
+      "old": "      return {\n        status: 'pending',\n        pendingData: { step: 'container', containerId },\n      };\n    }\n",
+      "new": "      return {\n        status: 'pending',\n        pendingData: { step: 'container', containerId: this.requireThreadId(containerId) },\n      };\n    }\n"
+    },
+    {
+      "old": "    ).json();\n\n    return {\n      status: 'completed',\n",
+      "new": "    ).json();\n\n    this.requireThreadId(threadId);\n    return {\n      status: 'completed',\n"
+    },
+    {
+      "old": "    ).json();\n\n    return (\n      data?.map((d: any) => ({\n        label: capitalize(d.name),\n        percentageChange: 5,\n        // views comes per day, the others as one total of the period\n        aggregation: 'sum',\n        data: d.total_value\n          ? [{ total: d.total_value.value, date: end.format('YYYY-MM-DD') }]\n          : d.values.map((v: any) => ({\n              total: v.value,\n              date: dayjs(v.end_time).format('YYYY-MM-DD'),\n            })),\n      })) || []\n    );\n  }\n\n",
+      "new": "    ).json();\n\n    if (!Array.isArray(data)) return [];\n    return data.flatMap((d: any) => {\n      if (!d?.name) return [];\n      // Views are daily. The other metrics may be one total for the period.\n      const points = Number.isFinite(d.total_value?.value)\n        ? [{ total: d.total_value.value, date: end.format('YYYY-MM-DD') }]\n        : (Array.isArray(d.values) ? d.values : [])\n            .filter((v: any) =>\n              Number.isFinite(v?.value) && v.end_time && dayjs(v.end_time).isValid()\n            )\n            .map((v: any) => ({\n              total: v.value,\n              date: dayjs(v.end_time).format('YYYY-MM-DD'),\n            }));\n      return points.length\n        ? [{ label: capitalize(d.name), aggregation: 'sum' as const, data: points }]\n        : [];\n    });\n  }\n\n"
+    },
+    {
+      "old": "      for (const metric of data) {\n        const value = metric.values?.[0]?.value ?? metric.total_value?.value;\n        if (value === undefined) continue;\n\n        let label = '';\n",
+      "new": "      for (const metric of data) {\n        const value = metric.values?.[0]?.value ?? metric.total_value?.value;\n        if (!Number.isFinite(value)) continue;\n\n        let label = '';\n"
+    },
+    {
+      "old": "          result.push({\n            label,\n            percentageChange: 0,\n            data: [{ total: String(value), date: today }],\n          });\n",
+      "new": "          result.push({\n            label,\n            data: [{ total: String(value), date: today }],\n          });\n"
+    }
+  ],
+  "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts": [
+    {
+      "old": "      const post = data?.posts?.[0];\n\n      if (!post) {\n        return [];\n      }\n",
+      "new": "      const post = data?.posts?.[0];\n\n      if (post?.uri !== postId) {\n        return [];\n      }\n"
+    },
+    {
+      "old": "      const result: AnalyticsData[] = [];\n\n      if (post.likeCount !== undefined) {\n        result.push({\n          label: 'Likes',\n          percentageChange: 0,\n          data: [{ total: String(post.likeCount), date: today }],\n        });\n      }\n\n      if (post.repostCount !== undefined) {\n        result.push({\n          label: 'Reposts',\n          percentageChange: 0,\n          data: [{ total: String(post.repostCount), date: today }],\n        });\n      }\n\n      if (post.replyCount !== undefined) {\n        result.push({\n          label: 'Replies',\n          percentageChange: 0,\n          data: [{ total: String(post.replyCount), date: today }],\n        });\n      }\n\n      if (post.quoteCount !== undefined) {\n        result.push({\n          label: 'Quotes',\n          percentageChange: 0,\n          data: [{ total: String(post.quoteCount), date: today }],\n        });\n      }\n\n      if (post.bookmarkCount !== undefined) {\n        result.push({\n          label: 'Bookmarks',\n          percentageChange: 0,\n          data: [{ total: String(post.bookmarkCount), date: today }],\n        });\n",
+      "new": "      const result: AnalyticsData[] = [];\n\n      if (Number.isFinite(post.likeCount)) {\n        result.push({\n          label: 'Likes',\n          data: [{ total: String(post.likeCount), date: today }],\n        });\n      }\n\n      if (Number.isFinite(post.repostCount)) {\n        result.push({\n          label: 'Reposts',\n          data: [{ total: String(post.repostCount), date: today }],\n        });\n      }\n\n      if (Number.isFinite(post.replyCount)) {\n        result.push({\n          label: 'Replies',\n          data: [{ total: String(post.replyCount), date: today }],\n        });\n      }\n\n      if (Number.isFinite(post.quoteCount)) {\n        result.push({\n          label: 'Quotes',\n          data: [{ total: String(post.quoteCount), date: today }],\n        });\n      }\n\n      if (Number.isFinite(post.bookmarkCount)) {\n        result.push({\n          label: 'Bookmarks',\n          data: [{ total: String(post.bookmarkCount), date: today }],\n        });\n"
+    }
+  ],
+  "libraries/nestjs-libraries/src/chat/tools/integration.analytics.tool.ts": [
+    {
+      "old": "              z.object({\n                label: z.string().describe('The metric name'),\n                percentageChange: z.number(),\n                total: z\n                  .string()\n",
+      "new": "              z.object({\n                label: z.string().describe('The metric name'),\n                percentageChange: z.number().optional(),\n                total: z\n                  .string()\n"
+    },
+    {
+      "old": "              analytics: (analytics || []).map((p) => ({\n                label: p.label || '',\n                percentageChange: p.percentageChange || 0,\n                ...(p.total !== undefined ? { total: String(p.total) } : {}),\n                ...(p.aggregation ? { aggregation: p.aggregation } : {}),\n",
+      "new": "              analytics: (analytics || []).map((p) => ({\n                label: p.label || '',\n                ...(Number.isFinite(p.percentageChange)\n                  ? { percentageChange: p.percentageChange }\n                  : {}),\n                ...(p.total !== undefined ? { total: String(p.total) } : {}),\n                ...(p.aggregation ? { aggregation: p.aggregation } : {}),\n"
+    }
+  ],
+  "libraries/nestjs-libraries/src/chat/tools/post.analytics.tool.ts": [
+    {
+      "old": "              z.object({\n                label: z.string().describe('The metric name'),\n                percentageChange: z.number(),\n                total: z\n                  .string()\n",
+      "new": "              z.object({\n                label: z.string().describe('The metric name'),\n                percentageChange: z.number().optional(),\n                total: z\n                  .string()\n"
+    },
+    {
+      "old": "            analytics: analytics.map((p) => ({\n              label: p.label || '',\n              percentageChange: p.percentageChange || 0,\n              ...(p.total !== undefined ? { total: String(p.total) } : {}),\n              ...(p.aggregation ? { aggregation: p.aggregation } : {}),\n",
+      "new": "            analytics: analytics.map((p) => ({\n              label: p.label || '',\n              ...(Number.isFinite(p.percentageChange)\n                ? { percentageChange: p.percentageChange }\n                : {}),\n              ...(p.total !== undefined ? { total: String(p.total) } : {}),\n              ...(p.aggregation ? { aggregation: p.aggregation } : {}),\n"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 30 December 2026 UTC · Windows · Node 24.19.0 · headless Microsoft Edge · synthetic addresses and loopback HTTP
 
-The [test suite](test.mjs) ran with Playwright enabled. No production services or real accounts were used.
+The original [test suite](test.mjs) ran with Playwright enabled before the locale handoff change. No production services or real accounts were used.
 
 | Check | Observed |
 | --- | --- |
@@ -18,3 +18,9 @@ The [test suite](test.mjs) ran with Playwright enabled. No production services o
 The rendered checks passed. On this Windows host Edge shutdown stalled after the assertions and required manually closing the test-owned headless process. The harness starts its own loopback Playwright server and requests termination after a grace period. Unattended browser cleanup still needs verification. Repeat with the instructions in [README.md](README.md).
 
 This verifies site behavior and handoff URLs. It does not exercise the separate application’s account lifecycle, demonstrate live service health or replace accessibility, legal or Arabic editorial review. CG21 remains open for those applicable release checks.
+
+## Locale handoff follow-up
+
+Both offline tests passed after the language change. The loopback server served all 58 pages. The second test ran the actual app proxy, translation configuration and Next.js request and response classes. For sign-in, registration and password recovery, it checked both languages against an opposite browser language, with and without an existing conflicting cookie. All 12 combinations selected the requested language. The follow-up request kept the configured origin, port, path and repeated query values and dropped the consumed language parameter. Invalid, repeated, unsupported and out-of-scope choices left the default selection intact.
+
+The test simulated the browser returning the app cookie. No browser was launched for this follow-up. Rendering the actual authentication forms and completing the account journey still require application-level verification.

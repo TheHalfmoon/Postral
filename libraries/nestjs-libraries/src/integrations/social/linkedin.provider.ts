@@ -866,7 +866,16 @@ export class LinkedinProvider extends SocialAbstract implements SocialProvider {
       );
     }
 
-    return response.headers.get('x-restli-id')!;
+    const postId = response.headers.get('x-restli-id')?.trim();
+    if (!postId) {
+      throw new BadBody(
+        this.identifier,
+        '{}',
+        '{}',
+        'LinkedIn returned no post ID. Check your account before posting again to avoid duplicates.'
+      );
+    }
+    return postId;
   }
 
   private async createCommentPost(

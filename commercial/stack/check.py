@@ -204,6 +204,8 @@ def main():
         "node", "--experimental-strip-types", "--test", "--test-concurrency=1",
         "commercial/analytics/report.test.mjs", "commercial/studio/test.cjs", "commercial/console/test.cjs"
     ], env=test_env))
+    stage("Provider contract regression tests", lambda: run("providers",
+          ["node", "commercial/providers/check.cjs", "--check"], env=test_env))
     builds = {}
     for name in ("backend", "orchestrator", "frontend"):
         command = [BIN / "next", "build", "--webpack"] if name == "frontend" else [BIN / "nest", "build"]

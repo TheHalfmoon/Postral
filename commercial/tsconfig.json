@@ -16,6 +16,8 @@
     "../libraries/nestjs-libraries/src/services/payment/payment.boundary.ts",
     "../apps/backend/src/api/routes/studio.routes.ts",
     "analytics/report.ts",
-    "../apps/frontend/src/components/commercial/studio.tsx"
+    "../apps/frontend/src/components/commercial/studio.tsx",
+    "../apps/backend/src/services/auth/permissions/cloud.profile.ts",
+    "../apps/frontend/src/components/layout/user.context.tsx"
   ]
 }

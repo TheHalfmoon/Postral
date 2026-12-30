@@ -1,0 +1,461 @@
+'use strict';
+const assert = require('node:assert/strict');
+const {readFileSync, writeFileSync} = require('node:fs');
+const {resolve} = require('node:path');
+const {fixture, BadBody, RefreshToken, inputs, members, instant} = require('./adapters.cjs');
+
+let escaped = 0;
+globalThis.fetch = () => { escaped++; throw Error('Host fetch forbidden'); };
+const fake = 'fixture-only';
+const message = 'Draft + 5% & مسودة';
+const profile = {internalId: '104', profile: 'fixture'};
+const item = (props = {}) => [{id: 'draft-a', message, settings: {}, ...props}];
+const reply = (body, status = 200, headers) => ({body, status, headers});
+const clone = data => JSON.parse(JSON.stringify(data));
+const eq = (actual, expected) => assert.deepEqual(clone(actual), expected);
+const metrics = list => Object.fromEntries(list.map(row => [row.label, row.data[0]?.total]));
+const day = instant.slice(0, 10);
+const results = {};
+let pendingCase;
+let total = 0;
+async function check(id, scenario, responses, run, overrides) {
+  pendingCase = id + ' / ' + scenario;
+  const ctx = fixture(id, responses, overrides);
+  await run(ctx.adapter, ctx.calls, ctx.delays);
+  ctx.done();
+  assert.equal(escaped, 0);
+  results[id] ??= {scope: 'isolated adapter methods', sandboxVerified: false, liveVerified: false,
+    checks: []};
+  results[id].checks.push({scenario, inMemoryFetchCalls: ctx.calls.length});
+  total++;
+}
+function route(call, method, address, params = {}) {
+  assert.equal(call.method, method);
+  assert.equal(call.url.origin + call.url.pathname, address);
+  assert.deepEqual([...call.url.searchParams].sort(), Object.entries(params).sort());
+}
+function bearer(call) { assert.equal(call.headers.Authorization, 'Bearer ' + fake); }
+async function prepare(provider, posts = item()) {
+  const [result] = await provider.postPending(profile.internalId, fake, posts, profile);
+  assert.equal(result.id, posts[0].id);
+  assert.equal(result.status, 'pending');
+  return clone(result.pendingData);
+}
+async function arm(provider, posts = item()) {
+  const initial = await prepare(provider, posts);
+  const checked = await provider.checkPostStatus(fake, initial, profile);
+  assert.equal(checked.status, 'ready');
+  const armed = await provider.finalizePost(fake, clone(checked.pendingData), profile);
+  assert.equal(armed.status, 'pending');
+  assert.equal(armed.pendingData.attempting, true);
+  assert.equal(armed.pendingData.confirmed, false);
+  const witnessed = await provider.checkPostStatus(fake, clone(armed.pendingData), profile);
+  assert.equal(witnessed.status, 'ready');
+  assert.equal(witnessed.pendingData.confirmed, true);
+  return clone(witnessed.pendingData);
+}
+
+async function threads() {
+  const test = (...args) => check('threads', ...args);
+  const base = 'https://graph.threads.net/v1.0/';
+  const token = {access_token: fake};
+  const inspect = {fields: 'status,error_message', ...token};
+  const pending = {step: 'container', containerId: '201'};
+  const publish = page => page.finalizePost(fake, pending, profile);
+  const info = 'views,likes,replies,reposts,quotes';
+  await test('text container, AI disclosure, wait, finalize and permalink', [
+    reply({id: '201'}), reply({status: 'IN_PROGRESS'}), reply({status: 'FINISHED'}),
+    reply({id: '202'}), reply({permalink: 'https://post.example.invalid/202'}),
+  ], async (p, calls) => {
+    const data = await prepare(p, item({settings: {made_with_ai: 'true'}}));
+    eq(data, pending);
+    route(calls[0], 'POST', base + '104/threads');
+    eq(Object.fromEntries(calls[0].body), {media_type: 'TEXT', text: message, ...token, is_made_with_ai: 'true'});
+    for (const state of ['pending', 'ready']) {
+      assert.equal((await p.checkPostStatus(fake, data, profile)).status, state);
+      route(calls.at(-1), 'GET', base + '201', inspect);
+    }
+    eq(await publish(p), {status: 'completed', postId: '202', releaseURL: 'https://post.example.invalid/202'});
+    route(calls[3], 'POST', base + '104/threads_publish', {creation_id: '201', ...token});
+    route(calls[4], 'GET', base + '202', {fields: 'id,permalink', ...token});
+  });
+  await test('image and video child order, wait and AI disclosure on carousel only', [
+    reply({id: '1'}), reply({id: '2'}), reply({status: 'IN_PROGRESS'}),
+    reply({status: 'FINISHED'}), reply({status: 'FINISHED'}), reply({id:'201'}),
+  ], async (p, requests) => {
+    const media = [{path:'https://media.invalid/p.jpg?a=4&v=5'}, {path:'https://media.invalid/v.mp4'}];
+    const children = await prepare(p, item({media,settings:{made_with_ai:true}}));
+    eq(children.childIds, ['1','2']);
+    for (const [i,type] of ['IMAGE','VIDEO'].entries()) {
+      route(requests[i], 'POST', base + '104/threads', {...token, media_type:type,
+        [type.toLowerCase()+'_url']:media[i].path, text:message, is_carousel_item:'true'});
+    }
+    assert.equal((await p.checkPostStatus(fake,children,profile)).status, 'pending');
+    assert.equal((await p.checkPostStatus(fake,children,profile)).status, 'ready');
+    for (const [i,id] of ['1','1','2'].entries()) route(requests[i+2], 'GET', base + id, inspect);
+    eq(await p.finalizePost(fake,children,profile), {status:'pending', pendingData:pending});
+    route(requests[5],'POST',base + '104/threads',{...token,media_type:'CAROUSEL',children:'1,2',
+      text:message,is_made_with_ai:'true'});
+  });
+  for (const status of ['ERROR','EXPIRED']) {
+    await test('reject ' + status + ' container without publishing', [reply({status})],
+      async p => assert.rejects(p.checkPostStatus(fake,pending,profile),BadBody));
+  }
+  await test('expired authorization requests refresh', [reply({error:'Error validating access token'},401)],
+    async p => assert.rejects(prepare(p),RefreshToken));
+  await test('already published container returns without a second mutation', [reply({status:'PUBLISHED'})],
+    async (p,calls) => {
+      await assert.rejects(p.checkPostStatus(fake,pending,profile), /already published/);
+      route(calls[0],'GET',base+'201',inspect);
+    });
+  await test('preserve receipt when permalink retrieval fails', [reply({id:'202'}), {error:true}],
+    async p => eq(await publish(p), {status:'completed',postId:'202',releaseURL:'https://www.threads.net/@fixture'}));
+  await test('post metrics preserve measured zero and omit absent values', [reply({data:[
+    {name:'likes',values:[{value:0}]},{name:'views',total_value:{value:16}},{name:'replies'},
+    {name:'quotes',total_value:{value:null}},{name:'unknown',values:[{value:99}]}]})], async (p,calls) => {
+      const rows = await p.postAnalytics('104',fake,'202',7);
+      route(calls[0],'GET',base+'202/insights',{metric:info,...token});
+      eq(metrics(rows), {Likes:'0',Views:'16'});
+      assert.ok(rows.every(r=>r.data[0].date===day && !('percentageChange' in r)));
+    });
+  await test('post insights unavailable after failed read', [{error:true}],
+    async p=>eq(await p.postAnalytics('104',fake,'202',7),[]));
+  await test('daily and period account metrics', [reply({data:[
+    {name:'likes',total_value:{value:0}}, {name:'views',values:[{value:8,end_time:instant}]},
+    {name:'quotes',total_value:{value:null}},{name:'replies'}]})],
+    async (p,calls)=>{
+      const rows=await p.analytics('104',fake,7);
+      route(calls[0],'GET',base+'104/threads_insights',{...token,metric:info,period:'day',
+        since:String(Date.parse('2030-04-11T12:00:00Z')/1000),until:String(Date.parse('2030-04-18T23:59:59Z')/1000)});
+      eq(metrics(rows),{Likes:0,Views:8});
+      assert.ok(rows.every(r=>r.aggregation==='sum' && !('percentageChange' in r)));
+    });
+  await test('missing finalize ID blocks completion and permalink lookup', [reply({})],
+    async p=>assert.rejects(publish(p),BadBody));
+  await test('missing initial container ID blocks polling', [reply({id:'   '})],
+    async p=>assert.rejects(prepare(p),BadBody));
+  await test('failed container read retries once before readiness', [reply({},500),reply({status:'FINISHED'})],
+    async(p,calls,waits)=>{
+      assert.equal((await p.checkPostStatus(fake,pending,profile)).status,'ready');
+      for(const call of calls) route(call,'GET',base+'201',inspect);
+      eq(waits,[5000]);
+    });
+}
+
+async function linkedin(id) {
+  const test=(...args)=>check(id,...args);
+  const urn='urn:li:share:309', endpoint='https://api.linkedin.com/rest/posts';
+  const receipt=reply({},201,{'x-restli-id':urn});
+  const page=id==='linkedin-page';
+  const author='urn:li:'+(page?'organization':'person')+':104';
+  await test('arm, witness, publish text and resolve Rest.li receipt', [receipt], async (p,calls)=>{
+    const data=await arm(p,item({message:message+' #tag'}));
+    assert.equal(calls.length,0);
+    eq(await p.finalizePost(fake,data,profile),{status:'completed',postId:urn,
+      releaseURL:'https://www.linkedin.com/feed/update/'+urn});
+    route(calls[0],'POST',endpoint);bearer(calls[0]);
+    assert.equal(calls[0].headers['LinkedIn-Version'],'202611');
+    assert.equal(calls[0].headers['X-Restli-Protocol-Version'],'2.0.0');
+    eq(JSON.parse(calls[0].body),{author,commentary:message+' \\#tag',visibility:'PUBLIC',
+      distribution:{feedDistribution:'MAIN_FEED',targetEntities:[],thirdPartyDistributionChannels:[]},
+      lifecycleState:'PUBLISHED',isReshareDisabledByAuthor:false});
+  });
+  await test('interrupted confirmed create blocks a second create',[],async p=>{
+    const data=await arm(p);
+    await assert.rejects(p.checkPostStatus(fake,data,profile), /may have already published/);
+  });
+  await test('expired grant at create',[reply({},401)],async p=>{
+    await assert.rejects(p.finalizePost(fake,await arm(p),profile),RefreshToken);
+  });
+  await test('media polling, processing failure and no create',[
+    reply({status:'PROCESSING'}),reply({status:'PROCESSING_FAILED'})],async(p,calls)=>{
+    const poll=[{urn:'urn:li:video:19',endpoint:'videos'}];
+    const wait=await p.checkPostStatus(fake,{poll},profile);
+    assert.equal(wait.status,'pending');
+    await assert.rejects(p.checkPostStatus(fake,wait.pendingData,profile),BadBody);
+    for(const call of calls){
+      route(call,'GET','https://api.linkedin.com/rest/videos/urn%3Ali%3Avideo%3A19');bearer(call);
+    }
+  });
+  await test('create reply missing Rest.li header',[reply({},201)],async p=>{
+    await assert.rejects(p.finalizePost(fake,await arm(p),profile), /no post ID/);
+  });
+  for(const [status,body] of [[500,{}],[429,{}],[503,{message:'Rate limit'}]]) {
+    await test('no unkeyed create replay after '+status,[reply(body,status)],async(p,calls,waits)=>{
+      await assert.rejects(p.finalizePost(fake,await arm(p),profile),BadBody);
+      eq(waits,[]);
+      route(calls[0],'POST',endpoint);
+      assert.equal(calls[0].headers['Idempotency-Key'],undefined);
+    });
+  }
+  if(!page)return;
+  await test('incomplete page selection blocks a post',[],async p=>{
+    await assert.rejects(p.postPending('104',fake,item(),{inBetweenSteps:true}),BadBody);
+  });
+  const statsPath='https://api.linkedin.com/v2/organizationalEntityShareStatistics';
+  const queries={q:'organizationalEntity', organizationalEntity:author};
+  await test('UGC statistics and engagement ratio',[
+    reply({elements:[{totalShareStatistics:{impressionCount:9,clickCount:2,likeCount:0,engagement:.25,
+      uniqueImpressionsCount:6,commentCount:0,shareCount:1}}]}),{error:true}],async(p,calls)=>{
+    const target='urn:li:ugcPost:23';
+    const rows=await p.postAnalytics('104',fake,target,7);
+    route(calls[0],'GET',statsPath,{...queries,ugcPosts:'List('+target+')'});
+    route(calls[1],'GET','https://api.linkedin.com/v2/socialActions/'+encodeURIComponent(target));
+    calls.forEach(bearer);
+    eq(metrics(rows),{Impressions:9,'Unique Impressions':6,Clicks:2,Likes:0,Comments:0,Shares:1,Engagement:.25});
+    assert.ok(rows.find(r=>r.label==='Engagement').ratio);
+  });
+  await test('share request with missing click measurement',[
+    reply({elements:[{totalShareStatistics:{impressionCount:9}}]}),reply({})], async(p,calls)=>{
+    const rows=await p.postAnalytics('104',fake,urn,7);
+    route(calls[0],'GET',statsPath,{...queries,shares:'List('+urn+')'});
+    eq(metrics(rows),{Impressions:9});
+    assert.ok(rows.every(r=>!('percentageChange' in r)));
+  });
+  await test('social fallback fills missing measurements and preserves measured zero',[
+    reply({elements:[{totalShareStatistics:{likeCount:0,clickCount:null}}]}),
+    reply({likesSummary:{totalLikes:9},commentsSummary:{totalFirstLevelComments:2}})],
+    async p=>eq(metrics(await p.postAnalytics('104',fake,urn,7)),{Likes:0,Comments:2}));
+  await test('empty social actions do not create likes or comments',[reply({}),reply({})],
+    async p=>eq(await p.postAnalytics('104',fake,urn,7),[]));
+  const timeRange={start:Date.parse(instant)};
+  await test('partial page metrics, missing fields, zero gains and no invented change',[
+    reply({}),reply({elements:[{timeRange,followerGains:{organicFollowerGain:0}}]}),
+    reply({elements:[{timeRange,totalShareStatistics:{engagement:.25,shareCount:2,clickCount:null}}]})],
+    async (p,calls)=>{
+      const rows=await p.analytics('104',fake,7);
+      eq(metrics(rows),{'Organic Followers':0,Shares:2,Engagement:.25});
+      assert.ok(rows.every(r=>!('percentageChange' in r)));
+      calls.forEach(bearer);
+      assert.ok(rows.find(r=>r.label==='Engagement').ratio);
+    });
+}
+
+async function mastodon() {
+  const test=(...args)=>check('mastodon',...args);
+  const url='https://mastodon.social';
+  const endpoint=url+'/api/v1/statuses';
+  const text={url,message,mediaIds:[],idempotencyKey:'draft-a-id1'};
+  const pending={...text,mediaIds:['41','42']};
+  const poll=(p,data=pending)=>p.checkPostStatus(fake,data,profile);
+  const post=p=>p.finalizePost(fake,pending,profile);
+  await test('distinct keys per publish run and immediately ready text',[],async p=>{
+    const begin=async()=>clone((await p.dynamicPostPending('104',fake,url,item()))[0].pendingData);
+    eq(await begin(),text);
+    eq(await poll(p,text),{status:'ready',pendingData:text});
+    assert.notEqual((await begin()).idempotencyKey,text.idempotencyKey);
+  });
+  await test('ordered media poll including attached and processing items',
+    [reply({},404),reply({},206),reply({},410),reply({})],async (p,calls)=>{
+      const wait=await poll(p);
+      assert.equal(wait.status,'pending');
+      eq(await poll(p,clone(wait.pendingData)),{status:'ready',pendingData:pending});
+      calls.forEach((req,i)=>{
+        bearer(req);
+        route(req,'GET',url+'/api/v1/media/'+pending.mediaIds[i%2]);
+      });
+    });
+  for(const [status,exception] of [[401,RefreshToken],[422,BadBody],[500,null],[0,null]]) {
+    await test('media check '+(status||'transport loss'),[status?reply({},status):{error:true}],
+      async p=>{
+        if(exception) await assert.rejects(poll(p),exception);
+        else assert.equal((await poll(p)).status,'pending');
+      });
+  }
+  for(const code of [429,500]) {
+    await test('same keyed multipart status after HTTP '+code,[reply({},code),reply({id:'77'})],
+      async(p,calls,waits)=>{
+        eq(await post(p),{status:'completed',postId:'77',releaseURL:url+'/statuses/77'});
+        eq(waits,[5000]);
+        for(const req of calls) {
+          route(req,'POST',endpoint);
+          bearer(req);
+          assert.equal(req.headers['Idempotency-Key'],text.idempotencyKey);
+          eq([...req.body],[['status',message],['visibility','public'],['media_ids[]','41'],['media_ids[]','42']]);
+        }
+      });
+  }
+  await test('missing key prevents HTTP 500 retry',[reply({},500)],async(p,calls,waits)=>{
+    await assert.rejects(p.finalizePost(fake,{...pending,idempotencyKey:undefined},profile),BadBody);
+    eq(waits,[]);
+    assert.equal(calls[0].headers['Idempotency-Key'],undefined);
+  });
+  await test('lost create response is not replayed inside fetch',[{error:true}],
+    async p=>assert.rejects(post(p),/synthetic connection lost/));
+  await test('missing status ID blocks completion',[reply({})],async p=>assert.rejects(post(p),BadBody));
+  await test('public post metrics omit unavailable counts and preserve zero',
+    [reply({id:'77',favourites_count:0,reblogs_count:3,replies_count:null,quotes_count:7})],
+    async(p,calls)=>{
+      const rows=await p.dynamicPostAnalytics(url,'77');
+      route(calls[0],'GET',endpoint+'/77');
+      eq(calls[0].headers,{});
+      eq(metrics(rows),{Favorites:'0',Boosts:'3',Quotes:'7'});
+      assert.ok(rows.every(r=>!('percentageChange' in r)));
+    });
+  await test('unrelated status contributes no metrics',[reply({id:'78',favourites_count:9})],
+    async p=>eq(await p.dynamicPostAnalytics(url,'77'),[]));
+}
+
+async function bluesky() {
+  const test=(...args)=>check('bluesky',...args);
+  const uri='at://did:plc:fixture/app.bsky.feed.post/xyz';
+  const payload={text:message,facets:[],createdAt:instant};
+  const offered=[];
+  const sdk={post:async data=>{ offered.push(clone(data)); return {uri}; }};
+  const getAgent=async()=>sdk;
+  await test('prepare, arm, witness and one AT record submission',[],async p=>{
+    const data=await arm(p);
+    assert.equal(offered.length,0);
+    eq(await p.finalizePost(fake,data,profile),{status:'completed',postId:uri,
+      releaseURL:'https://bsky.app/profile/104/post/xyz'});
+    eq(offered,[payload]);
+    await assert.rejects(p.checkPostStatus(fake,data,profile),/may have already published/);
+  },{getAgent});
+  const parent=uri+'2';
+  const reads=[];
+  await test('nested reply preserves original root and direct parent',[],async p=>{
+    const [result]=await p.comment('104',uri,parent,fake,item(),profile);
+    eq(reads,[{uri:parent,depth:0}]);
+    eq(offered[1],{...payload,reply:{root:{uri,cid:'root'},parent:{uri:parent,cid:'child'}}});
+    assert.equal(result.postId,uri);
+    assert.equal(offered.length,2);
+  },{getAgent:async()=>({...sdk,getPostThread:async req=>{
+    reads.push(clone(req));
+    return {data:{thread:{post:{cid:'child',record:{reply:{root:{uri,cid:'root'}}}}}}};
+  }})});
+  await test('transient preparation failure disarms until the retry budget is spent',[],async p=>{
+    const data=await arm(p);
+    const retry=await p.finalizePost(fake,data,profile);
+    assert.equal(retry.status,'pending');
+    eq(retry.pendingData,{...data,attempting:false,confirmed:false,prepFailures:1});
+    await assert.rejects(p.finalizePost(fake,{...data,prepFailures:4},profile),BadBody);
+  },{getAgent:async()=>{throw Error('temporary');}});
+  await test('expired session during preparation',[],async p=>{
+    await assert.rejects(p.finalizePost(fake,await arm(p),profile),RefreshToken);
+  },{getAgent:async()=>{throw new RefreshToken();}});
+  for(const status of [400,429,500]) {
+    let submissions=0;
+    const error=Object.assign(Error('synthetic rejection'),{status});
+    await test('one SDK submission and '+(status===400?'permanent rejection':'ambiguous result')+' '+status,[],
+      async p=>{
+        const data=await arm(p);
+        await assert.rejects(p.finalizePost(fake,data,profile),status===400?BadBody:e=>e===error);
+        if(status!==400) await assert.rejects(p.checkPostStatus(fake,data,profile),BadBody);
+        assert.equal(submissions,1);
+      },{getAgent:async()=>({post:async()=>{submissions++;throw error;}})});
+  }
+  const jobs=[null,{state:'JOB_STATE_IN_PROGRESS'},{blob:{ref:'video'}},{state:'JOB_STATE_FAILED'}];
+  await test('video poll disconnect, pending, ready and failed states',[],async p=>{
+    const poll=()=>p.checkPostStatus(fake,{jobId:'job'},profile);
+    for(const state of ['pending','pending','ready']) assert.equal((await poll()).status,state);
+    await assert.rejects(poll(),BadBody);
+    assert.equal(jobs.length,0);
+  },{getVideoJobStatus:async job=>{
+    assert.equal(job,'job');
+    const result=jobs.shift();
+    if(!result)throw Error('disconnect');
+    return result;
+  }});
+  const insights=p=>p.postAnalytics('104',fake,uri,7);
+  await test('public AppView URI query and measured metrics',
+    [reply({posts:[{uri,likeCount:0,repostCount:null,quoteCount:3,bookmarkCount:4}]})],
+    async(p,calls)=>{
+      const rows=await insights(p);
+      route(calls[0],'GET','https://public.api.bsky.app/xrpc/app.bsky.feed.getPosts',{uris:uri});
+      eq(calls[0].headers,{});
+      eq(metrics(rows),{Likes:'0',Quotes:'3',Bookmarks:'4'});
+      assert.ok(rows.every(r=>!('percentageChange' in r)));
+    });
+  await test('mismatched post URI contributes no metrics',[reply({posts:[{uri:parent,likeCount:5}]})],
+    async p=>eq(await insights(p),[]));
+  await test('failed public read yields no sample',[{error:true}], async p=>eq(await insights(p),[]));
+}
+
+async function telegram() {
+  const chat='-10012345',html={parse_mode:'HTML'};
+  const receipt={id:'draft-a',postId:'17',status:'completed',releaseURL:'https://t.me/public/17'};
+  const media=name=>'https://media.invalid/'+name;
+  async function test(scenario,method,replies,run) {
+    const calls=[];
+    const telegramBot={[method]:async(...args)=>{
+      calls.push(clone(args));
+      const answer=replies[calls.length-1];
+      if(answer instanceof Error)throw answer;
+      return answer;
+    }};
+    await check('telegram',scenario,[],async p=>{
+      await run(p,calls);
+      assert.equal(calls.length,replies.length);
+    },{telegramBot});
+  }
+  await test('private channel link and HTML formatting','sendMessage',[{message_id:17}],async(p,calls)=>{
+    eq(await p.post('undefined',chat,item({message:'<p><strong>مرحبا</strong><br/>ok</p>'})),
+      [{...receipt,releaseURL:'https://t.me/c/12345/17'}]);
+    eq(calls,[[chat,'<b>مرحبا</b>\nok\n',html]]);
+  });
+  await test('reply uses latest parent instead of root','sendMessage',[{message_id:17}],async(p,calls)=>{
+    eq(await p.comment('public','10','16',chat,item(),profile),[receipt]);
+    eq(calls,[[chat,message,{...html,reply_to_message_id:16}]]);
+  });
+  for(const [method,filename,contentType] of [['sendPhoto','p.jpg','image/jpeg'],
+    ['sendVideo','v.mp4','video/mp4'],['sendDocument','d.pdf','application/pdf']]) {
+    await test(method+' caption and MIME metadata',method,[{message_id:17}],async (p,calls)=>{
+      const path=media(filename);
+      eq(await p.post('public',chat,item({media:[{path}]})),[receipt]);
+      eq(calls,[[chat,path,{...html,caption:message},{filename,contentType}]]);
+    });
+  }
+  await test('album groups of ten and two with caption and reply only once','sendMediaGroup',
+    [[{message_id:17}],[{message_id:27}]],async(p,calls)=>{
+      const list=Array.from({length:12},(_,i)=>({path:media(i+'.jpg')}));
+      eq(await p.comment('public','10',undefined,chat,item({media:list}),profile),[receipt]);
+      eq(calls.map(args=>args[1].length),[10,2]);
+      eq(calls.map(args=>args[2]),[{reply_to_message_id:10},{}]);
+      eq(calls.flatMap(args=>args[1]),list.map(({path},i)=>({type:'photo',media:path,
+        ...(i?{}:{caption:message}),...html})));
+    });
+  await test('missing message ID yields no receipt','sendMessage',[{}],
+    async p=>eq(await p.post('public',chat,item()),[]));
+  for(const status of [400,429]) {
+    const sdkError=Object.assign(Error('synthetic'),{code:'ETELEGRAM',response:{body:{
+      error_code:status,description:'Bad Request: failed to get HTTP URL content'}}});
+    await test('SDK '+status+' surfaces once','sendPhoto',[sdkError],async p=>{
+      await assert.rejects(p.post('public',chat,item({media:[{path:media('p.jpg')}]})),
+        status===400?/could not download/:e=>e===sdkError);
+    });
+  }
+}
+
+async function run() {
+  const mode=process.argv[2] || '--check';
+  assert.ok(['--check','--write'].includes(mode));
+  await threads();
+  await linkedin('linkedin');
+  await linkedin('linkedin-page');
+  await mastodon();
+  await bluesky();
+  await telegram();
+  pendingCase='evidence freshness';
+  assert.equal(escaped,0);
+  const document={
+    schema:1,
+    scope:'Offline contract checks of extracted provider methods with synthetic inputs and responses.',
+    limits:'No platform login, real publishing, SDK transport, live measurement, sandbox or production verification.',
+    sourceSha256LF:inputs,
+    members,
+    providerCount:Object.keys(results).length,
+    scenarioCount:total,
+    providers:results,
+  };
+  const serialized=JSON.stringify(document,null,2)+'\n';
+  assert.ok(!serialized.includes(fake));
+  const path=resolve(__dirname,'evidence.json');
+  if(mode==='--write') writeFileSync(path,serialized);
+  else assert.equal(readFileSync(path,'utf8').replace(/\r\n/g,'\n'),serialized);
+  console.log('Offline provider contracts:',total,'scenarios across',document.providerCount,'adapters.',mode);
+}
+run().catch(error=>{
+  console.error('Offline provider contract failed:',pendingCase||'arguments',error.name);
+  console.error((error.stack||'').split('\n').filter(row=>row.startsWith('    at ')).slice(0,5).join('\n'));
+  process.exitCode=1;
+});
