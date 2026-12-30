@@ -10,7 +10,7 @@
     "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts": "0982f550471a822a8ee353e9acc0e9c95fc726ad4df16958ba8a50f5d6c4dc3c",
     "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts": "613b2f9db31c2e33867ee69b3e2d69febc93978d161c03a83ee24031d54e94e3",
     "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts": "88c995f0287be47a344dc71e813599177791ca4b05b3d8d9201efda4a6bd3959",
-    "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts": "47ed26bb5a09a8ab7e569e1bc0d8616b504a6dc8b0431bce632f94848b3f8759"
+    "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts": "a6a1df6729b656234e4b9bfd7846a2793a6c3bfc191d9f1f9c0c91c19198dbec"
   },
   "members": {
     "SocialAbstract": [

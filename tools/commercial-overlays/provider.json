@@ -20,7 +20,7 @@
   "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts": [
     {
       "old": "    ).json();\n\n    const analytics = [...elements2, ...elements, ...elements3].reduce(\n      (all, current) => {\n        if (\n          typeof current?.totalPageStatistics?.views?.allPageViews\n",
-      "new": "    ).json();\n\n    const analytics = [elements2, elements, elements3].filter(Array.isArray).flat().reduce(\n      (all, current) => {\n        if (!Number.isFinite(current?.timeRange?.start)) return all;\n        if (\n          typeof current?.totalPageStatistics?.views?.allPageViews\n"
+      "new": "    ).json();\n\n    const analytics: Record<string, { total: number; date: string }[]> = [elements2, elements, elements3].filter(Array.isArray).flat().reduce(\n      (all, current) => {\n        if (!Number.isFinite(current?.timeRange?.start)) return all;\n        if (\n          typeof current?.totalPageStatistics?.views?.allPageViews\n"
     },
     {
       "old": "        }\n\n        if (typeof current?.totalShareStatistics !== 'undefined') {\n          all['Clicks'].push({\n            total: current?.totalShareStatistics.clickCount,\n",

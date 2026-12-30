@@ -2,6 +2,12 @@
 
 **Hold public launch and payment collection.** This source review covers the public website, the retained Cloud workflow and payment controls in the working tree based on `b32a87e3`. It uses existing evidence. No build, hosted run or external request was performed for this review. Later corrections require a fresh check on their exact revision.
 
+## EGM execution review at 59463c23
+
+Two independent reviews traced the acquired services and assessed readiness against the existing journey definitions. Both found that the HTTP exercise in `commercial/stack/journey.py` passes cookies explicitly and tests a disconnected channel. That covers denial, leaving the browser session and successful scheduling untested. The redirect in `layout.context.tsx` can also bypass trial setup. Verify enrollment from each website locale through activation and returning login with browser-managed cookies.
+
+The acquired post repository rotates groups during edits and the service can swallow workflow start errors. Preserve Community behavior. For Cloud, require the approved immutable post ID and UTC instant and record the dispatch hold in the same database transaction. Exclude holds from legacy workflow starts and sweeps. Require a provider receipt before reporting delivery. The acquired media controller only scopes to the organization. Check workspace ownership and file integrity separately. No journey passes on this review alone.
+
 ## Follow-up
 
 [The follow-up implementation](https://github.com/TheHalfmoon/Postral/commit/a44e69fc0852f9aa5060d2db824eb7a2915df1ff) uses contract-derived Cloud profile limits and authorization and passes the locale into authentication. The [database exercises](../../commercial/db/results.txt) compare the actual profile and policies before and after the trial. The [locale tests](../../marketing/QA.md) use the real proxy with opposing browser and cookie preferences. The hosted budget increased to 80 minutes. [Payment guidance](../../commercial/payment/README.md) now identifies both billing surfaces. The HTTP harness also checks the denial response for mutations and callback intake. Application-level browser and hosted acceptance remain open.

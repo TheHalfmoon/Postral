@@ -418,7 +418,7 @@ export class LinkedinPageProvider
       )
     ).json();
 
-    const analytics = [elements2, elements, elements3].filter(Array.isArray).flat().reduce(
+    const analytics: Record<string, { total: number; date: string }[]> = [elements2, elements, elements3].filter(Array.isArray).flat().reduce(
       (all, current) => {
         if (!Number.isFinite(current?.timeRange?.start)) return all;
         if (
