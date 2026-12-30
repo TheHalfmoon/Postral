@@ -10,7 +10,8 @@ import zipfile
 here = Path(__file__).resolve().parent
 root = here.parent.parent
 out = here / 'dist'
-archive = Path(sys.argv[1] if len(sys.argv) > 1 else 'D:/Postral-work/Postral-Draft.zip').resolve()
+archive = Path(sys.argv[1] if len(sys.argv) > 1 else Path(os.getenv('POSTRAL_WORK', root/'.postral-work'))/'Postral-Draft.zip').resolve()
+archive.parent.mkdir(parents=True, exist_ok=True)
 out.mkdir(exist_ok=True)
 assets = [here / f for f in ('manifest.json', 'popup.css', 'popup.html')]
 assets += [root / 'prototype' / f for f in ('icon.svg', 'NOTICES.txt')]
@@ -20,7 +21,7 @@ if any(f.name not in names or f.is_symlink() for f in out.iterdir()):
     sys.exit('Unexpected file in dist. Use a clean build directory.')
 for asset in assets:
     shutil.copyfile(asset, out / asset.name)
-deps = Path(os.getenv('POSTRAL_UI_DEPS', 'D:/Postral-work/ui')).resolve() / 'node_modules'
+deps = Path(os.getenv('POSTRAL_UI_DEPS', root/'prototype')).resolve() / 'node_modules'
 subprocess.run(['node', '-e', """
 const deps = process.argv[1]
 const bundler = require(deps + '/esbuild')

@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http')
 const {spawn}=require('node:child_process'),{once}=require('node:events')
 const assert=require('node:assert/strict'),pause=require('node:timers/promises').setTimeout
-const {chromium}=require(process.env.POSTRAL_PLAYWRIGHT||'D:/Postral-work/node_modules/playwright')
+const {chromium}=require(process.env.POSTRAL_PLAYWRIGHT||'playwright')
 const fixture={id:'fixture',organizationId:'sample',publishDate:'2030-01-31T21:00:00.000Z',integration:{name:'Example',picture:'/logo.svg',providerIdentifier:'threads',profile:'sample'},content:'<p dir="rtl">معاينة المنشور <strong>Postral demo</strong></p>',image:'[]'}
 const calls=[],blocked=[],pageErrors=[],results=[]
 async function listen(server){

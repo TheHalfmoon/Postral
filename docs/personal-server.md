@@ -11,7 +11,7 @@ Use a local drive and an owner-only directory under your Windows profile. Keep t
 Run in PowerShell from the repository root. The example uses the development build directory from qualification.
 
 ```powershell
-$env:CARGO_TARGET_DIR = 'D:\Postral-work\target'
+$env:CARGO_TARGET_DIR = Join-Path (Get-Location) '.postral-work/target'
 rtk proxy cargo build --manifest-path server/Cargo.toml --locked -j 1
 ```
 
@@ -23,7 +23,7 @@ $env:POSTRAL_SERVER_PORT = '3737'
 $secret = Read-Host 'Personal server token' -AsSecureString
 try {
   $env:POSTRAL_SERVER_TOKEN = [System.Net.NetworkCredential]::new('', $secret).Password
-  rtk proxy D:/Postral-work/target/debug/postral-personal.exe
+  rtk proxy .postral-work/target/debug/postral-personal.exe
 } finally {
   Remove-Item Env:POSTRAL_SERVER_TOKEN -ErrorAction SilentlyContinue
   $secret.Dispose()

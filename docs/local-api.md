@@ -9,7 +9,7 @@ Run `postral --db FILE json` with one UTF-8 JSON object on stdin, then close std
 A trusted operator can initialize a synthetic workspace in PowerShell.
 
 ```powershell
-$exe = 'D:\Postral-work\target\debug\postral.exe'
+$exe = '.postral-work/target/debug/postral.exe'
 $db = Join-Path $env:TEMP ("postral-" + [guid]::NewGuid() + ".db")
 $brand = '{"op":"brand","name":"Demo"}' | & $exe --db $db json | ConvertFrom-Json
 @{ op='snapshot'; brand=$brand.id } | ConvertTo-Json -Compress | & $exe --db $db json

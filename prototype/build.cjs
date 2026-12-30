@@ -1,6 +1,6 @@
 const fs = require('node:fs')
 const path = require('node:path')
-const deps = path.resolve(process.env.POSTRAL_UI_DEPS || 'D:/Postral-work/ui', 'node_modules')
+const deps = path.resolve(process.env.POSTRAL_UI_DEPS || __dirname, 'node_modules')
 const esbuild = require(path.join(deps, 'esbuild'))
 const read = name=>fs.readFileSync(path.join(__dirname,name),'utf8')
 const bundle = esbuild.buildSync({absWorkingDir:__dirname,entryPoints:['studio.ts'],bundle:true,write:false,minify:true,target:'es2021',nodePaths:[deps],metafile:true})

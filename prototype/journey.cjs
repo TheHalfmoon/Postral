@@ -1,8 +1,8 @@
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
-const dir = process.env.POSTRAL_UI_DEPS || 'D:/Postral-work/ui'
-const { chromium } = require(path.join(dir,'../node_modules/playwright'))
+const dir = process.env.POSTRAL_UI_DEPS || __dirname
+const { chromium } = require(process.env.POSTRAL_PLAYWRIGHT || 'playwright')
 const file = require('node:url').pathToFileURL(path.join(__dirname,'index.html')).href
 const out = path.join(dir,'screens')
 fs.mkdirSync(out,{recursive:true})

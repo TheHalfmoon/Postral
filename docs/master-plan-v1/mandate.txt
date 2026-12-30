@@ -507,7 +507,7 @@ Create a complete Postral Master Plan V1.
 
 Preferred location:
 
-D:\Postral\docs\master-plan-v1\
+docs/master-plan-v1/
 
 Deliver at least the following logical artifacts.
 
@@ -621,7 +621,7 @@ PART II — IMPLEMENTATION
 
 Preferred workspace:
 
-D:\Postral
+the repository root
 
 Inspect existing storage and project directories first.
 

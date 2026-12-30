@@ -1,5 +1,5 @@
 // Isolated owner profile and synthetic content. No prior browser state or provider requests.
-const { chromium }=require(process.env.POSTRAL_PLAYWRIGHT||'D:/Postral-work/node_modules/playwright')
+const { chromium }=require(process.env.POSTRAL_PLAYWRIGHT||'playwright')
 const {spawn}=require('node:child_process')
 const {createHash,randomBytes}=require('node:crypto')
 const assert=require('node:assert/strict')

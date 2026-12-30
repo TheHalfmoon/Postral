@@ -8,19 +8,20 @@ When the Tauri global exists, the app sends `dispatch({request})` over its core 
 
 ## Rebuild on Windows
 
-Run in `D:\Postral\prototype` with Node 24, Edge and Playwright 1.58.2 available as `D:\Postral-work\node_modules\playwright`. Keep install outputs in a separate scratch folder. The vendored lockfile records the tooling as well as runtime packages.
+Run these commands from the repository root with Node 22.24 or later and Edge. The pinned UI dependencies install under prototype. Playwright is an optional QA dependency in an ignored directory.
 
 ```powershell
-rtk proxy node -e "const fs=require('fs'),dir='D:/Postral-work/ui';fs.mkdirSync(dir,{recursive:true});for(const f of ['package.json','package-lock.json'])fs.copyFileSync(f,dir+'/'+f)"
-rtk proxy npm ci --prefix D:/Postral-work/ui --cache D:/npm-cache --no-fund --no-audit
-rtk proxy node verify.cjs
-rtk proxy node D:/Postral-work/ui/node_modules/typescript/bin/tsc --strict --noEmit --skipLibCheck --target es2021 studio.ts
-rtk proxy node build.cjs
-rtk proxy node journey.cjs
+npm ci --prefix prototype --no-audit --no-fund --ignore-scripts
+npm install --prefix .postral-work --no-fund --no-audit --ignore-scripts playwright@1.58.2
+$env:POSTRAL_PLAYWRIGHT = (Resolve-Path .postral-work/node_modules/playwright).Path
+node prototype/verify.cjs
+node prototype/node_modules/typescript/bin/tsc --strict --noEmit --skipLibCheck --target es2021 prototype/studio.ts
+node prototype/build.cjs
+node prototype/journey.cjs
 ```
 
 Set `POSTRAL_UI_DEPS` to move the scratch folder and `POSTRAL_BROWSER` to select another installed Chromium channel. The test runner saves screenshots and an axe report in the scratch folder under `screens`. Axe covers selected WCAG 2.0 and 2.1 A/AA rules for the sampled screens only.
 
 ## Provenance
 
-`count.length.ts` copies `libraries/helpers/src/utils/count.length.ts` byte-for-byte from gitroomhq/postiz-app revision `fac8de3eda2c79babfba1e962f0e4730479120e7` under the root AGPL license. The verification script checks this file against the source path supplied as the first argument or the baseline in `D:\Postral-upstream-231`. Preserve the repository license and corresponding source. Bundled library notices appear in `NOTICES.txt`. The twitter-text package currently pulls deprecated core-js 2.6.12. Review compatibility and replacement options before release. The logo, illustration, TypeScript workspace and CSS were created for this planning exercise.
+`count.length.ts` copies `libraries/helpers/src/utils/count.length.ts` byte-for-byte from gitroomhq/postiz-app revision `fac8de3eda2c79babfba1e962f0e4730479120e7` under the root AGPL license. The verification script checks this file against the source path supplied as the first argument or the immutable Git tree in the public planning tag’s parent. Preserve the repository license and corresponding source. Bundled library notices appear in `NOTICES.txt`. The twitter-text package currently pulls deprecated core-js 2.6.12. Review compatibility and replacement options before release. The logo, illustration, TypeScript workspace and CSS were created for this planning exercise.

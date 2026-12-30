@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const fs = require('node:fs')
-const {chromium} = require(path.resolve(process.env.POSTRAL_UI_DEPS || 'D:/Postral-work/ui', '../node_modules/playwright'))
+const {chromium} = require(process.env.POSTRAL_PLAYWRIGHT || 'playwright')
 const dist = path.join(__dirname,'dist')
 const evidence = path.resolve(__dirname,'../../evidence/P17-extension')
 const executablePath = process.argv[2] || path.join(process.env.LOCALAPPDATA,'ms-playwright/chromium-1243/chrome-win64/chrome.exe')

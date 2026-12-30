@@ -16,9 +16,10 @@ On the qualified workstation, from the repository root, generate an empty-databa
 
 ```powershell
 $env:DATABASE_URL='postgresql://localhost:5432/postral_fixture'
-rtk proxy node_modules/.bin/prisma.cmd migrate diff --from-empty --to-schema-datamodel libraries/nestjs-libraries/src/database/prisma/schema.prisma --script --output D:/Postral-work/schema.sql
-rtk proxy wsl -d Ubuntu -- bash /mnt/d/Postral/tools/pg-fixture.sh /mnt/d/Postral-work/schema.sql /mnt/d/Postral-work/export.json
-rtk proxy python -X utf8 tools/test-import.py D:/Postral-work/export.json D:/Postral-work/target/release/postral.exe
+New-Item -ItemType Directory -Force .postral-work | Out-Null
+rtk proxy node_modules/.bin/prisma.cmd migrate diff --from-empty --to-schema-datamodel libraries/nestjs-libraries/src/database/prisma/schema.prisma --script --output .postral-work/schema.sql
+python -X utf8 tools/qualify.py pg
+
 ```
 
 For a separate authorized test snapshot run psql with `-XAtq -v ON_ERROR_STOP=1 -f tools/export.sql` using read-only access, with output redirected as UTF-8 into a new file. Run `python tools/import.py export.json new-profile.db` and then `postral --db new-profile.db verify`. Existing files are rejected. Keep the original unchanged. The importer checks brand ownership and references before committing. Uncomplicated X and Threads text can become **drafts only**. Original dates remain in staged_posts.due for review. Disabled accounts, unsupported providers, threaded children, recurrence and attachments are quarantined. The importer stages metadata only. It does not fetch media, validate asset bytes, migrate full histories, resolve identities, reactivate schedules or offer automatic reverse sync.

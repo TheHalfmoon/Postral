@@ -3,8 +3,17 @@ Requires the scratch layout in docs/desktop.md and an isolated Ubuntu WSL distri
 """
 from pathlib import Path as P
 import subprocess as sp,sys,os,shutil,hashlib,json,uuid
-w=P('D:/Postral-work')
-cli=w/'target/release/postral.exe'
+root=P(__file__).resolve().parents[1]
+os.chdir(root)
+w=P(os.environ.get('POSTRAL_WORK', root/'.postral-work')).resolve()
+w.mkdir(parents=True,exist_ok=True)
+os.environ['POSTRAL_WORK']=str(w)
+target=P(os.environ.get('CARGO_TARGET_DIR',w/'target')).resolve()
+os.environ['CARGO_TARGET_DIR']=str(target)
+def as_linux(path):
+ return sp.check_output(['wsl.exe','-d','Ubuntu','--','wslpath','-a',P(path).resolve().as_posix()],text=True).strip()
+
+cli=target/'release/postral.exe'
 def sha(path):return hashlib.sha256(P(path).read_bytes()).hexdigest()
 def run(*args,log=None,env=None,cwd=None):
  print('Running',*args,flush=True)
@@ -19,9 +28,9 @@ def wsl(*args,**kw):return run('wsl.exe','-d','Ubuntu','--',*args,**kw)
 def pg():
  uid=uuid.uuid4().hex
  on_disk=w/('export-'+uid+'.json')
- schema='/mnt/d/Postral-work/schema.sql'
- dest='/mnt/d/Postral-work/'+on_disk.name
- script='/mnt/d/Postral/tools/pg-fixture.sh'
+ schema=as_linux(w/'schema.sql')
+ dest=as_linux(on_disk)
+ script=as_linux(root/'tools/pg-fixture.sh')
  wsl('bash',script,schema,dest,log='P08/pg.txt')
  before=sha(on_disk)
  try:wsl('bash',script,schema,dest)
@@ -35,17 +44,19 @@ def desktop():
  node('tools/desktop-package.cjs')
  dest='unpack-'+uuid.uuid4().hex
  exe=w/dest/'postral-desktop.exe'
- log=wsl('/mnt/d/Postral-work/installer-tools/extract/usr/lib/7zip/7z','x','/mnt/d/Postral-work/desktop/Postral-0.1.0-x64-setup.exe','-o/mnt/d/Postral-work/'+dest)
- assert sha(exe)==sha(w/'target/debug/postral-desktop.exe')
+ pkg=P(os.getenv('POSTRAL_PACKAGE_DIR', w/'desktop'))
+ version=json.loads((root/'native/tauri.conf.json').read_text('utf8'))['version']
+ log=wsl(os.getenv('POSTRAL_WSL_7Z','7z'),'x',as_linux(pkg/f'Postral-{version}-x64-setup.exe'),'-o'+as_linux(w/dest))
+ assert sha(exe)==sha(target/'debug/postral-desktop.exe')
  P('evidence/P11/extract.txt').write_bytes(log+b'\n'+sha(exe).encode()+b'  postral-desktop.exe\n')
  node('tools/desktop-check.cjs',exe)
  (w/'last-unpack.txt').write_text(dest)
 def server():
- node('--test','--test-reporter=tap','tests/loopback.cjs',env={**os.environ,'POSTRAL_TEST_BROWSER':'1','POSTRAL_PLAYWRIGHT':str(w/'node_modules/playwright'),'CARGO_TARGET_DIR':str(w/'target')},cwd='server',log='P12/loopback.tap')
+ node('--test','--test-reporter=tap','tests/loopback.cjs',env={**os.environ,'POSTRAL_TEST_BROWSER':'1','POSTRAL_PLAYWRIGHT':os.environ.get('POSTRAL_PLAYWRIGHT','playwright'),'CARGO_TARGET_DIR':str(target)},cwd='server',log='P12/loopback.tap')
 def web():
  P('evidence/P18').mkdir(parents=True,exist_ok=True)
  node('prototype/journey.cjs')
- shutil.copyfile(w/'ui/screens/report.json','evidence/P18/browser.json')
+ shutil.copyfile(P(os.getenv('POSTRAL_UI_DEPS',root/'prototype'))/'screens/report.json','evidence/P18/browser.json')
  node('tools/check-locales.cjs')
 def identity():
  py('tools/identity_test.py','-v',log='P03/identity-tests.txt')

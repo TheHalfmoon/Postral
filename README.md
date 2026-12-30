@@ -21,7 +21,7 @@ Organize a portfolio, prepare text, approve revisions and rehearse schedules wit
 
 ## Verification
 
-The [manual build checks](https://github.com/TheHalfmoon/Postral/actions/workflows/engineering.yml) use read-only repository access on standard public GitHub runners. The workflow builds and tests the native core and local service, compiles the desktop on Windows and macOS and exercises the Windows installer build. It does not upload executables, publish packages or deploy a service. See [the source and archive checks](docs/repository.md) and the [test guide](docs/verification.md) for reproducible commands.
+The [manual build checks](https://github.com/TheHalfmoon/Postral/actions/workflows/engineering.yml) use read-only repository access on standard public GitHub runners. The workflow builds and tests the native core and local service, compiles the desktop on Windows and macOS and exercises the Windows installer build. After all checks succeed on a runner, it retains an unsigned engineering archive for one day. No registry publication or service deployment is included. See [the source and archive checks](docs/repository.md) and the [test guide](docs/verification.md) for reproducible commands.
 
 ## Build from source
 
@@ -36,7 +36,7 @@ For the CLI and server alone, run `python tools/build-portable.py ../Postral-Cor
 The tested compiler is Rust 1.100 on Windows 11 with MSVC, Windows SDK and WebView2. Use the locked graph. The verified Studio bundle is checked in. Rebuild it using [the prototype instructions](prototype/README.md) before changing the interface. Tauri copies it during the desktop build. No external Node, PostgreSQL or Docker runtime is required for native Studio.
 
 ```powershell
-$env:CARGO_TARGET_DIR='D:\Postral-work\target'
+$env:CARGO_TARGET_DIR = Join-Path (Get-Location) '.postral-work/target'
 rtk proxy cargo test --locked --manifest-path native/Cargo.toml -j 2
 rtk proxy cargo build --locked --release --bin postral --manifest-path native/Cargo.toml -j 2
 rtk proxy cargo build --locked --features desktop --bin postral-desktop --manifest-path native/Cargo.toml -j 1

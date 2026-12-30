@@ -1,4 +1,4 @@
-const {chromium}=require(process.env.POSTRAL_PLAYWRIGHT||'D:/Postral-work/node_modules/playwright')
+const {chromium}=require(process.env.POSTRAL_PLAYWRIGHT||'playwright')
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
 const {pathToFileURL,fileURLToPath}=require('node:url')
 ;(async()=>{

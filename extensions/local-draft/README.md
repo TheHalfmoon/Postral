@@ -12,21 +12,21 @@ Private offline Chrome MV3 popup for preparing a text draft. The popup keeps the
 
 ```powershell
 $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-Get-Content -Raw -Encoding UTF8 -LiteralPath 'C:\path\postral-ID.json' | & 'C:\path\postral.exe' --db 'C:\path\profile.db' json
+Get-Content -Raw -Encoding UTF8 -LiteralPath '.\\postral-ID.json' | & '.\\postral.exe' --db '.\\profile.db' json
 ```
 
 Retry the same file to avoid duplicate drafts. Edits after export get a new ID. No automatic import, scheduling or publishing occurs. Remove the extension in Manage extensions to uninstall. Removing it leaves exported files and any imported records intact.
 
 ## Reproduce
 
-Use a frozen repository install with jsdom 22.1.0, Node 24, Python 3 and the native CLI. The build uses the dependency directory created from the prototype lockfile with esbuild 0.27.3 and twitter-text 3.1.0. Set POSTRAL_UI_DEPS to its parent directory containing node_modules. This checkout uses D:/Postral-work/ui. Run from the repository root.
+Use a frozen repository install with jsdom 22.1.0, Node 24, Python 3 and the native CLI. The build uses the dependency directory created from the prototype lockfile with esbuild 0.27.3 and twitter-text 3.1.0. Set POSTRAL_UI_DEPS to its parent directory containing node_modules. The default is prototype. Run from the repository root.
 
 ```powershell
-rtk proxy python extensions/local-draft/build.py D:/Postral-work/Postral-Draft.zip
-rtk proxy node extensions/local-draft/test.cjs D:/Postral-work/target/debug/postral.exe
+rtk proxy python extensions/local-draft/build.py .postral-work/Postral-Draft.zip
+rtk proxy node extensions/local-draft/test.cjs .postral-work/target/debug/postral.exe
 rtk proxy node extensions/local-draft/browser.cjs
 ```
 
-The optional browser test uses the local Playwright installation under D:/Postral-work/node_modules and its own temporary browser profile. It expects Chromium 1243 in the Windows Playwright cache or an explicit path to a compatible Chromium executable as its first argument.
+The optional browser test uses the local Playwright installation specified in POSTRAL_PLAYWRIGHT and its own temporary browser profile. It expects Chromium 1243 in the Windows Playwright cache or an explicit path to a compatible Chromium executable as its first argument.
 
 The unpacked extension is in `extensions/local-draft/dist`. The ZIP includes the bundled shared counter, original SVG and native PNG, and prototype notices. Only the seven runtime files are packaged. No background worker, site access, content scripts, network requests or extension permissions are used.

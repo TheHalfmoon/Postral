@@ -28,7 +28,7 @@ const type = (id, value) => {
 }
 const scratch = fs.mkdtempSync(path.resolve(__dirname,'../../evidence/P17-extension/test-'))
 function cli(request) {
-  const result = spawnSync(process.argv[2] || 'D:/Postral-work/target/debug/postral.exe',
+  const result = spawnSync(process.argv[2] || path.resolve(process.env.CARGO_TARGET_DIR || path.join(process.env.POSTRAL_WORK || path.join(__dirname,'../../.postral-work'),'target'), 'debug', process.platform==='win32'?'postral.exe':'postral'),
     ['--db',path.join(scratch,'test.db'),'json'],{input:JSON.stringify(request), encoding:'utf8'})
   if (result.error) throw result.error
   assert.equal(result.status,0,result.stderr)

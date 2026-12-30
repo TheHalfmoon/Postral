@@ -20,8 +20,8 @@ Use the companion `postral.exe` CLI from its build directory to check and back u
 
 ```powershell
 rtk proxy .\postral.exe --db "$env:LOCALAPPDATA\Postral\postral.db" verify
-rtk proxy .\postral.exe --db "$env:LOCALAPPDATA\Postral\postral.db" backup "D:\Private\studio-backup.db"
-rtk proxy .\postral.exe restore "D:\Private\studio-backup.db" "D:\Private\restored.db"
+rtk proxy .\postral.exe --db "$env:LOCALAPPDATA\Postral\postral.db" backup ".\\studio-backup.db"
+rtk proxy .\postral.exe restore ".\\studio-backup.db" ".\\restored.db"
 ```
 
 Quit Postral, then set `POSTRAL_DB` to the restored path for a separate inspection. Do not copy a live SQLite file by itself. Recent changes may be in its write-ahead log. The installer is designed to retain user content and WebView2 preferences on uninstall.
@@ -35,13 +35,13 @@ Use a Windows x64 Rust MSVC toolchain, Visual Studio C++ Build Tools and the Win
 Run from the repository root. These commands reproduce the engineering profile. The first Cargo run needs the locked crates in cache or registry access.
 
 ```powershell
-$env:CARGO_TARGET_DIR = 'D:\Postral-work\target'
+$env:CARGO_TARGET_DIR = Join-Path (Get-Location) '.postral-work/target'
 rtk cargo build --locked --manifest-path native/Cargo.toml --features desktop --bin postral-desktop
 rtk proxy node tools/desktop-check.cjs
 rtk proxy node tools/desktop-package.cjs
 ```
 
-Both Node scripts accept an explicit executable path as their first argument. The defaults use `D:\Postral-work\target\debug\postral-desktop.exe`. Set `POSTRAL_PACKAGE_DIR` to change the scratch and package directory from `D:\Postral-work\desktop`. The QA script needs Python 3 on PATH and Playwright in the same scratch layout as the prototype tests. It starts its own hidden WebView2 host with a temporary loopback debugging endpoint and a new database. This endpoint is only enabled in the test subprocess. No installed browser profile is used. The script leaves synthetic test directories in scratch for inspection.
+Both Node scripts accept an explicit executable path as their first argument. The defaults use `.postral-work/target/debug/postral-desktop.exe`. Set `POSTRAL_PACKAGE_DIR` to change the scratch and package directory from `.postral-work/desktop`. The QA script needs Python 3 on PATH and Playwright in the same scratch layout as the prototype tests. It starts its own hidden WebView2 host with a temporary loopback debugging endpoint and a new database. This endpoint is only enabled in the test subprocess. No installed browser profile is used. The script leaves synthetic test directories in scratch for inspection.
 
 Packaging uses NSIS 3.11 from the Tauri binary releases distribution. On first use the script downloads the compiler archive over HTTPS, verifies its pinned SHA-256 and extracts it in scratch. The installer recipe is `tools/desktop.nsi`. It checks for WebView2, targets `%LOCALAPPDATA%\Programs\Postral Studio`, adds a current-user Start menu shortcut and registers an uninstaller. Setup includes the application, AGPL text and studio dependency notices. The CLI is separate. There is no bundled runtime download or login item.
 
