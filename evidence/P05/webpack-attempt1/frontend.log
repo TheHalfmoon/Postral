@@ -1,0 +1,10 @@
+▲ Next.js 16.4.6 (webpack)
+✓ Running next.config.js took 16.0s
+- Experiments (use with caution):
+  · clientTraceMetadata
+  · cpus: 1
+  · proxyTimeout: 90000
+  ✓ webpackMemoryOptimizations
+
+  Creating an optimized production build ...
+[@sentry/nextjs] Could not find `onRequestError` hook in instrumentation file. This indicates outdated configuration of the Sentry SDK. Use `Sentry.captureRequestError` to instrument the `onRequestError` hook: https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/#errors-from-nested-react-server-components

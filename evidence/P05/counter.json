@@ -1,0 +1,77 @@
+{
+  "cli": "5b8a9c5c87631cf464d9171ba75f6ee8faa9353b26ba66bcbc1b12dc54ed87e9",
+  "cases": [
+    {
+      "label": "Arabic",
+      "length": 280,
+      "allowed": true,
+      "matched": true
+    },
+    {
+      "label": "Arabic+1",
+      "length": 281,
+      "allowed": false,
+      "matched": true
+    },
+    {
+      "label": "skin tone",
+      "length": 280,
+      "allowed": true,
+      "matched": true
+    },
+    {
+      "label": "skin tone+1",
+      "length": 282,
+      "allowed": false,
+      "matched": true
+    },
+    {
+      "label": "combined",
+      "length": 141,
+      "allowed": true,
+      "matched": true
+    },
+    {
+      "label": "combined at limit",
+      "length": 280,
+      "allowed": true,
+      "matched": true
+    },
+    {
+      "label": "combined+1",
+      "length": 281,
+      "allowed": false,
+      "matched": true
+    },
+    {
+      "label": "link",
+      "length": 280,
+      "allowed": true,
+      "matched": true
+    },
+    {
+      "label": "link punctuation",
+      "length": 281,
+      "allowed": false,
+      "matched": true
+    },
+    {
+      "label": "mixed",
+      "length": 15,
+      "allowed": true,
+      "matched": true
+    },
+    {
+      "label": "thread",
+      "length": 500,
+      "allowed": true,
+      "matched": true
+    },
+    {
+      "label": "thread+1",
+      "length": 501,
+      "allowed": false,
+      "matched": true
+    }
+  ]
+}

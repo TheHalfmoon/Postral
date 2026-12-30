@@ -1,43 +1,45 @@
-﻿    Finished `test` profile [unoptimized] target(s) in 27.56s
-     Running unittests src\lib.rs 
-(D:/Postral-work/target\debug\build\postral/3283c7ab6d08d64b\out\postral-3283c7ab6d08d64b.exe)
+   Compiling postral v0.1.0 (D:\Postral\native)
+    Finished `test` profile [unoptimized] target(s) in 23.11s
+     Running unittests src\lib.rs (D:/Postral-work/target\debug\build\postral/42f137f8a914ce89\out\postral-42f137f8a914ce89.exe)
 
-running 2 tests
+running 3 tests
 test media::tests::explicit_consent_only ... ok
 test media::tests::synthetic_provider ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+running 1 test
+test interrupted_restore_is_never_published ... ok
 
-     Running unittests src\main.rs 
-(D:/Postral-work/target\debug\build\postral/470c2936a41a7df7\out\postral-470c2936a41a7df7.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running unittests src\main.rs (D:/Postral-work/target\debug\build\postral/3b481c82bc2b64e1\out\postral-3b481c82bc2b64e1.exe)
 
 running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\flows.rs 
-(D:/Postral-work/target\debug\build\postral/7aefbc7f7b3bd85a\out\flows-7aefbc7f7b3bd85a.exe)
+     Running tests\flows.rs (D:/Postral-work/target\debug\build\postral/4be0fc420914976b\out\flows-4be0fc420914976b.exe)
 
-running 7 tests
-test rollback_on_failure_and_foreign_schema ... ok
-test account_order_and_missed_boundary ... ok
-test wal_restore_fences_pending ... ok
-test consent_and_isolation ... ok
+running 9 tests
 test dst_and_riyadh ... ok
+test consent_and_isolation ... ok
+test account_order_and_missed_boundary ... ok
+test rollback_on_failure_and_foreign_schema ... ok
+test concurrent_bulk_schedule_conflict_has_one_winner ... ok
 test two_workers_and_expired_lease ... ok
 test concurrent_edits ... ok
+test sqlite_full_rolls_back_the_entire_batch ... ok
+test wal_restore_fences_pending ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
 
-     Running tests\recovery.rs 
-(D:/Postral-work/target\debug\build\postral/f58c50dbb4862cf6\out\recovery-f58c50dbb4862cf6.exe)
+     Running tests\recovery.rs (D:/Postral-work/target\debug\build\postral/79fca269309a27a6\out\recovery-79fca269309a27a6.exe)
 
 running 3 tests
 test counter_edges ... ok
-test truncated_is_not_a_new_profile ... ok
 test subprocess_stops_after_claim ... ok
+test truncated_is_not_a_new_profile ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.16s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
 
    Doc-tests postral
 

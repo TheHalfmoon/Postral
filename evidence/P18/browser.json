@@ -1,0 +1,15 @@
+{
+  "browser": "159.0.4402.78",
+  "checks": [
+    "welcome",
+    "compose-ar",
+    "schedule-ar",
+    "calendar-ar",
+    "queue-en",
+    "portfolio-en",
+    "mobile-en",
+    "mobile-ar"
+  ],
+  "errors": [],
+  "violations": []
+}

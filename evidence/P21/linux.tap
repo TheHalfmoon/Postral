@@ -1,0 +1,53 @@
+TAP version 13
+# Subtest: Postral personal binary
+    # Subtest: missing and malformed credentials prevent startup before storage
+    ok 1 - missing and malformed credentials prevent startup before storage
+      ---
+      duration_ms: 16.453659
+      type: 'test'
+      ...
+    # Subtest: exclusive profile, loopback health and local static assets
+    ok 2 - exclusive profile, loopback health and local static assets
+      ---
+      duration_ms: 42.818724
+      type: 'test'
+      ...
+    # Subtest: owner required, same-origin boundary and bounded JSON contract
+    ok 3 - owner required, same-origin boundary and bounded JSON contract
+      ---
+      duration_ms: 43.175551
+      type: 'test'
+      ...
+    # Subtest: Arabic draft, brand separation, stale revision and approval invalidation
+    ok 4 - Arabic draft, brand separation, stale revision and approval invalidation
+      ---
+      duration_ms: 19.254118
+      type: 'test'
+      ...
+    # Subtest: reschedule, cancel and reopen reapply review requirements
+    ok 5 - reschedule, cancel and reopen reapply review requirements
+      ---
+      duration_ms: 17.105538
+      type: 'test'
+      ...
+    # Subtest: server worker processes a pending schedule after restart without connected clients
+    ok 6 - server worker processes a pending schedule after restart without connected clients
+      ---
+      duration_ms: 6526.988425
+      type: 'test'
+      ...
+    1..6
+ok 1 - Postral personal binary
+  ---
+  duration_ms: 6733.529383
+  type: 'test'
+  ...
+1..1
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6960.531485

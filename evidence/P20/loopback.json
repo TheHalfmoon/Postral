@@ -1,0 +1,24 @@
+{
+  "sha256": "66cf6526194e249a11bc64805708d69396d9f7f66246f7d3cbb596765190d10b",
+  "browser": "159.0.4402.78",
+  "runtime": "v22.24.0",
+  "fixture": "One owner, 100 posts, 30 scheduled, loopback fetch with connection reuse, no concurrency. Arabic month change to second animation frame in headless Edge, 1300 x 820. Milliseconds.",
+  "draft": {
+    "samples": 100,
+    "p50": 4.558,
+    "p95": 7.123,
+    "p99": 8.343
+  },
+  "snapshot": {
+    "samples": 100,
+    "p50": 6.934,
+    "p95": 10.858,
+    "p99": 14.691
+  },
+  "month": {
+    "samples": 50,
+    "p50": 33.3,
+    "p95": 49.8,
+    "p99": 95.1
+  }
+}

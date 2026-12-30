@@ -1,0 +1,198 @@
+Build tree /tmp/postral-linux.mLDUt4NK
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo 1.97.1 (c980f4866 2026-06-30)
+v22.22.1
+Linux x86_64
+   Compiling proc-macro2 v1.0.113
+   Compiling shlex v2.0.1
+   Compiling quote v1.0.47
+   Compiling find-msvc-tools v0.1.15
+   Compiling unicode-ident v1.0.27
+   Compiling autocfg v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling cc v1.11.3
+   Compiling serde_core v1.0.230
+   Compiling pkg-config v0.3.34
+   Compiling libc v0.2.189
+   Compiling vcpkg v0.2.15
+   Compiling getrandom v0.4.3
+   Compiling libsqlite3-sys v0.40.0
+   Compiling siphasher v1.0.4
+   Compiling zmij v1.0.23
+   Compiling foldhash v0.2.0
+   Compiling hashbrown v0.17.2
+   Compiling phf_shared v0.12.1
+   Compiling syn v3.0.12
+   Compiling cfg-if v1.0.5
+   Compiling serde v1.0.230
+   Compiling iana-time-zone v0.1.65
+   Compiling chrono-tz v0.10.4
+   Compiling serde_json v1.0.157
+   Compiling chrono v0.4.46
+   Compiling serde_derive v1.0.230
+   Compiling hashlink v0.12.2
+   Compiling phf v0.12.1
+   Compiling fallible-iterator v0.3.0
+   Compiling bitflags v2.13.2
+   Compiling smallvec v1.16.6
+   Compiling memchr v2.8.4
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling tinyvec v1.13.3
+   Compiling postral v0.1.0 (/mnt/d/Postral/native)
+   Compiling itoa v1.0.19
+   Compiling unicode-normalization v0.1.26
+   Compiling rusqlite v0.43.0
+   Compiling uuid v1.28.0
+   Compiling unicode-segmentation v1.13.3
+    Finished `test` profile [unoptimized] target(s) in 29.66s
+     Running unittests src/lib.rs (/tmp/postral-linux.mLDUt4NK/debug/deps/postral-603f9c271fb90a34)
+
+running 3 tests
+test media::tests::explicit_consent_only ... ok
+test media::tests::synthetic_provider ... ok
+
+running 1 test
+test interrupted_restore_is_never_published ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/main.rs (/tmp/postral-linux.mLDUt4NK/debug/deps/postral-8dd243a983cd4243)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/flows.rs (/tmp/postral-linux.mLDUt4NK/debug/deps/flows-96a0bdabe57ac4a2)
+
+running 9 tests
+test dst_and_riyadh ... ok
+test concurrent_edits ... ok
+test rollback_on_failure_and_foreign_schema ... ok
+test consent_and_isolation ... ok
+test two_workers_and_expired_lease ... ok
+test account_order_and_missed_boundary ... ok
+test concurrent_bulk_schedule_conflict_has_one_winner ... ok
+test wal_restore_fences_pending ... ok
+test sqlite_full_rolls_back_the_entire_batch ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/recovery.rs (/tmp/postral-linux.mLDUt4NK/debug/deps/recovery-a9b6ecfa819479c3)
+
+running 3 tests
+test counter_edges ... ok
+test truncated_is_not_a_new_profile ... ok
+test subprocess_stops_after_claim ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests postral
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized] target(s) in 0.66s
+   Compiling libc v0.2.189
+   Compiling proc-macro2 v1.0.113
+   Compiling quote v1.0.47
+   Compiling pin-project-lite v0.2.19
+   Compiling futures-core v0.3.34
+   Compiling serde_core v1.0.230
+   Compiling syn v3.0.12
+   Compiling bytes v1.12.2
+   Compiling http v1.5.0
+   Compiling errno v0.3.14
+   Compiling signal-hook-registry v1.4.8
+   Compiling tokio-macros v2.7.2
+   Compiling http-body v1.1.0
+   Compiling mio v1.2.4
+   Compiling socket2 v0.6.5
+   Compiling smallvec v1.16.6
+   Compiling httparse v1.10.1
+   Compiling tokio v1.54.1
+   Compiling tower-service v0.3.3
+   Compiling serde_json v1.0.157
+   Compiling sync_wrapper v1.0.2
+   Compiling memchr v2.8.4
+   Compiling atomic-waker v1.1.2
+   Compiling tower-layer v0.3.3
+   Compiling futures-task v0.3.34
+   Compiling slab v0.4.12
+   Compiling httpdate v1.0.3
+   Compiling futures-util v0.3.34
+   Compiling hyper v1.13.0
+   Compiling getrandom v0.4.3
+   Compiling http-body-util v0.1.5
+   Compiling serde_derive v1.0.230
+   Compiling postral v0.1.0 (/mnt/d/Postral/native)
+   Compiling mime v0.3.18
+   Compiling axum-core v0.5.6
+   Compiling rusqlite v0.43.0
+   Compiling serde v1.0.230
+   Compiling hyper-util v0.1.21
+   Compiling uuid v1.28.0
+   Compiling tower v0.5.3
+   Compiling serde_path_to_error v0.1.20
+   Compiling percent-encoding v2.3.2
+   Compiling matchit v0.8.4
+   Compiling axum v0.8.9
+   Compiling subtle v2.6.1
+   Compiling postral-personal v0.1.0 (/mnt/d/Postral/server)
+    Finished `dev` profile [unoptimized] target(s) in 24.21s
+TAP version 13
+# Subtest: Postral personal binary
+    # Subtest: missing and malformed credentials prevent startup before storage
+    ok 1 - missing and malformed credentials prevent startup before storage
+      ---
+      duration_ms: 16.453659
+      type: 'test'
+      ...
+    # Subtest: exclusive profile, loopback health and local static assets
+    ok 2 - exclusive profile, loopback health and local static assets
+      ---
+      duration_ms: 42.818724
+      type: 'test'
+      ...
+    # Subtest: owner required, same-origin boundary and bounded JSON contract
+    ok 3 - owner required, same-origin boundary and bounded JSON contract
+      ---
+      duration_ms: 43.175551
+      type: 'test'
+      ...
+    # Subtest: Arabic draft, brand separation, stale revision and approval invalidation
+    ok 4 - Arabic draft, brand separation, stale revision and approval invalidation
+      ---
+      duration_ms: 19.254118
+      type: 'test'
+      ...
+    # Subtest: reschedule, cancel and reopen reapply review requirements
+    ok 5 - reschedule, cancel and reopen reapply review requirements
+      ---
+      duration_ms: 17.105538
+      type: 'test'
+      ...
+    # Subtest: server worker processes a pending schedule after restart without connected clients
+    ok 6 - server worker processes a pending schedule after restart without connected clients
+      ---
+      duration_ms: 6526.988425
+      type: 'test'
+      ...
+    1..6
+ok 1 - Postral personal binary
+  ---
+  duration_ms: 6733.529383
+  type: 'test'
+  ...
+1..1
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6960.531485
+308b9d46b5489cc2e65ed0bf86bb94e28aeecd66afc866ed026167aa56d8a83f  /tmp/postral-linux.mLDUt4NK/debug/postral
+31792e9faf27136662f30f0db27633f07f72549b8d935c1517a7b87a7d1b4f42  /tmp/postral-linux.mLDUt4NK/debug/postral-personal
+Linux engine and single-owner HTTP tests complete. No GUI or Linux browser qualification.

@@ -1,21 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="jest tests" tests="8" failures="0" errors="0" time="182.126">
-  <testsuite name="preserve source-backed composer behavior" errors="0" failures="0" skipped="0" timestamp="2026-12-30T19:26:49" time="179.193" tests="8">
-    <testcase classname="preserve source-backed composer behavior threads counts 👋🏽" name="preserve source-backed composer behavior threads counts 👋🏽" time="0.018">
+<testsuites name="jest tests" tests="10" failures="0" errors="0" time="8.789">
+  <testsuite name="preserve source-backed composer behavior" errors="0" failures="0" skipped="0" timestamp="2026-12-30T19:57:33" time="6.214" tests="10">
+    <testcase classname="preserve source-backed composer behavior threads counts 👋🏽" name="preserve source-backed composer behavior threads counts 👋🏽" time="0.005">
     </testcase>
-    <testcase classname="preserve source-backed composer behavior x counts 👋🏽" name="preserve source-backed composer behavior x counts 👋🏽" time="0.019">
+    <testcase classname="preserve source-backed composer behavior x counts 👋🏽" name="preserve source-backed composer behavior x counts 👋🏽" time="0.002">
     </testcase>
-    <testcase classname="preserve source-backed composer behavior x counts مرحبا" name="preserve source-backed composer behavior x counts مرحبا" time="0.002">
+    <testcase classname="preserve source-backed composer behavior x counts مرحبا" name="preserve source-backed composer behavior x counts مرحبا" time="0.001">
     </testcase>
-    <testcase classname="preserve source-backed composer behavior other counts 👋🏽" name="preserve source-backed composer behavior other counts 👋🏽" time="0.002">
+    <testcase classname="preserve source-backed composer behavior x counts ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" name="preserve source-backed composer behavior x counts ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" time="0.002">
     </testcase>
-    <testcase classname="preserve source-backed composer behavior x counts https://example.com/this_is_a_long_url" name="preserve source-backed composer behavior x counts https://example.com/this_is_a_long_url" time="0.029">
+    <testcase classname="preserve source-backed composer behavior x counts xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx https://example.com." name="preserve source-backed composer behavior x counts xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx https://example.com." time="0.013">
     </testcase>
-    <testcase classname="preserve source-backed composer behavior threads counts مرحبا Postral" name="preserve source-backed composer behavior threads counts مرحبا Postral" time="0.002">
+    <testcase classname="preserve source-backed composer behavior other counts 👋🏽" name="preserve source-backed composer behavior other counts 👋🏽" time="0.001">
     </testcase>
-    <testcase classname="preserve source-backed composer behavior ordinary targets keep the requested end" name="preserve source-backed composer behavior ordinary targets keep the requested end" time="0.003">
+    <testcase classname="preserve source-backed composer behavior x counts https://example.com/this_is_a_long_url" name="preserve source-backed composer behavior x counts https://example.com/this_is_a_long_url" time="0.001">
     </testcase>
-    <testcase classname="preserve source-backed composer behavior link parsing excludes mailbox names and punctuation" name="preserve source-backed composer behavior link parsing excludes mailbox names and punctuation" time="0.045">
+    <testcase classname="preserve source-backed composer behavior threads counts مرحبا Postral" name="preserve source-backed composer behavior threads counts مرحبا Postral" time="0.001">
+    </testcase>
+    <testcase classname="preserve source-backed composer behavior ordinary targets keep the requested end" name="preserve source-backed composer behavior ordinary targets keep the requested end" time="0.001">
+    </testcase>
+    <testcase classname="preserve source-backed composer behavior link parsing excludes mailbox names and punctuation" name="preserve source-backed composer behavior link parsing excludes mailbox names and punctuation" time="0.013">
     </testcase>
   </testsuite>
 </testsuites>

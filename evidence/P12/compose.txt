@@ -1,0 +1,3 @@
+﻿PASS docker compose -f docker-compose.dev.yaml config --quiet
+PASS docker compose -f docker-compose.yaml config --quiet
+Configuration validation only. No containers started.

@@ -1,0 +1,22 @@
+
+<--- Last few GCs --->
+
+[8224:00000221C1540000]    18113 ms: Mark-Compact (reduce) 1727.0 (1759.7) -> 1726.5 (1758.4) MB, pooled: 0 MB, 293.70 / 0.01 ms  (+ 4.3 ms in 0 steps since start of marking, biggest step 0.0 ms, walltime since start of marking 319 ms) (average mu = 0.634
+
+<--- JS stacktrace --->
+
+FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 00007FF60475BE57 node::SetCppgcReference+21127
+ 2: 00007FF6046BAF1B DSA_meth_get_flags+102747
+ 3: 00007FF6052CE481 v8::Isolate::ReportExternalAllocationLimitReached+65
+ 4: 00007FF6052BAF36 v8::Function::Experimental_IsNopFunction+3318
+ 5: 00007FF6051173B0 v8::internal::StrongRootAllocatorBase::StrongRootAllocatorBase+33904
+ 6: 00007FF605113A3A v8::internal::StrongRootAllocatorBase::StrongRootAllocatorBase+19194
+ 7: 00007FF605129FEC v8::Isolate::GetHeapProfiler+8012
+ 8: 00007FF60512A86A v8::Isolate::GetHeapProfiler+10186
+ 9: 00007FF60513B2BB v8::Isolate::GetHeapProfiler+78363
+10: 00007FF604E0769B v8::base::AddressSpaceReservation::AddressSpaceReservation+324187
+11: 00007FF605389EDE v8::PropertyDescriptor::writable+727662
+12: 00007FF5E4367B60 

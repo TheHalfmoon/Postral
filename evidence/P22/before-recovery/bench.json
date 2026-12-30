@@ -1,0 +1,37 @@
+{
+  "binary": "postral.exe",
+  "sha256": "3c7ce8053b3a2fa867d991fa6b38776767443b9a83b94c2679932cae9ec59663",
+  "host": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "bytes": 3852800,
+  "new_profile_ms": 220.5414000000019,
+  "small_snapshot_cli_ms": {
+    "samples": 30,
+    "p50": 15.706,
+    "p95": 23.017,
+    "p99": 26.445
+  },
+  "worker_rss_bytes": 5398528,
+  "worker_cpu_percent_one_core": 0.0,
+  "worker_seconds": 7.079,
+  "fixture_insert_ms": 12143.76,
+  "counts": {
+    "audit": 110008,
+    "brands": 3,
+    "posts": 110001,
+    "revisions": 110001
+  },
+  "future_queue_tick_cli_ms": {
+    "samples": 20,
+    "p50": 17.815,
+    "p95": 30.903,
+    "p99": 35.769
+  },
+  "calendar_index_sql_ms": {
+    "samples": 100,
+    "p50": 0.097,
+    "p95": 0.115,
+    "p99": 0.122
+  },
+  "sqlite_bytes_with_wal": 82422608
+}

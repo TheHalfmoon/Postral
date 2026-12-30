@@ -1,0 +1,15 @@
+POSTRAL STUDIO   /   WINDOWS x64   /   PRIVATE ENGINEERING BUILD
+
+1. Extract the entire folder to a local drive. Use Windows 11 with Microsoft Edge WebView2 Runtime.
+2. Open postral-desktop.exe. This unsigned engineering build may trigger a Windows warning. Keep system protections enabled.
+3. Choose English or العربية, create a sample brand, save a draft, approve that revision and choose a rehearsal time. X and Threads are simulated destinations. No account connection or posting is available.
+4. Closing the window normally keeps the worker in the tray. Right-click the tray icon and choose Quit Postral to stop it. No work runs while the computer sleeps or is off.
+
+Use synthetic text only. The local profile in %LOCALAPPDATA%\Postral and its backups are unencrypted. The browser demo, desktop profile and single-owner web server have separate storage. See docs\desktop.md for backup, restore and recovery guidance.
+
+postral.exe is the CLI and scoped MCP host. postral-personal.exe is an optional local web server. See docs\local-api.md and docs\personal-server.md. The two companion executables are beside this file. Use their extracted paths in place of the build paths in the guides. FFmpeg and Ollama are separate, optional installations.
+
+تجربة محلية فقط
+افتح تطبيق سطح المكتب واختر العربية. أنشئ علامة تجريبية واكتب مسودة وراجعها ثم حدّد موعد المحاكاة. لا يرسل التطبيق أي منشور إلى الشبكات الاجتماعية. استخدم بيانات تجريبية لأن ملفات العمل والنسخ الاحتياطية غير مشفّرة. إغلاق النافذة يبقي التطبيق قيد التشغيل في منطقة الإعلام. للخروج اختر إنهاء التطبيق من قائمة الأيقونة.
+
+See LICENSE, prototype\NOTICES.txt and docs\founder-report.md. Keep the matching source archive. Public distribution is outside this engineering handoff.

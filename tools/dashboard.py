@@ -109,12 +109,13 @@ const tabs={
 };
 const labels={PASS:'اجتاز',PASSED:'اجتاز',PARTIAL:'جزئي',FAIL:'أخفق',FAILED:'أخفق',BLOCKED:'متعذّر',NOT_APPLICABLE:'لا ينطبق',NOT_STARTED:'لم يبدأ',IN_PROGRESS:'قيد التنفيذ',UNKNOWN:'غير معروف',UNVERIFIED:'لم يُتحقق',DONE:'مكتمل',COMPLETE:'مكتمل',COMPLETED:'مكتمل',PENDING:'قيد الانتظار',UNTESTED:'لم يُختبر',SKIPPED:'تم تخطّيه','public metadata':'بيانات عامة','acquired v2.31.0':'تم الحصول عليه v2.31.0'};
 Object.assign(labels,{
+'BLOCKED_EXTERNAL':'بانتظار متطلبات خارجية','IMPLEMENTED':'مُنفّذ','VERIFIED':'تم التحقّق','UNAVAILABLE_IN_SOURCE':'غير متاح في المصدر',
 'npm metadata':'بيانات حزمة npm','not acquired, public lookup unavailable':'لم يتم الحصول عليه، والبحث العام غير متاح',
 'documentation only, see market review':'توثيق فقط، راجع دراسة السوق','no readable Git HEAD':'تعذّرت قراءة مرجع Git HEAD',
 'shallow Git objects acquired for reference, no code imported':'مرجع Git جزئي دون استيراد شفرة','tracked path review':'مراجعة مسار مسجّل',
 'IN_REVIEW':'قيد المراجعة','READY':'جاهز','OPEN':'مفتوح','PLANNED':'مخطّط له'});
 const status=s=>arabic&&labels[s]?labels[s]:String(s||'UNVERIFIED').replaceAll('_',' ');
-const isDone=s=>['PASS','PASSED','COMPLETE','DONE','COMPLETED'].includes(s);
+const isDone=s=>['PASS','PASSED','COMPLETE','DONE','COMPLETED','VERIFIED'].includes(s);
 const badge=s=>'<span class="badge '+(isDone(s)?'good':['FAIL','FAILED','BLOCKED'].includes(s)?'bad':s==='PARTIAL'?'warn':s==='IN_PROGRESS'?'active':'')+'">'+b(status(s||'UNVERIFIED'))+'</span>';
 const navButton=(dest,id,title=id)=>'<button class="inline" data-go="'+dest+'" data-id="'+esc(id)+'">'+b(title)+'</button>';
 const file=path=>links.has(path)?'<a target="_blank" rel="noopener" dir="ltr" href="'+esc(d.base+path.split('/').map(encodeURIComponent).join('/'))+'">'+esc(path)+'</a>':code(path);
@@ -127,7 +128,7 @@ const items=arr=>list(arr).map(x=>'<div class="item">'+b(x)+'</div>').join('');
 const gates=list(q.gates),gateNames=['اكتمال التخطيط','اكتمال جمع المصادر','استقلال هوية المنتج','تكافؤ الوظائف','اكتمال المكوّنات الأصلية','جاهزية سطح المكتب','جاهزية الخادم','تأهيل المزوّدين','جاهزية الجوّال','جاهزية الإصدار العام'];
 const gateName=g=>arabic&&/^[A-J]$/.test(g.id)?gateNames[g.id.charCodeAt(0)-65]:g.name;
 const title=key=>t(...tabs[key]),count=a=>a.filter(x=>isDone(x.status)).length;
-const gatesHtml=arr=>arr.map(g=>'<article class="gate"><div class="metric-head"><span class="mono">'+esc(g.id)+'</span>'+badge(g.status)+'</div><h3>'+b(gateName(g))+'</h3><bdi class="dim" dir="auto">'+esc(g.reason)+'</bdi></article>').join('');
+const gatesHtml=arr=>arr.map(g=>'<article class="gate"><div class="metric-head"><span class="mono">'+esc(g.id)+'</span>'+badge(g.status)+'</div><h3>'+b(gateName(g))+'</h3><bdi class="dim" dir="auto">'+esc(arabic&&g.reasonAr?g.reasonAr:g.reason)+'</bdi></article>').join('');
 const docsPanel=()=>docs(['Plan.md','mandate.txt','engineering.md','market.md','providers.md','register.json','sources.json','providers.json','qualification.json']);
 function overview(){
  const registered=d.providers.filter(p=>p.registered);
@@ -190,6 +191,7 @@ function detail(r){
  field('Acceptance','معيار القبول',b(subject.acceptance||order?.acceptance))+
  field('Failure scenario','سيناريو الإخفاق',r.failure?b(r.failure):'')+field('Rollback','التراجع',r.rollback?b(r.rollback):'')+
  field('Evidence path','مسار الأدلة',file(subject.evidence||order?.evidence))+
+ field('Verified scope','نطاق التحقق',subject.scope?b(subject.scope):'')+
  field('Source matches','ملفات المصدر',setOf(r.source,file)||t('No source match','لا توجد مطابقة'));
 }
 const intros={

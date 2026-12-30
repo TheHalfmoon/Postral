@@ -1,0 +1,25 @@
+PASS tests/reference.test.ts (6.214 s)
+  preserve source-backed composer behavior
+    √ threads counts 👋🏽 (5 ms)
+    √ x counts 👋🏽 (2 ms)
+    √ x counts مرحبا (1 ms)
+    √ x counts ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé (2 ms)
+    √ x counts xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx https://example.com. (13 ms)
+    √ other counts 👋🏽 (1 ms)
+    √ x counts https://example.com/this_is_a_long_url (1 ms)
+    √ threads counts مرحبا Postral (1 ms)
+    √ ordinary targets keep the requested end (1 ms)
+    √ link parsing excludes mailbox names and punctuation (13 ms)
+
+-----------------|---------|----------|---------|---------|-------------------
+File             | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------------|---------|----------|---------|---------|-------------------
+All files        |   84.84 |    23.07 |   57.14 |   82.75 |                   
+ count.length.ts |   88.23 |       60 |     100 |   85.71 | 16-31             
+ strip.links.ts  |   81.25 |        0 |      25 |      80 | 44,48,52          
+-----------------|---------|----------|---------|---------|-------------------
+Test Suites: 1 passed, 1 total
+Tests:       10 passed, 10 total
+Snapshots:   0 total
+Time:        9.403 s, estimated 180 s
+Ran all test suites.

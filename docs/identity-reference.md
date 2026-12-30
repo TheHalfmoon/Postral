@@ -60,8 +60,14 @@ raster bytes. A mismatch requires inspection.
   Unrecognized hits and known operator destinations fail the scan.
 - Browser extension, CI workflows, prior deployment helper scripts, root historical docs,
   marketplace submission materials and legal sources are outside this gate. No extension
-  was run. The retained public assets still need visual and licensing review. This static
+  from the inherited app was run. The retained public assets still need a rights review. This static
   gate does not inspect network traffic, authorize connector use, prove translation quality,
   certify complete artifact coverage or establish application parity. Full builds,
   rendered browser checks, runtime traffic inspection and isolated stack tests remain
   independent work.
+
+## Qualification update
+
+The source pass covered 998 files and found zero unclassified matches within its scope. The syntax pass parsed 613 changed files and matched 3,111 workspace references. See evidence/P03 for the replay tests, counts and a contact sheet. Visual inspection of the sheet distinguished the new Postral mark, third-party service marks, a generic portrait and a balloon. The 49 binary flags include files that a text scan cannot interpret. The sheet cannot establish rights, inspect embedded font metadata or prove every state of the rendered app. The 16 inherited extension files remain excluded. See extensions/local-draft for the separate offline popup with manual text input.
+
+The reference build enables Sentry build instrumentation and production source maps only with POSTRAL_ENABLE_SENTRY_BUILD=1. This switch is separate from runtime credentials. The local Studio browser journey recorded zero HTTP requests. That observation cannot establish full-stack traffic independence. Retain the source exceptions until the corresponding public contracts are replaced and tested.

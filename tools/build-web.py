@@ -1,5 +1,5 @@
 """One constrained Next/Webpack build. Do not starve the desktop of working memory."""
-import sys,time,subprocess as sp,json,psutil,os
+import sys,time,subprocess as sp,json,psutil,os,shutil
 from pathlib import Path
 d=Path("evidence/P05/build");d.mkdir(parents=True,exist_ok=True)
 cmd=[sys.executable,'tools/baseline.py','--postral','frontend']
@@ -20,7 +20,7 @@ while p.poll() is None:
  available=psutil.virtual_memory().available//1048576
  minimum=min(minimum,available)
  low_sample=low_sample+1 if available<640 else 0
- if low_sample>=3 or available<320 or psutil.swap_memory().free<500*1048576:
+ if low_sample>=3 or available<320 or psutil.swap_memory().free<500*1048576 or shutil.disk_usage('.').free<1250*1048576:
   low=True
   # Own descendants only. Leave the build recorder alive to write its real exit status.
   for proc in reversed(sub):

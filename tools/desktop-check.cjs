@@ -137,6 +137,23 @@ async function launch(first) {
       assert.equal(await page.locator('dialog [data-do="copy"]').count(),0)
       assert.equal(await page.getAttribute('html', 'dir'), 'rtl')
       run.checks = ['restart', 'SQLite content and state', 'RTL preference retained','restored hold and expired claim','manual review guidance in Arabic']
+      if (process.argv.includes('--measure')) {
+        await page.keyboard.press('Escape')
+        await wait(4000)
+        const idle = JSON.parse(cp.execFileSync('python.exe',[path.join(__dirname,'idle.py'),String(child.pid)],{windowsHide:true,encoding:'utf8'}))
+        const ms = await page.evaluate(async()=>{
+          const values=[]
+          for(let i=0;i<50;i++){
+            const start=performance.now()
+            const s=await window.__TAURI__.core.invoke('dispatch',{request:{op:'snapshot'}})
+            values.push(performance.now()-start)
+            if(s.posts.length!==3)throw Error('Unexpected fixture')
+          }
+          return values.sort((a,b)=>a-b)
+        })
+        const ipc={samples:ms.length,unit:'ms',p50:ms[24],p95:ms[47],p99:ms[49]}
+        fs.writeFileSync(path.join(root,'evidence/P20/ui.json'),JSON.stringify({sha256:report.sha256,idle,ipc},null,2)+'\n')
+      }
     }
     assert.equal(await page.evaluate(() => localStorage.getItem('postral.rehearsal.v1')), null)
     if (first) {
@@ -174,6 +191,6 @@ async function launch(first) {
     'c.close()'
   ].join('\n'),path.join(dir,'test.db')],{windowsHide:true})
   await launch(false)
-  fs.writeFileSync(path.join(root, 'evidence/P11/webview.json'), JSON.stringify(report, null, 2) + '\n')
+  fs.writeFileSync(path.join(root, process.argv.includes('--measure')?'evidence/P20/launch.json':'evidence/P11/webview.json'), JSON.stringify(report, null, 2) + '\n')
   console.log(report)
 })().catch(error => { console.error(error, dir); process.exitCode = 1 })

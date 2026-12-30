@@ -1,0 +1,7 @@
+# Execution checkpoint · 30 December 2026
+
+The local fork is on branch postral in D:\Postral. The admitted planning checkpoint is tag postral-plan-v1. The reviewed acquisition stays detached at v2.31.0 in D:\Postral-upstream-231. The tested Windows sources, restore interruption repair and test project are at b406a0753336c83ba2033cdf7c2f3efde4576225. Later commits capture the verification tools and evidence. The delivered archive manifest records the exact handoff revision. Preserve the worktree and the separate D:\Postral-work build cache.
+
+P01 primary acquisition is complete. P00 and P02–P18, P20–P24 have scoped results and open work. P19 needs device and integration qualification. P25 production delivery is held. Use docs/master-plan-v1/register.json and qualification.json for exact credit and outstanding work. A local Windows rehearsal has been exercised. Live providers, team server parity, reliable transfer of media, clean installation and release readiness remain open.
+
+Resume by checking git status and git rev-parse HEAD. Follow README.md for the locked builds. Run rtk proxy python tools/build-web.py with memory headroom and inspect evidence/P05/build/frontend.json and memory.json. Next, qualify the reference service graph in isolation and verify one full draft calendar roundtrip. Run rtk proxy python tools/milestones.py, then tools/plan.py, tools/check_start.py and tools/dashboard.py in that order after refreshing evidence. Never schedule a real external action from this build.

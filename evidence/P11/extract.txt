@@ -1,0 +1,25 @@
+
+7-Zip 26.00 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-02-12
+ 64-bit locale=C.UTF-8 Threads:12 OPEN_MAX:10240, ASM
+
+Scanning the drive for archives:
+1 file, 3284515 bytes (3208 KiB)
+
+Extracting archive: /mnt/d/Postral-work/desktop/Postral-0.1.0-x64-setup.exe
+--
+Path = /mnt/d/Postral-work/desktop/Postral-0.1.0-x64-setup.exe
+Type = Nsis
+Physical Size = 3284515
+Method = LZMA:23
+Solid = +
+Headers Size = 93452
+Embedded Stub Size = 412672
+SubType = NSIS-3 Unicode BadCmd=13
+
+Everything is Ok
+
+Files: 7
+Size:       14209257
+Compressed: 3284515
+
+f50b6c28c897cef7b7df93eb8ac728571db90ce43538012dc64ae6a403822d5e  postral-desktop.exe

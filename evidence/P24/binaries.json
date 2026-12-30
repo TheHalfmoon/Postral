@@ -1,0 +1,26 @@
+{
+  "postral-desktop.exe": {
+    "sha256": "f50b6c28c897cef7b7df93eb8ac728571db90ce43538012dc64ae6a403822d5e",
+    "bytes": 14106112
+  },
+  "postral.exe": {
+    "sha256": "5b8a9c5c87631cf464d9171ba75f6ee8faa9353b26ba66bcbc1b12dc54ed87e9",
+    "bytes": 3858432
+  },
+  "postral-personal.exe": {
+    "sha256": "66cf6526194e249a11bc64805708d69396d9f7f66246f7d3cbb596765190d10b",
+    "bytes": 4775424
+  },
+  "Postral-0.1.0-x64-setup.exe": {
+    "sha256": "295e6e5f794e0e6b065ac93a29ce99d2cc12b995b46dbb87370bc6b4c9d0f0dc",
+    "bytes": 3284515
+  },
+  "Postral-Draft.zip": {
+    "sha256": "da344dc28033bcc1ed0b93c6295716ed098b644095a8646a0fd08cca6fbb09e5",
+    "bytes": 119695
+  },
+  "index.html": {
+    "sha256": "56c6005c027ab5c418ce5d16c64b1485c2a4f72d9a394eb78945ab244d859157",
+    "bytes": 117672
+  }
+}

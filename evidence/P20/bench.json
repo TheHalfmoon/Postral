@@ -1,20 +1,20 @@
 {
   "binary": "postral.exe",
-  "sha256": "c6882ff23282be3d9519978bba5f27ba23b27b613247eaf8059e5737b6b5902e",
+  "sha256": "5b8a9c5c87631cf464d9171ba75f6ee8faa9353b26ba66bcbc1b12dc54ed87e9",
   "host": "Windows-11-10.0.26300-SP0",
   "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
-  "bytes": 3692032,
-  "new_profile_ms": 532.8764999994746,
+  "bytes": 3858432,
+  "new_profile_ms": 296.57789999964734,
   "small_snapshot_cli_ms": {
     "samples": 30,
-    "p50": 16.228,
-    "p95": 18.182,
-    "p99": 21.916
+    "p50": 30.011,
+    "p95": 64.2,
+    "p99": 71.591
   },
-  "worker_rss_bytes": 5365760,
+  "worker_rss_bytes": 5443584,
   "worker_cpu_percent_one_core": 0.0,
-  "worker_seconds": 7.102,
-  "fixture_insert_ms": 16418.26,
+  "worker_seconds": 7.15,
+  "fixture_insert_ms": 30028.0,
   "counts": {
     "audit": 110008,
     "brands": 3,
@@ -23,15 +23,15 @@
   },
   "future_queue_tick_cli_ms": {
     "samples": 20,
-    "p50": 30.307,
-    "p95": 111.504,
-    "p99": 150.416
+    "p50": 26.557,
+    "p95": 39.426,
+    "p99": 50.397
   },
   "calendar_index_sql_ms": {
     "samples": 100,
-    "p50": 0.071,
-    "p95": 0.173,
-    "p99": 0.508
+    "p50": 0.162,
+    "p95": 0.187,
+    "p99": 0.222
   },
   "sqlite_bytes_with_wal": 82397960
 }

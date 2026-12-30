@@ -1,0 +1,4 @@
+{"runtime":"v22.24.0","os":"win32","arch":"x64","sha256":"5b8a9c5c87631cf464d9171ba75f6ee8faa9353b26ba66bcbc1b12dc54ed87e9"}
+PASS SDK, MCP initialization, scope, write allow/deny, no-id no-op, idempotency, audit, revocation, pagination, AI disabled
+{"ffmpeg":"09948d4cdd0650da6ff5a87577469f2a218dc2615ae379f8f734d24c49de0f73","ffprobe":"a6618e99bb58869ded3c6f37b53aa1a8d701c3591dbb7b5b317d47369c112be2"}
+PASS FFmpeg PNG and MP4 dimensions, duration, thumbnail resize, original integrity, unique outputs, malformed input and no partials

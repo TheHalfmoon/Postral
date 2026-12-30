@@ -1,0 +1,36 @@
+{
+  "sha256": "7da23a9667641e9f531606455650c0b6e0e546cb708349a9d6c4320cc429fa29",
+  "runs": [
+    {
+      "first": true,
+      "elapsedToDebugEndpointMs": 1935,
+      "elapsedToSelectorMs": 2834,
+      "url": "http://tauri.localhost/",
+      "checks": [
+        "native onboarding",
+        "Arabic RTL",
+        "draft",
+        "approval",
+        "window close keeps host alive",
+        "scheduled via IPC",
+        "hidden worker tick",
+        "unsupported command rejected",
+        "forced stop after commit"
+      ]
+    },
+    {
+      "first": false,
+      "elapsedToDebugEndpointMs": 350,
+      "elapsedToSelectorMs": 567,
+      "url": "http://tauri.localhost/",
+      "checks": [
+        "restart",
+        "SQLite content and state",
+        "RTL preference retained",
+        "restored hold and expired claim",
+        "manual review guidance in Arabic",
+        "window close exits cleanly"
+      ]
+    }
+  ]
+}

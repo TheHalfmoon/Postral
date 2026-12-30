@@ -1,0 +1,12 @@
+test_local_defaults (__main__.Identity.test_local_defaults) ... ok
+test_locales (__main__.Identity.test_locales) ... ok
+test_mark (__main__.Identity.test_mark) ... ok
+test_no_legacy_connections (__main__.Identity.test_no_legacy_connections) ... ok
+test_protected_surfaces (__main__.Identity.test_protected_surfaces) ... ok
+test_regressions (__main__.Identity.test_regressions) ... ok
+test_replay (__main__.Identity.test_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 14.385s
+
+OK

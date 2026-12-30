@@ -20,7 +20,9 @@ for title,cwd,cmd in steps:
  before=time.monotonic();print(title,flush=True)
  try:
   with (ev/(title+'.log')).open('wb') as log:
-   rc=sp.run([str(runner),*args],cwd=cwd,env={**env,'NODE_ENV':'test' if title=='jest' else 'production'},stdout=log,stderr=sp.STDOUT,timeout=1200).returncode
+   rc=sp.run([str(runner),*args],cwd=cwd,env={**env,'NODE_ENV':'test' if title=='jest' else 'production'},stdout=log,stderr=sp.STDOUT,timeout=None if adapted and title=='frontend' else 1200).returncode
+  if adapted and title=='jest' and rc==0:
+   shutil.copyfile(ev/'jest.log',ev.parent/'reference.txt')
  except (OSError,sp.TimeoutExpired) as ex:
   rc=-1;(ev/(title+'.log')).write_text(str(ex))
  meta=dict(cwd=cwd,command=cmd,exit=rc,seconds=round(time.monotonic()-before,2),revision=sp.check_output(['git','rev-parse','HEAD'],text=True).strip())

@@ -1,0 +1,7 @@
+{
+  "cwd": ".",
+  "command": "jest --coverage --detectOpenHandles --reporters=default --reporters=jest-junit --runInBand",
+  "exit": 0,
+  "seconds": 42.94,
+  "revision": "b406a0753336c83ba2033cdf7c2f3efde4576225"
+}

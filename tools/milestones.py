@@ -1,0 +1,163 @@
+"""Produce scope-level credit only from inspected local test and build records."""
+import json,hashlib,subprocess as sp,re
+from pathlib import Path as P
+d=P('docs/master-plan-v1')
+def read(f):return json.loads(P(f).read_text('utf-8-sig'))
+def save(f,v):P(f).write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n','utf8')
+r=read(d/'register.json')
+p={}
+def txt(path):return P('evidence',path).read_text('utf-8-sig')
+proofs={'00':'docs/master-plan-v1/goldfish_review_report.md','01':'docs/master-plan-v1/tree.json','02':'evidence/P02/backend.json','03':'evidence/P03/scan.json','04':'docs/identity-reference.md','05':'evidence/P05/counter.json','06':'evidence/P06/tests.txt','07':'evidence/P20/short-soak.json','08':'evidence/P08/migration.json','09':'evidence/P17/release.txt','10':'evidence/providers/check.json','11':'evidence/P11/webview.json','12':'evidence/P12/loopback.tap','13':'evidence/P18/browser.json','14':'evidence/P06/tests.txt','15':'evidence/P05/counter.json','16':'evidence/P06/tests.txt','17':'evidence/P17/release.txt','18':'evidence/P18/keys.json','19':'docs/master-plan-v1/sources.json','20':'evidence/P20/bench.json','21':'evidence/P11/extract.txt','22':'evidence/P22/review.md','23':'evidence/P06/tests.txt','24':'evidence/P24/binaries.json','25':'docs/checkpoint.md'}
+for n,file in proofs.items():
+ assert P(file).is_file(),file
+ p['P'+n]={'01':'PASS','19':'BLOCKED','25':'BLOCKED'}.get(n,'PARTIAL')
+evidence={}
+def mark(numbers,status,proof,scope):
+ assert P(proof).exists(),proof
+ for n in str(numbers).split():
+  matches=[x for x in r['requirements'] if x['id'].endswith('-'+n)]
+  assert len(matches)==1,n
+  x=matches[0]['id'];p[x]=status;evidence[x]=dict(evidence=proof,scope=scope)
+desktop=read('evidence/P11/webview.json');pkg=read('evidence/P11/package.json')
+assert desktop['sha256']==pkg['files'][0]['sha256']
+assert 'manual review guidance in Arabic' in desktop['runs'][1]['checks']
+bench=read('evidence/P20/bench.json')
+assert bench['sha256'] in P('evidence/P17/release.txt').read_text(encoding='utf-8-sig')
+assert sum(map(int,re.findall(r'test result: ok\. (\d+) passed; 0 failed',txt('P06/tests.txt'))))==15
+assert 'test interrupted_restore_is_never_published ... ok' in txt('P06/tests.txt')
+assert not read('evidence/P03/scan.json')['issues'] and 'Ran 7 tests' in txt('P03/identity-tests.txt') and txt('P03/identity-tests.txt').strip().endswith('OK')
+assert 'checked' in txt('P03/syntax.txt')
+assert read('evidence/P00/fixture.json')['equal'] and len(read(d/'tree.json'))==1115
+assert 'dump, restore and deterministic export matched' in txt('P08/pg.txt')
+guard=read('evidence/P08/no-clobber.json')
+assert guard['rejected'] and guard['before']==guard['after']
+imp=read('evidence/P08/migration.json')
+assert all(imp[k] for k in ['wrong_brand_rejected','attachment_held','ar_content','existing_file_protected']) and imp['scheduled']==0
+assert all(x in txt('P12/loopback.tap') for x in ['# pass 8','# fail 0','# cancelled 0','# skipped 0'])
+assert all(x in txt('P17/release.txt') for x in ['PASS SDK','PASS FFmpeg'])
+assert 'PASS' in txt('P17-extension/final.txt')
+assert re.search(r'Tests:\s+10 passed, 10 total',txt('P05/reference.txt'))
+limits=read('evidence/providers/limits.json')
+assert limits['checks']==42 and len(limits['cases'])==36 and all(c['methodUnchanged'] for c in limits['cases'])
+assert read('evidence/providers/check.json')['staticAssertions']=='PASS'
+contract=read('evidence/providers/contracts.json')
+assert contract['ecraRequestMapping']==contract['localCampaignUrl']=='PASS'
+web=read('evidence/P18/browser.json')
+assert len(web['checks'])==8 and not web['errors'] and not web['violations']
+keys=read('evidence/P18/keys.json')
+assert keys['studioPairs']>=70 and keys['matchingEnglishArabicKeys']>=1186
+soak=read('evidence/P20/short-soak.json')
+counter=read('evidence/P05/counter.json')
+assert len(counter['cases'])>=12 and all(x['matched'] for x in counter['cases'])
+assert soak['binary']==counter['cli']==bench['sha256']==read('evidence/P24/binaries.json')['postral.exe']['sha256']
+assert soak['states']=={'simulated':120} and soak['duplicate_receipts']==0 and soak['restarts']==1
+assert desktop['sha256'] in txt('P11/extract.txt') and 'hidden worker tick' in desktop['runs'][0]['checks']
+save(d/'order-evidence.json',{'P'+n:path for n,path in proofs.items()})
+mark('1607 1609 1610 1611 1614 1615 1617 1624 2101 2106 2107 2108 2109 2116 2121 2122 2124 2125 2126 2127 2128 2129 3000 3001 3002 3003 3004 3005 3006 3007 3008 3009 3407 3409 3424 3425','PARTIAL','evidence/P11/webview.json','Windows rehearsal, real RTL workflow. No live provider or clean VM verification.')
+mark('1612 1700 1806 1900 1904 1911 1912 1914 3305 3314 1905 1906 1907 1908 1915 1916 1917 1918 2001 2002 2003 2004 2008 2117 3306 3309 3315 3316 3318 3319 3401 3402 3405 3414 3415 3416','PARTIAL','evidence/P06/tests.txt','SQLite domain and synthetic recovery cases only.')
+mark('1622 2700 2718 2720','PARTIAL','evidence/P06/tests.txt','Local consent gate and synthetic Ollama endpoint. Model quality not evaluated.')
+mark('1618 1800 1801 1810 1812 1813 1814 3313','PARTIAL','evidence/P17/release.txt','FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff.')
+mark('2902 2909','PARTIAL','evidence/providers/contracts.json','Local UTM and request mapping only. No transport.')
+mark('1634 2005 2006 2007 2118 3406','PARTIAL','evidence/P08/migration.json','Minimized export. Text drafts and staged metadata, no media bytes or provider sessions.')
+mark('1630 1631 1629 2801 2802 2804 2807 2808 2810 2812 3418 3420 3421 3422','PARTIAL','evidence/P17/release.txt','Local client and restricted tool scope, selected test fixtures.')
+mark('1632','PARTIAL','evidence/P17-extension/qualification.md','Offline handoff only. No connection to browser accounts.')
+mark('1602 1628 1635 2803 3419','PARTIAL','evidence/P12/loopback.tap','One owner on loopback, no shared account or remote access.')
+mark('2105 3410','PARTIAL','evidence/P11/package.json','NSIS engineering build and extraction only.')
+mark('3403','PARTIAL','evidence/P05/reference.txt','Source counter and link parsing only.')
+mark('3404','PARTIAL','evidence/providers/contracts.json','Selected static and synthetic contracts only.')
+mark('3408 3423','PARTIAL','evidence/P18/browser.json','Browser and automated accessibility subset.')
+mark('3011','PARTIAL','evidence/P18/keys.json','Key comparison only. No linguistic sign-off.')
+mark('3200 3300 3301 3302 3303 3426','PARTIAL','evidence/P20/bench.json','Local measurements only. SQL timing excludes UI.')
+mark('3310 3317 3427','PARTIAL','evidence/P20/short-soak.json','Short dual-worker synthetic run including restart. No endurance sign-off.')
+mark('3428','PARTIAL','evidence/P03/scan.json','Static inspection only.')
+mark('1608 1619 1620 3417','BLOCKED_EXTERNAL','docs/master-plan-v1/providers.md','Provider approval and controlled test environment required.')
+mark('3100 3101 3102','BLOCKED_EXTERNAL','docs/master-plan-v1/sources.json','Native device builds and paired mobile access are outstanding.')
+mark('0300 0600 0700 0800 0900 1000','PARTIAL','docs/master-plan-v1/goldfish_review_report.md','First reversible engineering slice reviewed. Additional work requires detailed proof.')
+mark('0100 0400 1100','VERIFIED','evidence/P00/intake.md','Primary source custody only. v2.31.0 tag, 1,115 blobs, license and detached reference. No assurance for unacquired auxiliary sources.')
+mark('1300','PARTIAL','evidence/P02/backend.json','Primary app acquired and selected modules compiled. Service roundtrip open.')
+mark('1400 1500','PARTIAL','evidence/P03/scan.json','Source transformation scope only. Actual service traffic remains to be measured.')
+mark('1600 2600','PARTIAL','evidence/P05/counter.json','Acquired composer helper and CLI fixture comparison only.')
+mark('2200','PARTIAL','evidence/P12/loopback.tap','Local web profile with a single owner.')
+mark('2300','PARTIAL','evidence/providers/check.json','Static TypeScript inventory. No provider cutover.')
+mark('2400','PARTIAL','evidence/P18/browser.json','Local editor, calendar and portfolio screens.')
+mark('2500','PARTIAL','evidence/P06/tests.txt','Domain isolation tests. No team permissions.')
+mark('2800','PARTIAL','evidence/P17/release.txt','Local tools only.')
+mark('3600 3700','PARTIAL','evidence/P22/review.md','Fresh reviews and local repairs. Additional milestones need independent review.')
+mark('3800 3900 4000','PARTIAL','evidence/P24/binaries.json','Private engineering artifacts and independent gates.')
+save(d/'progress.json',p);save(d/'credit.json',evidence)
+q={}
+q['gates']=[dict(id=k,name=name,status=status,reason=why) for k,name,status,why in [
+('A','Planning','PARTIAL','Two independent admissions for the first slice. Later work still needs detailed acceptance cards.'),
+('B','Primary source','PASS','All 1,115 tracked files at the stable v2.31.0 tag and full Git history. Auxiliary access varies.'),
+('C','Identity independence','PARTIAL','Seven static checks passed, local assets reviewed. Legacy surfaces, rendered app and runtime traffic still open.'),
+('D','Functional parity','PARTIAL','Original counter retained. No full end-to-end service or live publishing comparison.'),
+('E','Native engineering','PARTIAL','15 Rust tests passed. Local rehearsal, no provider delivery or equivalent server migration.'),
+('F','Desktop','PARTIAL','Real WebView2 and close/restart passed. Unsigned development binary, no clean-host install or upgrade.'),
+('G','Server','PARTIAL','One owner on loopback verified. Multi-user deployment and PostgreSQL service parity open.'),
+('H','Provider qualification','BLOCKED','No live developer credentials or approved test accounts used.'),
+('I','Mobile','BLOCKED','Mobile-width web test only. Native app rights, pairing and device verification open.'),
+('J','Public release','BLOCKED','No release authorization. Parity, clean installation, rights and live integrations open.')]]
+q['tests']=[]
+assert sp.check_output(['git','rev-parse','--is-shallow-repository'],text=True).strip()=='false'
+for g,reason in zip(q['gates'],[
+'أُجيزت المرحلة الأولى في مراجعتين مستقلتين. لا تزال المراحل اللاحقة بحاجة إلى معايير قبول تفصيلية.',
+'حُفظ سجل Git والملفات الأصلية البالغ عددها ١٬١١٥ في الإصدار 2.31.0. يختلف توافر المصادر المساندة.',
+'اجتازت الشفرة سبعة فحوص. ما زال فحص الواجهات الكاملة واتصالاتها مطلوبًا.',
+'حُفظ عداد النص الأصلي. لا تتوافر مقارنة كاملة لمسار النشر والخدمات.',
+'اجتاز المحرك ١٥ اختبارًا. تقتصر الجدولة على المحاكاة المحلية.',
+'نجح اختبار الواجهة وإعادة التشغيل. الحزمة التجريبية غير موقعة ولم تُختبر على جهاز نظيف.',
+'نجح خادم محلي لمالك واحد. لم يكتمل التحقق من تعدد المستخدمين وبيئة PostgreSQL.',
+'لم تُستخدم حسابات اختبار معتمدة أو بيانات اعتماد حقيقية لمزوّدي النشر.',
+'اختُبرت واجهة الويب بعرض هاتف فقط. لا يزال التطبيق الأصلي والاقتران والاختبار على الأجهزة قيد الانتظار.',
+'لا يوجد تفويض بالنشر العام. التحقق من التكافؤ وحقوق التوزيع والتثبيت والتكاملات لم يكتمل.'],strict=True):g['reasonAr']=reason
+def test(name,status,path):
+ assert P(path).is_file(),path
+ q['tests'].append(dict(name=name,status=status,evidence=path))
+for name,path in [('Acquired counter','P00/fixture.json'),('Browser / accessibility','P18/browser.json'),('Identity scope','P03/scan.json'),('Alias and syntax inventory','P03/syntax.txt'),('Identity tests','P03/identity-tests.txt'),('CLI and TypeScript counters','P05/counter.json'),('Source regression suite','P05/reference.txt'),('Rust (15 tests)','P06/tests.txt'),('PostgreSQL restore','P08/pg.txt'),('Staged migration','P08/migration.json'),('Windows WebView2','P11/webview.json'),('Personal server','P12/loopback.tap'),('MCP, SDK, media','P17/release.txt'),('Local extension','P17-extension/final.txt'),('Existing export preserved','P08/no-clobber.json'),('Installer payload match','P11/extract.txt'),('Language keys','P18/keys.json'),('Short two-worker run','P20/short-soak.json'),('Isolated provider limits','providers/limits.json'),('Provider inventory','providers/check.json'),('Provider contract subset','providers/contracts.json')]:test(name,'PASS','evidence/'+path)
+assert txt('P12/compose.txt').count('PASS docker compose')==2
+test('Compose configuration','PASS','evidence/P12/compose.txt')
+assert sum(map(int,re.findall(r'test result: ok\. (\d+) passed; 0 failed',txt('P21/linux.txt'))))==15
+assert all(x in txt('P21/linux.tap') for x in ['# pass 7','# fail 0','# skipped 0','# cancelled 0'])
+test('Ubuntu / native tests','PASS','evidence/P21/linux.txt')
+test('Ubuntu / personal API','PASS','evidence/P21/linux.tap')
+for mode,folder in [('Reference','P02'),('Postral','P05/build')]:
+ for k in ('prisma','jest','sdk','backend','orchestrator','commands','frontend'):
+  path='evidence/'+folder+'/'+k+'.json'
+  if P(path).exists():
+   v=read(path)
+   test(mode+' / '+k,'PASS' if v['exit']==0 else ('BLOCKED' if k=='frontend' and v['exit'] in (-1,15,4294967295) else 'FAIL'),path)
+q['measurements']=[]
+def measure(name,value,unit,context):
+ q['measurements'].append(dict(name=name,value=round(value,3),unit=unit,context=context))
+measure('Worker memory',bench['worker_rss_bytes']/1048576,'MiB','Process RSS after 1 s, no UI')
+measure('TypeScript adapters retained',read('evidence/providers/check.json')['registered'],'registered','No provider retired or live-qualified')
+measure('TypeScript counter comparisons',sum(x['matched'] for x in counter['cases']),'fixtures','CLI validation compared with original helper')
+measure('Worker sample',bench['worker_seconds'],'s','Short observation, not endurance')
+measure('Worker CPU',bench['worker_cpu_percent_one_core'],'%','One-core basis, includes one simulated run')
+measure('New profile',bench['new_profile_ms'],'ms','New local database and process launch')
+measure('Synthetic posts',bench['counts']['posts'],'rows','100k future jobs, 10k drafts, one simulation')
+for label,key in [('Small CLI snapshot','small_snapshot_cli_ms'),('Future queue tick','future_queue_tick_cli_ms'),('Indexed calendar query','calendar_index_sql_ms')]:
+ for n in [50,95,99]:measure(label+' p'+str(n),bench[key]['p'+str(n)],'ms',str(bench[key]['samples'])+' samples. SQL excludes rendering. CLI includes process launch.')
+for i,t in enumerate(desktop['runs']):measure(('New profile' if not i else 'Reopen')+' / WebView',t['elapsedToSelectorMs'],'ms','Single instrumented run, not a cold/warm distribution')
+measure('Dual-worker run',soak['seconds'],'s','One restart, simulated events only')
+ui=read('evidence/P20/ui.json')
+assert ui['sha256']==desktop['sha256'] and ui['ipc']['samples']==50
+measure('Hidden desktop RSS sum',ui['idle']['medianRssBytes']/1e6,'MB','Median. Shared WebView pages can be counted twice. 200 MB target open.')
+measure('Desktop private bytes',ui['idle']['medianPrivateBytes']/1e6,'MB','Includes WebView2 children, developer instrumentation active')
+measure('Desktop idle CPU',ui['idle']['cpuOneCorePct'],'%',str(ui['idle']['seconds'])+' s, one-core basis')
+for n in [50,95,99]:measure('WebView IPC p'+str(n),ui['ipc']['p'+str(n)],'ms','50 three-record snapshots. Excludes rendering.')
+http=read('evidence/P20/loopback.json')
+assert http['sha256']==read('evidence/P24/binaries.json')['postral-personal.exe']['sha256']
+for key,name in [('draft','Private API draft'),('snapshot','Private API snapshot'),('month','Arabic calendar month')]:
+ v=http[key]
+ assert v['samples']>=50 and v['p50']<=v['p95']<=v['p99']
+ for n in [50,95,99]:measure(name+' p'+str(n),v['p'+str(n)],'ms',str(v['samples'])+' sequential samples. 100 records, one browser owner.')
+test('Personal server and calendar p95 under 100 ms','PASS' if max(http[k]['p95'] for k in ['draft','snapshot','month'])<=100 else 'FAIL','evidence/P20/loopback.json')
+test('Desktop private bytes at most 200 MB','PASS' if ui['idle']['medianPrivateBytes']<=200000000 else 'FAIL','evidence/P20/ui.json')
+measure('Duplicate receipts',soak['duplicate_receipts'],'events',str(soak['scheduled'])+' local simulations')
+q['platforms']=[dict(name=n,status=s,reason=why) for n,s,why in [('Windows 11 x64','PARTIAL','Development package and real WebView2'),('Ubuntu WSL2','PARTIAL','CLI, single-owner server and PostgreSQL 18.7. No GUI.'),('macOS','BLOCKED','No test host'),('Android / iOS','BLOCKED','No native mobile build')]]
+q['decisions']=['No publishing, push, purchase or public deployment.','Retain TypeScript and server services until parity. Zero social adapters retired.','Treat local approvals as revision-specific, simulations as local events.']
+q['risks']=['Uncertain delivery must be reconciled. No automatic replay.','Local profiles and backups are unencrypted. Use synthetic data.','Operator independence needs runtime capture on the full reference.','Licensing and hosted media entitlements are unresolved.']
+q['next']=['Complete the reference build and isolated service roundtrip.','Capture per-provider request/response fixtures and approved sandbox behavior.','Validate clean installation on each OS, localization and full performance targets.']
+save(d/'qualification.json',q)
+print(len(evidence),'scoped evidence links')

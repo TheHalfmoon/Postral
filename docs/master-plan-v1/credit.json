@@ -1,0 +1,642 @@
+{
+  "PR-FUNC-1607": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-FUNC-1609": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-FUNC-1610": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-FUNC-1611": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-FUNC-1614": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-FUNC-1615": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-FUNC-1617": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-FUNC-1624": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-2101": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-2106": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-2107": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-2108": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-2109": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-2116": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-2121": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-2122": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-2124": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-2125": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-2126": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-2127": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-2128": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-2129": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-3000": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-3001": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-3002": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-3003": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-3004": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-3005": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-3006": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-3007": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-3008": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-UX-3009": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-REL-3407": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-REL-3409": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-REL-3424": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-REL-3425": {
+    "evidence": "evidence/P11/webview.json",
+    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+  },
+  "PR-FUNC-1612": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-SYS-1700": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-SYS-1806": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-1900": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-1904": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-1911": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-1912": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-1914": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-PERF-3305": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-PERF-3314": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-1905": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-1906": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-1907": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-1908": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-1915": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-1916": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-1917": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-1918": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-DATA-2001": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-DATA-2002": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-DATA-2003": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-DATA-2004": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-DATA-2008": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-UX-2117": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-PERF-3306": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-PERF-3309": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-PERF-3315": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-PERF-3316": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-PERF-3318": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-PERF-3319": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-3401": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-3402": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-3405": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-3414": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-3415": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-REL-3416": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "SQLite domain and synthetic recovery cases only."
+  },
+  "PR-FUNC-1622": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "Local consent gate and synthetic Ollama endpoint. Model quality not evaluated."
+  },
+  "PR-AI-2700": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "Local consent gate and synthetic Ollama endpoint. Model quality not evaluated."
+  },
+  "PR-AI-2718": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "Local consent gate and synthetic Ollama endpoint. Model quality not evaluated."
+  },
+  "PR-AI-2720": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "Local consent gate and synthetic Ollama endpoint. Model quality not evaluated."
+  },
+  "PR-FUNC-1618": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff."
+  },
+  "PR-SYS-1800": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff."
+  },
+  "PR-SYS-1801": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff."
+  },
+  "PR-SYS-1810": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff."
+  },
+  "PR-SYS-1812": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff."
+  },
+  "PR-SYS-1813": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff."
+  },
+  "PR-SYS-1814": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff."
+  },
+  "PR-PERF-3313": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff."
+  },
+  "PR-API-2902": {
+    "evidence": "evidence/providers/contracts.json",
+    "scope": "Local UTM and request mapping only. No transport."
+  },
+  "PR-API-2909": {
+    "evidence": "evidence/providers/contracts.json",
+    "scope": "Local UTM and request mapping only. No transport."
+  },
+  "PR-FUNC-1634": {
+    "evidence": "evidence/P08/migration.json",
+    "scope": "Minimized export. Text drafts and staged metadata, no media bytes or provider sessions."
+  },
+  "PR-DATA-2005": {
+    "evidence": "evidence/P08/migration.json",
+    "scope": "Minimized export. Text drafts and staged metadata, no media bytes or provider sessions."
+  },
+  "PR-DATA-2006": {
+    "evidence": "evidence/P08/migration.json",
+    "scope": "Minimized export. Text drafts and staged metadata, no media bytes or provider sessions."
+  },
+  "PR-DATA-2007": {
+    "evidence": "evidence/P08/migration.json",
+    "scope": "Minimized export. Text drafts and staged metadata, no media bytes or provider sessions."
+  },
+  "PR-UX-2118": {
+    "evidence": "evidence/P08/migration.json",
+    "scope": "Minimized export. Text drafts and staged metadata, no media bytes or provider sessions."
+  },
+  "PR-REL-3406": {
+    "evidence": "evidence/P08/migration.json",
+    "scope": "Minimized export. Text drafts and staged metadata, no media bytes or provider sessions."
+  },
+  "PR-FUNC-1630": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "Local client and restricted tool scope, selected test fixtures."
+  },
+  "PR-FUNC-1631": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "Local client and restricted tool scope, selected test fixtures."
+  },
+  "PR-FUNC-1629": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "Local client and restricted tool scope, selected test fixtures."
+  },
+  "PR-API-2801": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "Local client and restricted tool scope, selected test fixtures."
+  },
+  "PR-API-2802": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "Local client and restricted tool scope, selected test fixtures."
+  },
+  "PR-API-2804": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "Local client and restricted tool scope, selected test fixtures."
+  },
+  "PR-API-2807": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "Local client and restricted tool scope, selected test fixtures."
+  },
+  "PR-API-2808": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "Local client and restricted tool scope, selected test fixtures."
+  },
+  "PR-API-2810": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "Local client and restricted tool scope, selected test fixtures."
+  },
+  "PR-API-2812": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "Local client and restricted tool scope, selected test fixtures."
+  },
+  "PR-REL-3418": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "Local client and restricted tool scope, selected test fixtures."
+  },
+  "PR-REL-3420": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "Local client and restricted tool scope, selected test fixtures."
+  },
+  "PR-REL-3421": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "Local client and restricted tool scope, selected test fixtures."
+  },
+  "PR-REL-3422": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "Local client and restricted tool scope, selected test fixtures."
+  },
+  "PR-FUNC-1632": {
+    "evidence": "evidence/P17-extension/qualification.md",
+    "scope": "Offline handoff only. No connection to browser accounts."
+  },
+  "PR-FUNC-1602": {
+    "evidence": "evidence/P12/loopback.tap",
+    "scope": "One owner on loopback, no shared account or remote access."
+  },
+  "PR-FUNC-1628": {
+    "evidence": "evidence/P12/loopback.tap",
+    "scope": "One owner on loopback, no shared account or remote access."
+  },
+  "PR-FUNC-1635": {
+    "evidence": "evidence/P12/loopback.tap",
+    "scope": "One owner on loopback, no shared account or remote access."
+  },
+  "PR-API-2803": {
+    "evidence": "evidence/P12/loopback.tap",
+    "scope": "One owner on loopback, no shared account or remote access."
+  },
+  "PR-REL-3419": {
+    "evidence": "evidence/P12/loopback.tap",
+    "scope": "One owner on loopback, no shared account or remote access."
+  },
+  "PR-UX-2105": {
+    "evidence": "evidence/P11/package.json",
+    "scope": "NSIS engineering build and extraction only."
+  },
+  "PR-REL-3410": {
+    "evidence": "evidence/P11/package.json",
+    "scope": "NSIS engineering build and extraction only."
+  },
+  "PR-REL-3403": {
+    "evidence": "evidence/P05/reference.txt",
+    "scope": "Source counter and link parsing only."
+  },
+  "PR-REL-3404": {
+    "evidence": "evidence/providers/contracts.json",
+    "scope": "Selected static and synthetic contracts only."
+  },
+  "PR-REL-3408": {
+    "evidence": "evidence/P18/browser.json",
+    "scope": "Browser and automated accessibility subset."
+  },
+  "PR-REL-3423": {
+    "evidence": "evidence/P18/browser.json",
+    "scope": "Browser and automated accessibility subset."
+  },
+  "PR-UX-3011": {
+    "evidence": "evidence/P18/keys.json",
+    "scope": "Key comparison only. No linguistic sign-off."
+  },
+  "PR-PERF-3200": {
+    "evidence": "evidence/P20/bench.json",
+    "scope": "Local measurements only. SQL timing excludes UI."
+  },
+  "PR-PERF-3300": {
+    "evidence": "evidence/P20/bench.json",
+    "scope": "Local measurements only. SQL timing excludes UI."
+  },
+  "PR-PERF-3301": {
+    "evidence": "evidence/P20/bench.json",
+    "scope": "Local measurements only. SQL timing excludes UI."
+  },
+  "PR-PERF-3302": {
+    "evidence": "evidence/P20/bench.json",
+    "scope": "Local measurements only. SQL timing excludes UI."
+  },
+  "PR-PERF-3303": {
+    "evidence": "evidence/P20/bench.json",
+    "scope": "Local measurements only. SQL timing excludes UI."
+  },
+  "PR-REL-3426": {
+    "evidence": "evidence/P20/bench.json",
+    "scope": "Local measurements only. SQL timing excludes UI."
+  },
+  "PR-PERF-3310": {
+    "evidence": "evidence/P20/short-soak.json",
+    "scope": "Short dual-worker synthetic run including restart. No endurance sign-off."
+  },
+  "PR-PERF-3317": {
+    "evidence": "evidence/P20/short-soak.json",
+    "scope": "Short dual-worker synthetic run including restart. No endurance sign-off."
+  },
+  "PR-REL-3427": {
+    "evidence": "evidence/P20/short-soak.json",
+    "scope": "Short dual-worker synthetic run including restart. No endurance sign-off."
+  },
+  "PR-REL-3428": {
+    "evidence": "evidence/P03/scan.json",
+    "scope": "Static inspection only."
+  },
+  "PR-FUNC-1608": {
+    "evidence": "docs/master-plan-v1/providers.md",
+    "scope": "Provider approval and controlled test environment required."
+  },
+  "PR-FUNC-1619": {
+    "evidence": "docs/master-plan-v1/providers.md",
+    "scope": "Provider approval and controlled test environment required."
+  },
+  "PR-FUNC-1620": {
+    "evidence": "docs/master-plan-v1/providers.md",
+    "scope": "Provider approval and controlled test environment required."
+  },
+  "PR-REL-3417": {
+    "evidence": "docs/master-plan-v1/providers.md",
+    "scope": "Provider approval and controlled test environment required."
+  },
+  "PR-UX-3100": {
+    "evidence": "docs/master-plan-v1/sources.json",
+    "scope": "Native device builds and paired mobile access are outstanding."
+  },
+  "PR-UX-3101": {
+    "evidence": "docs/master-plan-v1/sources.json",
+    "scope": "Native device builds and paired mobile access are outstanding."
+  },
+  "PR-UX-3102": {
+    "evidence": "docs/master-plan-v1/sources.json",
+    "scope": "Native device builds and paired mobile access are outstanding."
+  },
+  "PR-SYS-0300": {
+    "evidence": "docs/master-plan-v1/goldfish_review_report.md",
+    "scope": "First reversible engineering slice reviewed. Additional work requires detailed proof."
+  },
+  "PR-SYS-0600": {
+    "evidence": "docs/master-plan-v1/goldfish_review_report.md",
+    "scope": "First reversible engineering slice reviewed. Additional work requires detailed proof."
+  },
+  "PR-SYS-0700": {
+    "evidence": "docs/master-plan-v1/goldfish_review_report.md",
+    "scope": "First reversible engineering slice reviewed. Additional work requires detailed proof."
+  },
+  "PR-SYS-0800": {
+    "evidence": "docs/master-plan-v1/goldfish_review_report.md",
+    "scope": "First reversible engineering slice reviewed. Additional work requires detailed proof."
+  },
+  "PR-SYS-0900": {
+    "evidence": "docs/master-plan-v1/goldfish_review_report.md",
+    "scope": "First reversible engineering slice reviewed. Additional work requires detailed proof."
+  },
+  "PR-SYS-1000": {
+    "evidence": "docs/master-plan-v1/goldfish_review_report.md",
+    "scope": "First reversible engineering slice reviewed. Additional work requires detailed proof."
+  },
+  "PR-SRC-0100": {
+    "evidence": "evidence/P00/intake.md",
+    "scope": "Primary source custody only. v2.31.0 tag, 1,115 blobs, license and detached reference. No assurance for unacquired auxiliary sources."
+  },
+  "PR-SRC-0400": {
+    "evidence": "evidence/P00/intake.md",
+    "scope": "Primary source custody only. v2.31.0 tag, 1,115 blobs, license and detached reference. No assurance for unacquired auxiliary sources."
+  },
+  "PR-SRC-1100": {
+    "evidence": "evidence/P00/intake.md",
+    "scope": "Primary source custody only. v2.31.0 tag, 1,115 blobs, license and detached reference. No assurance for unacquired auxiliary sources."
+  },
+  "PR-REL-1300": {
+    "evidence": "evidence/P02/backend.json",
+    "scope": "Primary app acquired and selected modules compiled. Service roundtrip open."
+  },
+  "PR-UX-1400": {
+    "evidence": "evidence/P03/scan.json",
+    "scope": "Source transformation scope only. Actual service traffic remains to be measured."
+  },
+  "PR-PRIV-1500": {
+    "evidence": "evidence/P03/scan.json",
+    "scope": "Source transformation scope only. Actual service traffic remains to be measured."
+  },
+  "PR-FUNC-1600": {
+    "evidence": "evidence/P05/counter.json",
+    "scope": "Acquired composer helper and CLI fixture comparison only."
+  },
+  "PR-FUNC-2600": {
+    "evidence": "evidence/P05/counter.json",
+    "scope": "Acquired composer helper and CLI fixture comparison only."
+  },
+  "PR-SYS-2200": {
+    "evidence": "evidence/P12/loopback.tap",
+    "scope": "Local web profile with a single owner."
+  },
+  "PR-FUNC-2300": {
+    "evidence": "evidence/providers/check.json",
+    "scope": "Static TypeScript inventory. No provider cutover."
+  },
+  "PR-UX-2400": {
+    "evidence": "evidence/P18/browser.json",
+    "scope": "Local editor, calendar and portfolio screens."
+  },
+  "PR-DATA-2500": {
+    "evidence": "evidence/P06/tests.txt",
+    "scope": "Domain isolation tests. No team permissions."
+  },
+  "PR-API-2800": {
+    "evidence": "evidence/P17/release.txt",
+    "scope": "Local tools only."
+  },
+  "PR-REL-3600": {
+    "evidence": "evidence/P22/review.md",
+    "scope": "Fresh reviews and local repairs. Additional milestones need independent review."
+  },
+  "PR-REL-3700": {
+    "evidence": "evidence/P22/review.md",
+    "scope": "Fresh reviews and local repairs. Additional milestones need independent review."
+  },
+  "PR-REL-3800": {
+    "evidence": "evidence/P24/binaries.json",
+    "scope": "Private engineering artifacts and independent gates."
+  },
+  "PR-REL-3900": {
+    "evidence": "evidence/P24/binaries.json",
+    "scope": "Private engineering artifacts and independent gates."
+  },
+  "PR-REL-4000": {
+    "evidence": "evidence/P24/binaries.json",
+    "scope": "Private engineering artifacts and independent gates."
+  }
+}

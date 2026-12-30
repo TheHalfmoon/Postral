@@ -1,0 +1,19 @@
+{
+  "baseline": "fac8de3eda2c79babfba1e962f0e4730479120e7",
+  "counts": {
+    "sources": 998,
+    "vendor": 10,
+    "translation_keys": 202,
+    "agent": 11,
+    "api": 4,
+    "access": 10,
+    "extension_out_of_scope": 16,
+    "binary_pending_visual_review": 49,
+    "mcp": 4,
+    "copyright": 1,
+    "schema_comment": 1,
+    "billing": 11,
+    "temporal": 1
+  },
+  "issues": []
+}

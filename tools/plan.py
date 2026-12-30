@@ -70,5 +70,11 @@ while pending:
 assert len(set(r['id'] for r in reqs))==len(reqs)
 assert all(x['requirements'] for x in orders)
 assert set(sum([o['sections'] for o in orders],[]))==set(sections)
+credits=read('credit.json') if (d/'credit.json').exists() else {}
+order_proof=read('order-evidence.json') if (d/'order-evidence.json').exists() else {}
+for o in orders:
+ if o['id'] in order_proof:o['evidence']=order_proof[o['id']]
+for r in reqs+parity:
+ if r['id'] in credits:r.update(credits[r['id']])
 write('register.json',dict(orders=orders,requirements=reqs,layers=layers,parity=parity))
 print(len(reqs),'requirements',len(orders),'orders',len(parity),'parity rows',len(layers),'dependency layers')

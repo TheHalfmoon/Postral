@@ -1,0 +1,52 @@
+# Postral Studio for Windows
+
+**P11 · Engineering build · Local simulation only**
+
+The x64 desktop application embeds the bilingual studio page, Rust scheduling engine and SQLite. It uses the Microsoft Edge WebView2 Runtime installed on Windows. Node, Docker, PostgreSQL, Redis and cloud accounts are unnecessary to run this build. There is no publishing connection. Use synthetic data only.
+
+## Run a rehearsal
+
+Start `postral-desktop.exe`. The first screen creates a local brand. Change language or theme in the header. Compose and save a draft, review the selected channel, approve it and select a time in UTC or Riyadh. The result is a simulated run. This edition uses one workspace per database. Brand filtering is not a multi-user access control boundary.
+
+Closing the window keeps the app running by default. Click the tray icon to reopen. Right-click it to choose **Show Postral**, **Keep running on close** or **Quit Postral**. The checkbox applies for this session. Launch with `--background` to start hidden or `--exit-on-close` to close the app along with the window. No automatic login startup is configured. Quit all instances before servicing the installation.
+
+A local worker checks for due work at launch and about every three seconds. A failed tick changes the tray tooltip and the worker retries. A suspended, powered-off or exited host cannot process work. On recovery, the engine marks jobs over 15 minutes late as missed and treats expired claims as uncertain. The app cannot guarantee delivery. Multiple hosts per schedule are unsupported.
+
+## Data and recovery
+
+The default database is `%LOCALAPPDATA%\Postral\postral.db`. WebView2 keeps language, theme and other preferences in `WebView2` beside the database. Set `POSTRAL_DB` to an absolute path in a separate writable directory for testing. The browser prototype has separate content storage. These files are unencrypted. The desktop bridge accepts only snapshot, brand, draft, edit, approve, schedule and cancel requests. It grants no filesystem or shell plugins. Navigation is limited to the bundled document and new windows are refused.
+
+Use the companion `postral.exe` CLI from its build directory to check and back up the workspace. Choose new destinations in a protected local folder. Neither command below overwrites an existing backup or restored file. Restored schedules and claims require review.
+
+```powershell
+rtk proxy .\postral.exe --db "$env:LOCALAPPDATA\Postral\postral.db" verify
+rtk proxy .\postral.exe --db "$env:LOCALAPPDATA\Postral\postral.db" backup "D:\Private\studio-backup.db"
+rtk proxy .\postral.exe restore "D:\Private\studio-backup.db" "D:\Private\restored.db"
+```
+
+Quit Postral, then set `POSTRAL_DB` to the restored path for a separate inspection. Do not copy a live SQLite file by itself. Recent changes may be in its write-ahead log. The installer is designed to retain user content and WebView2 preferences on uninstall.
+
+Use a local NTFS volume that supports hard links. The CLI stages each backup or restore beside its destination, verifies it and closes SQLite before making it visible under the chosen name. Restore holds pending work before that last step. An interrupted command may leave a private `.postral-*.tmp` file. Treat it as sensitive and never use it as a running profile. Retry with a fresh name. A backup preserves the original state, so always use the restore command before opening it.
+
+## Rebuild and check
+
+Use a Windows x64 Rust MSVC toolchain, Visual Studio C++ Build Tools and the Windows SDK. The committed page is sufficient for a native build. To change the UI, first follow `prototype/README.md` and repeat its browser tests. The desktop feature copies `prototype/index.html` into `native/ui/index.html` in `build.rs` before Tauri compiles the assets. The icons are derived from `prototype/icon.svg`.
+
+Run from the repository root. These commands reproduce the engineering profile. The first Cargo run needs the locked crates in cache or registry access.
+
+```powershell
+$env:CARGO_TARGET_DIR = 'D:\Postral-work\target'
+rtk cargo build --locked --manifest-path native/Cargo.toml --features desktop --bin postral-desktop
+rtk proxy node tools/desktop-check.cjs
+rtk proxy node tools/desktop-package.cjs
+```
+
+Both Node scripts accept an explicit executable path as their first argument. The defaults use `D:\Postral-work\target\debug\postral-desktop.exe`. Set `POSTRAL_PACKAGE_DIR` to change the scratch and package directory from `D:\Postral-work\desktop`. The QA script needs Python 3 on PATH and Playwright in the same scratch layout as the prototype tests. It starts its own hidden WebView2 host with a temporary loopback debugging endpoint and a new database. This endpoint is only enabled in the test subprocess. No installed browser profile is used. The script leaves synthetic test directories in scratch for inspection.
+
+Packaging uses NSIS 3.11 from the Tauri binary releases distribution. On first use the script downloads the compiler archive over HTTPS, verifies its pinned SHA-256 and extracts it in scratch. The installer recipe is `tools/desktop.nsi`. It checks for WebView2, targets `%LOCALAPPDATA%\Programs\Postral Studio`, adds a current-user Start menu shortcut and registers an uninstaller. Setup includes the application, AGPL text and studio dependency notices. The CLI is separate. There is no bundled runtime download or login item.
+
+## Qualification
+
+The unsigned installer is `Postral-0.1.0-x64-setup.exe`. `evidence/P11/package.json` records hashes of the package, portable binary and staged page. `evidence/P11/webview.json` identifies the tested binary and observed checks. Compare the executable hashes after every rebuild. Timing includes startup, the CDP connection and selector discovery in a hidden debug build. These samples do not establish release-profile launch time or memory performance.
+
+Installer compilation has been exercised. Before release, test these exact hashes in a clean Windows guest, including missing-runtime behavior, offline installation, visible tray interactions, upgrade, uninstall and data retention. Still open are code signing, release-profile performance and memory, assisted accessibility review, native notifications, login startup integration, media picker and preview, desktop backup and restore controls, update delivery and macOS/Linux qualification. No public distribution or provider acceptance is implied.

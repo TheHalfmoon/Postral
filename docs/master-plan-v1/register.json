@@ -9,7 +9,7 @@
       "need": "Establish decision authority",
       "implementation": "docs/master-plan-v1",
       "verification": "Detect missing edges and cycles, independent reread",
-      "evidence": "evidence/P00",
+      "evidence": "docs/master-plan-v1/goldfish_review_report.md",
       "source": [
         "README.md",
         "apps/frontend/README.md",
@@ -25,7 +25,7 @@
       "acceptance": "Detect missing edges and cycles, independent reread",
       "failure": "Unsupported parity claim",
       "rollback": "Reopen finding",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "00",
         "02",
@@ -58,7 +58,7 @@
       "need": "Recover the exact source",
       "implementation": "tools/discover.py",
       "verification": "Check tag SHA, licenses, Git links, clean reference",
-      "evidence": "evidence/P01",
+      "evidence": "docs/master-plan-v1/tree.json",
       "source": [
         "LICENSE"
       ],
@@ -68,7 +68,7 @@
       "acceptance": "Check tag SHA, licenses, Git links, clean reference",
       "failure": "Inaccessible auxiliary source",
       "rollback": "Discard working copy only",
-      "status": "NOT_STARTED",
+      "status": "PASS",
       "sections": [
         "01",
         "04",
@@ -89,7 +89,7 @@
       "need": "Reproduce acquired behavior",
       "implementation": "package.json",
       "verification": "Build all entry points and run existing tests plus fixtures",
-      "evidence": "evidence/P02",
+      "evidence": "evidence/P02/backend.json",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -107,7 +107,7 @@
       "acceptance": "Build all entry points and run existing tests plus fixtures",
       "failure": "Unmet peer or unavailable service",
       "rollback": "Recreate detached worktree",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "12",
         "13"
@@ -126,7 +126,7 @@
       "need": "See one independent identity",
       "implementation": "apps/frontend",
       "verification": "Compile imports, scan render, binaries and locale catalogs",
-      "evidence": "evidence/P03",
+      "evidence": "evidence/P03/scan.json",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -139,7 +139,7 @@
       "acceptance": "Compile imports, scan render, binaries and locale catalogs",
       "failure": "Broken third-party coordinate",
       "rollback": "Revert transformation commit",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "14"
       ],
@@ -156,7 +156,7 @@
       "need": "Control data transfers",
       "implementation": "apps/backend",
       "verification": "Fresh install records no upstream traffic, no private draft export",
-      "evidence": "evidence/P04",
+      "evidence": "docs/identity-reference.md",
       "source": [
         "apps/backend/src/api/routes/auth.controller.ts",
         "apps/backend/src/api/routes/oauth.controller.ts"
@@ -170,7 +170,7 @@
       "acceptance": "Fresh install records no upstream traffic, no private draft export",
       "failure": "Offline or unconfigured integration",
       "rollback": "Disable integration and restore defaults",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "15",
         "35"
@@ -204,7 +204,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P05/counter.json",
       "source": [
         "apps/backend/src/api/routes/posts.controller.ts"
       ],
@@ -217,7 +217,7 @@
       "acceptance": "Match every in-scope response and user journey",
       "failure": "Unsupported reference feature",
       "rollback": "Route back to retained TS",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "16"
       ],
@@ -269,7 +269,7 @@
       "need": "Run without cloud services",
       "implementation": "native/src",
       "verification": "Run CLI offline and compare contracts",
-      "evidence": "evidence/P06",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "libraries/helpers/src/utils/count.length.ts"
       ],
@@ -282,7 +282,7 @@
       "acceptance": "Run CLI offline and compare contracts",
       "failure": "Runtime unavailable",
       "rollback": "Keep TS active",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "17"
       ],
@@ -299,7 +299,7 @@
       "need": "Avoid duplicate publication",
       "implementation": "native/src",
       "verification": "Race workers, restart in flight, hold late and ambiguous jobs",
-      "evidence": "evidence/P07",
+      "evidence": "evidence/P20/short-soak.json",
       "source": [
         "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts"
       ],
@@ -311,7 +311,7 @@
       "acceptance": "Race workers, restart in flight, hold late and ambiguous jobs",
       "failure": "Lost acknowledgement",
       "rollback": "Fence new workers, reconcile receipts",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "19"
       ],
@@ -360,7 +360,7 @@
       "need": "Keep durable private work",
       "implementation": "native/migrations",
       "verification": "Import twice, compare keys, counts and restore into fresh file",
-      "evidence": "evidence/P08",
+      "evidence": "evidence/P08/migration.json",
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
@@ -372,7 +372,7 @@
       "acceptance": "Import twice, compare keys, counts and restore into fresh file",
       "failure": "Interrupted upgrade or damaged snapshot",
       "rollback": "Stop writers and select validated previous snapshot",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "20"
       ],
@@ -402,7 +402,7 @@
       "need": "Process local attachments",
       "implementation": "native/src",
       "verification": "Check dimensions, reject malformed input, clean partials",
-      "evidence": "evidence/P09",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/backend/src/api/routes/media.controller.ts"
       ],
@@ -414,7 +414,7 @@
       "acceptance": "Check dimensions, reject malformed input, clean partials",
       "failure": "Codec missing",
       "rollback": "Preserve originals",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "18"
       ],
@@ -447,7 +447,7 @@
       "need": "Understand channel constraints",
       "implementation": "libraries/nestjs-libraries",
       "verification": "Validate every registered adapter and sandbox receipt separately",
-      "evidence": "evidence/P10",
+      "evidence": "evidence/providers/check.json",
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts",
         "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts",
@@ -495,7 +495,7 @@
       "acceptance": "Validate every registered adapter and sandbox receipt separately",
       "failure": "Expired consent or rate limit",
       "rollback": "Disable writes for affected account",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "23"
       ],
@@ -541,7 +541,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -554,7 +554,7 @@
       "acceptance": "Install, launch, close, restart, uninstall on clean host",
       "failure": "WebView missing or interrupted shutdown",
       "rollback": "Install previous build with compatible storage",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "21"
       ],
@@ -600,7 +600,7 @@
       "need": "Share calendars safely",
       "implementation": "docker-compose.yaml",
       "verification": "Two-member isolation and restore on clean install",
-      "evidence": "evidence/P12",
+      "evidence": "evidence/P12/loopback.tap",
       "source": [
         "docker-compose.dev.yaml",
         "docker-compose.yaml"
@@ -614,7 +614,7 @@
       "acceptance": "Two-member isolation and restore on clean install",
       "failure": "Second worker or DB loss",
       "rollback": "Restore former task owner and backup",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "22"
       ],
@@ -654,7 +654,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "evidence/P18/browser.json",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -667,7 +667,7 @@
       "acceptance": "Keyboard and mobile width journeys, contrast and system theme",
       "failure": "Long text or absent data",
       "rollback": "Return to last tested UI",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "24"
       ],
@@ -727,7 +727,7 @@
       "need": "Separate portfolio brands",
       "implementation": "native/src",
       "verification": "Attempt cross-brand changes, review aggregate scope",
-      "evidence": "evidence/P14",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
@@ -739,7 +739,7 @@
       "acceptance": "Attempt cross-brand changes, review aggregate scope",
       "failure": "Stale switch while editing",
       "rollback": "Reject stale edit and reload",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "25"
       ],
@@ -775,7 +775,7 @@
       "need": "Compose reusable content",
       "implementation": "apps/frontend",
       "verification": "Compare content roundtrip and limits for each channel",
-      "evidence": "evidence/P15",
+      "evidence": "evidence/P05/counter.json",
       "source": [
         "libraries/helpers/src/utils/count.length.ts"
       ],
@@ -788,7 +788,7 @@
       "acceptance": "Compare content roundtrip and limits for each channel",
       "failure": "Oversized or mixed-direction content",
       "rollback": "Preserve draft and block action",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "26"
       ],
@@ -830,7 +830,7 @@
       "need": "Use optional assistance",
       "implementation": "native/src",
       "verification": "Verify disabled path and synthetic inference, offline fallback retains draft",
-      "evidence": "evidence/P16",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/backend/src/api/routes/copilot.controller.ts"
       ],
@@ -842,7 +842,7 @@
       "acceptance": "Verify disabled path and synthetic inference, offline fallback retains draft",
       "failure": "Model timeout",
       "rollback": "Cancel and retain original",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "27"
       ],
@@ -881,7 +881,7 @@
       "need": "Automate approved work",
       "implementation": "apps/sdk",
       "verification": "Exercise allow/deny, idempotency, revocation and audit",
-      "evidence": "evidence/P17",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -894,7 +894,7 @@
       "acceptance": "Exercise allow/deny, idempotency, revocation and audit",
       "failure": "Out-of-scope write",
       "rollback": "Revoke access, retain audit",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "28",
         "29"
@@ -953,7 +953,7 @@
       "need": "Work in Arabic and English",
       "implementation": "prototype",
       "verification": "Compare locale keys, actual RTL workflow and human review",
-      "evidence": "evidence/P18",
+      "evidence": "evidence/P18/keys.json",
       "source": [
         "libraries/react-shared-libraries/src/translation/locales/ar/translation.json"
       ],
@@ -965,7 +965,7 @@
       "acceptance": "Compare locale keys, actual RTL workflow and human review",
       "failure": "Missing key or ambiguous time",
       "rollback": "Fallback to explicit locale with draft intact",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "30"
       ],
@@ -993,7 +993,7 @@
       "need": "Access from phone",
       "implementation": "apps/mobile",
       "verification": "Device pairing, revoke, offline draft and notification tests",
-      "evidence": "evidence/P19",
+      "evidence": "docs/master-plan-v1/sources.json",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -1006,7 +1006,7 @@
       "acceptance": "Device pairing, revoke, offline draft and notification tests",
       "failure": "Expired pairing",
       "rollback": "Revoke pairing without remote edits",
-      "status": "NOT_STARTED",
+      "status": "BLOCKED",
       "sections": [
         "31"
       ],
@@ -1036,7 +1036,7 @@
       "need": "Trust performance budgets",
       "implementation": "evidence",
       "verification": "Compare all §32 targets on documented hardware and §33 load",
-      "evidence": "evidence/P20",
+      "evidence": "evidence/P20/bench.json",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -1055,7 +1055,7 @@
       "acceptance": "Compare all §32 targets on documented hardware and §33 load",
       "failure": "Memory pressure or clock jump",
       "rollback": "Revert unproven optimization",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "32",
         "33"
@@ -1093,7 +1093,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P11/extract.txt",
       "source": [
         "jest.config.ts"
       ],
@@ -1107,7 +1107,7 @@
       "acceptance": "Pass package, upgrade, restore and removal per architecture",
       "failure": "Platform unavailable",
       "rollback": "Keep affected platform closed",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "34"
       ],
@@ -1152,7 +1152,7 @@
       "need": "Challenge delivery claims",
       "implementation": "evidence",
       "verification": "Log each discrepancy against exact revision",
-      "evidence": "evidence/P22",
+      "evidence": "evidence/P22/review.md",
       "source": [
         "README.md",
         "apps/frontend/README.md",
@@ -1176,7 +1176,7 @@
       "acceptance": "Log each discrepancy against exact revision",
       "failure": "Missing reviewer or stale evidence",
       "rollback": "Reopen gate",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "36"
       ],
@@ -1193,7 +1193,7 @@
       "need": "Resolve confirmed discrepancies",
       "implementation": "evidence",
       "verification": "Reproduce before, rerun after and review changes",
-      "evidence": "evidence/P23",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "README.md",
         "apps/frontend/README.md",
@@ -1209,7 +1209,7 @@
       "acceptance": "Reproduce before, rerun after and review changes",
       "failure": "Regression",
       "rollback": "Revert failing change",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "37"
       ],
@@ -1226,7 +1226,7 @@
       "need": "Inspect a candidate",
       "implementation": "docs/master-plan-v1",
       "verification": "Compare hashes, source offer, readiness and clean install",
-      "evidence": "evidence/P24",
+      "evidence": "evidence/P24/binaries.json",
       "source": [
         "LICENSE"
       ],
@@ -1238,7 +1238,7 @@
       "acceptance": "Compare hashes, source offer, readiness and clean install",
       "failure": "Artifact drift",
       "rollback": "Withdraw candidate locally",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "sections": [
         "38",
         "39",
@@ -1259,7 +1259,7 @@
       "need": "Recover a verified handoff",
       "implementation": "evidence",
       "verification": "Restore archive in fresh path and rerun acceptance",
-      "evidence": "evidence/P25",
+      "evidence": "docs/checkpoint.md",
       "source": [
         "README.md",
         "apps/frontend/README.md",
@@ -1275,7 +1275,7 @@
       "acceptance": "Restore archive in fresh path and rerun acceptance",
       "failure": "Missing authorization or artifact",
       "rollback": "Keep release private and return to P23",
-      "status": "NOT_STARTED",
+      "status": "BLOCKED",
       "sections": [
         "41",
         "42"
@@ -1348,7 +1348,7 @@
       "need": "Establish decision authority",
       "implementation": "docs/master-plan-v1",
       "verification": "Detect missing edges and cycles, independent reread",
-      "evidence": "evidence/P00",
+      "evidence": "docs/master-plan-v1/goldfish_review_report.md",
       "source": [
         "README.md",
         "apps/frontend/README.md",
@@ -1363,7 +1363,8 @@
       "dependencies": [
         "P01"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "First reversible engineering slice reviewed. Additional work requires detailed proof."
     },
     {
       "order": "P00",
@@ -1400,7 +1401,7 @@
       "need": "Establish decision authority",
       "implementation": "docs/master-plan-v1",
       "verification": "Detect missing edges and cycles, independent reread",
-      "evidence": "evidence/P00",
+      "evidence": "docs/master-plan-v1/goldfish_review_report.md",
       "source": [
         "README.md",
         "apps/frontend/README.md",
@@ -1415,7 +1416,8 @@
       "dependencies": [
         "P01"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "First reversible engineering slice reviewed. Additional work requires detailed proof."
     },
     {
       "order": "P00",
@@ -1426,7 +1428,7 @@
       "need": "Establish decision authority",
       "implementation": "docs/master-plan-v1",
       "verification": "Detect missing edges and cycles, independent reread",
-      "evidence": "evidence/P00",
+      "evidence": "docs/master-plan-v1/goldfish_review_report.md",
       "source": [
         "README.md",
         "apps/frontend/README.md",
@@ -1441,7 +1443,8 @@
       "dependencies": [
         "P01"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "First reversible engineering slice reviewed. Additional work requires detailed proof."
     },
     {
       "order": "P00",
@@ -1452,7 +1455,7 @@
       "need": "Establish decision authority",
       "implementation": "docs/master-plan-v1",
       "verification": "Detect missing edges and cycles, independent reread",
-      "evidence": "evidence/P00",
+      "evidence": "docs/master-plan-v1/goldfish_review_report.md",
       "source": [
         "README.md",
         "apps/frontend/README.md",
@@ -1467,7 +1470,8 @@
       "dependencies": [
         "P01"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "First reversible engineering slice reviewed. Additional work requires detailed proof."
     },
     {
       "order": "P00",
@@ -1478,7 +1482,7 @@
       "need": "Establish decision authority",
       "implementation": "docs/master-plan-v1",
       "verification": "Detect missing edges and cycles, independent reread",
-      "evidence": "evidence/P00",
+      "evidence": "docs/master-plan-v1/goldfish_review_report.md",
       "source": [
         "README.md",
         "apps/frontend/README.md",
@@ -1493,7 +1497,8 @@
       "dependencies": [
         "P01"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "First reversible engineering slice reviewed. Additional work requires detailed proof."
     },
     {
       "order": "P00",
@@ -1504,7 +1509,7 @@
       "need": "Establish decision authority",
       "implementation": "docs/master-plan-v1",
       "verification": "Detect missing edges and cycles, independent reread",
-      "evidence": "evidence/P00",
+      "evidence": "docs/master-plan-v1/goldfish_review_report.md",
       "source": [
         "README.md",
         "apps/frontend/README.md",
@@ -1519,7 +1524,8 @@
       "dependencies": [
         "P01"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "First reversible engineering slice reviewed. Additional work requires detailed proof."
     },
     {
       "order": "P01",
@@ -1530,7 +1536,7 @@
       "need": "Recover the exact source",
       "implementation": "tools/discover.py",
       "verification": "Check tag SHA, licenses, Git links, clean reference",
-      "evidence": "evidence/P01",
+      "evidence": "evidence/P00/intake.md",
       "source": [
         "LICENSE"
       ],
@@ -1539,7 +1545,8 @@
       "behavior": "Pin release tree and compare tracked blobs",
       "acceptance": "Check tag SHA, licenses, Git links, clean reference",
       "dependencies": [],
-      "status": "NOT_STARTED"
+      "status": "VERIFIED",
+      "scope": "Primary source custody only. v2.31.0 tag, 1,115 blobs, license and detached reference. No assurance for unacquired auxiliary sources."
     },
     {
       "order": "P01",
@@ -1550,7 +1557,7 @@
       "need": "Recover the exact source",
       "implementation": "tools/discover.py",
       "verification": "Check tag SHA, licenses, Git links, clean reference",
-      "evidence": "evidence/P01",
+      "evidence": "evidence/P00/intake.md",
       "source": [
         "LICENSE"
       ],
@@ -1559,7 +1566,8 @@
       "behavior": "Pin release tree and compare tracked blobs",
       "acceptance": "Check tag SHA, licenses, Git links, clean reference",
       "dependencies": [],
-      "status": "NOT_STARTED"
+      "status": "VERIFIED",
+      "scope": "Primary source custody only. v2.31.0 tag, 1,115 blobs, license and detached reference. No assurance for unacquired auxiliary sources."
     },
     {
       "order": "P01",
@@ -1570,7 +1578,7 @@
       "need": "Recover the exact source",
       "implementation": "tools/discover.py",
       "verification": "Check tag SHA, licenses, Git links, clean reference",
-      "evidence": "evidence/P01",
+      "evidence": "evidence/P00/intake.md",
       "source": [
         "LICENSE"
       ],
@@ -1579,7 +1587,8 @@
       "behavior": "Pin release tree and compare tracked blobs",
       "acceptance": "Check tag SHA, licenses, Git links, clean reference",
       "dependencies": [],
-      "status": "NOT_STARTED"
+      "status": "VERIFIED",
+      "scope": "Primary source custody only. v2.31.0 tag, 1,115 blobs, license and detached reference. No assurance for unacquired auxiliary sources."
     },
     {
       "order": "P02",
@@ -1618,7 +1627,7 @@
       "need": "Reproduce acquired behavior",
       "implementation": "package.json",
       "verification": "Build all entry points and run existing tests plus fixtures",
-      "evidence": "evidence/P02",
+      "evidence": "evidence/P02/backend.json",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -1635,7 +1644,8 @@
       "dependencies": [
         "P01"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Primary app acquired and selected modules compiled. Service roundtrip open."
     },
     {
       "order": "P03",
@@ -1646,7 +1656,7 @@
       "need": "See one independent identity",
       "implementation": "apps/frontend",
       "verification": "Compile imports, scan render, binaries and locale catalogs",
-      "evidence": "evidence/P03",
+      "evidence": "evidence/P03/scan.json",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -1658,7 +1668,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Source transformation scope only. Actual service traffic remains to be measured."
     },
     {
       "order": "P04",
@@ -1669,7 +1680,7 @@
       "need": "Control data transfers",
       "implementation": "apps/backend",
       "verification": "Fresh install records no upstream traffic, no private draft export",
-      "evidence": "evidence/P04",
+      "evidence": "evidence/P03/scan.json",
       "source": [
         "apps/backend/src/api/routes/auth.controller.ts",
         "apps/backend/src/api/routes/oauth.controller.ts"
@@ -1682,7 +1693,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Source transformation scope only. Actual service traffic remains to be measured."
     },
     {
       "order": "P04",
@@ -2077,7 +2089,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P05/counter.json",
       "source": [
         "apps/backend/src/api/routes/posts.controller.ts"
       ],
@@ -2089,7 +2101,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Acquired composer helper and CLI fixture comparison only."
     },
     {
       "order": "P05",
@@ -2124,7 +2137,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P12/loopback.tap",
       "source": [
         "apps/backend/src/services/auth/auth.middleware.ts",
         "apps/backend/src/services/auth/auth.service.ts",
@@ -2205,7 +2218,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "One owner on loopback, no shared account or remote access."
     },
     {
       "order": "P05",
@@ -2322,7 +2336,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/src/components/layout/organization.selector.tsx",
         "apps/frontend/src/components/new-launch/providers/devto/select.organization.tsx",
@@ -2337,7 +2351,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P05",
@@ -2348,7 +2363,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "docs/master-plan-v1/providers.md",
       "source": [
         "apps/backend/src/api/routes/integrations.controller.ts",
         "apps/backend/src/api/routes/no.auth.integrations.controller.ts",
@@ -2362,7 +2377,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "BLOCKED_EXTERNAL",
+      "scope": "Provider approval and controlled test environment required."
     },
     {
       "order": "P05",
@@ -2373,7 +2389,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/src/components/new-launch/a.component.tsx",
         "apps/frontend/src/components/new-launch/add.edit.modal.tsx",
@@ -2488,7 +2504,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P05",
@@ -2499,7 +2516,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts"
       ],
@@ -2511,7 +2528,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P05",
@@ -2522,7 +2540,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/orchestrator/src/workflows/autopost.workflow.ts",
         "apps/orchestrator/src/workflows/missing.post.workflow.ts",
@@ -2548,7 +2566,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P05",
@@ -2559,7 +2578,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "mandate.txt §16"
       ],
@@ -2571,7 +2590,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P05",
@@ -2611,7 +2631,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/src/components/launches/calendar.context.tsx",
         "apps/frontend/src/components/launches/calendar.tsx"
@@ -2624,7 +2644,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P05",
@@ -2635,7 +2656,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/orchestrator/src/workflows/autopost.workflow.ts",
         "apps/orchestrator/src/workflows/missing.post.workflow.ts",
@@ -2662,7 +2683,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P05",
@@ -2696,7 +2718,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/src/components/new-launch/providers/bluesky/bluesky.provider.tsx",
         "apps/frontend/src/components/new-launch/providers/continue-provider/facebook/facebook.continue.tsx",
@@ -2792,7 +2814,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P05",
@@ -2803,7 +2826,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/backend/src/api/routes/media.controller.ts"
       ],
@@ -2815,7 +2838,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff."
     },
     {
       "order": "P05",
@@ -2826,7 +2850,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "docs/master-plan-v1/providers.md",
       "source": [
         "apps/frontend/public/no-video-youtube.png",
         "apps/frontend/src/components/launches/ai.video.tsx",
@@ -2859,7 +2883,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "BLOCKED_EXTERNAL",
+      "scope": "Provider approval and controlled test environment required."
     },
     {
       "order": "P05",
@@ -2870,7 +2895,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "docs/master-plan-v1/providers.md",
       "source": [
         "apps/backend/src/api/routes/media.controller.ts"
       ],
@@ -2882,7 +2907,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "BLOCKED_EXTERNAL",
+      "scope": "Provider approval and controlled test environment required."
     },
     {
       "order": "P05",
@@ -2916,7 +2942,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         ".github/copilot-instructions.md",
         "apps/backend/src/api/routes/copilot.controller.ts"
@@ -2929,7 +2955,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local consent gate and synthetic Ollama endpoint. Model quality not evaluated."
     },
     {
       "order": "P05",
@@ -2963,7 +2990,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/src/components/launches/comments/comment.component.tsx",
         "apps/frontend/src/components/preview/comments.components.tsx",
@@ -2978,7 +3005,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P05",
@@ -3071,7 +3099,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P12/loopback.tap",
       "source": [
         "apps/backend/src/api/routes/public.controller.ts"
       ],
@@ -3083,7 +3111,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "One owner on loopback, no shared account or remote access."
     },
     {
       "order": "P05",
@@ -3094,7 +3123,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/sdk/.babelrc",
         "apps/sdk/.npmignore",
@@ -3112,7 +3141,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local client and restricted tool scope, selected test fixtures."
     },
     {
       "order": "P05",
@@ -3123,7 +3153,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/commands/.gitignore",
         "apps/commands/nest-cli.json",
@@ -3144,7 +3174,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local client and restricted tool scope, selected test fixtures."
     },
     {
       "order": "P05",
@@ -3155,7 +3186,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "libraries/nestjs-libraries/src/chat/start.mcp.ts"
       ],
@@ -3167,7 +3198,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local client and restricted tool scope, selected test fixtures."
     },
     {
       "order": "P05",
@@ -3178,7 +3210,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P17-extension/qualification.md",
       "source": [
         "apps/extension/manifest.json"
       ],
@@ -3190,7 +3222,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Offline handoff only. No connection to browser accounts."
     },
     {
       "order": "P05",
@@ -3224,7 +3257,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P08/migration.json",
       "source": [
         "apps/frontend/src/components/launches/import-debug-post.modal.tsx",
         "libraries/nestjs-libraries/src/dtos/third-party/import-media.dto.ts"
@@ -3237,7 +3270,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Minimized export. Text drafts and staged metadata, no media bytes or provider sessions."
     },
     {
       "order": "P05",
@@ -3248,7 +3282,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05",
+      "evidence": "evidence/P12/loopback.tap",
       "source": [
         "docker-compose.dev.yaml",
         "docker-compose.yaml"
@@ -3261,7 +3295,8 @@
         "P03",
         "P04"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "One owner on loopback, no shared account or remote access."
     },
     {
       "order": "P06",
@@ -3272,7 +3307,7 @@
       "need": "Run without cloud services",
       "implementation": "native/src",
       "verification": "Run CLI offline and compare contracts",
-      "evidence": "evidence/P06",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "libraries/helpers/src/utils/count.length.ts"
       ],
@@ -3284,7 +3319,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P07",
@@ -3295,7 +3331,7 @@
       "need": "Avoid duplicate publication",
       "implementation": "native/src",
       "verification": "Race workers, restart in flight, hold late and ambiguous jobs",
-      "evidence": "evidence/P07",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts"
       ],
@@ -3306,7 +3342,8 @@
       "dependencies": [
         "P08"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P07",
@@ -3383,7 +3420,7 @@
       "need": "Avoid duplicate publication",
       "implementation": "native/src",
       "verification": "Race workers, restart in flight, hold late and ambiguous jobs",
-      "evidence": "evidence/P07",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts"
       ],
@@ -3394,7 +3431,8 @@
       "dependencies": [
         "P08"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P07",
@@ -3405,7 +3443,7 @@
       "need": "Avoid duplicate publication",
       "implementation": "native/src",
       "verification": "Race workers, restart in flight, hold late and ambiguous jobs",
-      "evidence": "evidence/P07",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts"
       ],
@@ -3416,7 +3454,8 @@
       "dependencies": [
         "P08"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P07",
@@ -3427,7 +3466,7 @@
       "need": "Avoid duplicate publication",
       "implementation": "native/src",
       "verification": "Race workers, restart in flight, hold late and ambiguous jobs",
-      "evidence": "evidence/P07",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts"
       ],
@@ -3438,7 +3477,8 @@
       "dependencies": [
         "P08"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P07",
@@ -3449,7 +3489,7 @@
       "need": "Avoid duplicate publication",
       "implementation": "native/src",
       "verification": "Race workers, restart in flight, hold late and ambiguous jobs",
-      "evidence": "evidence/P07",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts"
       ],
@@ -3460,7 +3500,8 @@
       "dependencies": [
         "P08"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P07",
@@ -3471,7 +3512,7 @@
       "need": "Avoid duplicate publication",
       "implementation": "native/src",
       "verification": "Race workers, restart in flight, hold late and ambiguous jobs",
-      "evidence": "evidence/P07",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts"
       ],
@@ -3482,7 +3523,8 @@
       "dependencies": [
         "P08"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P07",
@@ -3537,7 +3579,7 @@
       "need": "Avoid duplicate publication",
       "implementation": "native/src",
       "verification": "Race workers, restart in flight, hold late and ambiguous jobs",
-      "evidence": "evidence/P07",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts"
       ],
@@ -3548,7 +3590,8 @@
       "dependencies": [
         "P08"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P07",
@@ -3559,7 +3602,7 @@
       "need": "Avoid duplicate publication",
       "implementation": "native/src",
       "verification": "Race workers, restart in flight, hold late and ambiguous jobs",
-      "evidence": "evidence/P07",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts"
       ],
@@ -3570,7 +3613,8 @@
       "dependencies": [
         "P08"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P07",
@@ -3603,7 +3647,7 @@
       "need": "Avoid duplicate publication",
       "implementation": "native/src",
       "verification": "Race workers, restart in flight, hold late and ambiguous jobs",
-      "evidence": "evidence/P07",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts"
       ],
@@ -3614,7 +3658,8 @@
       "dependencies": [
         "P08"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P07",
@@ -3625,7 +3670,7 @@
       "need": "Avoid duplicate publication",
       "implementation": "native/src",
       "verification": "Race workers, restart in flight, hold late and ambiguous jobs",
-      "evidence": "evidence/P07",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts"
       ],
@@ -3636,7 +3681,8 @@
       "dependencies": [
         "P08"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P07",
@@ -3647,7 +3693,7 @@
       "need": "Avoid duplicate publication",
       "implementation": "native/src",
       "verification": "Race workers, restart in flight, hold late and ambiguous jobs",
-      "evidence": "evidence/P07",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts"
       ],
@@ -3658,7 +3704,8 @@
       "dependencies": [
         "P08"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P07",
@@ -3669,7 +3716,7 @@
       "need": "Avoid duplicate publication",
       "implementation": "native/src",
       "verification": "Race workers, restart in flight, hold late and ambiguous jobs",
-      "evidence": "evidence/P07",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts"
       ],
@@ -3680,7 +3727,8 @@
       "dependencies": [
         "P08"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P07",
@@ -3691,7 +3739,7 @@
       "need": "Avoid duplicate publication",
       "implementation": "native/src",
       "verification": "Race workers, restart in flight, hold late and ambiguous jobs",
-      "evidence": "evidence/P07",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts"
       ],
@@ -3702,7 +3750,8 @@
       "dependencies": [
         "P08"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P07",
@@ -4043,7 +4092,7 @@
       "need": "Keep durable private work",
       "implementation": "native/migrations",
       "verification": "Import twice, compare keys, counts and restore into fresh file",
-      "evidence": "evidence/P08",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
@@ -4054,7 +4103,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P08",
@@ -4065,7 +4115,7 @@
       "need": "Keep durable private work",
       "implementation": "native/migrations",
       "verification": "Import twice, compare keys, counts and restore into fresh file",
-      "evidence": "evidence/P08",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
@@ -4076,7 +4126,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P08",
@@ -4087,7 +4138,7 @@
       "need": "Keep durable private work",
       "implementation": "native/migrations",
       "verification": "Import twice, compare keys, counts and restore into fresh file",
-      "evidence": "evidence/P08",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
@@ -4098,7 +4149,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P08",
@@ -4109,7 +4161,7 @@
       "need": "Keep durable private work",
       "implementation": "native/migrations",
       "verification": "Import twice, compare keys, counts and restore into fresh file",
-      "evidence": "evidence/P08",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
@@ -4120,7 +4172,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P08",
@@ -4131,7 +4184,7 @@
       "need": "Keep durable private work",
       "implementation": "native/migrations",
       "verification": "Import twice, compare keys, counts and restore into fresh file",
-      "evidence": "evidence/P08",
+      "evidence": "evidence/P08/migration.json",
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
@@ -4142,7 +4195,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Minimized export. Text drafts and staged metadata, no media bytes or provider sessions."
     },
     {
       "order": "P08",
@@ -4153,7 +4207,7 @@
       "need": "Keep durable private work",
       "implementation": "native/migrations",
       "verification": "Import twice, compare keys, counts and restore into fresh file",
-      "evidence": "evidence/P08",
+      "evidence": "evidence/P08/migration.json",
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
@@ -4164,7 +4218,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Minimized export. Text drafts and staged metadata, no media bytes or provider sessions."
     },
     {
       "order": "P08",
@@ -4175,7 +4230,7 @@
       "need": "Keep durable private work",
       "implementation": "native/migrations",
       "verification": "Import twice, compare keys, counts and restore into fresh file",
-      "evidence": "evidence/P08",
+      "evidence": "evidence/P08/migration.json",
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
@@ -4186,7 +4241,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Minimized export. Text drafts and staged metadata, no media bytes or provider sessions."
     },
     {
       "order": "P08",
@@ -4197,7 +4253,7 @@
       "need": "Keep durable private work",
       "implementation": "native/migrations",
       "verification": "Import twice, compare keys, counts and restore into fresh file",
-      "evidence": "evidence/P08",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
@@ -4208,7 +4264,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P08",
@@ -4329,7 +4386,7 @@
       "need": "Process local attachments",
       "implementation": "native/src",
       "verification": "Check dimensions, reject malformed input, clean partials",
-      "evidence": "evidence/P09",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/backend/src/api/routes/media.controller.ts"
       ],
@@ -4340,7 +4397,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff."
     },
     {
       "order": "P09",
@@ -4351,7 +4409,7 @@
       "need": "Process local attachments",
       "implementation": "native/src",
       "verification": "Check dimensions, reject malformed input, clean partials",
-      "evidence": "evidence/P09",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/backend/src/api/routes/media.controller.ts"
       ],
@@ -4362,7 +4420,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff."
     },
     {
       "order": "P09",
@@ -4461,7 +4520,7 @@
       "need": "Process local attachments",
       "implementation": "native/src",
       "verification": "Check dimensions, reject malformed input, clean partials",
-      "evidence": "evidence/P09",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/backend/src/api/routes/media.controller.ts"
       ],
@@ -4472,7 +4531,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P09",
@@ -4549,7 +4609,7 @@
       "need": "Process local attachments",
       "implementation": "native/src",
       "verification": "Check dimensions, reject malformed input, clean partials",
-      "evidence": "evidence/P09",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/backend/src/api/routes/media.controller.ts"
       ],
@@ -4560,7 +4620,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff."
     },
     {
       "order": "P09",
@@ -4593,7 +4654,7 @@
       "need": "Process local attachments",
       "implementation": "native/src",
       "verification": "Check dimensions, reject malformed input, clean partials",
-      "evidence": "evidence/P09",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/backend/src/api/routes/media.controller.ts"
       ],
@@ -4604,7 +4665,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff."
     },
     {
       "order": "P09",
@@ -4615,7 +4677,7 @@
       "need": "Process local attachments",
       "implementation": "native/src",
       "verification": "Check dimensions, reject malformed input, clean partials",
-      "evidence": "evidence/P09",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/backend/src/api/routes/media.controller.ts"
       ],
@@ -4626,7 +4688,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff."
     },
     {
       "order": "P09",
@@ -4637,7 +4700,7 @@
       "need": "Process local attachments",
       "implementation": "native/src",
       "verification": "Check dimensions, reject malformed input, clean partials",
-      "evidence": "evidence/P09",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/backend/src/api/routes/media.controller.ts"
       ],
@@ -4648,7 +4711,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff."
     },
     {
       "order": "P09",
@@ -4703,7 +4767,7 @@
       "need": "Understand channel constraints",
       "implementation": "libraries/nestjs-libraries",
       "verification": "Validate every registered adapter and sandbox receipt separately",
-      "evidence": "evidence/P10",
+      "evidence": "evidence/providers/check.json",
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts",
         "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts",
@@ -4750,7 +4814,8 @@
         "P02",
         "P06"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Static TypeScript inventory. No provider cutover."
     },
     {
       "order": "P10",
@@ -6466,7 +6531,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -6478,7 +6543,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P11",
@@ -6558,7 +6624,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P11/package.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -6570,7 +6636,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "NSIS engineering build and extraction only."
     },
     {
       "order": "P11",
@@ -6581,7 +6648,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -6593,7 +6660,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P11",
@@ -6604,7 +6672,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -6616,7 +6684,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P11",
@@ -6627,7 +6696,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -6639,7 +6708,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P11",
@@ -6650,7 +6720,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -6662,7 +6732,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P11",
@@ -6811,7 +6882,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -6823,7 +6894,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P11",
@@ -6834,7 +6906,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -6846,7 +6918,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P11",
@@ -6857,7 +6930,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P08/migration.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -6869,7 +6942,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Minimized export. Text drafts and staged metadata, no media bytes or provider sessions."
     },
     {
       "order": "P11",
@@ -6926,7 +7000,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -6938,7 +7012,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P11",
@@ -6949,7 +7024,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -6961,7 +7036,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P11",
@@ -6995,7 +7071,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -7007,7 +7083,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P11",
@@ -7018,7 +7095,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -7030,7 +7107,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P11",
@@ -7041,7 +7119,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -7053,7 +7131,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P11",
@@ -7064,7 +7143,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -7076,7 +7155,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P11",
@@ -7087,7 +7167,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -7099,7 +7179,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P11",
@@ -7110,7 +7191,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -7122,7 +7203,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P12",
@@ -7133,7 +7215,7 @@
       "need": "Share calendars safely",
       "implementation": "docker-compose.yaml",
       "verification": "Two-member isolation and restore on clean install",
-      "evidence": "evidence/P12",
+      "evidence": "evidence/P12/loopback.tap",
       "source": [
         "docker-compose.dev.yaml",
         "docker-compose.yaml"
@@ -7146,7 +7228,8 @@
         "P04",
         "P06"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local web profile with a single owner."
     },
     {
       "order": "P12",
@@ -7709,7 +7792,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "evidence/P18/browser.json",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -7721,7 +7804,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local editor, calendar and portfolio screens."
     },
     {
       "order": "P13",
@@ -8721,7 +8805,7 @@
       "need": "Separate portfolio brands",
       "implementation": "native/src",
       "verification": "Attempt cross-brand changes, review aggregate scope",
-      "evidence": "evidence/P14",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
@@ -8732,7 +8816,8 @@
       "dependencies": [
         "P08"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Domain isolation tests. No team permissions."
     },
     {
       "order": "P14",
@@ -9161,7 +9246,7 @@
       "need": "Compose reusable content",
       "implementation": "apps/frontend",
       "verification": "Compare content roundtrip and limits for each channel",
-      "evidence": "evidence/P15",
+      "evidence": "evidence/P05/counter.json",
       "source": [
         "libraries/helpers/src/utils/count.length.ts"
       ],
@@ -9173,7 +9258,8 @@
         "P13",
         "P14"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Acquired composer helper and CLI fixture comparison only."
     },
     {
       "order": "P15",
@@ -9759,7 +9845,7 @@
       "need": "Use optional assistance",
       "implementation": "native/src",
       "verification": "Verify disabled path and synthetic inference, offline fallback retains draft",
-      "evidence": "evidence/P16",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/backend/src/api/routes/copilot.controller.ts"
       ],
@@ -9770,7 +9856,8 @@
       "dependencies": [
         "P14"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local consent gate and synthetic Ollama endpoint. Model quality not evaluated."
     },
     {
       "order": "P16",
@@ -10155,7 +10242,7 @@
       "need": "Use optional assistance",
       "implementation": "native/src",
       "verification": "Verify disabled path and synthetic inference, offline fallback retains draft",
-      "evidence": "evidence/P16",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/backend/src/api/routes/copilot.controller.ts"
       ],
@@ -10166,7 +10253,8 @@
       "dependencies": [
         "P14"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local consent gate and synthetic Ollama endpoint. Model quality not evaluated."
     },
     {
       "order": "P16",
@@ -10199,7 +10287,7 @@
       "need": "Use optional assistance",
       "implementation": "native/src",
       "verification": "Verify disabled path and synthetic inference, offline fallback retains draft",
-      "evidence": "evidence/P16",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/backend/src/api/routes/copilot.controller.ts"
       ],
@@ -10210,7 +10298,8 @@
       "dependencies": [
         "P14"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local consent gate and synthetic Ollama endpoint. Model quality not evaluated."
     },
     {
       "order": "P16",
@@ -10265,7 +10354,7 @@
       "need": "Automate approved work",
       "implementation": "apps/sdk",
       "verification": "Exercise allow/deny, idempotency, revocation and audit",
-      "evidence": "evidence/P17",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -10277,7 +10366,8 @@
         "P06",
         "P14"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local tools only."
     },
     {
       "order": "P17",
@@ -10288,7 +10378,7 @@
       "need": "Automate approved work",
       "implementation": "apps/sdk",
       "verification": "Exercise allow/deny, idempotency, revocation and audit",
-      "evidence": "evidence/P17",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -10300,7 +10390,8 @@
         "P06",
         "P14"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local client and restricted tool scope, selected test fixtures."
     },
     {
       "order": "P17",
@@ -10311,7 +10402,7 @@
       "need": "Automate approved work",
       "implementation": "apps/sdk",
       "verification": "Exercise allow/deny, idempotency, revocation and audit",
-      "evidence": "evidence/P17",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -10323,7 +10414,8 @@
         "P06",
         "P14"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local client and restricted tool scope, selected test fixtures."
     },
     {
       "order": "P17",
@@ -10334,7 +10426,7 @@
       "need": "Automate approved work",
       "implementation": "apps/sdk",
       "verification": "Exercise allow/deny, idempotency, revocation and audit",
-      "evidence": "evidence/P17",
+      "evidence": "evidence/P12/loopback.tap",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -10346,7 +10438,8 @@
         "P06",
         "P14"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "One owner on loopback, no shared account or remote access."
     },
     {
       "order": "P17",
@@ -10357,7 +10450,7 @@
       "need": "Automate approved work",
       "implementation": "apps/sdk",
       "verification": "Exercise allow/deny, idempotency, revocation and audit",
-      "evidence": "evidence/P17",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -10369,7 +10462,8 @@
         "P06",
         "P14"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local client and restricted tool scope, selected test fixtures."
     },
     {
       "order": "P17",
@@ -10426,7 +10520,7 @@
       "need": "Automate approved work",
       "implementation": "apps/sdk",
       "verification": "Exercise allow/deny, idempotency, revocation and audit",
-      "evidence": "evidence/P17",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -10438,7 +10532,8 @@
         "P06",
         "P14"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local client and restricted tool scope, selected test fixtures."
     },
     {
       "order": "P17",
@@ -10449,7 +10544,7 @@
       "need": "Automate approved work",
       "implementation": "apps/sdk",
       "verification": "Exercise allow/deny, idempotency, revocation and audit",
-      "evidence": "evidence/P17",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -10461,7 +10556,8 @@
         "P06",
         "P14"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local client and restricted tool scope, selected test fixtures."
     },
     {
       "order": "P17",
@@ -10495,7 +10591,7 @@
       "need": "Automate approved work",
       "implementation": "apps/sdk",
       "verification": "Exercise allow/deny, idempotency, revocation and audit",
-      "evidence": "evidence/P17",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -10507,7 +10603,8 @@
         "P06",
         "P14"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local client and restricted tool scope, selected test fixtures."
     },
     {
       "order": "P17",
@@ -10541,7 +10638,7 @@
       "need": "Automate approved work",
       "implementation": "apps/sdk",
       "verification": "Exercise allow/deny, idempotency, revocation and audit",
-      "evidence": "evidence/P17",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -10553,7 +10650,8 @@
         "P06",
         "P14"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local client and restricted tool scope, selected test fixtures."
     },
     {
       "order": "P17",
@@ -10932,7 +11030,7 @@
       "need": "Automate approved work",
       "implementation": "apps/sdk",
       "verification": "Exercise allow/deny, idempotency, revocation and audit",
-      "evidence": "evidence/P17",
+      "evidence": "evidence/providers/contracts.json",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -10944,7 +11042,8 @@
         "P06",
         "P14"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local UTM and request mapping only. No transport."
     },
     {
       "order": "P17",
@@ -11093,7 +11192,7 @@
       "need": "Automate approved work",
       "implementation": "apps/sdk",
       "verification": "Exercise allow/deny, idempotency, revocation and audit",
-      "evidence": "evidence/P17",
+      "evidence": "evidence/providers/contracts.json",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -11105,7 +11204,8 @@
         "P06",
         "P14"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local UTM and request mapping only. No transport."
     },
     {
       "order": "P17",
@@ -11231,7 +11331,7 @@
       "need": "Work in Arabic and English",
       "implementation": "prototype",
       "verification": "Compare locale keys, actual RTL workflow and human review",
-      "evidence": "evidence/P18",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "libraries/react-shared-libraries/src/translation/locales/ar/translation.json"
       ],
@@ -11242,7 +11342,8 @@
       "dependencies": [
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P18",
@@ -11253,7 +11354,7 @@
       "need": "Work in Arabic and English",
       "implementation": "prototype",
       "verification": "Compare locale keys, actual RTL workflow and human review",
-      "evidence": "evidence/P18",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "libraries/react-shared-libraries/src/translation/locales/ar/translation.json"
       ],
@@ -11264,7 +11365,8 @@
       "dependencies": [
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P18",
@@ -11275,7 +11377,7 @@
       "need": "Work in Arabic and English",
       "implementation": "prototype",
       "verification": "Compare locale keys, actual RTL workflow and human review",
-      "evidence": "evidence/P18",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "libraries/react-shared-libraries/src/translation/locales/ar/translation.json"
       ],
@@ -11286,7 +11388,8 @@
       "dependencies": [
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P18",
@@ -11297,7 +11400,7 @@
       "need": "Work in Arabic and English",
       "implementation": "prototype",
       "verification": "Compare locale keys, actual RTL workflow and human review",
-      "evidence": "evidence/P18",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "libraries/react-shared-libraries/src/translation/locales/ar/translation.json"
       ],
@@ -11308,7 +11411,8 @@
       "dependencies": [
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P18",
@@ -11319,7 +11423,7 @@
       "need": "Work in Arabic and English",
       "implementation": "prototype",
       "verification": "Compare locale keys, actual RTL workflow and human review",
-      "evidence": "evidence/P18",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "libraries/react-shared-libraries/src/translation/locales/ar/translation.json"
       ],
@@ -11330,7 +11434,8 @@
       "dependencies": [
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P18",
@@ -11341,7 +11446,7 @@
       "need": "Work in Arabic and English",
       "implementation": "prototype",
       "verification": "Compare locale keys, actual RTL workflow and human review",
-      "evidence": "evidence/P18",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "libraries/react-shared-libraries/src/translation/locales/ar/translation.json"
       ],
@@ -11352,7 +11457,8 @@
       "dependencies": [
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P18",
@@ -11363,7 +11469,7 @@
       "need": "Work in Arabic and English",
       "implementation": "prototype",
       "verification": "Compare locale keys, actual RTL workflow and human review",
-      "evidence": "evidence/P18",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "libraries/react-shared-libraries/src/translation/locales/ar/translation.json"
       ],
@@ -11374,7 +11480,8 @@
       "dependencies": [
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P18",
@@ -11385,7 +11492,7 @@
       "need": "Work in Arabic and English",
       "implementation": "prototype",
       "verification": "Compare locale keys, actual RTL workflow and human review",
-      "evidence": "evidence/P18",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "libraries/react-shared-libraries/src/translation/locales/ar/translation.json"
       ],
@@ -11396,7 +11503,8 @@
       "dependencies": [
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P18",
@@ -11407,7 +11515,7 @@
       "need": "Work in Arabic and English",
       "implementation": "prototype",
       "verification": "Compare locale keys, actual RTL workflow and human review",
-      "evidence": "evidence/P18",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "libraries/react-shared-libraries/src/translation/locales/ar/translation.json"
       ],
@@ -11418,7 +11526,8 @@
       "dependencies": [
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P18",
@@ -11429,7 +11538,7 @@
       "need": "Work in Arabic and English",
       "implementation": "prototype",
       "verification": "Compare locale keys, actual RTL workflow and human review",
-      "evidence": "evidence/P18",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "libraries/react-shared-libraries/src/translation/locales/ar/translation.json"
       ],
@@ -11440,7 +11549,8 @@
       "dependencies": [
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P18",
@@ -11473,7 +11583,7 @@
       "need": "Work in Arabic and English",
       "implementation": "prototype",
       "verification": "Compare locale keys, actual RTL workflow and human review",
-      "evidence": "evidence/P18",
+      "evidence": "evidence/P18/keys.json",
       "source": [
         "libraries/react-shared-libraries/src/translation/locales/ar/translation.json"
       ],
@@ -11484,7 +11594,8 @@
       "dependencies": [
         "P13"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Key comparison only. No linguistic sign-off."
     },
     {
       "order": "P19",
@@ -11495,7 +11606,7 @@
       "need": "Access from phone",
       "implementation": "apps/mobile",
       "verification": "Device pairing, revoke, offline draft and notification tests",
-      "evidence": "evidence/P19",
+      "evidence": "docs/master-plan-v1/sources.json",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -11507,7 +11618,8 @@
         "P12",
         "P17"
       ],
-      "status": "NOT_STARTED"
+      "status": "BLOCKED_EXTERNAL",
+      "scope": "Native device builds and paired mobile access are outstanding."
     },
     {
       "order": "P19",
@@ -11518,7 +11630,7 @@
       "need": "Access from phone",
       "implementation": "apps/mobile",
       "verification": "Device pairing, revoke, offline draft and notification tests",
-      "evidence": "evidence/P19",
+      "evidence": "docs/master-plan-v1/sources.json",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -11530,7 +11642,8 @@
         "P12",
         "P17"
       ],
-      "status": "NOT_STARTED"
+      "status": "BLOCKED_EXTERNAL",
+      "scope": "Native device builds and paired mobile access are outstanding."
     },
     {
       "order": "P19",
@@ -11541,7 +11654,7 @@
       "need": "Access from phone",
       "implementation": "apps/mobile",
       "verification": "Device pairing, revoke, offline draft and notification tests",
-      "evidence": "evidence/P19",
+      "evidence": "docs/master-plan-v1/sources.json",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -11553,7 +11666,8 @@
         "P12",
         "P17"
       ],
-      "status": "NOT_STARTED"
+      "status": "BLOCKED_EXTERNAL",
+      "scope": "Native device builds and paired mobile access are outstanding."
     },
     {
       "order": "P19",
@@ -11817,7 +11931,7 @@
       "need": "Trust performance budgets",
       "implementation": "evidence",
       "verification": "Compare all §32 targets on documented hardware and §33 load",
-      "evidence": "evidence/P20",
+      "evidence": "evidence/P20/bench.json",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -11835,7 +11949,8 @@
         "P07",
         "P11"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local measurements only. SQL timing excludes UI."
     },
     {
       "order": "P20",
@@ -11846,7 +11961,7 @@
       "need": "Trust performance budgets",
       "implementation": "evidence",
       "verification": "Compare all §32 targets on documented hardware and §33 load",
-      "evidence": "evidence/P20",
+      "evidence": "evidence/P20/bench.json",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -11864,7 +11979,8 @@
         "P07",
         "P11"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local measurements only. SQL timing excludes UI."
     },
     {
       "order": "P20",
@@ -11875,7 +11991,7 @@
       "need": "Trust performance budgets",
       "implementation": "evidence",
       "verification": "Compare all §32 targets on documented hardware and §33 load",
-      "evidence": "evidence/P20",
+      "evidence": "evidence/P20/bench.json",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -11893,7 +12009,8 @@
         "P07",
         "P11"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local measurements only. SQL timing excludes UI."
     },
     {
       "order": "P20",
@@ -11904,7 +12021,7 @@
       "need": "Trust performance budgets",
       "implementation": "evidence",
       "verification": "Compare all §32 targets on documented hardware and §33 load",
-      "evidence": "evidence/P20",
+      "evidence": "evidence/P20/bench.json",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -11922,7 +12039,8 @@
         "P07",
         "P11"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local measurements only. SQL timing excludes UI."
     },
     {
       "order": "P20",
@@ -11933,7 +12051,7 @@
       "need": "Trust performance budgets",
       "implementation": "evidence",
       "verification": "Compare all §32 targets on documented hardware and §33 load",
-      "evidence": "evidence/P20",
+      "evidence": "evidence/P20/bench.json",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -11951,7 +12069,8 @@
         "P07",
         "P11"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local measurements only. SQL timing excludes UI."
     },
     {
       "order": "P20",
@@ -11991,7 +12110,7 @@
       "need": "Trust performance budgets",
       "implementation": "evidence",
       "verification": "Compare all §32 targets on documented hardware and §33 load",
-      "evidence": "evidence/P20",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -12009,7 +12128,8 @@
         "P07",
         "P11"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P20",
@@ -12020,7 +12140,7 @@
       "need": "Trust performance budgets",
       "implementation": "evidence",
       "verification": "Compare all §32 targets on documented hardware and §33 load",
-      "evidence": "evidence/P20",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -12038,7 +12158,8 @@
         "P07",
         "P11"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P20",
@@ -12107,7 +12228,7 @@
       "need": "Trust performance budgets",
       "implementation": "evidence",
       "verification": "Compare all §32 targets on documented hardware and §33 load",
-      "evidence": "evidence/P20",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -12125,7 +12246,8 @@
         "P07",
         "P11"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P20",
@@ -12136,7 +12258,7 @@
       "need": "Trust performance budgets",
       "implementation": "evidence",
       "verification": "Compare all §32 targets on documented hardware and §33 load",
-      "evidence": "evidence/P20",
+      "evidence": "evidence/P20/short-soak.json",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -12154,7 +12276,8 @@
         "P07",
         "P11"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Short dual-worker synthetic run including restart. No endurance sign-off."
     },
     {
       "order": "P20",
@@ -12223,7 +12346,7 @@
       "need": "Trust performance budgets",
       "implementation": "evidence",
       "verification": "Compare all §32 targets on documented hardware and §33 load",
-      "evidence": "evidence/P20",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -12241,7 +12364,8 @@
         "P07",
         "P11"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff."
     },
     {
       "order": "P20",
@@ -12252,7 +12376,7 @@
       "need": "Trust performance budgets",
       "implementation": "evidence",
       "verification": "Compare all §32 targets on documented hardware and §33 load",
-      "evidence": "evidence/P20",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -12270,7 +12394,8 @@
         "P07",
         "P11"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P20",
@@ -12281,7 +12406,7 @@
       "need": "Trust performance budgets",
       "implementation": "evidence",
       "verification": "Compare all §32 targets on documented hardware and §33 load",
-      "evidence": "evidence/P20",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -12299,7 +12424,8 @@
         "P07",
         "P11"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P20",
@@ -12310,7 +12436,7 @@
       "need": "Trust performance budgets",
       "implementation": "evidence",
       "verification": "Compare all §32 targets on documented hardware and §33 load",
-      "evidence": "evidence/P20",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -12328,7 +12454,8 @@
         "P07",
         "P11"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P20",
@@ -12339,7 +12466,7 @@
       "need": "Trust performance budgets",
       "implementation": "evidence",
       "verification": "Compare all §32 targets on documented hardware and §33 load",
-      "evidence": "evidence/P20",
+      "evidence": "evidence/P20/short-soak.json",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -12357,7 +12484,8 @@
         "P07",
         "P11"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Short dual-worker synthetic run including restart. No endurance sign-off."
     },
     {
       "order": "P20",
@@ -12368,7 +12496,7 @@
       "need": "Trust performance budgets",
       "implementation": "evidence",
       "verification": "Compare all §32 targets on documented hardware and §33 load",
-      "evidence": "evidence/P20",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -12386,7 +12514,8 @@
         "P07",
         "P11"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P20",
@@ -12397,7 +12526,7 @@
       "need": "Trust performance budgets",
       "implementation": "evidence",
       "verification": "Compare all §32 targets on documented hardware and §33 load",
-      "evidence": "evidence/P20",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "apps/backend/package.json",
         "apps/commands/package.json",
@@ -12415,7 +12544,8 @@
         "P07",
         "P11"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P21",
@@ -12450,7 +12580,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "jest.config.ts"
       ],
@@ -12463,7 +12593,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P21",
@@ -12474,7 +12605,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "jest.config.ts"
       ],
@@ -12487,7 +12618,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P21",
@@ -12498,7 +12630,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P05/reference.txt",
       "source": [
         "jest.config.ts"
       ],
@@ -12511,7 +12643,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Source counter and link parsing only."
     },
     {
       "order": "P21",
@@ -12522,7 +12655,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/providers/contracts.json",
       "source": [
         "jest.config.ts"
       ],
@@ -12535,7 +12668,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Selected static and synthetic contracts only."
     },
     {
       "order": "P21",
@@ -12546,7 +12680,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "jest.config.ts"
       ],
@@ -12559,7 +12693,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P21",
@@ -12570,7 +12705,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P08/migration.json",
       "source": [
         "jest.config.ts"
       ],
@@ -12583,7 +12718,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Minimized export. Text drafts and staged metadata, no media bytes or provider sessions."
     },
     {
       "order": "P21",
@@ -12594,7 +12730,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "jest.config.ts"
       ],
@@ -12607,7 +12743,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P21",
@@ -12618,7 +12755,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P18/browser.json",
       "source": [
         "jest.config.ts"
       ],
@@ -12631,7 +12768,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Browser and automated accessibility subset."
     },
     {
       "order": "P21",
@@ -12642,7 +12780,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "jest.config.ts"
       ],
@@ -12655,7 +12793,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P21",
@@ -12666,7 +12805,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P11/package.json",
       "source": [
         "jest.config.ts"
       ],
@@ -12679,7 +12818,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "NSIS engineering build and extraction only."
     },
     {
       "order": "P21",
@@ -12762,7 +12902,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "jest.config.ts"
       ],
@@ -12775,7 +12915,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P21",
@@ -12786,7 +12927,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "jest.config.ts"
       ],
@@ -12799,7 +12940,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P21",
@@ -12810,7 +12952,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P06/tests.txt",
       "source": [
         "jest.config.ts"
       ],
@@ -12823,7 +12965,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "order": "P21",
@@ -12834,7 +12977,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "docs/master-plan-v1/providers.md",
       "source": [
         "jest.config.ts"
       ],
@@ -12847,7 +12990,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "BLOCKED_EXTERNAL",
+      "scope": "Provider approval and controlled test environment required."
     },
     {
       "order": "P21",
@@ -12858,7 +13002,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "jest.config.ts"
       ],
@@ -12871,7 +13015,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local client and restricted tool scope, selected test fixtures."
     },
     {
       "order": "P21",
@@ -12882,7 +13027,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P12/loopback.tap",
       "source": [
         "jest.config.ts"
       ],
@@ -12895,7 +13040,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "One owner on loopback, no shared account or remote access."
     },
     {
       "order": "P21",
@@ -12906,7 +13052,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "jest.config.ts"
       ],
@@ -12919,7 +13065,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local client and restricted tool scope, selected test fixtures."
     },
     {
       "order": "P21",
@@ -12930,7 +13077,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "jest.config.ts"
       ],
@@ -12943,7 +13090,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local client and restricted tool scope, selected test fixtures."
     },
     {
       "order": "P21",
@@ -12954,7 +13102,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P17/release.txt",
       "source": [
         "jest.config.ts"
       ],
@@ -12967,7 +13115,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local client and restricted tool scope, selected test fixtures."
     },
     {
       "order": "P21",
@@ -12978,7 +13127,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P18/browser.json",
       "source": [
         "jest.config.ts"
       ],
@@ -12991,7 +13140,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Browser and automated accessibility subset."
     },
     {
       "order": "P21",
@@ -13002,7 +13152,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "jest.config.ts"
       ],
@@ -13015,7 +13165,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P21",
@@ -13026,7 +13177,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P11/webview.json",
       "source": [
         "jest.config.ts"
       ],
@@ -13039,7 +13190,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "order": "P21",
@@ -13050,7 +13202,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P20/bench.json",
       "source": [
         "jest.config.ts"
       ],
@@ -13063,7 +13215,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Local measurements only. SQL timing excludes UI."
     },
     {
       "order": "P21",
@@ -13074,7 +13227,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P20/short-soak.json",
       "source": [
         "jest.config.ts"
       ],
@@ -13087,7 +13240,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Short dual-worker synthetic run including restart. No endurance sign-off."
     },
     {
       "order": "P21",
@@ -13098,7 +13252,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "evidence/P03/scan.json",
       "source": [
         "jest.config.ts"
       ],
@@ -13111,7 +13265,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Static inspection only."
     },
     {
       "order": "P22",
@@ -13122,7 +13277,7 @@
       "need": "Challenge delivery claims",
       "implementation": "evidence",
       "verification": "Log each discrepancy against exact revision",
-      "evidence": "evidence/P22",
+      "evidence": "evidence/P22/review.md",
       "source": [
         "README.md",
         "apps/frontend/README.md",
@@ -13145,7 +13300,8 @@
         "P20",
         "P21"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Fresh reviews and local repairs. Additional milestones need independent review."
     },
     {
       "order": "P23",
@@ -13156,7 +13312,7 @@
       "need": "Resolve confirmed discrepancies",
       "implementation": "evidence",
       "verification": "Reproduce before, rerun after and review changes",
-      "evidence": "evidence/P23",
+      "evidence": "evidence/P22/review.md",
       "source": [
         "README.md",
         "apps/frontend/README.md",
@@ -13171,7 +13327,8 @@
       "dependencies": [
         "P22"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Fresh reviews and local repairs. Additional milestones need independent review."
     },
     {
       "order": "P24",
@@ -13182,7 +13339,7 @@
       "need": "Inspect a candidate",
       "implementation": "docs/master-plan-v1",
       "verification": "Compare hashes, source offer, readiness and clean install",
-      "evidence": "evidence/P24",
+      "evidence": "evidence/P24/binaries.json",
       "source": [
         "LICENSE"
       ],
@@ -13193,7 +13350,8 @@
       "dependencies": [
         "P23"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Private engineering artifacts and independent gates."
     },
     {
       "order": "P24",
@@ -13204,7 +13362,7 @@
       "need": "Inspect a candidate",
       "implementation": "docs/master-plan-v1",
       "verification": "Compare hashes, source offer, readiness and clean install",
-      "evidence": "evidence/P24",
+      "evidence": "evidence/P24/binaries.json",
       "source": [
         "LICENSE"
       ],
@@ -13215,7 +13373,8 @@
       "dependencies": [
         "P23"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Private engineering artifacts and independent gates."
     },
     {
       "order": "P24",
@@ -13226,7 +13385,7 @@
       "need": "Inspect a candidate",
       "implementation": "docs/master-plan-v1",
       "verification": "Compare hashes, source offer, readiness and clean install",
-      "evidence": "evidence/P24",
+      "evidence": "evidence/P24/binaries.json",
       "source": [
         "LICENSE"
       ],
@@ -13237,7 +13396,8 @@
       "dependencies": [
         "P23"
       ],
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "scope": "Private engineering artifacts and independent gates."
     },
     {
       "order": "P25",
@@ -13429,7 +13589,9 @@
         "libraries/nestjs-libraries/src/dtos/auth/resend-activation.dto.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P12/loopback.tap",
+      "scope": "One owner on loopback, no shared account or remote access."
     },
     {
       "id": "PR-FUNC-1603",
@@ -13491,7 +13653,9 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations/organization.service.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P11/webview.json",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "id": "PR-FUNC-1608",
@@ -13502,7 +13666,9 @@
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "BLOCKED_EXTERNAL",
+      "evidence": "docs/master-plan-v1/providers.md",
+      "scope": "Provider approval and controlled test environment required."
     },
     {
       "id": "PR-FUNC-1609",
@@ -13614,7 +13780,9 @@
         "apps/frontend/src/components/new-launch/u.text.tsx"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P11/webview.json",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "id": "PR-FUNC-1610",
@@ -13623,7 +13791,9 @@
         "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P11/webview.json",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "id": "PR-FUNC-1611",
@@ -13646,14 +13816,18 @@
         "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P11/webview.json",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "id": "PR-FUNC-1612",
       "feature": "Bulk scheduling",
       "source": [],
       "reference": "needs inspection",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P06/tests.txt",
+      "scope": "SQLite domain and synthetic recovery cases only."
     },
     {
       "id": "PR-FUNC-1613",
@@ -13678,7 +13852,9 @@
         "apps/frontend/src/components/launches/calendar.tsx"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P11/webview.json",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "id": "PR-FUNC-1615",
@@ -13702,7 +13878,9 @@
         "libraries/nestjs-libraries/src/temporal/email.queues.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P11/webview.json",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "id": "PR-FUNC-1616",
@@ -13804,7 +13982,9 @@
         "apps/frontend/src/components/new-launch/providers/youtube/youtube.provider.tsx"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P11/webview.json",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "id": "PR-FUNC-1618",
@@ -13813,7 +13993,9 @@
         "apps/backend/src/api/routes/media.controller.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P17/release.txt",
+      "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff."
     },
     {
       "id": "PR-FUNC-1619",
@@ -13843,7 +14025,9 @@
         "libraries/react-shared-libraries/src/helpers/video.or.image.tsx"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "BLOCKED_EXTERNAL",
+      "evidence": "docs/master-plan-v1/providers.md",
+      "scope": "Provider approval and controlled test environment required."
     },
     {
       "id": "PR-FUNC-1620",
@@ -13852,7 +14036,9 @@
         "apps/backend/src/api/routes/media.controller.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "BLOCKED_EXTERNAL",
+      "evidence": "docs/master-plan-v1/providers.md",
+      "scope": "Provider approval and controlled test environment required."
     },
     {
       "id": "PR-FUNC-1621",
@@ -13871,7 +14057,9 @@
         "apps/backend/src/api/routes/copilot.controller.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P06/tests.txt",
+      "scope": "Local consent gate and synthetic Ollama endpoint. Model quality not evaluated."
     },
     {
       "id": "PR-FUNC-1623",
@@ -13892,7 +14080,9 @@
         "libraries/nestjs-libraries/src/dtos/comments/add.comment.dto.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P11/webview.json",
+      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
     },
     {
       "id": "PR-FUNC-1625",
@@ -13941,7 +14131,9 @@
         "apps/backend/src/api/routes/public.controller.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P12/loopback.tap",
+      "scope": "One owner on loopback, no shared account or remote access."
     },
     {
       "id": "PR-FUNC-1629",
@@ -13956,7 +14148,9 @@
         "apps/sdk/tsup.config.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P17/release.txt",
+      "scope": "Local client and restricted tool scope, selected test fixtures."
     },
     {
       "id": "PR-FUNC-1630",
@@ -13974,7 +14168,9 @@
         "apps/commands/tsconfig.json"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P17/release.txt",
+      "scope": "Local client and restricted tool scope, selected test fixtures."
     },
     {
       "id": "PR-FUNC-1631",
@@ -13983,7 +14179,9 @@
         "libraries/nestjs-libraries/src/chat/start.mcp.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P17/release.txt",
+      "scope": "Local client and restricted tool scope, selected test fixtures."
     },
     {
       "id": "PR-FUNC-1632",
@@ -13992,7 +14190,9 @@
         "apps/extension/manifest.json"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P17-extension/qualification.md",
+      "scope": "Offline handoff only. No connection to browser accounts."
     },
     {
       "id": "PR-FUNC-1633",
@@ -14011,7 +14211,9 @@
         "libraries/nestjs-libraries/src/dtos/third-party/import-media.dto.ts"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P08/migration.json",
+      "scope": "Minimized export. Text drafts and staged metadata, no media bytes or provider sessions."
     },
     {
       "id": "PR-FUNC-1635",
@@ -14021,7 +14223,9 @@
         "docker-compose.yaml"
       ],
       "reference": "candidate",
-      "status": "NOT_STARTED"
+      "status": "PARTIAL",
+      "evidence": "evidence/P12/loopback.tap",
+      "scope": "One owner on loopback, no shared account or remote access."
     },
     {
       "id": "SRC-e8b5b4e309",

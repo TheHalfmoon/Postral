@@ -1,0 +1,7 @@
+{
+  "cwd": "apps/orchestrator",
+  "command": "nest build",
+  "exit": 0,
+  "seconds": 55.42,
+  "revision": "d2f8c46e2c8d358509a33acc4eee252e45c03264"
+}

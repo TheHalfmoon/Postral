@@ -1,5 +1,7 @@
 # Postral • engineering index
 
+The [founder engineering report](../founder-report.md), [recovery checkpoint](../checkpoint.md) and [independent findings](../../evidence/P22/review.md) supersede early feasibility observations for the tested Windows build. The tagged planning decision remains a historical record.
+
 Start with [Plan.md](Plan.md) and the [bilingual dashboard](dashboard.html). [Open the offline Studio prototype](../../prototype/index.html) with synthetic data. It demonstrates review and local scheduling. It does not send a post. For actual release status use [qualification.json](qualification.json). No production permission is implied.
 
 |Question|Where to look|
