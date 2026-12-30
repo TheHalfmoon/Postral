@@ -191,6 +191,6 @@ async function launch(first) {
     'c.close()'
   ].join('\n'),path.join(dir,'test.db')],{windowsHide:true})
   await launch(false)
-  fs.writeFileSync(path.join(root, process.argv.includes('--measure')?'evidence/P20/launch.json':'evidence/P11/webview.json'), JSON.stringify(report, null, 2) + '\n')
+  fs.writeFileSync(path.join(root, process.argv.includes('--measure')?'evidence/P20/launch.json':(process.env.POSTRAL_QA_REPORT === 'continuation' ? 'evidence/P11/continuation-webview.json' : 'evidence/P11/webview.json')), JSON.stringify(report, null, 2) + '\n')
   console.log(report)
 })().catch(error => { console.error(error, dir); process.exitCode = 1 })

@@ -42,5 +42,5 @@ const manifest = {
   version, architecture: 'x64', profile: path.basename(path.dirname(exe)),
   files: [exe, out, stage, compiler].map(hash)
 }
-fs.writeFileSync(path.join(root, 'evidence/P11/package.json'), JSON.stringify(manifest, null, 2) + '\n')
+fs.writeFileSync(path.join(root, (process.env.POSTRAL_QA_REPORT === 'continuation' ? 'evidence/P11/continuation-package.json' : 'evidence/P11/package.json')), JSON.stringify(manifest, null, 2) + '\n')
 console.log(manifest)

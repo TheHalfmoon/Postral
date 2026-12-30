@@ -1,0 +1,33 @@
+{
+  "status": "engineering package, unsigned, installation pending",
+  "version": "0.1.0",
+  "architecture": "x64",
+  "profile": "debug",
+  "files": [
+    {
+      "file": "postral-desktop.exe",
+      "bytes": 15662080,
+      "sha256": "f0c2779473f75abbd7abe5535192f9cac15e571669f4f9d7f9e347700391c26c"
+    },
+    {
+      "file": "Postral-0.1.0-x64-setup.exe",
+      "bytes": 3392897,
+      "sha256": "7911b14f85866a0978ad6097d2d9a9412dea820f40035cf8b57853c5ede75865"
+    },
+    {
+      "file": "index.html",
+      "bytes": 117672,
+      "sha256": "56c6005c027ab5c418ce5d16c64b1485c2a4f72d9a394eb78945ab244d859157"
+    },
+    {
+      "file": "makensis.exe",
+      "bytes": 2560,
+      "sha256": "f497e92deb9f179f7b8f7553fcb3bd04f511bb2949e5e4a2aee80a10f7b20431"
+    }
+  ],
+  "extracted": {
+    "LICENSE.txt": "d322fb1066693d8ed25495d11029f443aa793316852749e1389773c1946251b3",
+    "postral-desktop.exe": "f0c2779473f75abbd7abe5535192f9cac15e571669f4f9d7f9e347700391c26c",
+    "Studio-NOTICES.txt": "02103630b73b1e01bb52be47786b5060f80ee62c8e21c717c411df884b6b4494"
+  }
+}
