@@ -1,0 +1,36 @@
+▲ Next.js 16.4.6 (webpack)
+✓ Running next.config.js took 17.8s
+- Experiments (use with caution):
+  · cpus: 1
+  · proxyTimeout: 90000
+  ✓ webpackMemoryOptimizations
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 14.4min
+  Running TypeScript ...
+  Finished TypeScript in 93s ...
+  Collecting page data using 1 worker ...
+Error: Failed to collect configuration for /p/[id]
+    at ignore-listed frames {
+  [cause]: Error: ENOENT: no such file or directory, open 'D:\Postral\apps\frontend\.next\server\app\(app)\browser\default-stylesheet.css'
+      at 208403 (D:\Postral\apps\frontend\.next\server\app\(app)\(preview)\p\[id]\page.js:3:447196)
+      at k (D:\Postral\apps\frontend\.next\server\webpack-runtime.js:1:159)
+      at 795119 (D:\Postral\apps\frontend\.next\server\app\(app)\(preview)\p\[id]\page.js:149:775422)
+      at k (D:\Postral\apps\frontend\.next\server\webpack-runtime.js:1:159)
+      at 359436 (D:\Postral\apps\frontend\.next\server\app\(app)\(preview)\p\[id]\page.js:4:498853)
+      at k (D:\Postral\apps\frontend\.next\server\webpack-runtime.js:1:159)
+      at 586659 (D:\Postral\apps\frontend\.next\server\app\(app)\(preview)\p\[id]\page.js:46:504040)
+      at k (D:\Postral\apps\frontend\.next\server\webpack-runtime.js:1:159)
+      at 548498 (D:\Postral\apps\frontend\.next\server\app\(app)\(preview)\p\[id]\page.js:46:399308) {
+    errno: -4058,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: 'D:\\Postral\\apps\\frontend\\.next\\server\\app\\(app)\\browser\\default-stylesheet.css'
+  }
+}
+
+> Build error occurred
+Error: Failed to collect page data for /p/[id]
+    at ignore-listed frames {
+  type: 'Error'
+}

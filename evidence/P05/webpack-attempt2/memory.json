@@ -1,0 +1,7 @@
+{
+  "start_free_mb": 2736,
+  "command": "python tools/baseline.py --postral frontend",
+  "peak_process_tree_rss_mb": 4844,
+  "min_free_mb": 1189,
+  "stopped_for_pressure": false
+}

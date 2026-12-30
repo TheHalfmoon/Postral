@@ -186,8 +186,9 @@ PANELS.update({
 
 def rewrite(name, s):
     if name == 'apps/frontend/next.config.js':
+        s = s.replace('const nextConfig = {', "const nextConfig = {\n  // The Node entry point loads jsdom's stylesheet relative to its own installation.\n  serverExternalPackages: ['isomorphic-dompurify'],")
         s = s.replace('productionBrowserSourceMaps: true,', "productionBrowserSourceMaps: process.env.POSTRAL_ENABLE_SENTRY_BUILD === '1',")
-        s = s.replace('    if (!dev) {', "    if (process.env.POSTRAL_LOW_MEMORY === '1') config.parallelism = 1;\n    if (!dev && process.env.POSTRAL_ENABLE_SENTRY_BUILD === '1') {")
+        s = s.replace('    if (!dev) {', "    if (process.env.POSTRAL_LOW_MEMORY === '1') {\n      config.parallelism = 12;\n      config.cache = false;\n    }\n    if (!dev && process.env.POSTRAL_ENABLE_SENTRY_BUILD === '1') {")
         s = s.replace('export default withSentryConfig(', "export default process.env.POSTRAL_ENABLE_SENTRY_BUILD !== '1' ? nextConfig : withSentryConfig(")
         s = s.replace("    proxyTimeout: 90_000,", "    ...(process.env.POSTRAL_LOW_MEMORY === '1' ? { cpus: 1, webpackMemoryOptimizations: true } : {}),\n    proxyTimeout: 90_000,")
     if name == 'apps/commands/src/tasks/agent.run.ts':

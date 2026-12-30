@@ -12,11 +12,12 @@ steps=[('prisma','.','prisma generate --schema libraries/nestjs-libraries/src/da
 for title,cwd,cmd in steps:
  if [k for k in sys.argv[1:] if not k.startswith('--')] and title not in sys.argv[1:]:continue
  if adapted:
-  heap=3200
+  heap=4096 if title=='frontend' else 3200
   env.update(POSTRAL_LOW_MEMORY='1',NODE_OPTIONS=f'--max-old-space-size={heap}',RAYON_NUM_THREADS='2',NEXT_TELEMETRY_DISABLED='1')
   if title=='frontend':cmd+=' --webpack'
  exe,*args=cmd.split()
  runner=root/'node_modules/.bin'/(exe+('.cmd' if os.name=='nt' else ''))
+ rev=sp.check_output(['git','rev-parse','HEAD'],text=True).strip()
  before=time.monotonic();print(title,flush=True)
  try:
   with (ev/(title+'.log')).open('wb') as log:
@@ -25,6 +26,6 @@ for title,cwd,cmd in steps:
    shutil.copyfile(ev/'jest.log',ev.parent/'reference.txt')
  except (OSError,sp.TimeoutExpired) as ex:
   rc=-1;(ev/(title+'.log')).write_text(str(ex))
- meta=dict(cwd=cwd,command=cmd,exit=rc,seconds=round(time.monotonic()-before,2),revision=sp.check_output(['git','rev-parse','HEAD'],text=True).strip())
+ meta=dict(cwd=cwd,command=cmd,exit=rc,seconds=round(time.monotonic()-before,2),revision=rev)
  (ev/(title+'.json')).write_text(json.dumps(meta,indent=2))
  print(meta,flush=True)

@@ -3,6 +3,8 @@ import { withSentryConfig } from '@sentry/nextjs';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The Node entry point loads jsdom's stylesheet relative to its own installation.
+  serverExternalPackages: ['isomorphic-dompurify'],
   experimental: {
     ...(process.env.POSTRAL_LOW_MEMORY === '1' ? { cpus: 1, webpackMemoryOptimizations: true } : {}),
     proxyTimeout: 90_000,
@@ -55,7 +57,10 @@ const nextConfig = {
   // Custom webpack config to ensure sourcemaps are generated properly
   webpack: (config, { buildId, dev, isServer, defaultLoaders }) => {
     // Enable sourcemaps for both client and server in production
-    if (process.env.POSTRAL_LOW_MEMORY === '1') config.parallelism = 1;
+    if (process.env.POSTRAL_LOW_MEMORY === '1') {
+      config.parallelism = 12;
+      config.cache = false;
+    }
     if (!dev && process.env.POSTRAL_ENABLE_SENTRY_BUILD === '1') {
       config.devtool = isServer ? 'source-map' : 'hidden-source-map';
     }
