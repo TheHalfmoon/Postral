@@ -1,0 +1,24 @@
+{
+  "apps/backend/src/api/api.module.ts": [
+    {
+      "old": "const authenticatedController = [",
+      "new": "import { CommercialRoutes } from './routes/commercial.routes';\n\nconst authenticatedController = [\n  ...(process.env.POSTRAL_CLOUD_PREVIEW === '1' ? [CommercialRoutes] : []),"
+    }
+  ],
+  "apps/backend/src/main.ts": [
+    {
+      "old": "        allowedHeaders: [\n          'Content-Type',",
+      "new": "        allowedHeaders: [\n          'Content-Type',\n          'x-postral-action',"
+    }
+  ],
+  "apps/frontend/src/app/(app)/(site)/billing/page.tsx": [
+    {
+      "old": "import { BillingComponent }",
+      "new": "import { AccountConsole } from '@postral/frontend/components/commercial/console';\nimport { BillingComponent }"
+    },
+    {
+      "old": "export default async function Page() {",
+      "new": "export default async function Page() {\n  if (process.env.POSTRAL_CLOUD_PREVIEW === '1') return <AccountConsole />;"
+    }
+  ]
+}

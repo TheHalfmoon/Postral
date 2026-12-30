@@ -58,7 +58,10 @@ import { WalletProvider } from '@postral/backend/services/auth/providers/wallet.
 import { OauthProvider } from '@postral/backend/services/auth/providers/oauth.provider';
 import { StripeController } from '@postral/backend/api/routes/stripe.controller';
 
+import { CommercialRoutes } from './routes/commercial.routes';
+
 const authenticatedController = [
+  ...(process.env.POSTRAL_CLOUD_PREVIEW === '1' ? [CommercialRoutes] : []),
   UsersController,
   AnalyticsController,
   IntegrationsController,

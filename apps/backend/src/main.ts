@@ -31,6 +31,7 @@ async function start() {
         ...(!process.env.NOT_SECURED ? { credentials: true } : {}),
         allowedHeaders: [
           'Content-Type',
+          'x-postral-action',
           'Authorization',
           'auth',
           'showorg',

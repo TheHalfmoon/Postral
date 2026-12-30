@@ -1,0 +1,127 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import catalog from '@postral/helpers/commercial/catalog.json';
+import styles from './console.module.css';
+
+type Overview = {
+  orgId: string;
+  role: string;
+  name: string;
+  contract: null | { plan: string; state: string; ends: string; trialEnd: string; channels: number; scheduled: number };
+  spaces: { id: string; name: string; role: string; brands: number }[];
+  history: { kind: string; at: string }[];
+  channels: number;
+  posts: Partial<Record<'QUEUE'|'DRAFT'|'PUBLISHED'|'ERROR',number>> | null;
+};
+type Operations = {
+  organizations: number; trials: number; expiring: number; grace: number;
+  failed: number; overdue: number;
+  recentFailures: { date: string; total: number }[];
+};
+
+export function AccountConsole({ operator = false }: { operator?: boolean }) {
+  const request = useFetch();
+  const [ar,setAr] = useState(false);
+  const [refresh,setRefresh] = useState(0);
+  const [data,setData] = useState<Overview | Operations>();
+  const [failure,setFailure] = useState(false);
+  const [saving,setSaving] = useState(false);
+  const [name,setName] = useState('');
+  const t = (en: string, arabic: string) => ar ? arabic : en;
+  const date = (iso: string) => new Date(iso).toLocaleDateString(ar ? 'ar' : 'en',{dateStyle:'medium', timeZone:'UTC'});
+  const num = (n: number) => n.toLocaleString(ar ? 'ar' : 'en');
+  useEffect(() => {
+    setAr(document.documentElement.dir === 'rtl' || document.documentElement.lang.startsWith('ar'));
+  },[]);
+  useEffect(() => {
+    let active = true;
+    setData(undefined);
+    setFailure(false);
+    (async () => {
+      const res = await request(operator ? '/commercial/operations' : '/commercial/overview',{cache:'no-store'});
+      if (!res.ok) throw Error();
+      const result = await res.json();
+      if (active) setData(result);
+    })().catch(() => { if (active) setFailure(true); });
+    return () => { active = false; };
+  },[operator,refresh,request]);
+
+  async function enroll(e: React.FormEvent) {
+    e.preventDefault();
+    if (saving || !name.trim() || !data || !('orgId' in data)) return;
+    setSaving(true);
+    try {
+      const response = await request('/commercial/trial', {
+        method:'POST', headers:{'x-postral-action':'trial','Content-Type':'application/json'},
+        body:JSON.stringify({name:name.trim(),expectedOrg:data.orgId}),
+      });
+      if (!response.ok) throw Error();
+      setRefresh(r=>r+1);
+    } catch { setFailure(true); }
+    finally { setSaving(false); }
+  }
+  const metric = (label: string, n: number, limit?: number) =>
+    <div className={styles.metric}><span>{label}</span><strong dir="ltr">{num(n)}{limit !== undefined && <small> / {num(limit)}</small>}</strong>
+      {limit !== undefined && limit>0 && <meter aria-label={label} min={0} max={limit} value={Math.min(n,limit)}/>}</div>;
+  const labels: Record<string,string> = {
+    trial:t('Trial','فترة تجريبية'), active:t('Active','نشط'), expired:t('Expired','منتهي'),
+    ending:t('Ends this period','ينتهي بنهاية الفترة'),cancelled:t('Cancelled','ملغى'),
+    grace:t('Grace period','فترة سماح'), failed:t('Payment failed','تعذّر الدفع'),
+    refund:t('Refund recorded','سجّل الاسترداد'),renew:t('Renewal','تجديد'),
+    change:t('Plan change','تغيير الخطة'),activate:t('Activated','فُعّلت الخطة'),
+    cancel:t('Cancellation','إلغاء'),cancel_at_end:t('Cancellation scheduled','جُدول الإلغاء'),
+  };
+  return <main className={styles.console} dir={ar?'rtl':'ltr'} lang={ar?'ar':'en'}>
+    <header>
+      <div><span>Postral / {t('Cloud preview','معاينة سحابية')}</span>
+        <h1>{operator?t('Operations','العمليات'):t('Your organization','مؤسستك')}</h1></div>
+      <button type="button" onClick={()=>setAr(a=>!a)}>{ar?'English':'العربية'}</button>
+    </header>
+    {failure && <div role="alert">{t('Unable to continue. Check your organization, access and enrollment.','تعذّر المتابعة. تحقق من المؤسسة والصلاحيات والاشتراك.')}{' '}
+      <button type="button" onClick={()=>setRefresh(r=>r+1)}>{t('Reload','إعادة التحميل')}</button></div>}
+    {!failure && !data && <p role="status">{t('Loading…','جارٍ التحميل…')}</p>}
+    {data && 'orgId' in data && <>
+      <section className={styles.banner}>
+        <h2><bdi>{data.name}</bdi></h2>
+        {data.contract ? <p><bdi>{data.contract.plan}</bdi> · {labels[data.contract.state]} · {date(data.contract.ends)} UTC</p> :
+          data.role==='SUPERADMIN' ? <form onSubmit={enroll}>
+            <label>{t('First workspace','مساحة العمل الأولى')}
+              <input required maxLength={80} value={name} onChange={e=>setName(e.target.value)} />
+            </label>
+            <button disabled={saving || !name.trim()}>{t('Start trial','ابدأ التجربة')} · {num(catalog.trialDays)} {t('days','يومًا')}</button>
+          </form> : <p>{t('Ask your organization owner to enroll.','اطلب من مالك المؤسسة تفعيل التجربة.')}</p>}
+        <p>{t('No payment is collected. Publishing requires separate authorization.','لا تُحصّل مدفوعات. يتطلب النشر تفويضًا منفصلًا.')}</p>
+      </section>
+      <div className={styles.grid}>
+        {metric(t('Channels','القنوات'),data.channels,data.contract?.channels)}
+        {metric(t('Scheduled','المجدول'),data.posts?.QUEUE??0,data.contract?.scheduled)}
+        {metric(t('Drafts','المسودات'),data.posts?.DRAFT??0)}
+        {metric(t('Published','المنشور'),data.posts?.PUBLISHED??0)}
+      </div>
+      <nav><a href="/launches">{t('Open calendar','فتح التقويم')}</a><a href="/media">{t('Media library','مكتبة الوسائط')}</a>
+        <a href="/analytics">{t('Analytics','التحليلات')}</a><a href="/settings">{t('Team settings','إعدادات الفريق')}</a></nav>
+      <section><h2>{t('Workspaces','مساحات العمل')}</h2>
+        {data.spaces.map(s=><div className={styles.row} key={s.id}><bdi>{s.name}</bdi><span>{t('Brands','العلامات')} · {num(s.brands)}</span></div>)}
+        {!data.spaces.length && <p>{t('No workspace assigned yet.','لم تُعين مساحة عمل بعد.')}</p>}
+      </section>
+      {data.history.length>0 && <section><h2>{t('Subscription history','سجل الاشتراك')}</h2>
+        {data.history.map((event,i)=><div className={styles.row} key={i}>{labels[event.kind]||event.kind}<time>{date(event.at)}</time></div>)}</section>}
+    </>}
+    {data && 'recentFailures' in data && <>
+      <div className={styles.grid}>
+        {metric(t('Organizations','المؤسسات'),data.organizations)}{metric(t('Active trials','التجارب النشطة'),data.trials)}
+        {metric(t('Ending within 72 hours','تنتهي خلال ٧٢ ساعة'),data.expiring)}{metric(t('Grace periods','فترات السماح'),data.grace)}
+        {metric(t('Failed posts','المنشورات المتعثرة'),data.failed)}{metric(t('Overdue by 15 min','متأخر أكثر من ١٥ دقيقة'),data.overdue)}
+      </div>
+      <section><h2>{t('Failures updated in the last seven days','الإخفاقات المحدّثة خلال آخر سبعة أيام')}</h2>
+        {data.recentFailures.map(row=><div key={row.date} className={styles.row}><time>{date(row.date)}</time><strong>{num(row.total)}</strong></div>)}
+        {!data.recentFailures.length && <p>{t('No recent failures recorded.','لم تسجل إخفاقات مؤخرًا.')}</p>}
+        <p>{t('Verify provider receipts before any retry. This view is read-only.','تحقق من إيصال المزوّد قبل أي إعادة للمحاولة. هذه الشاشة للقراءة فقط.')}</p>
+      </section>
+      <button type="button" onClick={()=>setRefresh(r=>r+1)}>{t('Refresh metrics','تحديث المؤشرات')}</button>
+    </>}
+    <footer><a href="https://github.com/TheHalfmoon/Postral" rel="noreferrer">{t('Postral source and license','شفرة بوسترال والترخيص')}</a></footer>
+  </main>;
+}

@@ -1,0 +1,13 @@
+schema-engine: OK
+libquery-engine: OK
+PASS owner, tenant, membership revocation, workspace, 14-day trial and duplicate prevention
+PASS Cloud enrollment required, disabled channel draft edits, unavailable and foreign target denial
+PASS owner/brand/target/revision binding, rejection, stale edit, revocation, queue admission and fresh review after unschedule
+PASS concurrent final channel · observed lock wait, one commit and one capacity denial
+PASS renewal preserves plan, conflicting and foreign events rejected, inactive queue denied, draft retained
+PASS activation, duplicate, ordering, ownership, upgrade, downgrade, grace, renewal, refund, opt-in resume and cancellation
+PASS delayed failure keeps the original deadline and expired access stays closed
+PASS subscription transactions after PostgreSQL restart
+PASS Cloud controller + Prisma · preview gate, member permissions, stale organization and legacy billing refusal
+PASS Cloud controller + Prisma · concurrent trial replay, owner workspace and history, member revocation
+PASS Cloud controller + Prisma · counts, redaction, operator grant, single audit record and revocation

@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# PostgreSQL schema and transaction tests in a temporary, Unix socket only cluster.
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")/../.."
+root=$PWD
+schema=libraries/nestjs-libraries/src/database/prisma/schema.prisma
+export PATH="$(pg_config --bindir):$PATH"
+lab=$(mktemp -d /dev/shm/cloud-contract.XXXXXXXX)
+library=
+cleanup(){
+  if [[ $library =~ ^/tmp/postral-query\.[a-zA-Z0-9]{8}\.node$ ]]; then rm -f -- "$library"; fi
+  if [[ -f "$lab/db/postmaster.pid" ]]; then pg_ctl -D "$lab/db" -m fast -w stop >/dev/null || return 1; fi
+  [[ $lab =~ ^/dev/shm/cloud-contract\.[a-zA-Z0-9]{8}$ ]] && rm -rf -- "$lab"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+cmp "$schema" node_modules/.prisma/client/schema.prisma
+export TMPDIR="$lab" PGAPPNAME=cloud-check PGCONNECT_TIMEOUT=5
+engine=$(node -p "require('@prisma/client').Prisma.prismaVersion.engine")
+cache="$HOME/.cache/prisma/master/$engine/debian-openssl-3.0.x"
+for name in schema-engine libquery-engine; do
+  (cd "$cache"; printf '%s  %s\n' "$(cat "$name.sha256")" "$name" | sha256sum -c -)
+done
+export PRISMA_SCHEMA_ENGINE_BINARY="$cache/schema-engine"
+# WSL may mount tmpfs noexec. Only the checked native module needs /tmp.
+library=$(mktemp /tmp/postral-query.XXXXXXXX.node)
+cp "$cache/libquery-engine" "$library"
+cmp "$cache/libquery-engine" "$library"
+cp "$schema" "$lab/schema.prisma"
+(
+  cd "$lab"
+  export CHECKPOINT_DISABLE=1 DATABASE_URL=postgresql://localhost/unused
+  node "$root/node_modules/prisma/build/index.js" migrate diff --from-empty --to-schema-datamodel schema.prisma --script --output schema.sql
+)
+export PGHOST="$lab" PGPORT=59652 PGDATABASE=postgres
+initdb --locale=C --encoding=UTF8 --auth-local=peer --auth-host=reject -D "$lab/db" >/dev/null
+start(){ pg_ctl -D "$lab/db" -l "$lab/db.log" -o "-k $lab -h '' -p 59652 -c shared_buffers=12MB" -w start >/dev/null; }
+start
+sql(){ psql -XqAt -v ON_ERROR_STOP=1 "$@"; }
+sql -f "$lab/schema.sql"
+sql -f commercial/db/001.sql
+python3 -B commercial/db/seed.py | sql
+sql -f commercial/db/cases.sql
+# Keep the first transaction open until PostgreSQL confirms the second
+# session is waiting on it. Do not infer contention from two process IDs.
+wait_for(){
+ local attempt
+ for attempt in {1..120}; do
+   if [[ $(sql -c "$1") == t ]]; then return 0; fi
+   sleep 0.05
+ done
+ cat "$lab/east" "$lab/west" 2>/dev/null || true
+ echo 'Expected overlapping quota transactions' >&2
+ return 1
+}
+insert='INSERT INTO "Integration"(id,"internalId","organizationId",name,"providerIdentifier",type,token)'
+mkfifo "$lab/feed"
+PGAPPNAME=cloud-east sql <"$lab/feed" >"$lab/east" 2>&1 & a=$!
+exec 3>"$lab/feed"
+printf '%s\n' 'BEGIN;' "$insert VALUES ('east','east','a','east','demo','social','fixture');" >&3
+wait_for "SELECT EXISTS(SELECT FROM pg_stat_activity WHERE application_name='cloud-east' AND state='idle in transaction' AND query LIKE 'INSERT%')"
+PGAPPNAME=cloud-west sql -c "$insert VALUES ('west','west','a','west','demo','social','fixture')" 3>&- >"$lab/west" 2>&1 & b=$!
+wait_for "SELECT EXISTS(SELECT FROM pg_stat_activity w JOIN pg_stat_activity e ON e.pid=ANY(pg_blocking_pids(w.pid)) WHERE e.application_name='cloud-east' AND w.application_name='cloud-west')"
+printf '%s\n' 'COMMIT;' >&3
+exec 3>&-
+wait "$a" || { cat "$lab/east"; exit 1; }
+if wait "$b"; then echo 'Second writer exceeded quota' >&2; exit 1; fi
+grep -q 'channel limit reached' "$lab/west" || { cat "$lab/west"; exit 1; }
+echo "PASS concurrent final channel · observed lock wait, one commit and one capacity denial"
+pg_ctl -D "$lab/db" -m fast -w stop >/dev/null
+start
+sql -f commercial/db/events.sql
+echo "PASS subscription transactions after PostgreSQL restart"
+(
+  cd "$lab"
+  env -i PATH="$PATH" LANG=C.UTF-8 HOME="$lab" TMPDIR="$lab" TZ=UTC PGHOST="$lab" PGPORT=59652 \
+    CHECKPOINT_DISABLE=1 PRISMA_QUERY_ENGINE_LIBRARY="$library" \
+    node "$root/commercial/db/console-test.cjs"
+)

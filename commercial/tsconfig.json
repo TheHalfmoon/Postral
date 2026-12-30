@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "incremental": false,
+    "jsx": "preserve",
+    "types": ["node", "next", "next/image-types/global"]
+  },
+  "files": [
+    "../apps/frontend/src/components/commercial/console.tsx",
+    "../apps/backend/src/api/routes/commercial.routes.ts",
+    "../libraries/nestjs-libraries/src/services/payment/payment.boundary.ts"
+  ]
+}
