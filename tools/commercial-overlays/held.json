@@ -1,0 +1,38 @@
+{
+  "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts": [
+    {
+      "old": "    state: State\n  ) {\n    try {\n      const workflows = this._temporalService.client",
+      "new": "    state: State\n  ) {\n    // Cloud holds schedules in PostgreSQL. Drafting still terminates a\n    // running workflow, but no legacy start may publish a held revision.\n    if (state !== 'DRAFT' && process.env.POSTRAL_CLOUD_PREVIEW === '1') return;\n    try {\n      const workflows = this._temporalService.client"
+    }
+  ],
+  "apps/orchestrator/src/activities/post.activity.ts": [
+    {
+      "old": "  @ActivityMethod()\n  async searchForMissingThreeHoursPosts() {",
+      "new": "  // Old histories may still have activities queued. Refuse delivery before\n  // reading the post, decrypting credentials or invoking any provider.\n  private assertLegacyDelivery() {\n    if (process.env.POSTRAL_CLOUD_PREVIEW === '1') {\n      throw new BadBody('cloud', '{}', '{}', 'Legacy delivery is disabled in Cloud preview.');\n    }\n  }\n\n  @ActivityMethod()\n  async searchForMissingThreeHoursPosts() {\n    // A due Cloud hold is not a missed V113 workflow.\n    if (process.env.POSTRAL_CLOUD_PREVIEW === '1') return;"
+    },
+    {
+      "old": "  async getPost(orgId: string, postId: string) {",
+      "new": "  async getPost(orgId: string, postId: string) {\n    this.assertLegacyDelivery();"
+    },
+    {
+      "old": "  async getPostsList(orgId: string, postId: string) {",
+      "new": "  async getPostsList(orgId: string, postId: string) {\n    this.assertLegacyDelivery();"
+    },
+    {
+      "old": "    lastPostId: string | undefined,\n    integration: Integration,\n    posts: Post[]\n  ) {",
+      "new": "    lastPostId: string | undefined,\n    integration: Integration,\n    posts: Post[]\n  ) {\n    this.assertLegacyDelivery();"
+    },
+    {
+      "old": "  private async postSocialInternal(\n    integration: Integration,\n    posts: Post[],\n    allowPending: boolean\n  ) {",
+      "new": "  private async postSocialInternal(\n    integration: Integration,\n    posts: Post[],\n    allowPending: boolean\n  ) {\n    this.assertLegacyDelivery();"
+    },
+    {
+      "old": "  async checkPostStatus(integration: Integration, pendingData: any) {",
+      "new": "  async checkPostStatus(integration: Integration, pendingData: any) {\n    this.assertLegacyDelivery();"
+    },
+    {
+      "old": "  async finalizePost(integration: Integration, pendingData: any) {",
+      "new": "  async finalizePost(integration: Integration, pendingData: any) {\n    this.assertLegacyDelivery();"
+    }
+  ]
+}

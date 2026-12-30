@@ -12,6 +12,17 @@ import catalog from '@postral/helpers/commercial/catalog.json';
 type Principal = Pick<User, 'id'>;
 type Tenant = Pick<Organization, 'id'>;
 
+const draftIdentity = z.object({
+  expectedOrg: z.string().min(1).max(128),
+  spaceId: z.string().uuid(), brandId: z.string().uuid(),
+  postId: z.string().min(1).max(128), channelId: z.string().min(1).max(128),
+  revision: z.string().min(1).max(64),
+});
+const reviewRequest = draftIdentity.extend({ approve: z.boolean() }).strict();
+const scheduleRequest = draftIdentity.extend({
+  publishDate: z.string().datetime({ precision: 3 }),
+}).strict();
+
 @Controller('/commercial')
 export class CommercialRoutes {
   constructor(private readonly db: PrismaService) {}
@@ -74,6 +85,87 @@ export class CommercialRoutes {
     }
   }
 
+  @Get('/targets')
+  @Header('Cache-Control', 'no-store')
+  async targets(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal) {
+    this.enabled();
+    const [row] = await this.db.$queryRaw<{result: object}[]>`
+      SELECT jsonb_build_object('orgId',${org.id}::text,'items',coalesce((
+        SELECT jsonb_agg(jsonb_build_object(
+          'spaceId',c.space,'space',c.space_name,'brandId',c.brand,'brand',c.brand_name,
+          'channelId',c.channel,'channel',c.channel_name,'provider',c.provider)
+          ORDER BY c.space_name,c.brand_name,c.channel_name,c.channel)
+        FROM postral.owner_channel c WHERE c.org=${org.id} AND c.actor=${user.id}
+          AND c.available AND (SELECT postral.capacity(${org.id},'scheduled'))>0
+      ),'[]'::jsonb)) AS result
+      WHERE postral.member_role(${org.id},${user.id})='SUPERADMIN'`;
+    if (!row) throw new ForbiddenException();
+    return row.result;
+  }
+
+  @Post('/drafts')
+  @Header('Cache-Control', 'no-store')
+  async createDraft(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,
+                    @Headers('x-postral-action') action: string, @Body() input: unknown) {
+    this.enabled();
+    if (action !== 'draft') throw new ForbiddenException();
+    const parsed = draftIdentity.omit({ postId: true, revision: true }).extend({
+      requestId: z.string().uuid(),
+      content: z.string().trim().min(1).max(2000).regex(/^[^<>\u0000]+$/),
+      publishDate: z.string().datetime({ precision: 3 }),
+    }).strict().safeParse(input);
+    if (!parsed.success) throw new BadRequestException('Check the text and UTC date');
+    const data = parsed.data;
+    if (data.expectedOrg !== org.id) throw new ConflictException('Organization changed');
+    const publishDate = new Date(data.publishDate);
+    if (!Number.isFinite(publishDate.getTime()) || publishDate.toISOString() !== data.publishDate) {
+      throw new BadRequestException('Use an exact UTC date');
+    }
+    return this.db.$transaction(async tx => {
+      // Match the schedule lock order. The organization lock serializes a browser
+      // retry against the first insert, even when the first response was lost.
+      const [target] = await tx.$queryRaw<{provider:string}[]>`
+        SELECT c.provider FROM postral.owner_channel c
+        JOIN "Integration" i ON i.id=c.channel
+        WHERE c.org=${org.id} AND c.actor=${user.id} AND c.channel=${data.channelId}
+          AND c.space=${data.spaceId}::uuid AND c.brand=${data.brandId}::uuid AND c.available
+        FOR SHARE OF i,c`;
+      if (!target) throw new ForbiddenException();
+      await tx.$queryRaw`SELECT id FROM "Organization" WHERE id=${org.id} FOR NO KEY UPDATE`;
+      const [scope] = await tx.$queryRaw<{allowed:boolean,active:boolean}[]>`
+        SELECT postral.owner_at(${org.id},${user.id},${data.spaceId}::uuid) AS allowed,
+               postral.capacity(${org.id},'scheduled') > 0 AS active`;
+      if (!scope?.allowed || !scope.active) throw new ForbiddenException();
+      const [previous] = await tx.$queryRaw<{id:string,same:boolean}[]>`
+        SELECT r.post AS id,
+          (r.actor=${user.id} AND r.space=${data.spaceId}::uuid AND r.brand=${data.brandId}::uuid
+            AND r.channel=${data.channelId} AND p."integrationId"=r.channel AND p."deletedAt" IS NULL
+            AND p.content=${data.content}
+            AND p."publishDate"=(${data.publishDate}::timestamptz AT TIME ZONE 'UTC')) AS same
+        FROM postral.draft_request r LEFT JOIN "Post" p ON p.id=r.post AND p."organizationId"=r.org
+        WHERE r.org=${org.id} AND r.request=${data.requestId}::uuid`;
+      if (previous) {
+        if (!previous.same) throw new ConflictException('Review the existing draft');
+        return { id: previous.id };
+      }
+      if (publishDate.getTime() <= Date.now()) throw new BadRequestException('Select a future time');
+      // Use the same Post model and serialized fields as the retained composer.
+      // No workflow is started by a draft. Review and schedule are separate acts.
+      const post = await tx.post.create({
+        data: {
+          organizationId: org.id, integrationId: data.channelId, group: data.requestId,
+          creationMethod: 'WEB', state: 'DRAFT', content: data.content, publishDate,
+          image: '[]', settings: JSON.stringify({ __type: target.provider }),
+        }, select: { id:true },
+      });
+      await tx.$executeRaw`INSERT INTO postral.draft_request(org,request,actor,space,brand,channel,post)
+        VALUES(${org.id},${data.requestId}::uuid,${user.id},${data.spaceId}::uuid,${data.brandId}::uuid,${data.channelId},${post.id})`;
+      await tx.$executeRaw`INSERT INTO postral.audit(org,actor,action,target)
+        VALUES(${org.id},${user.id},'draft-created',${post.id})`;
+      return post;
+    });
+  }
+
   @Get('/reviews')
   @Header('Cache-Control', 'no-store')
   async reviews(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal) {
@@ -103,12 +195,7 @@ export class CommercialRoutes {
                @Headers('x-postral-action') action: string, @Body() input: unknown) {
     this.enabled();
     if (action !== 'review') throw new ForbiddenException();
-    const parsed = z.object({
-      expectedOrg: z.string().min(1).max(128),
-      spaceId: z.string().uuid(), brandId: z.string().uuid(),
-      postId: z.string().min(1).max(128), channelId: z.string().min(1).max(128),
-      revision: z.string().min(1).max(64), approve: z.boolean(),
-    }).strict().safeParse(input);
+    const parsed = reviewRequest.safeParse(input);
     if (!parsed.success) throw new BadRequestException('Invalid review request');
     const data = parsed.data;
     if (data.expectedOrg !== org.id) throw new ConflictException('Organization changed');
@@ -125,6 +212,58 @@ export class CommercialRoutes {
       }
       throw error;
     }
+  }
+
+  @Post('/schedule')
+  @Header('Cache-Control', 'no-store')
+  async schedule(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,
+                 @Headers('x-postral-action') action: string, @Body() input: unknown) {
+    this.enabled();
+    if (action !== 'schedule') throw new ForbiddenException();
+    const parsed = scheduleRequest.safeParse(input);
+    if (!parsed.success) throw new BadRequestException('Invalid schedule request');
+    const data = parsed.data;
+    if (data.expectedOrg !== org.id) throw new ConflictException('Organization changed');
+    try {
+      const [row] = await this.db.$queryRaw<{result: object}[]>`
+        SELECT postral.schedule_text(${org.id},${user.id},${data.spaceId}::uuid,${data.brandId}::uuid,
+          ${data.postId},${data.channelId},${data.revision},${data.publishDate}) AS result`;
+      return row.result;
+    } catch (error) {
+      const code = (error as {meta?: {code?: string}}).meta?.code;
+      if (code === '42501') throw new ForbiddenException();
+      if (code && ['23505','23514','P0001'].includes(code)) {
+        throw new ConflictException('Check the current approval, date, channel and plan');
+      }
+      throw error;
+    }
+  }
+
+  @Get('/calendar')
+  @Header('Cache-Control', 'no-store')
+  async calendar(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal) {
+    this.enabled();
+    const [row] = await this.db.$queryRaw<{result: object}[]>`
+      SELECT jsonb_build_object('orgId',${org.id}::text,'items',coalesce((
+        SELECT jsonb_agg(jsonb_build_object(
+          'id',d.post,'revision',to_char(d.revision,'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+          'publishDate',to_char(p."publishDate",'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+          'channelId',d.channel,'channel',c.channel_name,'provider',c.provider,
+          'spaceId',d.space,'space',c.space_name,'brandId',d.brand,'brand',c.brand_name,
+          'content',p.content,'state',p.state,'dispatch',d.status)
+          ORDER BY d.publish_at,d.post)
+        FROM postral.dispatch d JOIN postral.owner_channel c
+          ON (c.org,c.space,c.brand,c.channel)=(d.org,d.space,d.brand,d.channel)
+        JOIN "Post" p ON (p."organizationId",p."integrationId",p.id,p."updatedAt")=
+          (d.org,d.channel,d.post,d.revision)
+        WHERE d.org=${org.id} AND c.actor=${user.id} AND d.status='held'
+          AND p.state='QUEUE' AND p."deletedAt" IS NULL AND p."publishedAt" IS NULL
+          AND p."releaseId" IS NULL AND p."releaseURL" IS NULL
+          AND p."publishDate"=d.publish_at AT TIME ZONE 'UTC'
+      ),'[]'::jsonb)) AS result
+      WHERE postral.member_role(${org.id},${user.id})='SUPERADMIN'`;
+    if (!row) throw new ForbiddenException();
+    return row.result;
   }
 
   @Get('/operations')

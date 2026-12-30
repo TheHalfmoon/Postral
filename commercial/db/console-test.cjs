@@ -179,6 +179,7 @@ async function run(db) {
   const overview = await routes.overview(org, owner);
   await studioChecks(db,org,owner,member,created.spaceId);
   await require('./review-test.cjs')(db,routes,org,owner,member,created.spaceId);
+  await require('./schedule-test.cjs')(db,routes,org,owner,member,created.spaceId);
   assert.equal(overview.orgId, org.id);
   assert.equal(overview.role, 'SUPERADMIN');
   assert.equal(overview.contract.plan, catalog.trialPlan);

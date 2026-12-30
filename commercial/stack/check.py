@@ -134,9 +134,8 @@ def database():
     assert sql("SHOW data_directory;") == str(LAB / "db")
     run("schema", ["psql", "-Xq", "-v", "ON_ERROR_STOP=1", "-1", "-f", LAB / "schema.sql"])
     assert sql('SELECT count(*) FROM "Organization";') == "0"
-    run("commercial-schema", ["psql", "-Xq", "-v", "ON_ERROR_STOP=1", "-f", "commercial/db/001.sql"])
-    run("studio-schema", ["psql", "-Xq", "-v", "ON_ERROR_STOP=1", "-f", "commercial/db/002.sql"])
-    run("review-schema", ["psql", "-Xq", "-v", "ON_ERROR_STOP=1", "-f", "commercial/db/003.sql"])
+    for migration in sorted(Path("commercial/db").glob("[0-9][0-9][0-9].sql")):
+        run("commercial-schema-" + migration.stem, ["psql", "-Xq", "-v", "ON_ERROR_STOP=1", "-f", str(migration)])
     seed = sp.check_output(["python3", "-B", "commercial/db/seed.py"], stderr=sp.DEVNULL,
                            timeout=30, text=True)
     sql(seed)

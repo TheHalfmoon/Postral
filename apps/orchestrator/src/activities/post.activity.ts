@@ -113,8 +113,18 @@ export class PostActivity {
     return this._integrationService.getIntegrationById(orgId, id);
   }
 
+  // Old histories may still have activities queued. Refuse delivery before
+  // reading the post, decrypting credentials or invoking any provider.
+  private assertLegacyDelivery() {
+    if (process.env.POSTRAL_CLOUD_PREVIEW === '1') {
+      throw new BadBody('cloud', '{}', '{}', 'Legacy delivery is disabled in Cloud preview.');
+    }
+  }
+
   @ActivityMethod()
   async searchForMissingThreeHoursPosts() {
+    // A due Cloud hold is not a missed V113 workflow.
+    if (process.env.POSTRAL_CLOUD_PREVIEW === '1') return;
     const list = await this._postService.searchForMissingThreeHoursPosts();
     for (const post of list) {
       // the list can be long, the post may have been published since it was loaded
@@ -167,6 +177,7 @@ export class PostActivity {
 
   @ActivityMethod()
   async getPost(orgId: string, postId: string) {
+    this.assertLegacyDelivery();
     if (process.env.STRIPE_SECRET_KEY) {
       const subscription = await this._subscriptionService.getSubscription(
         orgId
@@ -185,6 +196,7 @@ export class PostActivity {
 
   @ActivityMethod()
   async getPostsList(orgId: string, postId: string) {
+    this.assertLegacyDelivery();
     if (process.env.STRIPE_SECRET_KEY) {
       const subscription = await this._subscriptionService.getSubscription(
         orgId
@@ -225,6 +237,7 @@ export class PostActivity {
     integration: Integration,
     posts: Post[]
   ) {
+    this.assertLegacyDelivery();
     integration = await this._integrationService.decryptTokens(integration);
 
     // kept only for in-flight postWorkflowV108 runs, which set a
@@ -391,6 +404,7 @@ export class PostActivity {
     posts: Post[],
     allowPending: boolean
   ) {
+    this.assertLegacyDelivery();
     // The channel still holds the account id of the login step: no page was
     // selected, so the platform would reject the post. Thrown as BadBody so
     // every workflow version - frozen once on main - fails the post with this
@@ -522,6 +536,7 @@ export class PostActivity {
 
   @ActivityMethod()
   async checkPostStatus(integration: Integration, pendingData: any) {
+    this.assertLegacyDelivery();
     integration = await this._integrationService.decryptTokens(integration);
     const getIntegration = this._integrationManager.getSocialIntegration(
       integration.providerIdentifier
@@ -534,6 +549,7 @@ export class PostActivity {
 
   @ActivityMethod()
   async finalizePost(integration: Integration, pendingData: any) {
+    this.assertLegacyDelivery();
     integration = await this._integrationService.decryptTokens(integration);
     const getIntegration = this._integrationManager.getSocialIntegration(
       integration.providerIdentifier

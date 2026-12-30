@@ -60,10 +60,11 @@ import { StripeController } from '@postral/backend/api/routes/stripe.controller'
 
 import { CommercialRoutes } from './routes/commercial.routes';
 
+import { CommercialMediaRoutes } from './routes/commercial-media.routes';
 import { StudioRoutes } from './routes/studio.routes';
 
 const authenticatedController = [
-  ...(process.env.POSTRAL_CLOUD_PREVIEW === '1' ? [CommercialRoutes, StudioRoutes] : []),
+  ...(process.env.POSTRAL_CLOUD_PREVIEW === '1' ? [CommercialRoutes, CommercialMediaRoutes, StudioRoutes] : []),
   UsersController,
   AnalyticsController,
   IntegrationsController,

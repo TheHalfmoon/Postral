@@ -130,7 +130,8 @@ function mount(responses, operator = false) {
   const { AccountConsole } = load('components/commercial/console.tsx', {
     '@postral/helpers/utils/custom.fetch': { useFetch: () => request },
     '@postral/helpers/commercial/catalog.json': catalog,
-    './reviews': { DraftReviews: () => null },
+    './planner': { Planner: () => null },
+    './media': { WorkspaceMedia: () => null },
     './console.module.css': {},
   });
   render(React.createElement(AccountConsole, { operator }));
@@ -440,4 +441,442 @@ test('operator authorization failure exposes no report or enrollment controls an
   assert.equal(screen.queryByRole('alert'), null);
   assert.deepEqual(calls, [getOperations, getOperations]);
   assert.equal(window.localStorage.length + window.sessionStorage.length, 0);
+});
+
+// Mount the real console components. Only the transport and CSS modules
+// are substituted, so a write must cause the right scoped reads to render.
+const target = {
+  spaceId: '32c83a16-56fb-4e51-8865-7aac33c54950',
+  space: 'North studio',
+  brandId: 'afeab351-247d-4b8d-97c5-a96d4fa2d963',
+  brand: 'North',
+  channelId: 'channel-1',
+  channel: 'Morning',
+  provider: 'threads',
+};
+const proposed = {
+  ...target,
+  id: 'draft-2',
+  revision: '2030-06-01T10:15:45.123Z',
+  content: 'A new release\nإصدار جديد',
+  publishDate: '2090-10-17T12:31:00.000Z',
+  decision: null,
+};
+const held = { ...proposed, state: 'QUEUE', dispatch: 'held' };
+const created = (result) => ({ ...ok(result), status: 201 });
+const byId = (id) => screen.getByTestId(id);
+const clickId = (id) => fireEvent.click(byId(id));
+const fill = (id, value) => fireEvent.change(byId(id), { target: { value } });
+function mountPlanner({
+  write,
+  reviewRows = [],
+  queue = [],
+  destinations = [target],
+  resultOrg = enrolled.orgId,
+  overview = enrolled,
+  mediaRequest,
+} = {}) {
+  const writes = [];
+  const reads = [];
+  const request = async (url, options) => {
+    if (url.startsWith('/commercial/media')) return mediaRequest(url, options);
+    if (options.method === 'POST') {
+      const call = { url, ...options, body: JSON.parse(options.body) };
+      writes.push(call);
+      return write?.(call, writes.length) ?? error(500);
+    }
+    reads.push(url);
+    if (url === '/commercial/overview') return ok(overview);
+    const items = {
+      '/commercial/targets': destinations,
+      '/commercial/reviews': reviewRows,
+      '/commercial/calendar': queue,
+    }[url];
+    return ok({ orgId: resultOrg, items: items?.slice() });
+  };
+  const shared = {
+    '@postral/helpers/utils/custom.fetch': { useFetch: () => request },
+  };
+  const reviews = load('components/commercial/reviews.tsx', {
+    ...shared,
+    './reviews.module.css': {},
+  });
+  const planner = load('components/commercial/planner.tsx', {
+    ...shared,
+    './reviews': reviews,
+    './planner.module.css': {},
+  });
+  const media = load('components/commercial/media.tsx', {
+    ...shared,
+    './media.module.css': {},
+  });
+  const { AccountConsole } = load('components/commercial/console.tsx', {
+    ...shared,
+    '@postral/helpers/commercial/catalog.json': catalog,
+    './planner': planner,
+    './media': media,
+    './console.module.css': {},
+  });
+  render(React.createElement(AccountConsole));
+  return { writes, reads };
+}
+async function typeDraft() {
+  await screen.findByTestId('planner-target');
+  fill('planner-target', target.channelId);
+  fill('planner-draft', proposed.content);
+  fill('planner-time', '2090-10-17T12:31');
+}
+
+test('scoped Arabic draft, exact approval, separate scheduling and a persisted held row refresh the console', async () => {
+  const reviewRows = [{ ...proposed, id: 'other', content: 'Another draft' }];
+  const queue = [];
+  const overview = { ...enrolled, posts: { DRAFT: 1 } };
+  const { writes, reads } = mountPlanner({
+    overview,
+    reviewRows,
+    queue,
+    write({ url }) {
+      if (url === '/commercial/drafts') {
+        reviewRows.push(proposed);
+        overview.posts = { DRAFT: 2 };
+        return created({ id: proposed.id });
+      }
+      if (url === '/commercial/reviews') return created({ decision: true });
+      if (url === '/commercial/schedule') {
+        queue.push(held);
+        reviewRows.pop();
+        overview.posts = { DRAFT: 1, QUEUE: 1 };
+        return created(held);
+      }
+    },
+  });
+  await typeDraft();
+  fireEvent.click(button('العربية'));
+  assert.equal(byId('planner-draft').value, proposed.content);
+  clickId('planner-save');
+  await screen.findByTestId('planner-saved');
+  await screen.findByTestId('review-approve');
+  assert.equal(byId('review-draft').value, '1');
+  assert.equal(writes.length, 1);
+  const identity = {
+    expectedOrg: enrolled.orgId,
+    spaceId: target.spaceId,
+    brandId: target.brandId,
+    channelId: target.channelId,
+  };
+  const { requestId, ...draft } = writes[0].body;
+  assert.match(requestId, /^[0-9a-f-]{36}$/);
+  assert.deepEqual(draft, {
+    ...identity,
+    content: proposed.content,
+    publishDate: proposed.publishDate,
+  });
+  assert.equal(screen.queryByTestId('review-schedule'), null);
+  clickId('review-approve');
+  assert.equal(writes.length, 1);
+  clickId('review-confirm');
+  await screen.findByTestId('review-schedule');
+  const reviewed = {
+    ...identity,
+    postId: proposed.id,
+    revision: proposed.revision,
+  };
+  assert.deepEqual(writes[1].body, { ...reviewed, approve: true });
+  clickId('review-schedule');
+  fireEvent.click(button('إلغاء'));
+  assert.equal(writes.length, 2);
+  clickId('review-schedule');
+  clickId('schedule-confirm');
+  const row = await screen.findByTestId('planner-held-item');
+  assert.equal(row.dataset.postId, proposed.id);
+  assert.equal(row.querySelector('time').dateTime, proposed.publishDate);
+  assert.equal(row.querySelector('p').textContent, proposed.content);
+  assert.ok(row.textContent.includes('معلّق'));
+  assert.equal(
+    metric('المجدول'),
+    (1).toLocaleString('ar') +
+      ' / ' +
+      enrolled.contract.scheduled.toLocaleString('ar')
+  );
+  assert.deepEqual(writes[2].body, {
+    ...reviewed,
+    publishDate: proposed.publishDate,
+  });
+  assert.deepEqual(
+    writes.map((entry) => entry.headers['x-postral-action']),
+    ['draft', 'review', 'schedule']
+  );
+  assert.equal(reads.filter((url) => url === '/commercial/calendar').length, 2);
+  assert.equal(reads.filter((url) => url === '/commercial/overview').length, 3);
+  assert.equal(window.localStorage.length + window.sessionStorage.length, 0);
+});
+
+test('draft guard rejects markup and past dates, suppresses double submission and retains an ambiguous request ID', async () => {
+  let finish;
+  const first = new Promise((resolve) => {
+    finish = resolve;
+  });
+  const { writes } = mountPlanner({
+    write: (_, n) => (n === 1 ? first : error(500)),
+  });
+  await typeDraft();
+  fill('planner-time', '2000-01-01T00:00');
+  assert.equal(byId('planner-save').disabled, true);
+  fill('planner-time', '2090-10-17T12:31');
+  fill('planner-draft', '<b>text</b>');
+  assert.equal(byId('planner-save').disabled, true);
+  fill('planner-draft', '2 < 3');
+  assert.equal(byId('planner-save').disabled, true);
+  fill('planner-draft', proposed.content);
+  clickId('planner-save');
+  fireEvent.submit(byId('planner-draft').form);
+  assert.equal(writes.length, 1);
+  await act(async () => finish(error(500)));
+  await screen.findByTestId('planner-error');
+  clickId('planner-save');
+  await screen.findByTestId('planner-error');
+  assert.deepEqual(writes[1].body, writes[0].body);
+  fill('planner-draft', 'Revised');
+  clickId('planner-save');
+  await screen.findByTestId('planner-error');
+  assert.notEqual(writes[2].body.requestId, writes[0].body.requestId);
+  assert.equal(screen.queryByTestId('planner-saved'), null);
+});
+
+test('a save cannot silently switch the review to a different draft', async () => {
+  const { writes } = mountPlanner({
+    write: () => created({ id: 'missing-id' }),
+    reviewRows: [proposed],
+  });
+  await typeDraft();
+  clickId('planner-save');
+  await screen.findByTestId('planner-saved');
+  await screen.findByRole('alert');
+  assert.equal(screen.queryByTestId('review-approve'), null);
+  fireEvent.click(button('Refresh drafts'));
+  await screen.findByTestId('review-approve');
+  assert.equal(writes.length, 1);
+});
+
+test('stale schedule and mismatched acknowledgements never claim admission or retry automatically', async () => {
+  for (const result of [
+    error(409),
+    created({ ...held, channelId: 'other' }),
+    created({ ...held, dispatch: 'sent' }),
+  ]) {
+    const { writes } = mountPlanner({
+      reviewRows: [{ ...proposed, decision: true }],
+      write: () => result,
+    });
+    await screen.findByTestId('review-schedule');
+    clickId('review-schedule');
+    clickId('schedule-confirm');
+    await screen.findByRole('alert');
+    assert.equal(writes.length, 1);
+    assert.equal(screen.queryByTestId('review-schedule'), null);
+    assert.equal(screen.queryByTestId('planner-held-item'), null);
+    assert.doesNotMatch(document.body.textContent, /Schedule saved/);
+    cleanup();
+  }
+});
+
+test('out-of-scope and duplicate snapshots do not expose content or a selectable target', async () => {
+  for (const snapshot of [
+    { resultOrg: 'other', queue: [held], reviewRows: [proposed] },
+    { queue: [held, held], destinations: [target, target] },
+  ]) {
+    const { writes } = mountPlanner(snapshot);
+    await screen.findByText('Could not load your channels.');
+    await screen.findByText(/Could not load the queue/);
+    assert.equal(screen.queryByTestId('planner-target'), null);
+    assert.equal(screen.queryByTestId('planner-held-item'), null);
+    assert.doesNotMatch(document.body.textContent, /A new release/);
+    assert.equal(writes.length, 0);
+    cleanup();
+  }
+});
+
+const asset = {
+  id: 'image-1',
+  spaceId: enrolled.spaces[0].id,
+  name: 'صورة.webp',
+  mime: 'image/webp',
+  size: 4,
+  width: 23,
+  height: 17,
+  createdAt: '2030-06-01T10:15:45.123Z',
+};
+const secondSpace = {
+  id: 'studio-B',
+  role: 'owner',
+  name: 'South studio',
+  brands: 1,
+};
+const mediaOverview = {
+  ...enrolled,
+  spaces: [
+    ...enrolled.spaces,
+    secondSpace,
+    { ...secondSpace, id: 'read-only', role: 'reader' },
+  ],
+};
+const mediaList = (items) => ok({ orgId: enrolled.orgId, items });
+const mediaBytes = (bytes = 'data') =>
+  new Response(bytes, { headers: { 'Content-Type': asset.mime } });
+const mediaPath = '/commercial/media?spaceId=' + asset.spaceId;
+const chooseFile = (
+  file = new File(['source'], 'صورة.png', { type: 'image/png' })
+) => fireEvent.change(byId('media-file'), { target: { files: [file] } });
+async function openMedia(mediaRequest) {
+  mountPlanner({ overview: mediaOverview, mediaRequest });
+  await screen.findByTestId('media-workspace');
+  fill('media-workspace', asset.spaceId);
+}
+
+test('workspace upload uses browser multipart, then previews and downloads the saved WebP from authenticated reads', async (t) => {
+  const { resolveObjectURL } = require('node:buffer');
+  const calls = [];
+  const queue = [
+    mediaList([]),
+    created({ ...asset, duplicate: false }),
+    mediaList([asset]),
+    mediaBytes(),
+    mediaBytes(),
+    mediaList([]),
+  ];
+  await openMedia((url, options) => {
+    calls.push({ url, options });
+    return queue.shift();
+  });
+  await screen.findByTestId('media-list');
+  assert.equal(byId('media-workspace').options.length, 3);
+  assert.ok(document.querySelector('a[href="/media"]'));
+  assert.equal(calls[0].url, mediaPath);
+  assert.equal(byId('media-upload').disabled, true);
+  chooseFile();
+  fireEvent.click(button('العربية'));
+  clickId('media-upload');
+  const saved = await screen.findByTestId('media-saved');
+  assert.ok(saved.textContent.includes('حُفظت الصورة'));
+  const row = await screen.findByTestId('media-item');
+  assert.equal(row.dataset.mediaId, asset.id);
+  assert.match(row.textContent, /23 × 17/);
+  const { url, options } = calls[1];
+  assert.equal(url, '/commercial/media');
+  assert.equal(options.method, 'POST');
+  assert.deepEqual(options.headers, { 'x-postral-action': 'media' });
+  assert.ok(options.body instanceof FormData);
+  assert.equal(options.body.get('expectedOrg'), enrolled.orgId);
+  assert.equal(options.body.get('spaceId'), asset.spaceId);
+  assert.equal(options.body.get('file').name, 'صورة.png');
+  assert.equal(await options.body.get('file').text(), 'source');
+  assert.equal(calls[2].url, mediaPath);
+  clickId('media-preview');
+  const image = await screen.findByTestId('media-image');
+  assert.equal(await resolveObjectURL(image.src).text(), 'data');
+  assert.equal(calls[3].url, '/commercial/media/' + asset.id);
+  let download;
+  t.mock.method(window.HTMLAnchorElement.prototype, 'click', function () {
+    download = { name: this.download, blob: resolveObjectURL(this.href) };
+  });
+  await act(async () => clickId('media-download'));
+  assert.equal(download.name, asset.name);
+  assert.equal(download.blob.type, asset.mime);
+  assert.equal(await download.blob.text(), 'data');
+  assert.equal(calls[4].url, calls[3].url);
+  fill('media-workspace', secondSpace.id);
+  await screen.findByTestId('media-list');
+  assert.equal(screen.queryByTestId('media-image'), null);
+  assert.equal(resolveObjectURL(image.src), undefined);
+  assert.equal(calls[5].url, '/commercial/media?spaceId=' + secondSpace.id);
+  assert.ok(calls.every(({ options }) => options.cache === 'no-store'));
+});
+
+test('media rejects invalid files before upload and requires a matching workspace acknowledgment', async () => {
+  const uploads = [];
+  const results = [
+    created({ ...asset, spaceId: secondSpace.id, duplicate: false }),
+    error(429),
+    error(403),
+  ];
+  await openMedia((url, options) => {
+    if (url === mediaPath) return mediaList([]);
+    uploads.push(options);
+    return results.shift();
+  });
+  await screen.findByTestId('media-list');
+  for (const invalid of [
+    new File([], 'empty.png', { type: 'image/png' }),
+    new File(['test'], 'file.svg', { type: 'image/svg+xml' }),
+    new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'large.jpg', {
+      type: 'image/jpeg',
+    }),
+  ]) {
+    chooseFile(invalid);
+    assert.equal(byId('media-upload').disabled, true);
+    assert.ok(byId('media-error'));
+  }
+  assert.equal(uploads.length, 0);
+  chooseFile();
+  for (const message of [/unconfirmed/, /upload limit/, /access/]) {
+    clickId('media-upload');
+    assert.match(
+      (await screen.findByTestId('media-error')).textContent,
+      message
+    );
+    assert.equal(screen.queryByTestId('media-saved'), null);
+  }
+  assert.equal(uploads.length, 3);
+  assert.equal(screen.queryByTestId('media-list'), null);
+  assert.equal(byId('media-upload').disabled, true);
+  assert.ok(!document.body.textContent.includes('صورة.png'));
+  assert.doesNotMatch(document.body.textContent, /Private server detail/);
+});
+
+test('workspace switches discard pending bytes and refuse an out-of-scope image list', async () => {
+  let finish;
+  let signal;
+  const late = new Promise((resolve) => {
+    finish = resolve;
+  });
+  await openMedia((url, options) => {
+    if (url === mediaPath) return mediaList([asset]);
+    if (url.includes('?')) return mediaList([asset]);
+    signal = options.signal;
+    return late;
+  });
+  await screen.findByTestId('media-preview');
+  clickId('media-preview');
+  fill('media-workspace', secondSpace.id);
+  await screen.findByTestId('media-error');
+  assert.ok(signal.aborted);
+  await act(async () => finish(mediaBytes()));
+  assert.equal(screen.queryByTestId('media-image'), null);
+  assert.equal(screen.queryByTestId('media-item'), null);
+  assert.ok(!document.body.textContent.includes(asset.name));
+});
+
+test('duplicate receipt refreshes once and incorrect byte length does not open a preview', async () => {
+  let finish;
+  const pending = new Promise((resolve) => {
+    finish = resolve;
+  });
+  const results = [
+    mediaList([]),
+    pending,
+    mediaList([asset]),
+    mediaBytes('shorter-than-original'),
+  ];
+  await openMedia(() => results.shift());
+  await screen.findByTestId('media-list');
+  chooseFile();
+  clickId('media-upload');
+  fireEvent.submit(byId('media-upload').form);
+  assert.equal(results.length, 2);
+  await act(async () => finish(created({ ...asset, duplicate: true })));
+  assert.match(byId('media-saved').textContent, /Already saved/);
+  clickId('media-preview');
+  await screen.findByTestId('media-error');
+  assert.equal(screen.queryByTestId('media-image'), null);
+  assert.equal(results.length, 0);
 });

@@ -28,11 +28,12 @@ const paths = {
   codec: 'libraries/helpers/src/utils/posts.list.minify.ts',
 };
 const sha = text => createHash('sha256').update(text).digest('hex');
-// These three reviewed overlays implement the opt-in version contract. All
-// other executable sources must still match the pinned tree after renaming.
+// These three reviewed files implement the opt-in version contract. The
+// service also blocks legacy Cloud starts. Exercise Community on both sides.
+// Other executable sources must still match the pinned tree after renaming.
 const reviewed = {
   repository: '507081a0db8d9e9ee9be602beeeac09090e50e7b7fb25ccc71d41ddbe96f8ef7',
-  service: '9b3eca558bc219252e9b2611b06f5bb95366009a3194d554d128239a08b6bcda',
+  service: '61799b8f200b0274f9a08e4529e15473d60c69cf9b2de9e9eec7bfa87a70fbe7',
   dto: '5105a500f65deb96893f462e0c4f94b58a84398a46e7e3938688ab7cdbe721a5',
 };
 const files = {}, sources = {};
@@ -105,6 +106,7 @@ async function run(side) {
     const Service = select(side, 'service', 'PostsService',
       ['createPost', 'detachStaleAnchors', 'startWorkflow', 'getPostsMinified'], {
         ...shared, minifyPosts: codec.minifyPosts,
+        process: { env: { POSTRAL_CLOUD_PREVIEW: '0' } },
         Sentry: { metrics: { count(name) { assert.equal(name, 'post_created'); events.createdMetrics++; } } },
       });
     const service = Object.assign(new Service(), {

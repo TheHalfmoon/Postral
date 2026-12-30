@@ -4,7 +4,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useFetch } from '@postral/helpers/utils/custom.fetch';
 import catalog from '@postral/helpers/commercial/catalog.json';
 import styles from './console.module.css';
-import { DraftReviews } from './reviews';
+import { Planner } from './planner';
+import { WorkspaceMedia } from './media';
 
 type Overview = {
   orgId: string;
@@ -26,6 +27,7 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
   const request = useFetch();
   const [ar,setAr] = useState(false);
   const [refresh,setRefresh] = useState(0);
+  const [activity,setActivity] = useState(0);
   const [data,setData] = useState<Overview | Operations>();
   const [failure,setFailure] = useState(false);
   const [saving,setSaving] = useState(false);
@@ -39,7 +41,8 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
   },[]);
   useEffect(() => {
     let active = true;
-    setData(undefined);
+    // Refresh counts after a write without clearing the open editor.
+    if (!activity) setData(undefined);
     setFailure(false);
     (async () => {
       const res = await request(operator ? '/commercial/operations' : '/commercial/overview',{cache:'no-store'});
@@ -50,9 +53,9 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
         previousOrg.current = result.orgId;
         setData(result);
       }
-    })().catch(() => { if (active) setFailure(true); });
+    })().catch(() => { if (active) { setData(undefined); setFailure(true); } });
     return () => { active = false; };
-  },[operator,refresh,request]);
+  },[operator,refresh,request,activity]);
 
   async function enroll(e: React.FormEvent) {
     e.preventDefault();
@@ -95,9 +98,9 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
         {data.contract ? <p><bdi>{data.contract.plan}</bdi> · {labels[data.contract.state]} · {date(data.contract.ends)} UTC</p> :
           data.role==='SUPERADMIN' ? <form onSubmit={enroll}>
             <label>{t('First workspace','مساحة العمل الأولى')}
-              <input required maxLength={80} value={name} onChange={e=>setName(e.target.value)} />
+              <input data-testid="trial-workspace" required maxLength={80} value={name} onChange={e=>setName(e.target.value)} />
             </label>
-            <button disabled={saving || !name.trim()}>{t('Start trial','ابدأ التجربة')} · {num(catalog.trialDays)} {t('days','يومًا')}</button>
+            <button data-testid="trial-start" disabled={saving || !name.trim()}>{t('Start trial','ابدأ التجربة')} · {num(catalog.trialDays)} {t('days','يومًا')}</button>
           </form> : <p>{t('Ask your organization owner to enroll.','اطلب من مالك المؤسسة تفعيل التجربة.')}</p>}
         <p>{t('No payment is collected. Publishing requires separate authorization.','لا تُحصّل مدفوعات. يتطلب النشر تفويضًا منفصلًا.')}</p>
       </section>
@@ -113,8 +116,10 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
         {data.spaces.map(s=><div className={styles.row} key={s.id}><bdi>{s.name}</bdi><span>{t('Brands','العلامات')} · {num(s.brands)}</span></div>)}
         {!data.spaces.length && <p>{t('No workspace assigned yet.','لم تُعين مساحة عمل بعد.')}</p>}
       </section>
-      {data.role === 'SUPERADMIN' && data.spaces.some(s => s.role === 'owner') &&
-        <DraftReviews key={data.orgId} orgId={data.orgId} ar={ar} />}
+      {data.role === 'SUPERADMIN' && data.spaces.some(s => s.role === 'owner') && <>
+        <Planner key={data.orgId} orgId={data.orgId} ar={ar} onChange={() => setActivity(v => v + 1)} />
+        <WorkspaceMedia key={'media-' + data.orgId} orgId={data.orgId} ar={ar} spaces={data.spaces.filter(s => s.role === 'owner')} />
+      </>}
       {data.history.length>0 && <section><h2>{t('Subscription history','سجل الاشتراك')}</h2>
         {data.history.map((event,i)=><div className={styles.row} key={i}>{labels[event.kind]||event.kind}<time>{date(event.at)}</time></div>)}</section>}
     </>}

@@ -2,7 +2,7 @@
   "apps/backend/src/api/api.module.ts": [
     {
       "old": "const authenticatedController = [",
-      "new": "import { CommercialRoutes } from './routes/commercial.routes';\n\nimport { StudioRoutes } from './routes/studio.routes';\n\nconst authenticatedController = [\n  ...(process.env.POSTRAL_CLOUD_PREVIEW === '1' ? [CommercialRoutes, StudioRoutes] : []),"
+      "new": "import { CommercialRoutes } from './routes/commercial.routes';\n\nimport { CommercialMediaRoutes } from './routes/commercial-media.routes';\nimport { StudioRoutes } from './routes/studio.routes';\n\nconst authenticatedController = [\n  ...(process.env.POSTRAL_CLOUD_PREVIEW === '1' ? [CommercialRoutes, CommercialMediaRoutes, StudioRoutes] : []),"
     }
   ],
   "apps/backend/src/main.ts": [

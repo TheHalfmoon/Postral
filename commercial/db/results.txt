@@ -18,6 +18,8 @@ PASS Cloud controller + Prisma · preview gate, member permissions, stale organi
 PASS Cloud self + permissions · CREATOR, actual channel limit, owner role, closed paid AI and no unrelated membership
 PASS Studio controller + Prisma · synthetic model only, consent, owner, duplicate, failure metering, final slot race and zero posts
 PASS review controller + Prisma · scoped latest 30, owner revocation, duplicate race, stale edit, return and no queue or receipts
+PASS draft controller + Prisma · race, replay, deleted key, tenant, actor, workspace, content and date
+PASS schedule controller + Prisma · owner targets, reviewed UTC instant, stale and revoked denial, concurrent single hold and no receipt
 PASS Cloud controller + Prisma · concurrent trial replay, owner workspace and history, member revocation
 PASS Cloud controller + Prisma · counts, redaction, operator grant, single audit record and revocation
-PASS logical backup and clean database restore · 101 tables, rows, sequences, triggers, constraints, Cloud functions, role, audit and quota
+PASS logical backup and clean database restore · 104 tables, rows, sequences, triggers, constraints, Cloud functions, role, audit and quota

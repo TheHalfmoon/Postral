@@ -39,9 +39,7 @@ start(){ pg_ctl -D "$lab/db" -l "$lab/db.log" -o "-k $lab -h '' -p 59652 -c shar
 start
 sql(){ psql -XqAt -v ON_ERROR_STOP=1 "$@"; }
 sql -f "$lab/schema.sql"
-sql -f commercial/db/001.sql
-sql -f commercial/db/002.sql
-sql -f commercial/db/003.sql
+for migration in commercial/db/[0-9][0-9][0-9].sql; do sql -f "$migration"; done
 python3 -B commercial/db/seed.py | sql
 sql -f commercial/db/cases.sql
 sql -f commercial/db/ai.sql

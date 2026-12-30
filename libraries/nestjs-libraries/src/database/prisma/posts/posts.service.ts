@@ -1144,6 +1144,9 @@ export class PostsService {
     orgId: string,
     state: State
   ) {
+    // Cloud holds schedules in PostgreSQL. Drafting still terminates a
+    // running workflow, but no legacy start may publish a held revision.
+    if (state !== 'DRAFT' && process.env.POSTRAL_CLOUD_PREVIEW === '1') return;
     try {
       const workflows = this._temporalService.client
         .getRawClient()

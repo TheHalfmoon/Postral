@@ -18,6 +18,8 @@
     "analytics/report.ts",
     "../apps/frontend/src/components/commercial/studio.tsx",
     "../apps/backend/src/services/auth/permissions/cloud.profile.ts",
-    "../apps/frontend/src/components/layout/user.context.tsx"
+    "../apps/frontend/src/components/layout/user.context.tsx",
+    "../apps/backend/src/api/routes/commercial-media.routes.ts",
+    "../apps/frontend/src/components/commercial/access.tsx"
   ]
 }
