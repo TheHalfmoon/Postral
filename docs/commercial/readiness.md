@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `4ed20e9f7d7d`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `bf1a9688cf74`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

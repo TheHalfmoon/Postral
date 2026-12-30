@@ -1,0 +1,300 @@
+// node --test commercial/reviews/test.cjs
+// Mount the actual review component with synthetic data and no network.
+const { test, after, afterEach } = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { resolve } = require('node:path');
+const { compileFunction } = require('node:vm');
+const { JSDOM } = require('jsdom');
+const ts = require('typescript');
+const React = require('react');
+
+const dom = new JSDOM('<!doctype html><html lang="en"><body></body></html>', {
+  url: 'https://postral.example/billing',
+});
+const { window } = dom;
+Object.assign(globalThis, {
+  window,
+  document: window.document,
+  HTMLElement: window.HTMLElement,
+  Node: window.Node,
+});
+const {
+  render,
+  screen,
+  fireEvent,
+  cleanup,
+  act,
+} = require('@testing-library/react');
+afterEach(cleanup);
+after(() => window.close());
+
+const filename = resolve(
+  __dirname,
+  '../../apps/frontend/src/components/commercial/reviews.tsx'
+);
+const compiled = ts.transpileModule(readFileSync(filename, 'utf8'), {
+  fileName: filename,
+  reportDiagnostics: true,
+  compilerOptions: {
+    module: ts.ModuleKind.CommonJS,
+    target: ts.ScriptTarget.ES2020,
+    esModuleInterop: true,
+    jsx: ts.JsxEmit.ReactJSX,
+  },
+});
+assert.equal(compiled.diagnostics.length, 0);
+const reviewURL = '/commercial/reviews';
+const draft = {
+  id: 'post-A',
+  revision: 'rev:001/opaque+Z',
+  spaceId: '32c83a16-56fb-4e51-8865-7aac33c54950',
+  space: 'Agency',
+  brandId: 'afeab351-247d-4b8d-97c5-a96d4fa2d963',
+  brand: 'North',
+  channelId: 'acct-A',
+  channel: 'Morning',
+  provider: 'sample',
+  content: '  A caption for review.\n<b>نص تجريبي</b>  ',
+  publishDate: '2030-06-01T10:15:45.123Z',
+  decision: null,
+};
+const second = {
+  ...draft,
+  id: 'post-B',
+  revision: 'r-2',
+  channelId: 'acct-B',
+  channel: 'Evening',
+  content: 'Second text',
+};
+const response = (status, body) => ({
+  ok: status >= 200 && status < 300,
+  status,
+  json: async () => body,
+});
+const list = (items = [draft], orgId = 'org-A') =>
+  response(200, { orgId, items });
+const decided = (decision) => response(201, { decision });
+const button = (name) => screen.getByRole('button', { name });
+const pick = (index) =>
+  fireEvent.change(screen.getByRole('combobox'), {
+    target: { value: String(index) },
+  });
+const actOn = (name) => fireEvent.click(button(name));
+const pending = () => {
+  let finish;
+  const promise = new Promise((resolve) => {
+    finish = resolve;
+  });
+  return { promise, finish };
+};
+function mount(steps, ar = false) {
+  const calls = [];
+  const request = async (url, options) => {
+    const entry = steps[calls.length];
+    calls.push({ url, options });
+    if (!entry || url !== reviewURL) throw Error('Unexpected request');
+    if (entry instanceof Error) throw entry;
+    return entry;
+  };
+  const exports = {};
+  compileFunction(compiled.outputText, ['exports', 'require'], { filename })(
+    exports,
+    (name) => {
+      if (name === '@postral/helpers/utils/custom.fetch')
+        return { useFetch: () => request };
+      if (name === './reviews.module.css') return {};
+      assert.ok(['react', 'react/jsx-runtime'].includes(name));
+      return require(name);
+    }
+  );
+  const element = (orgId, arabic) =>
+    React.createElement(exports.DraftReviews, { orgId, ar: arabic });
+  const root = render(element('org-A', ar));
+  return {
+    calls,
+    change: (orgId, arabic = false) => root.rerender(element(orgId, arabic)),
+  };
+}
+function assertReview(call, row, approve) {
+  assert.equal(call.url, reviewURL);
+  assert.equal(call.options.method, 'POST');
+  assert.equal(call.options.cache, 'no-store');
+  assert.deepEqual(call.options.headers, {
+    'x-postral-action': 'review',
+    'Content-Type': 'application/json',
+  });
+  assert.deepEqual(JSON.parse(call.options.body), {
+    expectedOrg: 'org-A',
+    postId: row.id,
+    spaceId: row.spaceId,
+    brandId: row.brandId,
+    channelId: row.channelId,
+    revision: row.revision,
+    approve,
+  });
+}
+
+test('full text, workspace, brand, provider, destination and UTC timestamp are visible before an explicit decision', async () => {
+  const hold = pending();
+  const { calls } = mount([list(), hold.promise]);
+  await screen.findByRole('combobox');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, reviewURL);
+  assert.equal(calls[0].options.cache, 'no-store');
+  assert.equal(calls[0].options.body, undefined);
+  assert.equal(document.querySelector('[dir=auto]').textContent, draft.content);
+  assert.equal(document.querySelector('b'), null);
+  for (const value of [draft.space, draft.brand, draft.channel, draft.provider])
+    assert.ok(screen.getByText(value, { selector: 'bdi' }));
+  const time = document.querySelector('time');
+  assert.equal(time.dateTime, draft.publishDate);
+  assert.equal(time.textContent, '2030-06-01 10:15:45.123 UTC');
+  actOn('Approve this version');
+  actOn('Cancel');
+  assert.equal(calls.length, 1);
+  actOn('Approve this version');
+  actOn('Confirm approval');
+  assert.equal(button('Refresh drafts').disabled, true);
+  assert.equal(screen.getByRole('combobox').disabled, true);
+  assert.equal(
+    screen.queryByRole('button', { name: 'Confirm approval' }),
+    null
+  );
+  assert.equal(calls.length, 2);
+  assertReview(calls[1], draft, true);
+  await act(async () => hold.finish(decided(true)));
+  assert.equal(screen.getByRole('status').textContent, 'Approved');
+  assert.equal(screen.getAllByRole('button').length, 1);
+  assert.equal(calls.length, 2);
+  assert.equal(window.localStorage.length + window.sessionStorage.length, 0);
+});
+
+test('switching the selected draft cancels intent and Arabic return uses the exact second revision', async () => {
+  const { calls, change } = mount([list([draft, second]), decided(false)]);
+  await screen.findByRole('combobox');
+  actOn('Approve this version');
+  pick(1);
+  assert.equal(
+    screen.queryByRole('button', { name: 'Confirm approval' }),
+    null
+  );
+  assert.equal(
+    document.querySelector('[dir=auto]').textContent,
+    second.content
+  );
+  change('org-A', true);
+  assert.equal(document.querySelector('section').dir, 'rtl');
+  assert.equal(document.querySelector('section').lang, 'ar');
+  actOn('إعادة للتعديل');
+  assert.equal(calls.length, 1);
+  actOn('تأكيد الإعادة');
+  await screen.findByText('أُعيدت للتعديل', { selector: 'strong' });
+  assert.equal(calls.length, 2);
+  assertReview(calls[1], second, false);
+  pick(0);
+  assert.equal(document.querySelector('[dir=auto]').textContent, draft.content);
+  assert.ok(button('الموافقة على هذه النسخة'));
+});
+
+test('409 clears stale text, refresh never submits, and the new revision needs fresh confirmation', async () => {
+  const newer = {
+    ...draft,
+    revision: 'opaque_new',
+    content: 'Revised content',
+    channelId: 'changed',
+  };
+  const { calls } = mount([
+    list(),
+    response(409, {}),
+    list([newer]),
+    decided(true),
+  ]);
+  await screen.findByRole('combobox');
+  actOn('Approve this version');
+  actOn('Confirm approval');
+  assert.match((await screen.findByRole('alert')).textContent, /changed/);
+  assert.equal(document.querySelector('[dir=auto]'), null);
+  assert.equal(calls.length, 2);
+  actOn('Refresh drafts');
+  await screen.findByText(newer.content);
+  assert.equal(calls.length, 3);
+  assert.equal(calls[2].options.method, undefined);
+  assert.equal(
+    screen.queryByRole('button', { name: 'Confirm approval' }),
+    null
+  );
+  actOn('Approve this version');
+  actOn('Confirm approval');
+  await screen.findByText('Approved', { selector: 'strong' });
+  assertReview(calls[3], newer, true);
+});
+
+test('wrong organization, invalid snapshot and ambiguous IDs fail closed without revealing draft text', async () => {
+  for (const invalid of [
+    list([draft], 'org-B'),
+    list([{ ...draft, revision: '' }]),
+    list([draft, draft]),
+    list([{ ...draft, publishDate: 'unknown' }]),
+    list([{ ...draft, decision: undefined }]),
+    response(403, { message: draft.content }),
+    new Error('Private error'),
+  ]) {
+    const { calls } = mount([invalid]);
+    await screen.findByRole('alert');
+    assert.equal(screen.queryByRole('combobox'), null);
+    assert.doesNotMatch(document.body.textContent, /A caption|Private error/);
+    assert.equal(calls.length, 1);
+    cleanup();
+  }
+});
+
+test('late response after an organization switch cannot replace the new empty list', async () => {
+  const hold = pending();
+  const { calls, change } = mount([hold.promise, list([], 'org-B')]);
+  change('org-B');
+  assert.equal(calls[0].options.signal.aborted, true);
+  await screen.findByText('No text drafts available for review.');
+  await act(async () => hold.finish(list()));
+  assert.equal(screen.queryByRole('combobox'), null);
+  assert.equal(calls.length, 2);
+});
+
+test('permission loss, uncertain results and mismatched acknowledgments require manual refresh', async () => {
+  for (const failure of [
+    response(403, {}),
+    new Error('Service unavailable'),
+    decided(false),
+    response(200, { decision: true }),
+  ]) {
+    const { calls } = mount([list(), failure]);
+    await screen.findByRole('combobox');
+    actOn('Approve this version');
+    actOn('Confirm approval');
+    await screen.findByRole('alert');
+    assert.equal(screen.queryByRole('combobox'), null);
+    assert.equal(screen.getAllByRole('button').length, 1);
+    assert.equal(calls.length, 2);
+    cleanup();
+  }
+});
+
+test('past decisions are read-only and an in-flight decision cannot update the next organization', async () => {
+  const hold = pending();
+  const { calls, change } = mount([
+    list([{ ...draft, decision: false }, second]),
+    hold.promise,
+    list([{ ...draft, decision: true }], 'org-B'),
+  ]);
+  await screen.findByText('Returned for edits', { selector: 'strong' });
+  assert.equal(screen.getAllByRole('button').length, 1);
+  pick(1);
+  actOn('Return for edits');
+  actOn('Confirm return');
+  change('org-B');
+  assert.equal(calls[1].options.signal.aborted, true);
+  await screen.findByText('Approved', { selector: 'strong' });
+  await act(async () => hold.finish(decided(false)));
+  assert.equal(screen.getByRole('status').textContent, 'Approved');
+  assert.equal(calls.length, 3);
+});

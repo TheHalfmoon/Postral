@@ -41,6 +41,7 @@ sql(){ psql -XqAt -v ON_ERROR_STOP=1 "$@"; }
 sql -f "$lab/schema.sql"
 sql -f commercial/db/001.sql
 sql -f commercial/db/002.sql
+sql -f commercial/db/003.sql
 python3 -B commercial/db/seed.py | sql
 sql -f commercial/db/cases.sql
 sql -f commercial/db/ai.sql

@@ -4988,7 +4988,7 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "PostgreSQL workspace creation, membership checks, owner review of a specific draft and audit trail. Full client isolation and dispatch approval remain open.",
+      "implementation": "Owner console approves or returns the observed single text revision, bound to organization, workspace, brand and channel. Multi-step delegation, attachments and dispatch are open.",
       "gap": "Complete end-to-end verification and close differences for Client approvals.",
       "dependencies": [
         "CW02"
@@ -4998,7 +4998,10 @@
       "evidence": [
         "commercial/db/001.sql",
         "commercial/db/results.txt",
-        "apps/backend/src/api/routes/commercial.routes.ts"
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "commercial/db/003.sql",
+        "commercial/db/review-test.cjs",
+        "commercial/reviews/test.cjs"
       ],
       "readiness": "PARTIAL"
     },

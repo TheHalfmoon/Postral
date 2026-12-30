@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useFetch } from '@postral/helpers/utils/custom.fetch';
 import catalog from '@postral/helpers/commercial/catalog.json';
 import styles from './console.module.css';
+import { DraftReviews } from './reviews';
 
 type Overview = {
   orgId: string;
@@ -112,6 +113,8 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
         {data.spaces.map(s=><div className={styles.row} key={s.id}><bdi>{s.name}</bdi><span>{t('Brands','العلامات')} · {num(s.brands)}</span></div>)}
         {!data.spaces.length && <p>{t('No workspace assigned yet.','لم تُعين مساحة عمل بعد.')}</p>}
       </section>
+      {data.role === 'SUPERADMIN' && data.spaces.some(s => s.role === 'owner') &&
+        <DraftReviews key={data.orgId} orgId={data.orgId} ar={ar} />}
       {data.history.length>0 && <section><h2>{t('Subscription history','سجل الاشتراك')}</h2>
         {data.history.map((event,i)=><div className={styles.row} key={i}>{labels[event.kind]||event.kind}<time>{date(event.at)}</time></div>)}</section>}
     </>}

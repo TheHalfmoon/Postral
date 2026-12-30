@@ -198,6 +198,7 @@ def trial(a, b):
     assert active["contract"]["state"] == "trial" and active["contract"]["plan"] == plan
     for limit in ("channels", "scheduled"):
         assert active["contract"][limit] == catalog["plans"][plan]["limits"][limit]
+    assert api("/commercial/reviews",cookie=a[0]) == {"orgId":a[1],"items":[]}
     other = api("/commercial/overview", cookie=b[0])
     assert other["orgId"] == b[1] and other["contract"] is None and other["spaces"] == []
 

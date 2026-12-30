@@ -154,6 +154,9 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
             status='PARTIAL'
             implementation='PostgreSQL workspace creation, membership checks, owner review of a specific draft and audit trail. Full client isolation and dispatch approval remain open.'
             evidence=['commercial/db/001.sql','commercial/db/results.txt',routes+'commercial.routes.ts']
+        if key=='CP-17-06':
+            implementation='Owner console approves or returns the observed single text revision, bound to organization, workspace, brand and channel. Multi-step delegation, attachments and dispatch are open.'
+            evidence+=['commercial/db/003.sql','commercial/db/review-test.cjs','commercial/reviews/test.cjs']
         if key in ('CP-18-03','CP-18-04','CP-18-10','CP-18-11','CP-18-15'):
             status='PARTIAL'
             implementation='Audited operator counts for trials, expiry, grace and publishing backlog. Read-only, no customer content.'

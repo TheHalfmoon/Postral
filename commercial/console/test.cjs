@@ -130,6 +130,7 @@ function mount(responses, operator = false) {
   const { AccountConsole } = load('components/commercial/console.tsx', {
     '@postral/helpers/utils/custom.fetch': { useFetch: () => request },
     '@postral/helpers/commercial/catalog.json': catalog,
+    './reviews': { DraftReviews: () => null },
     './console.module.css': {},
   });
   render(React.createElement(AccountConsole, { operator }));

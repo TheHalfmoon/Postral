@@ -2,6 +2,7 @@ import {
   BadRequestException, Body, ConflictException, Controller, ForbiddenException,
   Get, Header, Headers, NotFoundException, Post,
 } from '@nestjs/common';
+import { z } from 'zod';
 import type { Organization, User } from '@prisma/client';
 import { GetOrgFromRequest } from '@postral/nestjs-libraries/user/org.from.request';
 import { GetUserFromRequest } from '@postral/nestjs-libraries/user/user.from.request';
@@ -69,6 +70,59 @@ export class CommercialRoutes {
       const code = (error as {meta?: {code?: string}}).meta?.code;
       if (code === '42501') throw new ForbiddenException();
       if (code === 'P0001') throw new ConflictException('Review the existing subscription');
+      throw error;
+    }
+  }
+
+  @Get('/reviews')
+  @Header('Cache-Control', 'no-store')
+  async reviews(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal) {
+    this.enabled();
+    const [row] = await this.db.$queryRaw<{result: object}[]>`
+      SELECT jsonb_build_object('orgId',${org.id}::text,'items',coalesce((
+        SELECT jsonb_agg(jsonb_build_object(
+          'id',d.post,'revision',d.revision,'channelId',d.channel,'channel',d.channel_name,
+          'provider',d.provider,'spaceId',d.space,'space',d.space_name,'brandId',d.brand,
+          'brand',d.brand_name,'content',d.content,'publishDate',d.publish_date,'decision',r.decision)
+          ORDER BY d.revision_time DESC,d.post)
+        FROM (SELECT v.* FROM postral.text_draft v
+          JOIN postral.member m ON (m.org,m.space)=(v.org,v.space)
+          WHERE v.org=${org.id} AND m.actor=${user.id} AND m.level='owner'
+          ORDER BY v.revision_time DESC,v.post LIMIT 30) d
+        LEFT JOIN postral.review r ON (r.org,r.space,r.brand,r.channel,r.post,r.revision)=
+          (d.org,d.space,d.brand,d.channel,d.post,d.revision_time)
+      ),'[]'::jsonb)) AS result
+      WHERE postral.member_role(${org.id},${user.id})='SUPERADMIN'`;
+    if (!row) throw new ForbiddenException();
+    return row.result;
+  }
+
+  @Post('/reviews')
+  @Header('Cache-Control', 'no-store')
+  async review(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,
+               @Headers('x-postral-action') action: string, @Body() input: unknown) {
+    this.enabled();
+    if (action !== 'review') throw new ForbiddenException();
+    const parsed = z.object({
+      expectedOrg: z.string().min(1).max(128),
+      spaceId: z.string().uuid(), brandId: z.string().uuid(),
+      postId: z.string().min(1).max(128), channelId: z.string().min(1).max(128),
+      revision: z.string().min(1).max(64), approve: z.boolean(),
+    }).strict().safeParse(input);
+    if (!parsed.success) throw new BadRequestException('Invalid review request');
+    const data = parsed.data;
+    if (data.expectedOrg !== org.id) throw new ConflictException('Organization changed');
+    try {
+      const [result] = await this.db.$queryRaw<{decision:boolean}[]>`
+        SELECT postral.review_text(${org.id},${user.id},${data.spaceId}::uuid,${data.brandId}::uuid,
+          ${data.postId},${data.channelId},${data.revision},${data.approve}) AS decision`;
+      return result;
+    } catch (error) {
+      const code = (error as {meta?: {code?: string}}).meta?.code;
+      if (code === '42501') throw new ForbiddenException();
+      if (code && ['23505','23514','P0001'].includes(code)) {
+        throw new ConflictException('Reload and review the current revision');
+      }
       throw error;
     }
   }

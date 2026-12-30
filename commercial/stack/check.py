@@ -136,6 +136,7 @@ def database():
     assert sql('SELECT count(*) FROM "Organization";') == "0"
     run("commercial-schema", ["psql", "-Xq", "-v", "ON_ERROR_STOP=1", "-f", "commercial/db/001.sql"])
     run("studio-schema", ["psql", "-Xq", "-v", "ON_ERROR_STOP=1", "-f", "commercial/db/002.sql"])
+    run("review-schema", ["psql", "-Xq", "-v", "ON_ERROR_STOP=1", "-f", "commercial/db/003.sql"])
     seed = sp.check_output(["python3", "-B", "commercial/db/seed.py"], stderr=sp.DEVNULL,
                            timeout=30, text=True)
     sql(seed)
@@ -202,7 +203,7 @@ def main():
           ["node", "commercial/payment/verify.cjs"], env=test_env))
     stage("Cloud UI and analytics tests", lambda: run("ui-tests", [
         "node", "--experimental-strip-types", "--test", "--test-concurrency=1",
-        "commercial/analytics/report.test.mjs", "commercial/studio/test.cjs", "commercial/console/test.cjs"
+        "commercial/analytics/report.test.mjs", "commercial/studio/test.cjs", "commercial/console/test.cjs", "commercial/reviews/test.cjs"
     ], env=test_env))
     stage("Provider contract regression tests", lambda: run("providers",
           ["node", "commercial/providers/check.cjs", "--check"], env=test_env))

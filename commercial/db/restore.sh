@@ -17,6 +17,7 @@ SELECT format('SELECT %L, count(*), coalesce(jsonb_agg(to_jsonb(t) ORDER BY to_j
               schemaname||'.'||tablename,schemaname,tablename)
   FROM pg_tables WHERE schemaname IN ('postral','public') ORDER BY schemaname,tablename \gexec
 SELECT schemaname,sequencename,last_value FROM pg_sequences WHERE schemaname IN ('postral','public') ORDER BY 1,2;
+SELECT viewname,definition FROM pg_views WHERE schemaname='postral' ORDER BY viewname;
 SELECT pg_get_triggerdef(oid) FROM pg_trigger WHERE NOT tgisinternal ORDER BY 1;
 SELECT pg_get_constraintdef(oid),conname,convalidated FROM pg_constraint
  WHERE connamespace IN ('postral'::regnamespace,'public'::regnamespace) ORDER BY 1,2,3;
