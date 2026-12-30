@@ -1,23 +1,23 @@
-import { Input } from '@gitroom/react/form/input';
+import { Input } from '@postral/react/form/input';
 import clsx from 'clsx';
 import { ChangeEventHandler, FC, useCallback, useMemo, useState } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { Select } from '@gitroom/react/form/select';
-import { pricing } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
-import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { setCookie } from '@gitroom/frontend/components/layout/layout.context';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { fromUtc } from '@gitroom/frontend/components/layout/set.timezone';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { useToaster } from '@gitroom/react/toaster/toaster';
-import { Button } from '@gitroom/react/form/button';
-import { ImportDebugPostModal } from '@gitroom/frontend/components/launches/import-debug-post.modal';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { useUser } from '@postral/frontend/components/layout/user.context';
+import { Select } from '@postral/react/form/select';
+import { pricing } from '@postral/nestjs-libraries/database/prisma/subscriptions/pricing';
+import { deleteDialog } from '@postral/react/helpers/delete.dialog';
+import { useVariables } from '@postral/react/helpers/variable.context';
+import { setCookie } from '@postral/frontend/components/layout/layout.context';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { fromUtc } from '@postral/frontend/components/layout/set.timezone';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
+import { useToaster } from '@postral/react/toaster/toaster';
+import { Button } from '@postral/react/form/button';
+import { ImportDebugPostModal } from '@postral/frontend/components/launches/import-debug-post.modal';
 import { useForm, FormProvider } from 'react-hook-form';
 import { classValidatorResolver } from '@hookform/resolvers/class-validator';
-import { AdminAddTeamMemberDto } from '@gitroom/nestjs-libraries/dtos/settings/admin.add.team.member.dto';
+import { AdminAddTeamMemberDto } from '@postral/nestjs-libraries/dtos/settings/admin.add.team.member.dto';
 import { isEmail } from 'class-validator';
 
 interface Charge {

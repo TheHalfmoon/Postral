@@ -8,18 +8,18 @@ import {
   Post,
   Put,
 } from '@nestjs/common';
-import { GetOrgFromRequest } from '@gitroom/nestjs-libraries/user/org.from.request';
-import { GetUserFromRequest } from '@gitroom/nestjs-libraries/user/user.from.request';
+import { GetOrgFromRequest } from '@postral/nestjs-libraries/user/org.from.request';
+import { GetUserFromRequest } from '@postral/nestjs-libraries/user/user.from.request';
 import { Organization, User } from '@prisma/client';
-import { CheckPolicies } from '@gitroom/backend/services/auth/permissions/permissions.ability';
-import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
-import { AddTeamMemberDto } from '@gitroom/nestjs-libraries/dtos/settings/add.team.member.dto';
-import { AdminAddTeamMemberDto } from '@gitroom/nestjs-libraries/dtos/settings/admin.add.team.member.dto';
-import { UpdateTeamMemberRoleDto } from '@gitroom/nestjs-libraries/dtos/settings/update.team.member.role.dto';
-import { ShortlinkPreferenceDto } from '@gitroom/nestjs-libraries/dtos/settings/shortlink-preference.dto';
-import { AutoLinkPreviewDto } from '@gitroom/nestjs-libraries/dtos/settings/auto-link-preview.dto';
+import { CheckPolicies } from '@postral/backend/services/auth/permissions/permissions.ability';
+import { OrganizationService } from '@postral/nestjs-libraries/database/prisma/organizations/organization.service';
+import { AddTeamMemberDto } from '@postral/nestjs-libraries/dtos/settings/add.team.member.dto';
+import { AdminAddTeamMemberDto } from '@postral/nestjs-libraries/dtos/settings/admin.add.team.member.dto';
+import { UpdateTeamMemberRoleDto } from '@postral/nestjs-libraries/dtos/settings/update.team.member.role.dto';
+import { ShortlinkPreferenceDto } from '@postral/nestjs-libraries/dtos/settings/shortlink-preference.dto';
+import { AutoLinkPreviewDto } from '@postral/nestjs-libraries/dtos/settings/auto-link-preview.dto';
 import { ApiTags } from '@nestjs/swagger';
-import { AuthorizationActions, Sections } from '@gitroom/backend/services/auth/permissions/permission.exception.class';
+import { AuthorizationActions, Sections } from '@postral/backend/services/auth/permissions/permission.exception.class';
 
 @ApiTags('Settings')
 @Controller('/settings')

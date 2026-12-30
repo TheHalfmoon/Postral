@@ -4,25 +4,25 @@ import { FC, useCallback } from 'react';
 import {
   PostComment,
   withProvider,
-} from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
-import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
-import { Subreddit } from '@gitroom/frontend/components/new-launch/providers/reddit/subreddit';
-import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
+} from '@postral/frontend/components/new-launch/providers/high.order.provider';
+import { useIntegration } from '@postral/frontend/components/launches/helpers/use.integration';
+import { Subreddit } from '@postral/frontend/components/new-launch/providers/reddit/subreddit';
+import { useSettings } from '@postral/frontend/components/launches/helpers/use.values';
 import { useFieldArray, useWatch } from 'react-hook-form';
-import { Button } from '@gitroom/react/form/button';
+import { Button } from '@postral/react/form/button';
 import {
   RedditSettingsDto,
   RedditSettingsValueDto,
-} from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/reddit.dto';
+} from '@postral/nestjs-libraries/dtos/posts/providers-settings/reddit.dto';
 import clsx from 'clsx';
-import { useMediaDirectory } from '@gitroom/react/helpers/use.media.directory';
-import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
-import SafeImage from '@gitroom/react/helpers/safe.image';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { useFormatting } from '@gitroom/frontend/components/launches/helpers/use.formatting';
-import { sanitizePostContent } from '@gitroom/helpers/utils/sanitize.post.content';
-import { GeneralPreviewComponent } from '@gitroom/frontend/components/launches/general.preview.component';
-import { LinkPreviewCard } from '@gitroom/frontend/components/new-launch/providers/link.preview.card';
+import { useMediaDirectory } from '@postral/react/helpers/use.media.directory';
+import { deleteDialog } from '@postral/react/helpers/delete.dialog';
+import SafeImage from '@postral/react/helpers/safe.image';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { useFormatting } from '@postral/frontend/components/launches/helpers/use.formatting';
+import { sanitizePostContent } from '@postral/helpers/utils/sanitize.post.content';
+import { GeneralPreviewComponent } from '@postral/frontend/components/launches/general.preview.component';
+import { LinkPreviewCard } from '@postral/frontend/components/new-launch/providers/link.preview.card';
 const RenderRedditComponent: FC<{
   type: string;
   images?: Array<{

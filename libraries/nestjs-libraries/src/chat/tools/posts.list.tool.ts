@@ -1,10 +1,10 @@
-import { AgentToolInterface } from '@gitroom/nestjs-libraries/chat/agent.tool.interface';
+import { AgentToolInterface } from '@postral/nestjs-libraries/chat/agent.tool.interface';
 import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
 import { Injectable } from '@nestjs/common';
-import { PostsService } from '@gitroom/nestjs-libraries/database/prisma/posts/posts.service';
-import { checkAuth } from '@gitroom/nestjs-libraries/chat/auth.context';
-import { POSTS_WIDGET_URI } from '@gitroom/nestjs-libraries/chat/ui/posts.widget';
+import { PostsService } from '@postral/nestjs-libraries/database/prisma/posts/posts.service';
+import { checkAuth } from '@postral/nestjs-libraries/chat/auth.context';
+import { POSTS_WIDGET_URI } from '@postral/nestjs-libraries/chat/ui/posts.widget';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 
@@ -48,7 +48,7 @@ Returns the posts in the window whatever their state (scheduled, draft, publishe
 Results are paged, 50 posts per page: "total" is the number of posts in the window and "hasMore" tells if there are more pages - to get the next page, call again with the same parameters and "page" + 1 (the first page is 0).
 Each call's posts widget shows only the posts of that call's page, so when you fetch several pages never say that a widget shows all of them.
 Each item has an "id", its publish date, state, error (for errored posts), note (for published posts the user should know something about), content, channel and current provider settings.
-Pass "includeAttachments": true to also get each post's "attachments" (media already uploaded to Postiz). Their "path", "alt", "thumbnail" and "thumbnailTimestamp" values can be passed straight to integrationSchedulePostTool as "attachments" to reuse the same media on another channel - do not re-upload them.
+Pass "includeAttachments": true to also get each post's "attachments" (media already uploaded to Postral). Their "path", "alt", "thumbnail" and "thumbnailTimestamp" values can be passed straight to integrationSchedulePostTool as "attachments" to reuse the same media on another channel - do not re-upload them.
 `,
       inputSchema: z.object({
         startDate: z

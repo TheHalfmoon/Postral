@@ -2,18 +2,18 @@ import { FC, useCallback, useMemo, useState } from 'react';
 import { Integration } from '@prisma/client';
 import useSWR from 'swr';
 import clsx from 'clsx';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { useT } from '@postral/react/translation/get.transation.service.client';
 import {
   AnalyticsMetric,
   MetricTile,
   formatMetric,
   isSeries,
   metricTotal,
-} from '@gitroom/frontend/components/platform-analytics/analytics.metric';
-import { AnalyticsChart } from '@gitroom/frontend/components/platform-analytics/analytics.chart';
-import { BreakdownPanels } from '@gitroom/frontend/components/platform-analytics/analytics.breakdowns';
-import { TopPosts } from '@gitroom/frontend/components/platform-analytics/analytics.top.posts';
+} from '@postral/frontend/components/platform-analytics/analytics.metric';
+import { AnalyticsChart } from '@postral/frontend/components/platform-analytics/analytics.chart';
+import { BreakdownPanels } from '@postral/frontend/components/platform-analytics/analytics.breakdowns';
+import { TopPosts } from '@postral/frontend/components/platform-analytics/analytics.top.posts';
 
 // Headline numbers on top (fewer on phones), the rest in the "More metrics" list
 const MAX_TILES = 5;

@@ -4,14 +4,14 @@ import { FC } from 'react';
 import {
   PostComment,
   withProvider,
-} from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
-import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
-import { Input } from '@gitroom/react/form/input';
-import { MediumPublications } from '@gitroom/frontend/components/new-launch/providers/medium/medium.publications';
-import { MediumTags } from '@gitroom/frontend/components/new-launch/providers/medium/medium.tags';
-import { MediumSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/medium.settings.dto';
-import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
-import { Canonical } from '@gitroom/react/form/canonical';
+} from '@postral/frontend/components/new-launch/providers/high.order.provider';
+import { useSettings } from '@postral/frontend/components/launches/helpers/use.values';
+import { Input } from '@postral/react/form/input';
+import { MediumPublications } from '@postral/frontend/components/new-launch/providers/medium/medium.publications';
+import { MediumTags } from '@postral/frontend/components/new-launch/providers/medium/medium.tags';
+import { MediumSettingsDto } from '@postral/nestjs-libraries/dtos/posts/providers-settings/medium.settings.dto';
+import { useIntegration } from '@postral/frontend/components/launches/helpers/use.integration';
+import { Canonical } from '@postral/react/form/canonical';
 
 const MediumSettings: FC = () => {
   const form = useSettings();

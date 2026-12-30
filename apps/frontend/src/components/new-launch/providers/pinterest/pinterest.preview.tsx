@@ -1,10 +1,10 @@
 import { FC } from 'react';
-import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
-import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validation';
-import { textSlicer } from '@gitroom/helpers/utils/count.length';
+import { useIntegration } from '@postral/frontend/components/launches/helpers/use.integration';
+import { stripHtmlValidation } from '@postral/helpers/utils/strip.html.validation';
+import { textSlicer } from '@postral/helpers/utils/count.length';
 import { escape } from 'lodash';
-import { VideoOrImage } from '@gitroom/react/helpers/video.or.image';
-import { useMediaDirectory } from '@gitroom/react/helpers/use.media.directory';
+import { VideoOrImage } from '@postral/react/helpers/video.or.image';
+import { useMediaDirectory } from '@postral/react/helpers/use.media.directory';
 
 export const PinterestPreview: FC<{
   maximumCharacters?: number;

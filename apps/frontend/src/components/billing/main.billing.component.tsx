@@ -1,38 +1,38 @@
 'use client';
 
 import React, { FC, useCallback, useEffect, useMemo, useState } from 'react';
-import { Button } from '@gitroom/react/form/button';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
+import { Button } from '@postral/react/form/button';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
 import { Subscription } from '@prisma/client';
 import { useDebouncedCallback } from 'use-debounce';
-import ReactLoading from '@gitroom/frontend/components/layout/loading';
-import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
-import { useToaster } from '@gitroom/react/toaster/toaster';
+import ReactLoading from '@postral/frontend/components/layout/loading';
+import { deleteDialog } from '@postral/react/helpers/delete.dialog';
+import { useToaster } from '@postral/react/toaster/toaster';
 import clsx from 'clsx';
 import { capitalize } from 'lodash';
-import { pricing } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
-import { FAQComponent } from '@gitroom/frontend/components/billing/faq.component';
-import { useBillingFeatures } from '@gitroom/frontend/components/billing/first.billing.component';
-import { BillingHistory } from '@gitroom/frontend/components/billing/billing.history.component';
+import { pricing } from '@postral/nestjs-libraries/database/prisma/subscriptions/pricing';
+import { FAQComponent } from '@postral/frontend/components/billing/faq.component';
+import { useBillingFeatures } from '@postral/frontend/components/billing/first.billing.component';
+import { BillingHistory } from '@postral/frontend/components/billing/billing.history.component';
 import useSWR, { useSWRConfig } from 'swr';
-import { useUser } from '@gitroom/frontend/components/layout/user.context';
+import { useUser } from '@postral/frontend/components/layout/user.context';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { useFireEvents } from '@gitroom/helpers/utils/use.fire.events';
-import { useUtmUrl } from '@gitroom/helpers/utils/utm.saver';
-import { useTrack } from '@gitroom/react/helpers/use.track';
-import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { FinishTrial } from '@gitroom/frontend/components/billing/finish.trial';
-import { fromUtc } from '@gitroom/frontend/components/layout/set.timezone';
-import { timer } from '@gitroom/helpers/utils/timer';
-import { useDubClickId } from '@gitroom/frontend/components/layout/dubAnalytics';
-import { useXClickId } from '@gitroom/frontend/components/layout/x.pixel.component';
-import { useLinkedInClickId } from '@gitroom/frontend/components/layout/linkedin.pixel.component';
-import { LogoutComponent } from '@gitroom/frontend/components/layout/logout.component';
+import { useVariables } from '@postral/react/helpers/variable.context';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
+import { useFireEvents } from '@postral/helpers/utils/use.fire.events';
+import { useUtmUrl } from '@postral/helpers/utils/utm.saver';
+import { useTrack } from '@postral/react/helpers/use.track';
+import { TrackEnum } from '@postral/nestjs-libraries/user/track.enum';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { FinishTrial } from '@postral/frontend/components/billing/finish.trial';
+import { fromUtc } from '@postral/frontend/components/layout/set.timezone';
+import { timer } from '@postral/helpers/utils/timer';
+import { useDubClickId } from '@postral/frontend/components/layout/dubAnalytics';
+import { useXClickId } from '@postral/frontend/components/layout/x.pixel.component';
+import { useLinkedInClickId } from '@postral/frontend/components/layout/linkedin.pixel.component';
+import { LogoutComponent } from '@postral/frontend/components/layout/logout.component';
 import useCookie from 'react-use-cookie';
-import { usePaymentAction } from '@gitroom/frontend/components/billing/use.payment.action';
+import { usePaymentAction } from '@postral/frontend/components/billing/use.payment.action';
 
 type SubscriptionWithPlatform = Subscription & {
   platform?: 'web' | 'mobile';
@@ -605,7 +605,7 @@ export const MainBillingComponent: FC<{
                 renewal?.unpaid
                   ? t(
                       'billing_cancel_unpaid_confirmation',
-                      'Your last payment did not go through, so cancelling takes effect immediately: you will lose access to Postiz as soon as you confirm, are you sure?'
+                      'Your last payment did not go through, so cancelling takes effect immediately: you will lose access to Postral as soon as you confirm, are you sure?'
                     )
                   : 'Are you sure you want to cancel your subscription?'
               }

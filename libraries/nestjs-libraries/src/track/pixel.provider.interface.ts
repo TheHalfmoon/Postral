@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { createHash } from 'crypto';
 import { Request, Response } from 'express';
 import { User } from '@prisma/client';
-import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
+import { TrackEnum } from '@postral/nestjs-libraries/user/track.enum';
 
 // One conversion, in an ads platform neutral shape
 export interface PixelEvent {

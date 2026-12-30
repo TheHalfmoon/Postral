@@ -2,9 +2,9 @@
 
 import { FC, useCallback } from 'react';
 import useSWR from 'swr';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { CloseIcon } from '@gitroom/frontend/components/ui/icons';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { CloseIcon } from '@postral/frontend/components/ui/icons';
 
 interface ReviewAsk {
   show: boolean;
@@ -60,7 +60,7 @@ export const ReviewAskBanner: FC = () => {
     >
       <div className="flex-1 min-w-0 flex flex-col gap-[2px]">
         <div className="text-[14px] font-[600]">
-          {t('review_ask_title', 'How is Postiz working for you?')}
+          {t('review_ask_title', 'How is Postral working for you?')}
         </div>
         <div className="text-[13px] text-textItemBlur">
           {t(

@@ -1,10 +1,10 @@
 import {
   ThirdParty,
   ThirdPartyAbstract,
-} from '@gitroom/nestjs-libraries/3rdparties/thirdparty.interface';
-import { DashboardFunction } from '@gitroom/nestjs-libraries/integrations/dashboard.function.decorator';
-import { OpenaiService } from '@gitroom/nestjs-libraries/openai/openai.service';
-import { timer } from '@gitroom/helpers/utils/timer';
+} from '@postral/nestjs-libraries/3rdparties/thirdparty.interface';
+import { DashboardFunction } from '@postral/nestjs-libraries/integrations/dashboard.function.decorator';
+import { OpenaiService } from '@postral/nestjs-libraries/openai/openai.service';
+import { timer } from '@postral/helpers/utils/timer';
 
 @ThirdParty({
   identifier: 'heygen',

@@ -5,8 +5,8 @@ import {
   setHandler,
   sleep,
 } from '@temporalio/workflow';
-import { Email, emailSignal } from '@gitroom/orchestrator/signals/email.signal';
-import { EmailActivity } from '@gitroom/orchestrator/activities/email.activity';
+import { Email, emailSignal } from '@postral/orchestrator/signals/email.signal';
+import { EmailActivity } from '@postral/orchestrator/activities/email.activity';
 
 const { getUserOrgs, sendEmailAsync, claimReviewAskEmail } =
   proxyActivities<EmailActivity>({
@@ -62,7 +62,7 @@ export async function digestEmailWorkflowV2({
         user.user.email,
         toSend.length === 1
           ? toSend[0].title
-          : `[Postiz] Your latest notifications`,
+          : `[Postral] Your latest notifications`,
         toSend.map((p) => p.message).join('<br/>') + reviewAsk,
         'bottom'
       );

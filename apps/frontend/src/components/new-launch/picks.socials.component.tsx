@@ -2,16 +2,16 @@
 
 import { FC } from 'react';
 import clsx from 'clsx';
-import { useLaunchStore } from '@gitroom/frontend/components/new-launch/store';
+import { useLaunchStore } from '@postral/frontend/components/new-launch/store';
 import { useShallow } from 'zustand/react/shallow';
-import { useExistingData } from '@gitroom/frontend/components/launches/helpers/use.existing.data';
-import ImageWithFallback from '@gitroom/react/helpers/image.with.fallback';
-import { Check } from '@gitroom/frontend/components/launches/tags.component';
-import { Integrations } from '@gitroom/frontend/components/launches/calendar.context';
+import { useExistingData } from '@postral/frontend/components/launches/helpers/use.existing.data';
+import ImageWithFallback from '@postral/react/helpers/image.with.fallback';
+import { Check } from '@postral/frontend/components/launches/tags.component';
+import { Integrations } from '@postral/frontend/components/launches/calendar.context';
 import {
   isBrandMark,
   PlatformIcon,
-} from '@gitroom/frontend/components/ui/platform.icon.component';
+} from '@postral/frontend/components/ui/platform.icon.component';
 
 const PlatformBadge: FC<{ integration: Integrations; inactive?: boolean }> = ({
   integration,

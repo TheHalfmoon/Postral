@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   PrismaRepository,
   PrismaTransaction,
-} from '@gitroom/nestjs-libraries/database/prisma/prisma.service';
+} from '@postral/nestjs-libraries/database/prisma/prisma.service';
 import dayjs from 'dayjs';
 
 @Injectable()

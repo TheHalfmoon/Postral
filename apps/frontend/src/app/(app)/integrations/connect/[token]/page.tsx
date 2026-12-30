@@ -1,8 +1,8 @@
-import { ConnectLink } from '@gitroom/frontend/components/launches/connect.link';
+import { ConnectLink } from '@postral/frontend/components/launches/connect.link';
 
 export const dynamic = 'force-dynamic';
 
-// The person who opens a connect link may have no Postiz account
+// The person who opens a connect link may have no Postral account
 export default async function Page(props: {
   params: Promise<{
     token: string;

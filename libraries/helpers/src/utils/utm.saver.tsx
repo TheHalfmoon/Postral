@@ -3,7 +3,7 @@
 import { FC, useCallback, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useLocalStorage } from '@mantine/hooks';
-import { useFireEvents } from '@gitroom/helpers/utils/use.fire.events';
+import { useFireEvents } from '@postral/helpers/utils/use.fire.events';
 
 const UtmSaver: FC = () => {
   const query = useSearchParams();

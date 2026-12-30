@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { User } from '@prisma/client';
 import { uniq } from 'lodash';
-import { AttributionProviderManager } from '@gitroom/nestjs-libraries/services/attribution/attribution.provider.manager';
+import { AttributionProviderManager } from '@postral/nestjs-libraries/services/attribution/attribution.provider.manager';
 import {
   AttributionLead,
   AttributionPurchase,
-} from '@gitroom/nestjs-libraries/services/attribution/attribution.provider.interface';
+} from '@postral/nestjs-libraries/services/attribution/attribution.provider.interface';
 
 @Injectable()
 export class AttributionService {

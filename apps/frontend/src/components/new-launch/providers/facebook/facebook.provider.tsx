@@ -3,24 +3,24 @@
 import {
   PostComment,
   withProvider,
-} from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
+} from '@postral/frontend/components/new-launch/providers/high.order.provider';
 import {
   FacebookDto,
   FACEBOOK_PRESETS,
-} from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/facebook.dto';
-import { getPresetBackground } from '@gitroom/frontend/components/new-launch/providers/facebook/facebook.background';
-import { Input } from '@gitroom/react/form/input';
-import { Select } from '@gitroom/react/form/select';
-import { Checkbox } from '@gitroom/react/form/checkbox';
-import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
-import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
-import { FacebookPreview } from '@gitroom/frontend/components/new-launch/providers/facebook/facebook.preview';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
+} from '@postral/nestjs-libraries/dtos/posts/providers-settings/facebook.dto';
+import { getPresetBackground } from '@postral/frontend/components/new-launch/providers/facebook/facebook.background';
+import { Input } from '@postral/react/form/input';
+import { Select } from '@postral/react/form/select';
+import { Checkbox } from '@postral/react/form/checkbox';
+import { useSettings } from '@postral/frontend/components/launches/helpers/use.values';
+import { useIntegration } from '@postral/frontend/components/launches/helpers/use.integration';
+import { FacebookPreview } from '@postral/frontend/components/new-launch/providers/facebook/facebook.preview';
+import { useT } from '@postral/react/translation/get.transation.service.client';
 import { useEffect } from 'react';
 import {
   AutoLinkPreviewNote,
   useAutoLinkPreviewUrl,
-} from '@gitroom/frontend/components/new-launch/providers/link.preview.card';
+} from '@postral/frontend/components/new-launch/providers/link.preview.card';
 
 const postType = [
   {

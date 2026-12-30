@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { getCookieUrlFromDomain } from '@gitroom/helpers/subdomain/subdomain.management';
-import { internalFetch } from '@gitroom/helpers/utils/internal.fetch';
+import { getCookieUrlFromDomain } from '@postral/helpers/subdomain/subdomain.management';
+import { internalFetch } from '@postral/helpers/utils/internal.fetch';
 import acceptLanguage from 'accept-language';
 import {
   cookieName,
   headerName,
   languages,
-} from '@gitroom/react/translation/i18n.config';
+} from '@postral/react/translation/i18n.config';
 acceptLanguage.languages(languages);
 
 // This function can be marked `async` if using `await` inside
@@ -106,7 +106,7 @@ export async function proxy(request: NextRequest) {
       ? ''
       : (url.indexOf('?') > -1 ? '&' : '?') +
         `provider=${(findIndex === 'settings'
-          ? process.env.POSTIZ_GENERIC_OAUTH
+          ? process.env.POSTRAL_GENERIC_OAUTH === 'true'
             ? 'generic'
             : 'github'
           : findIndex

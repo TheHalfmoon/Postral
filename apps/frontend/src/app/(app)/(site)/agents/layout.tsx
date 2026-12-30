@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
-import { Agent } from '@gitroom/frontend/components/agents/agent';
+import { Agent } from '@postral/frontend/components/agents/agent';
 export const metadata: Metadata = {
-  title: 'Postiz - Agent',
+  title: 'Postral - Agent',
   description: 'agents',
 };
 export default async function Layout({

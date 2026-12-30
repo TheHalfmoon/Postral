@@ -1,14 +1,14 @@
 import { FC, Fragment, useCallback, useEffect, useState } from 'react';
 import dayjs from 'dayjs';
-import { TopTitle } from '@gitroom/frontend/components/launches/helpers/top.title.component';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { Textarea } from '@gitroom/react/form/textarea';
-import { Button } from '@gitroom/react/form/button';
+import { TopTitle } from '@postral/frontend/components/launches/helpers/top.title.component';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
+import { Textarea } from '@postral/react/form/textarea';
+import { Button } from '@postral/react/form/button';
 import clsx from 'clsx';
-import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { Input } from '@gitroom/react/form/input';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
+import { useUser } from '@postral/frontend/components/layout/user.context';
+import { Input } from '@postral/react/form/input';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { deleteDialog } from '@postral/react/helpers/delete.dialog';
 export const CommentBox: FC<{
   value?: string;
   type: 'textarea' | 'input';

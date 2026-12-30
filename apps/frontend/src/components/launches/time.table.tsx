@@ -1,29 +1,29 @@
 'use client';
 
 import React, { FC, useCallback, useMemo, useState } from 'react';
-import { Integrations } from '@gitroom/frontend/components/launches/calendar.context';
+import { Integrations } from '@postral/frontend/components/launches/calendar.context';
 import dayjs from 'dayjs';
-import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
-import { Select } from '@gitroom/react/form/select';
-import { Button } from '@gitroom/react/form/button';
+import { deleteDialog } from '@postral/react/helpers/delete.dialog';
+import { Select } from '@postral/react/form/select';
+import { Button } from '@postral/react/form/button';
 import utc from 'dayjs/plugin/utc';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
 // @ts-ignore
 import useKeypress from 'react-use-keypress';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
 import { sortBy } from 'lodash';
-import { usePreventWindowUnload } from '@gitroom/react/helpers/use.prevent.window.unload';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { usePreventWindowUnload } from '@postral/react/helpers/use.prevent.window.unload';
+import { useT } from '@postral/react/translation/get.transation.service.client';
 import {
   fromUtc,
   newDayjs,
-} from '@gitroom/frontend/components/layout/set.timezone';
+} from '@postral/frontend/components/layout/set.timezone';
 import clsx from 'clsx';
 import {
   TrashIcon,
   PlusIcon,
   DelayIcon,
-} from '@gitroom/frontend/components/ui/icons';
+} from '@postral/frontend/components/ui/icons';
 
 dayjs.extend(utc);
 

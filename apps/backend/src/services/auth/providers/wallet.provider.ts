@@ -1,8 +1,8 @@
 import {
   AuthProvider,
   AuthProviderAbstract,
-} from '@gitroom/backend/services/auth/providers.interface';
-import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
+} from '@postral/backend/services/auth/providers.interface';
+import { ioRedis } from '@postral/nestjs-libraries/redis/redis.service';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
 

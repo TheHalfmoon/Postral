@@ -6,22 +6,22 @@ import {
   PostDetails,
   PostResponse,
   SocialProvider,
-} from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
-import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
+} from '@postral/nestjs-libraries/integrations/social/social.integrations.interface';
+import { makeSecureId } from '@postral/nestjs-libraries/services/make.secure.id';
 import dayjs from 'dayjs';
 import {
   SocialAbstract,
   ValidityMedia,
-} from '@gitroom/nestjs-libraries/integrations/social.abstract';
-import { InstagramDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/instagram.dto';
-import { InstagramProvider } from '@gitroom/nestjs-libraries/integrations/social/instagram.provider';
-import { META_GRAPH_API_VERSION } from '@gitroom/nestjs-libraries/integrations/social/facebook.provider';
+} from '@postral/nestjs-libraries/integrations/social.abstract';
+import { InstagramDto } from '@postral/nestjs-libraries/dtos/posts/providers-settings/instagram.dto';
+import { InstagramProvider } from '@postral/nestjs-libraries/integrations/social/instagram.provider';
+import { META_GRAPH_API_VERSION } from '@postral/nestjs-libraries/integrations/social/facebook.provider';
 import { Integration } from '@prisma/client';
-import { Rules } from '@gitroom/nestjs-libraries/chat/rules.description.decorator';
+import { Rules } from '@postral/nestjs-libraries/chat/rules.description.decorator';
 import {
   AutomationAction,
   requestedScopes,
-} from '@gitroom/nestjs-libraries/integrations/automation.decorator';
+} from '@postral/nestjs-libraries/integrations/automation.decorator';
 
 const instagramProvider = new InstagramProvider();
 

@@ -1,9 +1,9 @@
 'use client';
 
 import { FC } from 'react';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import ImageWithFallback from '@gitroom/react/helpers/image.with.fallback';
-import { AutomationInterface } from '@gitroom/frontend/components/automations/use.automations';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import ImageWithFallback from '@postral/react/helpers/image.with.fallback';
+import { AutomationInterface } from '@postral/frontend/components/automations/use.automations';
 
 // a short sentence of what the automation answers and what it sends
 export const AutomationSummary: FC<{

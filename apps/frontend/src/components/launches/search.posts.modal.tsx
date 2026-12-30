@@ -3,26 +3,26 @@
 import React, { FC, useCallback, useMemo, useState } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
 import { useDebounce } from 'use-debounce';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { useT } from '@postral/react/translation/get.transation.service.client';
 import {
   CalendarContext,
   useCalendar,
-} from '@gitroom/frontend/components/launches/calendar.context';
+} from '@postral/frontend/components/launches/calendar.context';
 import {
   CalendarItem,
   usePostActions,
-} from '@gitroom/frontend/components/launches/calendar';
-import { SelectCustomer } from '@gitroom/frontend/components/launches/select.customer';
-import { SelectChannels } from '@gitroom/frontend/components/launches/select.channels';
-import { DNDProvider } from '@gitroom/frontend/components/launches/helpers/dnd.provider';
-import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
+} from '@postral/frontend/components/launches/calendar';
+import { SelectCustomer } from '@postral/frontend/components/launches/select.customer';
+import { SelectChannels } from '@postral/frontend/components/launches/select.channels';
+import { DNDProvider } from '@postral/frontend/components/launches/helpers/dnd.provider';
+import { useUser } from '@postral/frontend/components/layout/user.context';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
 import {
   fromUtc,
   newDayjs,
-} from '@gitroom/frontend/components/layout/set.timezone';
-import { isUSCitizen } from '@gitroom/frontend/components/launches/helpers/isuscitizen.utils';
+} from '@postral/frontend/components/layout/set.timezone';
+import { isUSCitizen } from '@postral/frontend/components/launches/helpers/isuscitizen.utils';
 
 const useSearchPosts = (params: string) => {
   const fetch = useFetch();

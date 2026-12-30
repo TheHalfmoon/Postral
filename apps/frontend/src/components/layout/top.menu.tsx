@@ -1,10 +1,10 @@
 'use client';
 
 import { FC, ReactNode } from 'react';
-import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { MenuItem } from '@gitroom/frontend/components/new-layout/menu-item';
+import { useUser } from '@postral/frontend/components/layout/user.context';
+import { useVariables } from '@postral/react/helpers/variable.context';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { MenuItem } from '@postral/frontend/components/new-layout/menu-item';
 
 interface MenuItemInterface {
   name: string;
@@ -181,7 +181,8 @@ export const useMenuItem = () => {
           />
         </svg>
       ),
-      path: 'https://affiliate.postiz.com',
+      path: process.env.NEXT_PUBLIC_POSTRAL_AFFILIATE_URL || '',
+      hide: !process.env.NEXT_PUBLIC_POSTRAL_AFFILIATE_URL,
       role: ['ADMIN', 'SUPERADMIN', 'USER'],
       requireBilling: true,
     },

@@ -5,15 +5,15 @@ import {
   PostDetails,
   PostResponse,
   SocialProvider,
-} from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
-import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
-import { setHeartbeatDetails } from '@gitroom/nestjs-libraries/temporal/temporal.heartbeat';
+} from '@postral/nestjs-libraries/integrations/social/social.integrations.interface';
+import { makeSecureId } from '@postral/nestjs-libraries/services/make.secure.id';
+import { setHeartbeatDetails } from '@postral/nestjs-libraries/temporal/temporal.heartbeat';
 import {
   BadBody,
   RefreshToken,
   SocialAbstract,
   ValidityMedia,
-} from '@gitroom/nestjs-libraries/integrations/social.abstract';
+} from '@postral/nestjs-libraries/integrations/social.abstract';
 import {
   BskyAgent,
   RichText,
@@ -24,19 +24,19 @@ import {
 } from '@atproto/api';
 import dayjs from 'dayjs';
 import { Integration } from '@prisma/client';
-import { AuthService } from '@gitroom/helpers/auth/auth.service';
-import { isSafePublicHttpsUrl } from '@gitroom/nestjs-libraries/dtos/webhooks/webhook.url.validator';
+import { AuthService } from '@postral/helpers/auth/auth.service';
+import { isSafePublicHttpsUrl } from '@postral/nestjs-libraries/dtos/webhooks/webhook.url.validator';
 import {
   getSsrfSafeAxios,
   getSsrfSafeDispatcher,
   getSsrfSafeFetch,
-} from '@gitroom/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
+} from '@postral/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
 import sharp from 'sharp';
-import { Plug } from '@gitroom/helpers/decorators/plug.decorator';
-import { timer } from '@gitroom/helpers/utils/timer';
-import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validation';
-import { Rules } from '@gitroom/nestjs-libraries/chat/rules.description.decorator';
-import { hasExtension } from '@gitroom/helpers/utils/has.extension';
+import { Plug } from '@postral/helpers/decorators/plug.decorator';
+import { timer } from '@postral/helpers/utils/timer';
+import { stripHtmlValidation } from '@postral/helpers/utils/strip.html.validation';
+import { Rules } from '@postral/nestjs-libraries/chat/rules.description.decorator';
+import { hasExtension } from '@postral/helpers/utils/has.extension';
 
 async function reduceImageBySize(url: string, maxSizeKB = 976) {
   try {

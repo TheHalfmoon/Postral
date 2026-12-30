@@ -1,16 +1,16 @@
 'use client';
 
-import { useVariables } from '@gitroom/react/helpers/variable.context';
+import { useVariables } from '@postral/react/helpers/variable.context';
 import { Analytics as DubAnalyticsIn } from '@dub/analytics/react';
 import { getCookie } from 'react-use-cookie';
 
 export const DubAnalytics = () => {
   const { dub } = useVariables();
-  if (!dub) return null;
+  if (!dub || !process.env.NEXT_PUBLIC_POSTRAL_DUB_DOMAIN) return null;
   return (
     <DubAnalyticsIn
       domainsConfig={{
-        refer: 'postiz.pro',
+        refer: process.env.NEXT_PUBLIC_POSTRAL_DUB_DOMAIN,
       }}
     />
   );

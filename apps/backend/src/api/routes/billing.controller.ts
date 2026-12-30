@@ -8,26 +8,26 @@ import {
   Query,
   Req,
 } from '@nestjs/common';
-import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
-import { GetOrgFromRequest } from '@gitroom/nestjs-libraries/user/org.from.request';
+import { SubscriptionService } from '@postral/nestjs-libraries/database/prisma/subscriptions/subscription.service';
+import { GetOrgFromRequest } from '@postral/nestjs-libraries/user/org.from.request';
 import { Organization, User } from '@prisma/client';
-import { BillingSubscribeDto } from '@gitroom/nestjs-libraries/dtos/billing/billing.subscribe.dto';
-import { AdminApplyCouponDto } from '@gitroom/nestjs-libraries/dtos/billing/admin.apply.coupon.dto';
-import { AdminGrantCreditsDto } from '@gitroom/nestjs-libraries/dtos/billing/admin.grant.credits.dto';
+import { BillingSubscribeDto } from '@postral/nestjs-libraries/dtos/billing/billing.subscribe.dto';
+import { AdminApplyCouponDto } from '@postral/nestjs-libraries/dtos/billing/admin.apply.coupon.dto';
+import { AdminGrantCreditsDto } from '@postral/nestjs-libraries/dtos/billing/admin.grant.credits.dto';
 import { ApiTags } from '@nestjs/swagger';
-import { GetUserFromRequest } from '@gitroom/nestjs-libraries/user/user.from.request';
-import { NotificationService } from '@gitroom/nestjs-libraries/database/prisma/notifications/notification.service';
+import { GetUserFromRequest } from '@postral/nestjs-libraries/user/user.from.request';
+import { NotificationService } from '@postral/nestjs-libraries/database/prisma/notifications/notification.service';
 import { Request } from 'express';
-import { AuthService } from '@gitroom/helpers/auth/auth.service';
-import { UsersService } from '@gitroom/nestjs-libraries/database/prisma/users/users.service';
-import { PaymentService } from '@gitroom/nestjs-libraries/services/payment/payment.service';
-import { BillingSyncDto } from '@gitroom/nestjs-libraries/dtos/billing/billing.sync.dto';
-import { BillingCancelDto } from '@gitroom/nestjs-libraries/dtos/billing/billing.cancel.dto';
-import { CheckPolicies } from '@gitroom/backend/services/auth/permissions/permissions.ability';
+import { AuthService } from '@postral/helpers/auth/auth.service';
+import { UsersService } from '@postral/nestjs-libraries/database/prisma/users/users.service';
+import { PaymentService } from '@postral/nestjs-libraries/services/payment/payment.service';
+import { BillingSyncDto } from '@postral/nestjs-libraries/dtos/billing/billing.sync.dto';
+import { BillingCancelDto } from '@postral/nestjs-libraries/dtos/billing/billing.cancel.dto';
+import { CheckPolicies } from '@postral/backend/services/auth/permissions/permissions.ability';
 import {
   AuthorizationActions,
   Sections,
-} from '@gitroom/backend/services/auth/permissions/permission.exception.class';
+} from '@postral/backend/services/auth/permissions/permission.exception.class';
 import dayjs from 'dayjs';
 
 @ApiTags('Billing')
@@ -224,12 +224,12 @@ export class BillingController {
       try {
         await this._notificationService.sendEmail(
           user.email,
-          'Your Postiz subscription is set to cancel',
+          'Your Postral subscription is set to cancel',
           `Your subscription is pending cancellation and will end on ${dayjs(
             result.cancel_at
           ).format(
             'D MMM, YYYY'
-          )} (UTC), the end of your current billing cycle. Until then you can keep using Postiz as usual. Changed your mind? You can reactivate at any time from the <a href="${
+          )} (UTC), the end of your current billing cycle. Until then you can keep using Postral as usual. Changed your mind? You can reactivate at any time from the <a href="${
             process.env.FRONTEND_URL
           }/billing">Billing page</a>.`
         );

@@ -1,10 +1,10 @@
 import { HttpStatus, Injectable, Logger, NestMiddleware } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
 import { Organization, Role } from '@prisma/client';
-import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
-import { OAuthService } from '@gitroom/nestjs-libraries/database/prisma/oauth/oauth.service';
-import { HttpForbiddenException } from '@gitroom/nestjs-libraries/services/exception.filter';
-import { setSentryUserContext } from '@gitroom/nestjs-libraries/sentry/initialize.sentry';
+import { OrganizationService } from '@postral/nestjs-libraries/database/prisma/organizations/organization.service';
+import { OAuthService } from '@postral/nestjs-libraries/database/prisma/oauth/oauth.service';
+import { HttpForbiddenException } from '@postral/nestjs-libraries/services/exception.filter';
+import { setSentryUserContext } from '@postral/nestjs-libraries/sentry/initialize.sentry';
 
 @Injectable()
 export class PublicAuthMiddleware implements NestMiddleware {

@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { Request, Response } from 'express';
-import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
-import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
-import { trackCookieOptions } from '@gitroom/nestjs-libraries/track/track.cookies';
-import { PixelProviderManager } from '@gitroom/nestjs-libraries/track/pixel.provider.manager';
-import { PixelEvent } from '@gitroom/nestjs-libraries/track/pixel.provider.interface';
+import { TrackEnum } from '@postral/nestjs-libraries/user/track.enum';
+import { makeId } from '@postral/nestjs-libraries/services/make.is';
+import { trackCookieOptions } from '@postral/nestjs-libraries/track/track.cookies';
+import { PixelProviderManager } from '@postral/nestjs-libraries/track/pixel.provider.manager';
+import { PixelEvent } from '@postral/nestjs-libraries/track/pixel.provider.interface';
 
 @Injectable()
 export class TrackService {

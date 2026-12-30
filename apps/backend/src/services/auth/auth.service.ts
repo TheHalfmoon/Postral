@@ -1,23 +1,23 @@
 import { HttpException, Injectable } from '@nestjs/common';
 import { Provider, User } from '@prisma/client';
-import { CreateOrgUserDto } from '@gitroom/nestjs-libraries/dtos/auth/create.org.user.dto';
-import { LoginUserDto } from '@gitroom/nestjs-libraries/dtos/auth/login.user.dto';
-import { UsersService } from '@gitroom/nestjs-libraries/database/prisma/users/users.service';
-import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
-import { AuthService as AuthChecker } from '@gitroom/helpers/auth/auth.service';
-import { AuthProviderManager } from '@gitroom/backend/services/auth/providers/providers.manager';
+import { CreateOrgUserDto } from '@postral/nestjs-libraries/dtos/auth/create.org.user.dto';
+import { LoginUserDto } from '@postral/nestjs-libraries/dtos/auth/login.user.dto';
+import { UsersService } from '@postral/nestjs-libraries/database/prisma/users/users.service';
+import { OrganizationService } from '@postral/nestjs-libraries/database/prisma/organizations/organization.service';
+import { AuthService as AuthChecker } from '@postral/helpers/auth/auth.service';
+import { AuthProviderManager } from '@postral/backend/services/auth/providers/providers.manager';
 import dayjs from 'dayjs';
-import { ForgotReturnPasswordDto } from '@gitroom/nestjs-libraries/dtos/auth/forgot-return.password.dto';
-import { EmailService } from '@gitroom/nestjs-libraries/services/email.service';
-import { NewsletterService } from '@gitroom/nestjs-libraries/newsletter/newsletter.service';
-import { AttributionService } from '@gitroom/nestjs-libraries/services/attribution/attribution.service';
-import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
-import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
-import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
-import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
+import { ForgotReturnPasswordDto } from '@postral/nestjs-libraries/dtos/auth/forgot-return.password.dto';
+import { EmailService } from '@postral/nestjs-libraries/services/email.service';
+import { NewsletterService } from '@postral/nestjs-libraries/newsletter/newsletter.service';
+import { AttributionService } from '@postral/nestjs-libraries/services/attribution/attribution.service';
+import { ioRedis } from '@postral/nestjs-libraries/redis/redis.service';
+import { makeSecureId } from '@postral/nestjs-libraries/services/make.secure.id';
+import { TrackService } from '@postral/nestjs-libraries/track/track.service';
+import { TrackEnum } from '@postral/nestjs-libraries/user/track.enum';
 import { isDisposableEmailDomain } from 'disposable-email-domains-js';
 import { isFakeDomain } from 'fakefilter';
-import { PaymentService } from '@gitroom/nestjs-libraries/services/payment/payment.service';
+import { PaymentService } from '@postral/nestjs-libraries/services/payment/payment.service';
 
 @Injectable()
 export class AuthService {

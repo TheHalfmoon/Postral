@@ -41,7 +41,7 @@ const nextConfig = {
         headers: [
           {
             key: 'Content-Security-Policy',
-            value: "frame-ancestors 'self' https://docs.postiz.com",
+            value: "frame-ancestors 'self'",
           },
         ],
       },

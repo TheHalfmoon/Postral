@@ -1,6 +1,6 @@
 import striptags from 'striptags';
 import { parseFragment, serialize } from 'parse5';
-import { urlRegex } from '@gitroom/helpers/utils/strip.links';
+import { urlRegex } from '@postral/helpers/utils/strip.links';
 
 const bold = {
   a: '𝗮',

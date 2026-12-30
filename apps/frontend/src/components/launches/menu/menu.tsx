@@ -10,33 +10,33 @@ import React, {
   useState,
 } from 'react';
 import { useClickOutside } from '@mantine/hooks';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
-import { useToaster } from '@gitroom/react/toaster/toaster';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { TimeTable } from '@gitroom/frontend/components/launches/time.table';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { deleteDialog } from '@postral/react/helpers/delete.dialog';
+import { useToaster } from '@postral/react/toaster/toaster';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
+import { TimeTable } from '@postral/frontend/components/launches/time.table';
 import {
   Integrations,
   useCalendar,
-} from '@gitroom/frontend/components/launches/calendar.context';
-import { BotPicture } from '@gitroom/frontend/components/launches/bot.picture';
-import { CustomerModal } from '@gitroom/frontend/components/launches/customer.modal';
+} from '@postral/frontend/components/launches/calendar.context';
+import { BotPicture } from '@postral/frontend/components/launches/bot.picture';
+import { CustomerModal } from '@postral/frontend/components/launches/customer.modal';
 import { Integration } from '@prisma/client';
-import { SettingsModal } from '@gitroom/frontend/components/launches/settings.modal';
-import { CustomVariables } from '@gitroom/frontend/components/launches/add.provider.component';
+import { SettingsModal } from '@postral/frontend/components/launches/settings.modal';
+import { CustomVariables } from '@postral/frontend/components/launches/add.provider.component';
 import { useRouter } from 'next/navigation';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { useVariables } from '@postral/react/helpers/variable.context';
+import { useT } from '@postral/react/translation/get.transation.service.client';
 import {
   suggestedFeatures,
   useReconnectSuggested,
-} from '@gitroom/frontend/components/launches/reconnect.suggested';
-import { AddEditModal } from '@gitroom/frontend/components/new-launch/add.edit.modal';
-import { fromUtc } from '@gitroom/frontend/components/layout/set.timezone';
-import { ModalWrapperComponent } from '@gitroom/frontend/components/new-launch/modal.wrapper.component';
+} from '@postral/frontend/components/launches/reconnect.suggested';
+import { AddEditModal } from '@postral/frontend/components/new-launch/add.edit.modal';
+import { fromUtc } from '@postral/frontend/components/layout/set.timezone';
+import { ModalWrapperComponent } from '@postral/frontend/components/new-launch/modal.wrapper.component';
 import copy from 'copy-to-clipboard';
-import { Input } from '@gitroom/react/form/input';
-import { Button } from '@gitroom/react/form/button';
+import { Input } from '@postral/react/form/input';
+import { Button } from '@postral/react/form/button';
 
 const RenameChannelModal: FC<{
   name: string;

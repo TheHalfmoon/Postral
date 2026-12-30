@@ -12,28 +12,28 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { PostsService } from '@gitroom/nestjs-libraries/database/prisma/posts/posts.service';
-import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
+import { PostsService } from '@postral/nestjs-libraries/database/prisma/posts/posts.service';
+import { TrackService } from '@postral/nestjs-libraries/track/track.service';
 import { RealIP } from 'nestjs-real-ip';
-import { UserAgent } from '@gitroom/nestjs-libraries/user/user.agent';
-import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
+import { UserAgent } from '@postral/nestjs-libraries/user/user.agent';
+import { TrackEnum } from '@postral/nestjs-libraries/user/track.enum';
 import { Request, Response } from 'express';
-import { AgentGraphInsertService } from '@gitroom/nestjs-libraries/agent/agent.graph.insert.service';
-import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
-import { AuthService } from '@gitroom/helpers/auth/auth.service';
-import { pricing } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
+import { AgentGraphInsertService } from '@postral/nestjs-libraries/agent/agent.graph.insert.service';
+import { SubscriptionService } from '@postral/nestjs-libraries/database/prisma/subscriptions/subscription.service';
+import { AuthService } from '@postral/helpers/auth/auth.service';
+import { pricing } from '@postral/nestjs-libraries/database/prisma/subscriptions/pricing';
 import { Readable, pipeline } from 'stream';
 import { promisify } from 'util';
-import { OnlyURL } from '@gitroom/nestjs-libraries/dtos/webhooks/webhooks.dto';
-import { isSafePublicHttpsUrl } from '@gitroom/nestjs-libraries/dtos/webhooks/webhook.url.validator';
-import { ssrfSafeDispatcher } from '@gitroom/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
-import { CreatePublicCommentDto } from '@gitroom/nestjs-libraries/dtos/comments/add.comment.dto';
-import { AutomationService } from '@gitroom/nestjs-libraries/database/prisma/automations/automation.service';
-import { UsersService } from '@gitroom/nestjs-libraries/database/prisma/users/users.service';
-import { AuthService as AccountAuthService } from '@gitroom/backend/services/auth/auth.service';
-import { ReviewAskLinkDto } from '@gitroom/nestjs-libraries/dtos/users/review-ask.dto';
-import { DeletionLinkDto } from '@gitroom/nestjs-libraries/dtos/users/deletion-link.dto';
-import { UploadFactory } from '@gitroom/nestjs-libraries/upload/upload.factory';
+import { OnlyURL } from '@postral/nestjs-libraries/dtos/webhooks/webhooks.dto';
+import { isSafePublicHttpsUrl } from '@postral/nestjs-libraries/dtos/webhooks/webhook.url.validator';
+import { ssrfSafeDispatcher } from '@postral/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
+import { CreatePublicCommentDto } from '@postral/nestjs-libraries/dtos/comments/add.comment.dto';
+import { AutomationService } from '@postral/nestjs-libraries/database/prisma/automations/automation.service';
+import { UsersService } from '@postral/nestjs-libraries/database/prisma/users/users.service';
+import { AuthService as AccountAuthService } from '@postral/backend/services/auth/auth.service';
+import { ReviewAskLinkDto } from '@postral/nestjs-libraries/dtos/users/review-ask.dto';
+import { DeletionLinkDto } from '@postral/nestjs-libraries/dtos/users/deletion-link.dto';
+import { UploadFactory } from '@postral/nestjs-libraries/upload/upload.factory';
 
 const pump = promisify(pipeline);
 

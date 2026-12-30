@@ -7,37 +7,37 @@ import { uniq } from 'lodash';
 import {
   AutomationRepository,
   storableText,
-} from '@gitroom/nestjs-libraries/database/prisma/automations/automation.repository';
+} from '@postral/nestjs-libraries/database/prisma/automations/automation.repository';
 import {
   AutomationDto,
   AutomationMatch,
-} from '@gitroom/nestjs-libraries/dtos/automations/automation.dto';
-import { IntegrationManager } from '@gitroom/nestjs-libraries/integrations/integration.manager';
-import { IntegrationService } from '@gitroom/nestjs-libraries/database/prisma/integrations/integration.service';
-import { NotificationService } from '@gitroom/nestjs-libraries/database/prisma/notifications/notification.service';
-import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
-import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
-import { pricing } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
+} from '@postral/nestjs-libraries/dtos/automations/automation.dto';
+import { IntegrationManager } from '@postral/nestjs-libraries/integrations/integration.manager';
+import { IntegrationService } from '@postral/nestjs-libraries/database/prisma/integrations/integration.service';
+import { NotificationService } from '@postral/nestjs-libraries/database/prisma/notifications/notification.service';
+import { OrganizationService } from '@postral/nestjs-libraries/database/prisma/organizations/organization.service';
+import { SubscriptionService } from '@postral/nestjs-libraries/database/prisma/subscriptions/subscription.service';
+import { pricing } from '@postral/nestjs-libraries/database/prisma/subscriptions/pricing';
 import {
   AutomationActionParams,
   AutomationActionType,
-} from '@gitroom/nestjs-libraries/integrations/automation.decorator';
+} from '@postral/nestjs-libraries/integrations/automation.decorator';
 import {
   automationsEnabled,
   automationWebhooksEnabled,
-} from '@gitroom/helpers/utils/automations.enabled';
+} from '@postral/helpers/utils/automations.enabled';
 import {
   AutomationEvent,
   AutomationWebhookRequest,
-} from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
-import { organizationId } from '@gitroom/nestjs-libraries/temporal/temporal.search.attribute';
-import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
-import { timer } from '@gitroom/helpers/utils/timer';
+} from '@postral/nestjs-libraries/integrations/social/social.integrations.interface';
+import { organizationId } from '@postral/nestjs-libraries/temporal/temporal.search.attribute';
+import { ioRedis } from '@postral/nestjs-libraries/redis/redis.service';
+import { timer } from '@postral/helpers/utils/timer';
 import {
   AuthorizationActions,
   Sections,
   SubscriptionException,
-} from '@gitroom/backend/services/auth/permissions/permission.exception.class';
+} from '@postral/backend/services/auth/permissions/permission.exception.class';
 
 export interface AutomationData {
   trigger: {

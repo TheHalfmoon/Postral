@@ -2,7 +2,7 @@
 
 import { FC, ReactNode } from 'react';
 import clsx from 'clsx';
-import { PlusIcon } from '@gitroom/frontend/components/ui/icons';
+import { PlusIcon } from '@postral/frontend/components/ui/icons';
 
 // a small outlined action next to a setting, like "Add audio" in the composer
 export const AutomationButton: FC<{

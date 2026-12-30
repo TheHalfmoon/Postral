@@ -3,8 +3,8 @@
 import Script from 'next/script';
 import { useCallback, useEffect } from 'react';
 import { getCookie, setCookie } from 'react-use-cookie';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
+import { useVariables } from '@postral/react/helpers/variable.context';
+import { TrackEnum } from '@postral/nestjs-libraries/user/track.enum';
 
 // The LinkedIn Insight Tag keeps the ad click in the li_fat_id cookie
 const readLinkedInClickId = () => {
@@ -20,7 +20,7 @@ const readLinkedInClickId = () => {
 // "enhanced conversion tracking" on) into the li_fat_id cookie, but an
 // adblocker stops the script. The app writes the same cookie itself, for the
 // 30 days LinkedIn keeps it, on the widest domain the browser accepts
-// (.postiz.com, like LinkedIn's script does) so the backend gets it too.
+// (.example.invalid, like LinkedIn's script does) so the backend gets it too.
 const saveLinkedInClickIdFromUrl = () => {
   try {
     const liFatId = new URLSearchParams(window.location.search).get(
@@ -80,7 +80,7 @@ s.parentNode.insertBefore(b,s)})(window.lintrk);
 };
 
 // LinkedIn keeps one of two copies of a conversion only by its event id, not
-// its type, and the Postiz event id is the visitor id (the same for all their
+// its type, and the Postral event id is the visitor id (the same for all their
 // events), so the type is added to it, the server event does the same.
 const linkedinEventId = (track: TrackEnum, eventId: string) =>
   `${eventId}-${TrackEnum[track]}`;

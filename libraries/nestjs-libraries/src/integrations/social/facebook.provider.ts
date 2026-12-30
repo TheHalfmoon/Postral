@@ -9,30 +9,30 @@ import {
   PostDetails,
   PostResponse,
   SocialProvider,
-} from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
-import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
+} from '@postral/nestjs-libraries/integrations/social/social.integrations.interface';
+import { makeSecureId } from '@postral/nestjs-libraries/services/make.secure.id';
 import dayjs from 'dayjs';
 import {
   BadBody,
   SocialAbstract,
   ValidityMedia,
-} from '@gitroom/nestjs-libraries/integrations/social.abstract';
+} from '@postral/nestjs-libraries/integrations/social.abstract';
 import {
   FacebookDto,
   FACEBOOK_PRESET_MAX_CHARS,
-} from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/facebook.dto';
-import { DribbbleDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/dribbble.dto';
+} from '@postral/nestjs-libraries/dtos/posts/providers-settings/facebook.dto';
+import { DribbbleDto } from '@postral/nestjs-libraries/dtos/posts/providers-settings/dribbble.dto';
 import { Integration } from '@prisma/client';
-import { hasExtension } from '@gitroom/helpers/utils/has.extension';
-import { timer } from '@gitroom/helpers/utils/timer';
+import { hasExtension } from '@postral/helpers/utils/has.extension';
+import { timer } from '@postral/helpers/utils/timer';
 import { createHmac, timingSafeEqual } from 'crypto';
 import {
   AutomationAction,
   requestedScopes,
-} from '@gitroom/nestjs-libraries/integrations/automation.decorator';
-import { automationWebhooksEnabled } from '@gitroom/helpers/utils/automations.enabled';
-import { Rules } from '@gitroom/nestjs-libraries/chat/rules.description.decorator';
-import { DashboardFunction } from '@gitroom/nestjs-libraries/integrations/dashboard.function.decorator';
+} from '@postral/nestjs-libraries/integrations/automation.decorator';
+import { automationWebhooksEnabled } from '@postral/helpers/utils/automations.enabled';
+import { Rules } from '@postral/nestjs-libraries/chat/rules.description.decorator';
+import { DashboardFunction } from '@postral/nestjs-libraries/integrations/dashboard.function.decorator';
 
 export const META_GRAPH_API_VERSION = 'v25.0';
 
@@ -140,7 +140,7 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
       return {
         type: 'refresh-token' as const,
         value:
-          'Postiz is not authorized to publish as this page, please reconnect the channel',
+          'Postral is not authorized to publish as this page, please reconnect the channel',
       };
     }
 

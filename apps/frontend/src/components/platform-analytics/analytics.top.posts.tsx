@@ -2,10 +2,10 @@ import { FC, useCallback, useMemo, useState } from 'react';
 import useSWR from 'swr';
 import clsx from 'clsx';
 import dayjs from 'dayjs';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { useMediaDirectory } from '@gitroom/react/helpers/use.media.directory';
-import { formatMetric } from '@gitroom/frontend/components/platform-analytics/analytics.metric';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { useMediaDirectory } from '@postral/react/helpers/use.media.directory';
+import { formatMetric } from '@postral/frontend/components/platform-analytics/analytics.metric';
 
 interface ChannelPost {
   id: string;

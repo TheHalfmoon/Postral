@@ -2,8 +2,8 @@
 
 import { FC, ReactNode } from 'react';
 import clsx from 'clsx';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import ImageWithFallback from '@gitroom/react/helpers/image.with.fallback';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import ImageWithFallback from '@postral/react/helpers/image.with.fallback';
 
 // links in a message, shown the way the platform shows them
 const withLinks = (text: string, clickable: boolean): ReactNode[] =>

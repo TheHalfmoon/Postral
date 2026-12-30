@@ -1,11 +1,11 @@
 'use client';
 
 import React, { FC, useCallback } from 'react';
-import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { setCookie } from '@gitroom/frontend/components/layout/layout.context';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { deleteDialog } from '@postral/react/helpers/delete.dialog';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { useVariables } from '@postral/react/helpers/variable.context';
+import { setCookie } from '@postral/frontend/components/layout/layout.context';
+import { useT } from '@postral/react/translation/get.transation.service.client';
 export const LogoutComponent: FC<{ isShort?: boolean }> = ({ isShort }) => {
   const fetch = useFetch();
   const { isGeneral, isSecured } = useVariables();
@@ -39,7 +39,7 @@ export const LogoutComponent: FC<{ isShort?: boolean }> = ({ isShort }) => {
         ) : (
           <span className="text-red-400">
             {t('logout_from', 'Logout from')}
-            {isGeneral ? ' Postiz' : ' Gitroom'}
+            {isGeneral ? ' Postral' : ' Postral'}
           </span>
         )}
       </div>

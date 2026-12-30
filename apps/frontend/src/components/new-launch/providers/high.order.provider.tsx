@@ -11,29 +11,29 @@ import React, {
 import { useForm, useWatch, FormProvider } from 'react-hook-form';
 import { IsOptional } from 'class-validator';
 import { classValidatorResolver } from '@hookform/resolvers/class-validator';
-import { useLaunchStore } from '@gitroom/frontend/components/new-launch/store';
+import { useLaunchStore } from '@postral/frontend/components/new-launch/store';
 import { useShallow } from 'zustand/react/shallow';
-import { GeneralPreviewComponent } from '@gitroom/frontend/components/launches/general.preview.component';
-import { IntegrationContext } from '@gitroom/frontend/components/launches/helpers/use.integration';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
+import { GeneralPreviewComponent } from '@postral/frontend/components/launches/general.preview.component';
+import { IntegrationContext } from '@postral/frontend/components/launches/helpers/use.integration';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
 import useSWR from 'swr';
-import { InternalChannels } from '@gitroom/frontend/components/launches/internal.channels';
-import { AutomationSelect } from '@gitroom/frontend/components/launches/automation.select.component';
-import { useAutomationTypes } from '@gitroom/frontend/components/automations/use.automations';
+import { InternalChannels } from '@postral/frontend/components/launches/internal.channels';
+import { AutomationSelect } from '@postral/frontend/components/launches/automation.select.component';
+import { useAutomationTypes } from '@postral/frontend/components/automations/use.automations';
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
-import SafeImage from '@gitroom/react/helpers/safe.image';
-import { PlatformIcon } from '@gitroom/frontend/components/ui/platform.icon.component';
-import { useMediaSettingsValues } from '@gitroom/frontend/components/new-launch/media.settings.section';
+import SafeImage from '@postral/react/helpers/safe.image';
+import { PlatformIcon } from '@postral/frontend/components/ui/platform.icon.component';
+import { useMediaSettingsValues } from '@postral/frontend/components/new-launch/media.settings.section';
 
 class Empty {
   @IsOptional()
   empty: string;
 }
 
-export { PostComment } from '@gitroom/frontend/components/new-launch/providers/post-comment.enum';
-import { PostComment } from '@gitroom/frontend/components/new-launch/providers/post-comment.enum';
+export { PostComment } from '@postral/frontend/components/new-launch/providers/post-comment.enum';
+import { PostComment } from '@postral/frontend/components/new-launch/providers/post-comment.enum';
 
 interface CharacterCondition {
   format: 'no-pictures' | 'with-pictures';

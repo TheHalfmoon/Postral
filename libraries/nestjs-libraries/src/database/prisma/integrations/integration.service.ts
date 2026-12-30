@@ -5,36 +5,36 @@ import {
   Inject,
   Injectable,
 } from '@nestjs/common';
-import { IntegrationRepository } from '@gitroom/nestjs-libraries/database/prisma/integrations/integration.repository';
-import { IntegrationManager } from '@gitroom/nestjs-libraries/integrations/integration.manager';
+import { IntegrationRepository } from '@postral/nestjs-libraries/database/prisma/integrations/integration.repository';
+import { IntegrationManager } from '@postral/nestjs-libraries/integrations/integration.manager';
 import {
   AnalyticsData,
   SocialProvider,
-} from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
+} from '@postral/nestjs-libraries/integrations/social/social.integrations.interface';
 import { Integration, Organization } from '@prisma/client';
-import { NotificationService } from '@gitroom/nestjs-libraries/database/prisma/notifications/notification.service';
+import { NotificationService } from '@postral/nestjs-libraries/database/prisma/notifications/notification.service';
 import dayjs from 'dayjs';
-import { timer } from '@gitroom/helpers/utils/timer';
-import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
-import { automationsEnabled } from '@gitroom/helpers/utils/automations.enabled';
+import { timer } from '@postral/helpers/utils/timer';
+import { ioRedis } from '@postral/nestjs-libraries/redis/redis.service';
+import { automationsEnabled } from '@postral/helpers/utils/automations.enabled';
 import {
   NotEnoughScopes,
   RefreshToken,
-} from '@gitroom/nestjs-libraries/integrations/social.abstract';
-import { IntegrationTimeDto } from '@gitroom/nestjs-libraries/dtos/integrations/integration.time.dto';
-import { UploadFactory } from '@gitroom/nestjs-libraries/upload/upload.factory';
-import { PlugDto } from '@gitroom/nestjs-libraries/dtos/plugs/plug.dto';
+} from '@postral/nestjs-libraries/integrations/social.abstract';
+import { IntegrationTimeDto } from '@postral/nestjs-libraries/dtos/integrations/integration.time.dto';
+import { UploadFactory } from '@postral/nestjs-libraries/upload/upload.factory';
+import { PlugDto } from '@postral/nestjs-libraries/dtos/plugs/plug.dto';
 import { difference, uniq } from 'lodash';
 import utc from 'dayjs/plugin/utc';
-import { AutopostRepository } from '@gitroom/nestjs-libraries/database/prisma/autopost/autopost.repository';
-import { RefreshIntegrationService } from '@gitroom/nestjs-libraries/integrations/refresh.integration.service';
+import { AutopostRepository } from '@postral/nestjs-libraries/database/prisma/autopost/autopost.repository';
+import { RefreshIntegrationService } from '@postral/nestjs-libraries/integrations/refresh.integration.service';
 import { TemporalService } from 'nestjs-temporal-core';
 import { randomBytes } from 'crypto';
 import { ApplicationFailure } from '@temporalio/common';
 import {
   EncryptionService,
   integrationEncryptedFields,
-} from '@gitroom/nestjs-libraries/services/encryption.service';
+} from '@postral/nestjs-libraries/services/encryption.service';
 
 dayjs.extend(utc);
 
@@ -801,7 +801,7 @@ export class IntegrationService {
     return { success: !failed.length, failed };
   }
 
-  // Connect links (public API): the link opens a Postiz page that explains what
+  // Connect links (public API): the link opens a Postral page that explains what
   // connecting the channel means, and only from there the person is sent to
   // the platform. Like the invite links of the dashboard, only providers that
   // connect with a plain redirect can be linked.

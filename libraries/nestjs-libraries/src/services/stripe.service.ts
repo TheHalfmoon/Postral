@@ -1,26 +1,26 @@
 import Stripe from 'stripe';
 import { BadRequestException } from '@nestjs/common';
 import { Organization, User } from '@prisma/client';
-import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
-import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
-import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
-import { BillingSubscribeDto } from '@gitroom/nestjs-libraries/dtos/billing/billing.subscribe.dto';
+import { SubscriptionService } from '@postral/nestjs-libraries/database/prisma/subscriptions/subscription.service';
+import { OrganizationService } from '@postral/nestjs-libraries/database/prisma/organizations/organization.service';
+import { makeId } from '@postral/nestjs-libraries/services/make.is';
+import { BillingSubscribeDto } from '@postral/nestjs-libraries/dtos/billing/billing.subscribe.dto';
 import { groupBy, omit } from 'lodash';
 import dayjs from 'dayjs';
-import { pricing } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
-import { AuthService } from '@gitroom/helpers/auth/auth.service';
-import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
-import { UsersService } from '@gitroom/nestjs-libraries/database/prisma/users/users.service';
-import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
-import { AttributionService } from '@gitroom/nestjs-libraries/services/attribution/attribution.service';
+import { pricing } from '@postral/nestjs-libraries/database/prisma/subscriptions/pricing';
+import { AuthService } from '@postral/helpers/auth/auth.service';
+import { TrackService } from '@postral/nestjs-libraries/track/track.service';
+import { UsersService } from '@postral/nestjs-libraries/database/prisma/users/users.service';
+import { TrackEnum } from '@postral/nestjs-libraries/user/track.enum';
+import { AttributionService } from '@postral/nestjs-libraries/services/attribution/attribution.service';
 import {
   PaymentInvoice,
   PaymentPlatform,
   PaymentProvider,
   PaymentProviderAbstract,
-} from '@gitroom/nestjs-libraries/services/payment/payment.provider.interface';
+} from '@postral/nestjs-libraries/services/payment/payment.provider.interface';
 
-import { STRIPE_PROVIDER } from '@gitroom/nestjs-libraries/services/payment/payment.providers';
+import { STRIPE_PROVIDER } from '@postral/nestjs-libraries/services/payment/payment.providers';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_nothing', {
   apiVersion: '2026-02-25.clover',
@@ -410,7 +410,7 @@ export class StripeService extends PaymentProviderAbstract {
       [...emailByCustomer].map(([customerId, email]) =>
         stripe.customers
           .update(customerId, {
-            email: email.indexOf('@') > -1 ? email : `${email}@postiz.com`,
+            email: email.indexOf('@') > -1 ? email : `${email}@postral.invalid`,
           })
           .catch(() => {})
       )
@@ -427,7 +427,7 @@ export class StripeService extends PaymentProviderAbstract {
       email:
         users.users[0].user.email.indexOf('@') > -1
           ? users.users[0].user.email
-          : `${users.users[0].user.email}@postiz.com`,
+          : `${users.users[0].user.email}@postral.invalid`,
       name: organization.name,
     });
     await this._subscriptionService.updateCustomerId(
@@ -766,7 +766,7 @@ export class StripeService extends PaymentProviderAbstract {
         email:
           user.email.indexOf('@') > -1
             ? user.email
-            : `${user.email}@postiz.com`,
+            : `${user.email}@postral.invalid`,
       });
     } catch (err) {}
 

@@ -1,11 +1,11 @@
-import { TopTitle } from '@gitroom/frontend/components/launches/helpers/top.title.component';
+import { TopTitle } from '@postral/frontend/components/launches/helpers/top.title.component';
 import React, { FC, useCallback, useState } from 'react';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
 import { Integration } from '@prisma/client';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Button } from '@gitroom/react/form/button';
-import { Slider } from '@gitroom/react/form/slider';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { Button } from '@postral/react/form/button';
+import { Slider } from '@postral/react/form/slider';
+import { useT } from '@postral/react/translation/get.transation.service.client';
 
 export const Element: FC<{
   setting: any;

@@ -1,9 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { WebhooksRepository } from '@gitroom/nestjs-libraries/database/prisma/webhooks/webhooks.repository';
+import { WebhooksRepository } from '@postral/nestjs-libraries/database/prisma/webhooks/webhooks.repository';
 import {
   UpdateDto,
   WebhooksDto,
-} from '@gitroom/nestjs-libraries/dtos/webhooks/webhooks.dto';
+} from '@postral/nestjs-libraries/dtos/webhooks/webhooks.dto';
 
 @Injectable()
 export class WebhooksService {

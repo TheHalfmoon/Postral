@@ -1,10 +1,10 @@
-import { AgentToolInterface } from '@gitroom/nestjs-libraries/chat/agent.tool.interface';
+import { AgentToolInterface } from '@postral/nestjs-libraries/chat/agent.tool.interface';
 import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
 import { Injectable } from '@nestjs/common';
-import { PostsService } from '@gitroom/nestjs-libraries/database/prisma/posts/posts.service';
-import { checkAuth } from '@gitroom/nestjs-libraries/chat/auth.context';
-import { ANALYTICS_WIDGET_URI } from '@gitroom/nestjs-libraries/chat/ui/analytics.widget';
+import { PostsService } from '@postral/nestjs-libraries/database/prisma/posts/posts.service';
+import { checkAuth } from '@postral/nestjs-libraries/chat/auth.context';
+import { ANALYTICS_WIDGET_URI } from '@postral/nestjs-libraries/chat/ui/analytics.widget';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 
@@ -39,7 +39,7 @@ Get the analytics of one published post, for example views, likes and comments (
 Find the post first (list your posts) and pass its "id" here - a post created for several channels has a separate id on each channel.
 The metrics differ per platform - each one has a "label" and a list of data points.
 An empty list means the post was not found, was not published yet, the platform has no post analytics, returned nothing for this period, or the channel has to be reconnected.
-If the post is published but Postiz does not know its id on the platform, the result contains output.errors.
+If the post is published but Postral does not know its id on the platform, the result contains output.errors.
 `,
       inputSchema: z.object({
         id: z.string().describe('The "id" of the post'),
@@ -151,7 +151,7 @@ If the post is published but Postiz does not know its id on the platform, the re
           return {
             output: {
               errors:
-                'The post is published but it is not linked to its post on the platform, link it from the post statistics in the Postiz app',
+                'The post is published but it is not linked to its post on the platform, link it from the post statistics in the Postral app',
             },
           };
         }

@@ -1,15 +1,15 @@
-import { LinkPreviewCard } from '@gitroom/frontend/components/new-launch/providers/link.preview.card';
-import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
-import { useLaunchStore } from '@gitroom/frontend/components/new-launch/store';
-import { useMediaDirectory } from '@gitroom/react/helpers/use.media.directory';
-import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validation';
-import { textSlicer } from '@gitroom/helpers/utils/count.length';
+import { LinkPreviewCard } from '@postral/frontend/components/new-launch/providers/link.preview.card';
+import { useIntegration } from '@postral/frontend/components/launches/helpers/use.integration';
+import { useLaunchStore } from '@postral/frontend/components/new-launch/store';
+import { useMediaDirectory } from '@postral/react/helpers/use.media.directory';
+import { stripHtmlValidation } from '@postral/helpers/utils/strip.html.validation';
+import { textSlicer } from '@postral/helpers/utils/count.length';
 import { escape } from 'lodash';
-import { FACEBOOK_PRESET_MAX_CHARS } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/facebook.dto';
-import { getPresetBackground } from '@gitroom/frontend/components/new-launch/providers/facebook/facebook.background';
+import { FACEBOOK_PRESET_MAX_CHARS } from '@postral/nestjs-libraries/dtos/posts/providers-settings/facebook.dto';
+import { getPresetBackground } from '@postral/frontend/components/new-launch/providers/facebook/facebook.background';
 import { FC } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
-import { VideoOrImage } from '@gitroom/react/helpers/video.or.image';
+import { VideoOrImage } from '@postral/react/helpers/video.or.image';
 
 const Icons = () => {
   return (

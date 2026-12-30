@@ -4,13 +4,13 @@ import { FC } from 'react';
 import {
   PostComment,
   withProvider,
-} from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
-import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
-import { PinterestBoard } from '@gitroom/frontend/components/new-launch/providers/pinterest/pinterest.board';
-import { PinterestSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/pinterest.dto';
-import { Input } from '@gitroom/react/form/input';
-import { ColorPicker } from '@gitroom/react/form/color.picker';
-import { PinterestPreview } from '@gitroom/frontend/components/new-launch/providers/pinterest/pinterest.preview';
+} from '@postral/frontend/components/new-launch/providers/high.order.provider';
+import { useSettings } from '@postral/frontend/components/launches/helpers/use.values';
+import { PinterestBoard } from '@postral/frontend/components/new-launch/providers/pinterest/pinterest.board';
+import { PinterestSettingsDto } from '@postral/nestjs-libraries/dtos/posts/providers-settings/pinterest.dto';
+import { Input } from '@postral/react/form/input';
+import { ColorPicker } from '@postral/react/form/color.picker';
+import { PinterestPreview } from '@postral/frontend/components/new-launch/providers/pinterest/pinterest.preview';
 const PinterestSettings: FC = () => {
   const { register, control } = useSettings();
   return (

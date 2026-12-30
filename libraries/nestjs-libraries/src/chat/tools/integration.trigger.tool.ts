@@ -1,16 +1,16 @@
-import { AgentToolInterface } from '@gitroom/nestjs-libraries/chat/agent.tool.interface';
+import { AgentToolInterface } from '@postral/nestjs-libraries/chat/agent.tool.interface';
 import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
 import { Injectable } from '@nestjs/common';
 import {
   IntegrationManager,
   socialIntegrationList,
-} from '@gitroom/nestjs-libraries/integrations/integration.manager';
-import { IntegrationService } from '@gitroom/nestjs-libraries/database/prisma/integrations/integration.service';
-import { RefreshToken } from '@gitroom/nestjs-libraries/integrations/social.abstract';
-import { timer } from '@gitroom/helpers/utils/timer';
-import { checkAuth } from '@gitroom/nestjs-libraries/chat/auth.context';
-import { RefreshIntegrationService } from '@gitroom/nestjs-libraries/integrations/refresh.integration.service';
+} from '@postral/nestjs-libraries/integrations/integration.manager';
+import { IntegrationService } from '@postral/nestjs-libraries/database/prisma/integrations/integration.service';
+import { RefreshToken } from '@postral/nestjs-libraries/integrations/social.abstract';
+import { timer } from '@postral/helpers/utils/timer';
+import { checkAuth } from '@postral/nestjs-libraries/chat/auth.context';
+import { RefreshIntegrationService } from '@postral/nestjs-libraries/integrations/refresh.integration.service';
 
 @Injectable()
 export class IntegrationTriggerTool implements AgentToolInterface {
@@ -130,7 +130,7 @@ export class IntegrationTriggerTool implements AgentToolInterface {
                   getIntegration
                 );
                 throw new Error(
-                  'The channel was disconnected because its token expired, the user needs to reconnect it in Postiz'
+                  'The channel was disconnected because its token expired, the user needs to reconnect it in Postral'
                 );
               }
 
@@ -149,7 +149,7 @@ export class IntegrationTriggerTool implements AgentToolInterface {
 
             if (err instanceof RefreshToken) {
               throw new Error(
-                'The provider rejected the credentials even after refreshing the token, the user needs to reconnect the channel in Postiz'
+                'The provider rejected the credentials even after refreshing the token, the user needs to reconnect the channel in Postral'
               );
             }
 

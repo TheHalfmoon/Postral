@@ -3,8 +3,8 @@
 import Script from 'next/script';
 import { useCallback, useEffect } from 'react';
 import { getCookie, setCookie } from 'react-use-cookie';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
+import { useVariables } from '@postral/react/helpers/variable.context';
+import { TrackEnum } from '@postral/nestjs-libraries/user/track.enum';
 
 // The X pixel keeps the ad click in the _twclid cookie as JSON ({"twclid": ...})
 const readXClickId = () => {
@@ -16,10 +16,10 @@ const readXClickId = () => {
   }
 };
 
-// X's script turns the ad click in the url (?twclid=, postiz.co adds it to its
+// X's script turns the ad click in the url (?twclid=, example.invalid adds it to its
 // links into the app) into the _twclid cookie, but an adblocker stops the
 // script. The app writes the same cookie itself, in X's format, on the widest
-// domain the browser accepts (.postiz.com, like X's script does) so the
+// domain the browser accepts (.example.invalid, like X's script does) so the
 // backend gets it too.
 const saveXClickIdFromUrl = () => {
   try {

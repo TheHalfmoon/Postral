@@ -8,13 +8,13 @@ import {
   Delete,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { ThirdPartyManager } from '@gitroom/nestjs-libraries/3rdparties/thirdparty.manager';
-import { GetOrgFromRequest } from '@gitroom/nestjs-libraries/user/org.from.request';
+import { ThirdPartyManager } from '@postral/nestjs-libraries/3rdparties/thirdparty.manager';
+import { GetOrgFromRequest } from '@postral/nestjs-libraries/user/org.from.request';
 import { Organization } from '@prisma/client';
-import { AuthService } from '@gitroom/helpers/auth/auth.service';
-import { UploadFactory } from '@gitroom/nestjs-libraries/upload/upload.factory';
-import { MediaService } from '@gitroom/nestjs-libraries/database/prisma/media/media.service';
-import { ImportMediaDto } from '@gitroom/nestjs-libraries/dtos/third-party/import-media.dto';
+import { AuthService } from '@postral/helpers/auth/auth.service';
+import { UploadFactory } from '@postral/nestjs-libraries/upload/upload.factory';
+import { MediaService } from '@postral/nestjs-libraries/database/prisma/media/media.service';
+import { ImportMediaDto } from '@postral/nestjs-libraries/dtos/third-party/import-media.dto';
 
 @ApiTags('Third Party')
 @Controller('/third-party')

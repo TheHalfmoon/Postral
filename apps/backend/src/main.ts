@@ -1,8 +1,8 @@
-import { initializeSentry } from '@gitroom/nestjs-libraries/sentry/initialize.sentry';
+import { initializeSentry } from '@postral/nestjs-libraries/sentry/initialize.sentry';
 initializeSentry('backend', true);
 import compression from 'compression';
 
-import { loadSwagger } from '@gitroom/helpers/swagger/load.swagger';
+import { loadSwagger } from '@postral/helpers/swagger/load.swagger';
 import { json, raw, Request } from 'express';
 import { Runtime } from '@temporalio/worker';
 Runtime.install({ shutdownSignals: [] });
@@ -14,13 +14,13 @@ import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 
-import { SubscriptionExceptionFilter } from '@gitroom/backend/services/auth/permissions/subscription.exception';
-import { PostValidationExceptionFilter } from '@gitroom/backend/api/routes/posts.validation.exception';
-import { HttpExceptionFilter } from '@gitroom/nestjs-libraries/services/exception.filter';
-import { ConfigurationChecker } from '@gitroom/helpers/configuration/configuration.checker';
-import { startMcp } from '@gitroom/nestjs-libraries/chat/start.mcp';
-import { trustedOrigins } from '@gitroom/backend/services/auth/auth.middleware';
-import { hasMoreArrayItemsThan } from '@gitroom/helpers/utils/array.items.limit';
+import { SubscriptionExceptionFilter } from '@postral/backend/services/auth/permissions/subscription.exception';
+import { PostValidationExceptionFilter } from '@postral/backend/api/routes/posts.validation.exception';
+import { HttpExceptionFilter } from '@postral/nestjs-libraries/services/exception.filter';
+import { ConfigurationChecker } from '@postral/helpers/configuration/configuration.checker';
+import { startMcp } from '@postral/nestjs-libraries/chat/start.mcp';
+import { trustedOrigins } from '@postral/backend/services/auth/auth.middleware';
+import { hasMoreArrayItemsThan } from '@postral/helpers/utils/array.items.limit';
 
 async function start() {
   const app = await NestFactory.create(AppModule, {

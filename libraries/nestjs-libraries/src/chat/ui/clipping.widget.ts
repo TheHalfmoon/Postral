@@ -268,7 +268,7 @@ export const clippingWidgetHtml = (backendUrl: string) => `<!DOCTYPE html>
   }
 
   request('ui/initialize', {
-    appInfo: { name: 'postiz-clipping', version: '1.0.0' },
+    appInfo: { name: 'postral-clipping', version: '1.0.0' },
     appCapabilities: {},
     protocolVersion: '2026-01-26',
   }).then(

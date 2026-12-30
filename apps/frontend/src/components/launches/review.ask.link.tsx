@@ -2,9 +2,9 @@
 
 import { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { LoadingComponent } from '@postral/frontend/components/layout/loading';
 
 // Opened by the links of the review ask email. The action is sent from the
 // page and not on the link itself: mail scanners open every link of an email

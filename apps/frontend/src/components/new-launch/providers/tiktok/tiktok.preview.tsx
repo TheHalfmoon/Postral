@@ -1,12 +1,12 @@
-import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
-import { useLaunchStore } from '@gitroom/frontend/components/new-launch/store';
-import { useMediaDirectory } from '@gitroom/react/helpers/use.media.directory';
-import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validation';
-import { textSlicer } from '@gitroom/helpers/utils/count.length';
+import { useIntegration } from '@postral/frontend/components/launches/helpers/use.integration';
+import { useLaunchStore } from '@postral/frontend/components/new-launch/store';
+import { useMediaDirectory } from '@postral/react/helpers/use.media.directory';
+import { stripHtmlValidation } from '@postral/helpers/utils/strip.html.validation';
+import { textSlicer } from '@postral/helpers/utils/count.length';
 import { escape } from 'lodash';
 import { FC, ReactNode } from 'react';
-import { SliderComponent } from '@gitroom/frontend/components/third-parties/slider.component';
-import { VideoOrImage } from '@gitroom/react/helpers/video.or.image';
+import { SliderComponent } from '@postral/frontend/components/third-parties/slider.component';
+import { VideoOrImage } from '@postral/react/helpers/video.or.image';
 
 const TikTokItem: FC<{ icon: ReactNode; num: string }> = ({ icon, num }) => {
   return (

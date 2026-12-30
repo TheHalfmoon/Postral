@@ -9,9 +9,9 @@ declare global {
 
 import { FC, useCallback, useEffect, useState } from 'react';
 import Script from 'next/script';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
+import { useVariables } from '@postral/react/helpers/variable.context';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { deleteDialog } from '@postral/react/helpers/delete.dialog';
 import useSWR from 'swr';
 
 export const ChatbaseComponent: FC = () => {
@@ -75,7 +75,8 @@ const ChatBaseCode: FC<{ token: string }> = ({ token }) => {
     const onLoad = function () {
       const script = document.createElement('script');
       script.src = 'https://www.chatbase.co/embed.min.js';
-      script.id = '1zVZuOz0vgFE_NLumfPPj';
+      if (!process.env.NEXT_PUBLIC_POSTRAL_CHATBASE_ID) return;
+      script.id = process.env.NEXT_PUBLIC_POSTRAL_CHATBASE_ID;
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       script.domain = 'www.chatbase.co';

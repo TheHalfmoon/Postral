@@ -1,16 +1,16 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { UsersRepository } from '@gitroom/nestjs-libraries/database/prisma/users/users.repository';
+import { UsersRepository } from '@postral/nestjs-libraries/database/prisma/users/users.repository';
 import { Provider, Role } from '@prisma/client';
-import { UserDetailDto } from '@gitroom/nestjs-libraries/dtos/users/user.details.dto';
-import { EmailNotificationsDto } from '@gitroom/nestjs-libraries/dtos/users/email-notifications.dto';
-import { TimezoneDto } from '@gitroom/nestjs-libraries/dtos/users/timezone.dto';
-import { OrganizationRepository } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.repository';
-import { IntegrationRepository } from '@gitroom/nestjs-libraries/database/prisma/integrations/integration.repository';
-import { NotificationService } from '@gitroom/nestjs-libraries/database/prisma/notifications/notification.service';
+import { UserDetailDto } from '@postral/nestjs-libraries/dtos/users/user.details.dto';
+import { EmailNotificationsDto } from '@postral/nestjs-libraries/dtos/users/email-notifications.dto';
+import { TimezoneDto } from '@postral/nestjs-libraries/dtos/users/timezone.dto';
+import { OrganizationRepository } from '@postral/nestjs-libraries/database/prisma/organizations/organization.repository';
+import { IntegrationRepository } from '@postral/nestjs-libraries/database/prisma/integrations/integration.repository';
+import { NotificationService } from '@postral/nestjs-libraries/database/prisma/notifications/notification.service';
 import {
   ReviewAskDto,
   ReviewAskLinkDto,
-} from '@gitroom/nestjs-libraries/dtos/users/review-ask.dto';
+} from '@postral/nestjs-libraries/dtos/users/review-ask.dto';
 import { createHmac, timingSafeEqual } from 'crypto';
 import dayjs from 'dayjs';
 
@@ -78,8 +78,8 @@ export class UsersService {
           this._notificationService
             .sendEmail(
               account.email,
-              'Your Postiz login was changed',
-              `An administrator changed the login for your Postiz account. ` +
+              'Your Postral login was changed',
+              `An administrator changed the login for your Postral account. ` +
                 `You can now sign in using ${account.email}. ` +
                 `Your subscription and plan were not changed by this switch — ` +
                 `if you intended to cancel a subscription, please do that ` +
@@ -190,13 +190,13 @@ export class UsersService {
     return this._usersRepository.updateTimezone(userId, body);
   }
 
-  // Asked on the hosted Postiz only (billing on), never on a self-hosted
+  // Asked on the hosted Postral only (billing on), never on a self-hosted
   // install. Every user is asked on the same schedule, whatever their posts
   // did: review platforms don't allow asking only the customers who are happy
   private reviewAskSettings() {
     return {
       url: process.env.STRIPE_PUBLISHABLE_KEY
-        ? 'https://www.trustpilot.com/evaluate/postiz.com'
+        ? process.env.POSTRAL_REVIEW_URL || ''
         : '',
       platform: 'Trustpilot',
       firstDays: 30,
@@ -322,7 +322,7 @@ export class UsersService {
 
       return `
       <div style="margin-top: 32px; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
-        <div style="font-size: 16px; font-weight: 600; color: #1f2937; margin-bottom: 4px;">How is Postiz working for you?</div>
+        <div style="font-size: 16px; font-weight: 600; color: #1f2937; margin-bottom: 4px;">How is Postral working for you?</div>
         <div style="font-size: 14px; color: #4b5563; margin-bottom: 16px;">We'd love an honest review on ${platform}. It takes about 2 minutes.</div>
         <a href="${this.reviewAskLink(
           userId,

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Postral developer help</title>
+<style>body{font:1.1rem/1.6 system-ui;max-width:42rem;margin:6vh auto;padding:1rem;color:#123435}code{overflow-wrap:anywhere}</style>
+<h1>Postral developer help</h1>
+<p>This installation uses its own API and MCP service. Ask your administrator for their
+addresses. The development API defaults to <code>http://localhost:3000</code>.</p>
+<h2>API</h2>
+<p>Send requests to the backend at <code>/public/v1</code>. Use the workspace API key
+in the Authorization header. Keep it server-side and out of logs and chats.</p>
+<h2>OAuth and MCP</h2>
+<p>Register your own OAuth application with the exact callback URL required by your client.
+In the developer settings, choose your MCP client, select OAuth and copy its configuration.
+Confirm that the sign-in address belongs to your installation before authorizing access.</p>
+<p>No external connector or CLI package is required to use the web application.</p>
+</html>

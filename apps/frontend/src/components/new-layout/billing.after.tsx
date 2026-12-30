@@ -1,11 +1,11 @@
-import { BillingComponent } from '@gitroom/frontend/components/billing/billing.component';
-import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { Logo } from '@gitroom/frontend/components/new-layout/logo';
-import { LogoutComponent } from '@gitroom/frontend/components/layout/logout.component';
+import { BillingComponent } from '@postral/frontend/components/billing/billing.component';
+import { useUser } from '@postral/frontend/components/layout/user.context';
+import { useVariables } from '@postral/react/helpers/variable.context';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { Logo } from '@postral/frontend/components/new-layout/logo';
+import { LogoutComponent } from '@postral/frontend/components/layout/logout.component';
 import React from 'react';
-import { OrganizationSelector } from '@gitroom/frontend/components/layout/organization.selector';
+import { OrganizationSelector } from '@postral/frontend/components/layout/organization.selector';
 
 export const BillingAfter = () => {
   const user = useUser();
@@ -21,11 +21,7 @@ export const BillingAfter = () => {
       </div>
       <div className="text-center mb-[20px] text-xl [@media(max-width:1024px)]:text-xl">
         <h1 className="text-3xl [@media(max-width:1024px)]:text-xl">
-          {t(
-            'join_10000_entrepreneurs_who_use_postiz',
-            'Join 10,000+ Entrepreneurs Who Use Postiz'
-          )}
-          <br />
+          Postral<br />
           {t(
             'to_manage_all_your_social_media_channels',
             'To Manage All Your Social Media Channels'

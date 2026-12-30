@@ -4,7 +4,7 @@ import {
   AnalyticsBreakdownItem,
   AnalyticsMetric,
   formatMetric,
-} from '@gitroom/frontend/components/platform-analytics/analytics.metric';
+} from '@postral/frontend/components/platform-analytics/analytics.metric';
 
 // Categorical chart slots in a fixed order. The provider sends the parts of a
 // split in a fixed order too, so a part keeps its color on every metric.

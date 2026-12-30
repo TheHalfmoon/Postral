@@ -4,19 +4,19 @@ import {
   PostDetails,
   PostResponse,
   SocialProvider,
-} from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
-import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
+} from '@postral/nestjs-libraries/integrations/social/social.integrations.interface';
+import { makeSecureId } from '@postral/nestjs-libraries/services/make.secure.id';
 import {
   LINKEDIN_API_VERSION,
   LinkedinProvider,
-} from '@gitroom/nestjs-libraries/integrations/social/linkedin.provider';
+} from '@postral/nestjs-libraries/integrations/social/linkedin.provider';
 import dayjs from 'dayjs';
 import { Integration } from '@prisma/client';
-import { Plug } from '@gitroom/helpers/decorators/plug.decorator';
-import { timer } from '@gitroom/helpers/utils/timer';
-import { Rules } from '@gitroom/nestjs-libraries/chat/rules.description.decorator';
-import { DashboardFunction } from '@gitroom/nestjs-libraries/integrations/dashboard.function.decorator';
-import { BadBody } from '@gitroom/nestjs-libraries/integrations/social.abstract';
+import { Plug } from '@postral/helpers/decorators/plug.decorator';
+import { timer } from '@postral/helpers/utils/timer';
+import { Rules } from '@postral/nestjs-libraries/chat/rules.description.decorator';
+import { DashboardFunction } from '@postral/nestjs-libraries/integrations/dashboard.function.decorator';
+import { BadBody } from '@postral/nestjs-libraries/integrations/social.abstract';
 
 @Rules(
   'LinkedIn can have maximum one attachment when selecting video, when choosing a carousel on LinkedIn minimum amount of attachment must be two, and only pictures, if uploading a video, LinkedIn can have only one attachment'

@@ -1,15 +1,15 @@
 'use client';
 
 import React, { FC, useCallback, useEffect, useRef, useState } from 'react';
-import { Web3ProviderInterface } from '@gitroom/frontend/components/launches/web3/web3.provider.interface';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { timer } from '@gitroom/helpers/utils/timer';
-import { Input } from '@gitroom/react/form/input';
-import { Button } from '@gitroom/react/form/button';
+import { Web3ProviderInterface } from '@postral/frontend/components/launches/web3/web3.provider.interface';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { timer } from '@postral/helpers/utils/timer';
+import { Input } from '@postral/react/form/input';
+import { Button } from '@postral/react/form/button';
 import copy from 'copy-to-clipboard';
-import { useToaster } from '@gitroom/react/toaster/toaster';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { useToaster } from '@postral/react/toaster/toaster';
+import { useVariables } from '@postral/react/helpers/variable.context';
+import { useT } from '@postral/react/translation/get.transation.service.client';
 import useSWR from 'swr';
 import clsx from 'clsx';
 

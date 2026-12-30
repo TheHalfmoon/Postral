@@ -1,20 +1,20 @@
-import { OpenaiService } from '@gitroom/nestjs-libraries/openai/openai.service';
+import { OpenaiService } from '@postral/nestjs-libraries/openai/openai.service';
 import {
   ExposeVideoFunction,
   URL,
   Video,
   VideoAbstract,
-} from '@gitroom/nestjs-libraries/videos/video.interface';
-import { UploadFactory } from '@gitroom/nestjs-libraries/upload/upload.factory';
-import { MediaProcessorStatus } from '@gitroom/nestjs-libraries/upload/media.processor.interface';
-import { SlideshowResult } from '@gitroom/nestjs-libraries/upload/slideshow.processor.interface';
+} from '@postral/nestjs-libraries/videos/video.interface';
+import { UploadFactory } from '@postral/nestjs-libraries/upload/upload.factory';
+import { MediaProcessorStatus } from '@postral/nestjs-libraries/upload/media.processor.interface';
+import { SlideshowResult } from '@postral/nestjs-libraries/upload/slideshow.processor.interface';
 import { Readable } from 'stream';
 import { parseBuffer } from 'music-metadata';
-import { timer } from '@gitroom/helpers/utils/timer';
-import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
+import { timer } from '@postral/helpers/utils/timer';
+import { makeId } from '@postral/nestjs-libraries/services/make.is';
 
 import pLimit from 'p-limit';
-import { FalService } from '@gitroom/nestjs-libraries/openai/fal.service';
+import { FalService } from '@postral/nestjs-libraries/openai/fal.service';
 import { IsString } from 'class-validator';
 import { JSONSchema } from 'class-validator-jsonschema';
 const limit = pLimit(2);

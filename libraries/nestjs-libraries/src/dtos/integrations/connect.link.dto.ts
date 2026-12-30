@@ -8,7 +8,7 @@ import {
 import {
   allProviders,
   EmptySettings,
-} from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/all.providers.settings';
+} from '@postral/nestjs-libraries/dtos/posts/providers-settings/all.providers.settings';
 
 export class ConnectLinkDto {
   @IsDefined()

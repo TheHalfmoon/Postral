@@ -4,14 +4,14 @@ import { FC } from 'react';
 import {
   PostComment,
   withProvider,
-} from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
-import { Input } from '@gitroom/react/form/input';
-import { Select } from '@gitroom/react/form/select';
-import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
-import { WordpressPostType } from '@gitroom/frontend/components/new-launch/providers/wordpress/wordpress.post.type';
-import { WordpressTerms } from '@gitroom/frontend/components/new-launch/providers/wordpress/wordpress.terms';
-import { MediaComponent } from '@gitroom/frontend/components/media/media.component';
-import { WordpressDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/wordpress.dto';
+} from '@postral/frontend/components/new-launch/providers/high.order.provider';
+import { Input } from '@postral/react/form/input';
+import { Select } from '@postral/react/form/select';
+import { useSettings } from '@postral/frontend/components/launches/helpers/use.values';
+import { WordpressPostType } from '@postral/frontend/components/new-launch/providers/wordpress/wordpress.post.type';
+import { WordpressTerms } from '@postral/frontend/components/new-launch/providers/wordpress/wordpress.terms';
+import { MediaComponent } from '@postral/frontend/components/media/media.component';
+import { WordpressDto } from '@postral/nestjs-libraries/dtos/posts/providers-settings/wordpress.dto';
 
 const WordpressSettings: FC = () => {
   const form = useSettings();

@@ -1,13 +1,13 @@
-import { Dub } from '@gitroom/nestjs-libraries/short-linking/providers/dub';
-import { Empty } from '@gitroom/nestjs-libraries/short-linking/providers/empty';
-import { ShortLinking } from '@gitroom/nestjs-libraries/short-linking/short-linking.interface';
+import { Dub } from '@postral/nestjs-libraries/short-linking/providers/dub';
+import { Empty } from '@postral/nestjs-libraries/short-linking/providers/empty';
+import { ShortLinking } from '@postral/nestjs-libraries/short-linking/short-linking.interface';
 import { Injectable } from '@nestjs/common';
 import { ShortIo } from './providers/short.io';
 import { Kutt } from './providers/kutt';
 import { LinkDrip } from './providers/linkdrip';
 import { uniq } from 'lodash';
 import striptags from 'striptags';
-import { schemeUrl } from '@gitroom/helpers/utils/strip.links';
+import { schemeUrl } from '@postral/helpers/utils/strip.links';
 
 const getProvider = (): ShortLinking => {
   if (process.env.DUB_TOKEN) {

@@ -2,14 +2,14 @@
 
 import { FC, useCallback } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { useLaunchStore } from '@gitroom/frontend/components/new-launch/store';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { useMediaDirectory } from '@gitroom/react/helpers/use.media.directory';
-import { hasExtension } from '@gitroom/helpers/utils/has.extension';
-import { VideoFrame } from '@gitroom/react/helpers/video.frame';
-import { MediaSettingsIcon } from '@gitroom/frontend/components/ui/icons';
-import { MediaComponentInner } from '@gitroom/frontend/components/launches/helpers/media.settings.component';
+import { useLaunchStore } from '@postral/frontend/components/new-launch/store';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
+import { useMediaDirectory } from '@postral/react/helpers/use.media.directory';
+import { hasExtension } from '@postral/helpers/utils/has.extension';
+import { VideoFrame } from '@postral/react/helpers/video.frame';
+import { MediaSettingsIcon } from '@postral/frontend/components/ui/icons';
+import { MediaComponentInner } from '@postral/frontend/components/launches/helpers/media.settings.component';
 
 // the values the editor lets the user change: the global ones, or the ones
 // of a channel that was customized
@@ -84,7 +84,7 @@ export const MediaSettingsSection: FC = () => {
             data-tooltip-class-name="!max-w-[400px] break-words"
             data-tooltip-content={t(
               'media_settings_section_tooltip',
-              'Thumbnails apply to videos in the main post and are sent to every channel that supports them. YouTube may ignore them on videos it treats as Shorts (vertical, up to 3 minutes) without failing the publish, and requires a phone-verified channel for custom thumbnails. If YouTube rejects the thumbnail the video is still published, and Postiz cannot check eligibility in advance.'
+              'Thumbnails apply to videos in the main post and are sent to every channel that supports them. YouTube may ignore them on videos it treats as Shorts (vertical, up to 3 minutes) without failing the publish, and requires a phone-verified channel for custom thumbnails. If YouTube rejects the thumbnail the video is still published, and Postral cannot check eligibility in advance.'
             )}
             className="cursor-help text-[#A3A3A3]"
             xmlns="http://www.w3.org/2000/svg"

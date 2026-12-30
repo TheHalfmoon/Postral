@@ -2,11 +2,11 @@
 
 import React, { FC, ReactNode, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import ImageWithFallback from '@gitroom/react/helpers/image.with.fallback';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Button } from '@gitroom/react/form/button';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
+import ImageWithFallback from '@postral/react/helpers/image.with.fallback';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { Button } from '@postral/react/form/button';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
 
 export type ReconnectPage = 'calendar' | 'analytics' | 'automations';
 

@@ -18,24 +18,24 @@ import {
 } from 'react-hook-form';
 import { array, boolean, object, string } from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { Button } from '@gitroom/react/form/button';
-import { Input } from '@gitroom/react/form/input';
-import { Select } from '@gitroom/react/form/select';
-import ImageWithFallback from '@gitroom/react/helpers/image.with.fallback';
-import { useIntegrationList } from '@gitroom/frontend/components/launches/helpers/use.integration.list';
-import { useToaster } from '@gitroom/react/toaster/toaster';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { AutomationPreview } from '@gitroom/frontend/components/automations/automation.preview';
-import { AutomationNote } from '@gitroom/frontend/components/automations/automation.note';
-import { AutomationButton } from '@gitroom/frontend/components/automations/automation.button';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
+import { Button } from '@postral/react/form/button';
+import { Input } from '@postral/react/form/input';
+import { Select } from '@postral/react/form/select';
+import ImageWithFallback from '@postral/react/helpers/image.with.fallback';
+import { useIntegrationList } from '@postral/frontend/components/launches/helpers/use.integration.list';
+import { useToaster } from '@postral/react/toaster/toaster';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { AutomationPreview } from '@postral/frontend/components/automations/automation.preview';
+import { AutomationNote } from '@postral/frontend/components/automations/automation.note';
+import { AutomationButton } from '@postral/frontend/components/automations/automation.button';
 import {
   AutomationActionInterface,
   AutomationInterface,
   AutomationTypeInterface,
   useAutomations,
-} from '@gitroom/frontend/components/automations/use.automations';
+} from '@postral/frontend/components/automations/use.automations';
 
 type Match = AutomationInterface['trigger']['match'];
 
@@ -685,7 +685,7 @@ export const AutomationModal: FC<{
                   title={t('scope_channels_title', 'Every post of a channel')}
                   description={t(
                     'scope_channels_description',
-                    'Also posts published outside Postiz'
+                    'Also posts published outside Postral'
                   )}
                 />
               </div>

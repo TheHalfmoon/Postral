@@ -1,8 +1,8 @@
 import {
   ThirdParty,
   ThirdPartyAbstract,
-} from '@gitroom/nestjs-libraries/3rdparties/thirdparty.interface';
-import { hubspotInstallUrl } from '@gitroom/nestjs-libraries/database/prisma/oauth/oauth.service';
+} from '@postral/nestjs-libraries/3rdparties/thirdparty.interface';
+import { hubspotInstallUrl } from '@postral/nestjs-libraries/database/prisma/oauth/oauth.service';
 
 @ThirdParty({
   identifier: 'hubspot',

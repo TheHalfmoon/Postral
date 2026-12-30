@@ -1,10 +1,10 @@
-import { AgentToolInterface } from '@gitroom/nestjs-libraries/chat/agent.tool.interface';
+import { AgentToolInterface } from '@postral/nestjs-libraries/chat/agent.tool.interface';
 import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
 import { Injectable } from '@nestjs/common';
-import { IntegrationService } from '@gitroom/nestjs-libraries/database/prisma/integrations/integration.service';
-import { checkAuth } from '@gitroom/nestjs-libraries/chat/auth.context';
-import { ANALYTICS_WIDGET_URI } from '@gitroom/nestjs-libraries/chat/ui/analytics.widget';
+import { IntegrationService } from '@postral/nestjs-libraries/database/prisma/integrations/integration.service';
+import { checkAuth } from '@postral/nestjs-libraries/chat/auth.context';
+import { ANALYTICS_WIDGET_URI } from '@postral/nestjs-libraries/chat/ui/analytics.widget';
 
 @Injectable()
 export class IntegrationAnalyticsTool implements AgentToolInterface {

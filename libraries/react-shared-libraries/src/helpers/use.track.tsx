@@ -1,10 +1,10 @@
-import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
-import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
+import { TrackEnum } from '@postral/nestjs-libraries/user/track.enum';
+import { useUser } from '@postral/frontend/components/layout/user.context';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
 import { useCallback } from 'react';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { useXPixelEvent } from '@gitroom/frontend/components/layout/x.pixel.component';
-import { useLinkedInPixelEvent } from '@gitroom/frontend/components/layout/linkedin.pixel.component';
+import { useVariables } from '@postral/react/helpers/variable.context';
+import { useXPixelEvent } from '@postral/frontend/components/layout/x.pixel.component';
+import { useLinkedInPixelEvent } from '@postral/frontend/components/layout/linkedin.pixel.component';
 
 export const usePixelsEnabled = () => {
   const { facebookPixel, xPixel, linkedinPixel } = useVariables();

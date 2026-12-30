@@ -1,23 +1,23 @@
 'use client';
 
-import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { Button } from '@gitroom/react/form/button';
-import { Input } from '@gitroom/react/form/input';
-import { Textarea } from '@gitroom/react/form/textarea';
+import { useUser } from '@postral/frontend/components/layout/user.context';
+import { Button } from '@postral/react/form/button';
+import { Input } from '@postral/react/form/input';
+import { Textarea } from '@postral/react/form/textarea';
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
 import { FormProvider, useForm } from 'react-hook-form';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { useToaster } from '@gitroom/react/toaster/toaster';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { useModals } from '@postral/frontend/components/layout/new-modal';
+import { useVariables } from '@postral/react/helpers/variable.context';
+import { useToaster } from '@postral/react/toaster/toaster';
 import clsx from 'clsx';
 import dayjs from 'dayjs';
-import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
+import { newDayjs } from '@postral/frontend/components/layout/set.timezone';
 import {
   PreviewComment,
   usePreviewComments,
-} from '@gitroom/frontend/components/preview/preview.comments.context';
+} from '@postral/frontend/components/preview/preview.comments.context';
 
 const REVIEWER_NAME_KEY = 'preview-reviewer-name';
 

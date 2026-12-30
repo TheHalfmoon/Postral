@@ -3,15 +3,15 @@
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { HttpStatusCode } from 'axios';
 import { useRouter } from 'next/navigation';
-import { Redirect } from '@gitroom/frontend/components/layout/redirect';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { continueProviderList } from '@gitroom/frontend/components/new-launch/providers/continue-provider/list';
-import { IntegrationContext } from '@gitroom/frontend/components/launches/helpers/use.integration';
-import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
-import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { ToolTip } from '@gitroom/frontend/components/layout/top.tip';
-import { Row } from '@gitroom/frontend/components/launches/connect.link';
+import { Redirect } from '@postral/frontend/components/layout/redirect';
+import { useT } from '@postral/react/translation/get.transation.service.client';
+import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import { continueProviderList } from '@postral/frontend/components/new-launch/providers/continue-provider/list';
+import { IntegrationContext } from '@postral/frontend/components/launches/helpers/use.integration';
+import { newDayjs } from '@postral/frontend/components/layout/set.timezone';
+import { useVariables } from '@postral/react/helpers/variable.context';
+import { ToolTip } from '@postral/frontend/components/layout/top.tip';
+import { Row } from '@postral/frontend/components/launches/connect.link';
 import useSWR from 'swr';
 
 interface TwoStepState {
@@ -489,7 +489,7 @@ export const ContinueIntegration: FC<{
             <h1 className="text-[24px] leading-[32px] font-semibold text-center">
               {t(
                 'connect_confirm_title',
-                'Connect your {{platform}} to the Postiz workspace "{{workspace}}"?',
+                'Connect your {{platform}} to the Postral workspace "{{workspace}}"?',
                 values
               )}
             </h1>

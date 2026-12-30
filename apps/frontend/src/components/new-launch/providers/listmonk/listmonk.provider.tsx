@@ -3,12 +3,12 @@
 import {
   PostComment,
   withProvider,
-} from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
-import { ListmonkDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/listmonk.dto';
-import { Input } from '@gitroom/react/form/input';
-import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
-import { SelectList } from '@gitroom/frontend/components/new-launch/providers/listmonk/select.list';
-import { SelectTemplates } from '@gitroom/frontend/components/new-launch/providers/listmonk/select.templates';
+} from '@postral/frontend/components/new-launch/providers/high.order.provider';
+import { ListmonkDto } from '@postral/nestjs-libraries/dtos/posts/providers-settings/listmonk.dto';
+import { Input } from '@postral/react/form/input';
+import { useSettings } from '@postral/frontend/components/launches/helpers/use.values';
+import { SelectList } from '@postral/frontend/components/new-launch/providers/listmonk/select.list';
+import { SelectTemplates } from '@postral/frontend/components/new-launch/providers/listmonk/select.templates';
 
 const SettingsComponent = () => {
   const form = useSettings();
