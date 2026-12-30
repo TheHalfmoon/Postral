@@ -1,0 +1,9 @@
+{
+  "name": "postral-offline-comparison-deps",
+  "private": true,
+  "dependencies": {
+    "@types/node": "22.15.30",
+    "twitter-text": "3.1.0",
+    "typescript": "5.5.4"
+  }
+}
