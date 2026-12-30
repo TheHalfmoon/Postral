@@ -16,12 +16,13 @@ rtk proxy node --experimental-strip-types --test packages/provider-delivery/chec
 
 The [test fixture](../packages/provider-delivery/checks.ts) uses a reserved `.invalid` destination. Its HTTP transport sends only to an ephemeral listener bound to `127.0.0.1` with redirects disabled. Other responses come from memory. The tests block global fetch and clean up their temporary SQLite files. No environment configuration, credentials or provider service is needed.
 
-On Windows with Node 22.24.0 and TypeScript 5.5.4, strict type checking passed and **13 of 13 tests passed**. Node emitted its experimental SQLite warning. The checks exercised these paths.
+The Windows suite uses Node 22.24.0 and TypeScript 5.5.4. It includes strict type checking and **14 offline tests**. Node emits its experimental SQLite warning. The checks cover these paths.
 
 | Check | Observed result |
 |---|---|
 | HTTP and source comparison | The mock received an authenticated account check, one multipart POST and one anonymous GET. The receipt and the four metric series matched the inherited methods. |
 | Scope and consent | Denial, invalid input and cross-brand access made no provider request. The 500-unit boundary passed and 501 failed. |
+| Two connected accounts | Distinct synthetic tokens verified two accounts on the same brand and draft. Each had separate receipts and public metrics. A lost reply blocked only its account after restart. This checks functional isolation for PR-PERF-3304. Performance under load and live accounts remain unverified. |
 | Credentials | A missing token, mismatched account and redirected account lookup produced no POST. |
 | Retry | A rate limit survived reopening. Later explicit attempts reused the key after the delay and after a 401. A new revision changed the key. |
 | Retry budget | An injected clock confirmed waits of 5, 10, 20 and 40 seconds across edits and restarts. The fifth consecutive failure blocked further sends. |

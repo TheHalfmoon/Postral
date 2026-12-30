@@ -187,6 +187,87 @@ test('explicit mode, approval and immutable brand/account binding gate every ope
   assert.equal(tokens, 1);
 });
 
+test('two verified accounts isolate credentials, receipts, metrics and uncertain writes on the same draft', async t => {
+  const other = { ...ref, account: '456' };
+  const grants = new Map([
+    ['Bearer ' + token, ref.account],
+    ['Bearer synthetic-second-account', other.account],
+  ]);
+  const verified: string[] = [];
+  const writes: string[] = [];
+  const keys = new Set<string>();
+  const reads: [string, string | null][] = [];
+  const published = new Map<string, object>();
+  const config = options(t, async request => {
+    const auth = request.headers.get('authorization');
+    const account = grants.get(auth ?? '');
+    if (request.method === 'GET' && request.url.startsWith(statuses + '/')) {
+      reads.push([request.url, auth]);
+      const item = published.get(request.url);
+      return item ? Response.json(item) : new Response(null, { status: 404 });
+    }
+    if (!account) return new Response(null, { status: 401 });
+    if (request.method === 'GET' && request.url === profile) {
+      verified.push(account);
+      return Response.json({ id: account });
+    }
+    if (request.method !== 'POST' || request.url !== statuses) return new Response(null, { status: 404 });
+    writes.push(account);
+    keys.add(request.headers.get('idempotency-key')!);
+    const sequence = writes.filter(id => id === account).length;
+    const id = account + sequence;
+    const item = { id, account: { id: account }, visibility: 'public', favourites_count: Number(id) };
+    published.set(statuses + '/' + id, item);
+    // The first account's second post was accepted, but its reply was lost.
+    if (account === ref.account && sequence === 2) throw new Error('Synthetic disconnect');
+    return Response.json(item);
+  });
+  const first = createMastodonClient(config);
+  const second = createMastodonClient({
+    ...config, account: other.account, accessToken: () => 'synthetic-second-account',
+  });
+  const a = await first.publish(post);
+  assert.equal(a.status, 'completed');
+  assert.equal(a.postId, '1231');
+  assert.equal(second.receipt(other), null);
+  const b = await second.publish({ ...post, ...other });
+  assert.equal(b.status, 'completed');
+  assert.equal(b.postId, '4561');
+  assert.equal(first.receipt(other), null);
+  assert.equal(second.receipt(ref), null);
+  assert.equal((await first.analytics(other)).status, 'invalid');
+  assert.equal((await second.analytics(ref)).status, 'invalid');
+  assert.deepEqual(reads, []);
+
+  const edited = { ...ref, revision: 2 };
+  const otherEdit = { ...other, revision: 2 };
+  const unknown = { status: 'unknown', attempt: 1 };
+  assert.deepEqual(await first.publish({ ...post, ...edited }), unknown);
+  const restarted = createMastodonClient(config);
+  assert.deepEqual(await restarted.publish({ ...post, revision: 3 }), { status: 'conflict' });
+  assert.equal((await restarted.analytics(edited)).status, 'conflict');
+  assert.equal(second.receipt(otherEdit), null);
+  const delivered = await second.publish({ ...post, ...otherEdit });
+  assert.equal(delivered.status, 'completed');
+  assert.equal(delivered.postId, '4562');
+  assert.deepEqual(restarted.receipt(edited), unknown);
+  assert.deepEqual(second.receipt(otherEdit), delivered);
+  assert.deepEqual(restarted.receipt(ref), a);
+  assert.deepEqual(second.receipt(other), b);
+  for (const [client, revision, id] of [
+    [restarted, ref, '1231'], [second, other, '4561'], [second, otherEdit, '4562'],
+  ] as const) {
+    const result = await client.analytics(revision);
+    assert.equal(result.status, 'completed');
+    assert.equal(result.postId, id);
+    assert.equal(result.metrics[0].data[0].total, id);
+  }
+  assert.deepEqual(verified, ['123', '456', '123', '456']);
+  assert.deepEqual(writes, verified);
+  assert.equal(keys.size, 4);
+  assert.deepEqual(reads, ['1231', '4561', '4562'].map(id => [statuses + '/' + id, null]));
+});
+
 test('token failures, wrong accounts and redirected verification never send text', async t => {
   let clock = epoch;
   const calls: Request[] = [];
