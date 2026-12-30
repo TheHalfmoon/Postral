@@ -4,6 +4,13 @@ import useSWR from 'swr';
 import clsx from 'clsx';
 import { useFetch } from '@postral/helpers/utils/custom.fetch';
 import { useT } from '@postral/react/translation/get.transation.service.client';
+import { useTranslation } from 'react-i18next';
+import {
+  channelReport,
+  printReport,
+  reportLabels,
+  saveCsv,
+} from '../../../../../commercial/analytics/report';
 import {
   AnalyticsMetric,
   MetricTile,
@@ -85,6 +92,10 @@ export const RenderAnalytics: FC<{
   date: number;
 }> = (props) => {
   const { integration, date } = props;
+  const { i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
+  const labels = reportLabels(locale);
+  const [printBlocked, setPrintBlocked] = useState(false);
   const fetch = useFetch();
   const t = useT();
 
@@ -142,6 +153,7 @@ export const RenderAnalytics: FC<{
   const tiles = ordered.slice(0, MAX_TILES);
   // the tiles phones don't show join the list there
   const rest = ordered.slice(MAX_MOBILE_TILES);
+  const report = () => channelReport(integration.name, date, ordered, locale);
 
   const [selected, setSelected] = useState<string>();
   const chartMetric =
@@ -158,6 +170,24 @@ export const RenderAnalytics: FC<{
 
   return (
     <div className="flex flex-col gap-[16px] min-w-0">
+      <section className="flex flex-wrap items-center gap-[12px]" aria-label={labels.title}>
+        <p className="flex-1 min-w-[180px] text-[13px] text-textItemBlur">{labels.hint}</p>
+        <button
+          type="button"
+          className="px-[14px] py-[8px] text-[14px] font-medium rounded-[8px] text-white bg-[#612bd3] hover:bg-[#5023b8]"
+          onClick={() => saveCsv(report())}
+        >
+          {labels.csv}
+        </button>
+        <button
+          type="button"
+          className="px-[14px] py-[8px] text-[14px] font-medium rounded-[8px] border border-newTableBorder hover:bg-boxHover"
+          onClick={() => setPrintBlocked(!printReport(report()))}
+        >
+          {labels.print}
+        </button>
+        {printBlocked && <p role="alert" className="w-full">{labels.blocked}</p>}
+      </section>
       <div
         className={clsx(
           'grid gap-[1px] rounded-[12px] overflow-hidden border border-newTableBorder bg-newTableBorder mobile:grid-cols-2',

@@ -1,0 +1,34 @@
+name: Postral Cloud application check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  retained-stack:
+    if: github.repository == 'TheHalfmoon/Postral' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CHECKPOINT_DISABLE: 1
+      NEXT_TELEMETRY_DISABLED: 1
+      PRISMA_HIDE_UPDATE_MESSAGE: 1
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22.24.0'
+          package-manager-cache: false
+      - name: Install frozen dependencies and generate Prisma without postinstall hooks
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pm" --no-fund --no-audit --ignore-scripts pnpm@10.6.1
+          "$RUNNER_TEMP/pm/node_modules/.bin/pnpm" install --frozen-lockfile --ignore-scripts
+          node node_modules/prisma/build/index.js generate --schema libraries/nestjs-libraries/src/database/prisma/schema.prisma
+      - name: Prepare isolated service binaries and an empty schema
+        run: bash commercial/stack/prepare.sh
+      - name: Check bilingual web routes, pricing, payments and retained stack on isolated loopback
+        run: bash commercial/stack/run.sh

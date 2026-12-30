@@ -5,6 +5,7 @@ import DrawChart from 'chart.js/auto';
 import dayjs from 'dayjs';
 import useCookie from 'react-use-cookie';
 import { useT } from '@postral/react/translation/get.transation.service.client';
+import { chartSeries } from '../../../../../commercial/analytics/report';
 import {
   AnalyticsMetric,
   formatMetric,
@@ -20,30 +21,9 @@ export const AnalyticsChart: FC<{
   const [mode] = useCookie('mode', 'dark');
   const ref = useRef<HTMLCanvasElement>(null);
 
-  const points = useMemo(
-    () =>
-      (metric.data || []).map((point) => ({
-        date: point.date,
-        value: Number(point.total) || 0,
-      })),
+  const { points, average, peak } = useMemo(
+    () => chartSeries(metric.data || []),
     [metric]
-  );
-
-  const average = useMemo(
-    () =>
-      points.length
-        ? points.reduce((all, point) => all + point.value, 0) / points.length
-        : 0,
-    [points]
-  );
-
-  const peak = useMemo(
-    () =>
-      points.reduce(
-        (best, point) => (!best || point.value > best.value ? point : best),
-        undefined as undefined | { date: string; value: number }
-      ),
-    [points]
   );
 
   useEffect(() => {
@@ -63,6 +43,7 @@ export const AnalyticsChart: FC<{
           {
             label: metric.label,
             data: points.map((point) => point.value),
+            spanGaps: false,
             borderColor: '#612bd3',
             borderWidth: 2,
             // the fill fades over the chart area, known once the chart is laid out
@@ -154,7 +135,7 @@ export const AnalyticsChart: FC<{
               },
               label(item) {
                 return `${item.dataset.label}: ${formatMetric(
-                  Number(item.raw),
+                  item.raw === null ? null : Number(item.raw),
                   metric,
                   false
                 )}`;

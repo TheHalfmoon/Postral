@@ -1,0 +1,251 @@
+"""Execute only under run.sh on the ephemeral hosted runner."""
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import socket
+import subprocess as sp
+import sys
+import time
+import traceback
+
+from journey import HOST, WEB, api, draft, mailbox, owner, page, preflight, quotes, request, trial
+
+ROOT = Path.cwd()
+LAB = Path.home()
+BIN = ROOT / "node_modules/.bin"
+TEMPORAL = LAB / "temporal"
+FAILED = []
+PROCESSES = {}
+
+
+def stage(label, fn):
+    """Record independent checks. Suppress all application responses and raw log lines."""
+    print(f"CHECK {label}")
+    before = time.monotonic()
+    try:
+        result = fn()
+    except Exception as error:
+        FAILED.append(label)
+        where = [f"{Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(error.__traceback__)
+                 if Path(f.filename).name in ("journey.py", "check.py")]
+        print(f"FAIL {label} | {type(error).__name__} | {' > '.join(where)}")
+        return None
+    print(f"PASS {label} | {time.monotonic() - before:.1f}s")
+    return result if result is not None else True
+
+
+def diagnostics(name):
+    # Print only stable diagnostic categories and code locations, never offending lines.
+    path = LAB / (name + ".log")
+    if not path.exists():
+        return
+    text = re.sub(r"\x1b\[[0-9;]*m", "", path.read_text(errors="replace")[-256000:])
+    categories = set(re.findall(
+        r"\b(?:TS\d{4,5}|P\d{4}|E[A-Z]{3,20}|MODULE_NOT_FOUND|ERR_[A-Z_]+|"
+        r"TypeError|ReferenceError|SyntaxError|RangeError|PrismaClientInitializationError|"
+        r"Cannot find module|Module not found|Failed to compile|JavaScript heap out of memory)\b", text))
+    files = re.findall(r"(?:apps|libraries)/[A-Za-z0-9._/-]+\.tsx?:\d+:\d+", text)
+    if categories or files:
+        print(name, sorted(categories)[:10], files[:5])
+
+
+def run(name, args, *, cwd=ROOT, timeout=60, env=None):
+    with (LAB / (name + ".log")).open("wb") as log:
+        process = sp.run(args, cwd=cwd, stdout=log, stderr=sp.STDOUT, timeout=timeout, env=env)
+    if process.returncode:
+        print(name, "exit", process.returncode)
+        diagnostics(name)
+        process.check_returncode()
+
+
+def start(name, args, ready, *, cwd=LAB, timeout=100, env=None):
+    with (LAB / (name + ".log")).open("ab") as log:
+        process = sp.Popen(args, cwd=cwd, stdout=log, stderr=sp.STDOUT, env=env)
+    PROCESSES[name] = process
+    deadline = time.monotonic() + timeout
+    while process.poll() is None and time.monotonic() < deadline:
+        try:
+            if ready():
+                return
+        except (OSError, sp.SubprocessError, AssertionError):
+            pass
+        time.sleep(1)
+    print(name, "exit", process.poll())
+    diagnostics(name)
+    raise RuntimeError("Service not ready")
+
+
+def stop(name):
+    process = PROCESSES.pop(name)
+    if process.poll() is None:
+        process.terminate()
+        try:
+            process.wait(timeout=10)
+        except sp.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=5)
+
+
+def sql(statement, **variables):
+    args = ["psql", "-XqAt", "-v", "ON_ERROR_STOP=1"]
+    for key, value in variables.items():
+        args += ["-v", f"{key}={value}"]
+    return sp.check_output(args, input=statement, text=True, stderr=sp.DEVNULL, timeout=20).strip()
+
+
+def configure():
+    if not __debug__ or os.getpid() != 1 or os.geteuid() == 0:
+        raise RuntimeError("Requires unprivileged namespace init")
+    assert re.fullmatch(r"/tmp/postral-cloud\.[a-zA-Z0-9]{8}", str(LAB))
+    assert [name for _, name in socket.if_nameindex()] == ["lo"]
+    for port in (3000, 3002, 4200, 5432, 6379, 7233, 2525):
+        with socket.socket() as sock:
+            sock.bind((HOST, port))
+    (LAB / "uploads").mkdir()
+    os.environ.update(
+        CI="true", POSTRAL_CLOUD_PREVIEW="1", NODE_ENV="production", POSTRAL_LOW_MEMORY="1", RAYON_NUM_THREADS="2",
+        NODE_OPTIONS="--max-old-space-size=6144", NEXT_TELEMETRY_DISABLED="1",
+        CHECKPOINT_DISABLE="1", PRISMA_HIDE_UPDATE_MESSAGE="true",
+        FRONTEND_URL=WEB, NEXT_PUBLIC_FRONTEND_URL=WEB, MAIN_URL=WEB,
+        NEXT_PUBLIC_BACKEND_URL="http://127.0.0.1:3000", BACKEND_INTERNAL_URL="http://127.0.0.1:3000",
+        DATABASE_URL="postgresql://cw02@127.0.0.1:5432/postral",
+        PGHOST=HOST, PGPORT="5432", PGUSER="cw02", PGDATABASE="postral",
+        REDIS_URL="redis://127.0.0.1:6379", TEMPORAL_ADDRESS="127.0.0.1:7233",
+        TEMPORAL_NAMESPACE="default", STORAGE_PROVIDER="local", UPLOAD_DIRECTORY=str(LAB / "uploads"),
+        NEXT_PUBLIC_UPLOAD_STATIC_DIRECTORY="/uploads",
+        # All social queues stay off. The retained worker runs main and the email queues.
+        EXCLUDE_QUEUE=",".join(sorted({p.split("-")[0] for file in
+            (ROOT / "libraries/nestjs-libraries/src/integrations/social").glob("*.provider.ts")
+            for p in re.findall(r"^\s*(?:override )?identifier = '([^']+)'", file.read_text(), re.M)})),
+        EMAIL_PROVIDER="nodemailer", EMAIL_HOST=HOST, EMAIL_PORT="2525", EMAIL_SECURE="false",
+        EMAIL_FROM_NAME="Postral Test", EMAIL_FROM_ADDRESS="mail@example.invalid",
+        EMAIL_USER="cw02", EMAIL_PASS=secrets.token_hex(12), JWT_SECRET=secrets.token_hex(32))
+    assert "threads" in os.environ["EXCLUDE_QUEUE"].split(",")
+
+
+def database():
+    run("initdb", ["initdb", "-D", LAB / "db", "-U", "cw02", "--auth=trust",
+                   "--locale=C", "--encoding=UTF8"])
+    run("postgres", ["pg_ctl", "-D", LAB / "db", "-l", LAB / "postgres-server.log",
+                     "-o", f"-k {LAB} -h {HOST} -p 5432", "-w", "start"])
+    run("createdb", ["createdb", "--maintenance-db=postgres", "postral"])
+    assert sql("SHOW data_directory;") == str(LAB / "db")
+    run("schema", ["psql", "-Xq", "-v", "ON_ERROR_STOP=1", "-1", "-f", LAB / "schema.sql"])
+    assert sql('SELECT count(*) FROM "Organization";') == "0"
+    run("commercial-schema", ["psql", "-Xq", "-v", "ON_ERROR_STOP=1", "-f", "commercial/db/001.sql"])
+    seed = sp.check_output(["python3", "-B", "commercial/db/seed.py"], stderr=sp.DEVNULL,
+                           timeout=30, text=True)
+    sql(seed)
+    assert sql("SELECT count(*) FROM postral.catalog;") == "1"
+
+
+def redis():
+    start("redis", [LAB / "redis/usr/bin/redis-server", "--bind", HOST, "--port", "6379",
+                    "--save", "", "--appendonly", "no"],
+          lambda: sp.check_output(["redis-cli", "-h", HOST, "ping"],
+                                  timeout=3, stderr=sp.DEVNULL).strip() == b"PONG")
+
+
+def temporal():
+    start("temporal", [TEMPORAL, "server", "start-dev", "--ip", HOST, "--headless"],
+          lambda: sp.call([TEMPORAL, "operator", "namespace", "describe", "--namespace", "default"],
+                          timeout=5, stdout=sp.DEVNULL, stderr=sp.DEVNULL) == 0)
+
+
+def nest(name):
+    args = ["node", "--experimental-require-module", f"dist/apps/{name}/src/main.js"]
+    ready = (lambda: api("/auth/can-register")["register"] is True) if name == "backend" else (
+        lambda: api("/health/status", port=3002)["status"] == "ok")
+    start(name, args, ready, cwd=ROOT / "apps" / name)
+
+
+def web():
+    start("frontend", [BIN / "next", "start", "-H", HOST, "-p", "4200"],
+          lambda: request("/auth/login", port=4200)[0], cwd=ROOT / "apps/frontend")
+    page("/auth/login", ["Postral Login"])
+    page("/auth", ["Postral Register"])
+    _, headers = request("/launches", port=4200, status=307)
+    assert headers["Location"].endswith("/auth")
+
+
+def worker(messages):
+    email = {"to": "worker@example.invalid", "subject": "CW02 worker",
+             "html": "Loopback only", "addTo": "top"}
+    run("worker", [TEMPORAL, "workflow", "execute", "--workflow-id", "cw02-test-mail",
+                   "--type", "sendSingleEmailWorkflow", "--task-queue", "main",
+                   "--input", json.dumps(email)], timeout=90)
+    captured, = [m for m in messages if m["To"] == email["to"]]
+    assert captured["Subject"] == email["subject"]
+
+
+def restart():
+    stop("backend")
+    run("postgres-restart", ["pg_ctl", "-D", LAB / "db", "-l", LAB / "postgres-server.log",
+                             "-m", "fast", "-w", "restart"])
+    nest("backend")
+
+
+def main():
+    if not stage("isolated namespace and free ports", configure):
+        return
+    # Keep these independent checks off the application configuration. No browser download.
+    test_env = {key: os.environ[key] for key in ("PATH", "LANG", "HOME", "TMPDIR", "TZ")}
+    test_env["NODE_ENV"] = "test"
+    stage("English and Arabic marketing routes and catalog prices over loopback HTTP",
+          lambda: run("marketing", ["node", "--test", "marketing/test.mjs"], env=test_env))
+    stage("illustrative pricing scenarios", lambda: run("economics",
+          ["python3", "-B", "commercial/economics/model.py", "--check"], env=test_env))
+    stage("offline payment controls", lambda: run("payments",
+          ["node", "commercial/payment/verify.cjs"], env=test_env))
+    builds = {}
+    for name in ("backend", "orchestrator", "frontend"):
+        command = [BIN / "next", "build", "--webpack"] if name == "frontend" else [BIN / "nest", "build"]
+        builds[name] = stage(name + " production build",
+                             lambda: run("build-" + name, command, cwd=ROOT / "apps" / name, timeout=1100))
+    services = [stage("PostgreSQL Prisma and Cloud schema with seeded catalog", database), stage("Redis PONG", redis),
+                stage("Temporal development namespace", temporal)]
+    with mailbox() as messages:
+        if builds["frontend"]:
+            builds["frontend"] = stage("Next login, registration and anonymous calendar redirect", web)
+        if not all(services):
+            return
+        backend = builds["backend"] and stage("Nest registration policy", lambda: nest("backend"))
+        if builds["orchestrator"] and stage("orchestrator health", lambda: nest("orchestrator")):
+            stage("Temporal main and priority email queues to local SMTP", lambda: worker(messages))
+        if backend:
+            stage("trial CORS preflight from Next origin", preflight)
+            a = stage("first account", lambda: owner("a", messages))
+            b = stage("second account", lambda: owner("b", messages))
+            if a:
+                stage("Nest pricing quotes match the catalog and disable checkout", lambda: quotes(a[0]))
+            if a and builds["frontend"]:
+                stage("Next authenticated calendar HTML",
+                      lambda: page("/launches", ["Postral Launches", "Postral Calendar"], a[0]))
+                stage("Next authenticated billing HTML",
+                      lambda: page("/billing", ["Postral Billing"], a[0]))
+            if a and b:
+                stage("Creator trial retry, single workspace and unaffected second tenant",
+                      lambda: trial(a, b))
+                stage("authenticated draft and tenant calendars before and after Nest and PostgreSQL restart",
+                      lambda: draft(a, b, sql, restart))
+        for name, process in PROCESSES.items():
+            if process.poll() is not None:
+                print("FAIL premature exit", name)
+                diagnostics(name)
+                FAILED.append(name)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    finally:
+        for name in reversed(list(PROCESSES)):
+            stop(name)
+        if (LAB / "db/postmaster.pid").exists() and os.getpid() == 1 and not os.geteuid() == 0:
+            run("shutdown", ["pg_ctl", "-D", LAB / "db", "-m", "fast", "-w", "stop"])
+    if FAILED:
+        print("FAILED checks:", ", ".join(FAILED))
+        sys.exit(1)
+    print("CW02 HTTP and service checks passed. No browser interaction, external delivery or billing tested.")

@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import dayjs from 'dayjs';
 import { useFetch } from '@postral/helpers/utils/custom.fetch';
 import { useT } from '@postral/react/translation/get.transation.service.client';
+import { sample } from '../../../../../commercial/analytics/report';
 import { useMediaDirectory } from '@postral/react/helpers/use.media.directory';
 import { formatMetric } from '@postral/frontend/components/platform-analytics/analytics.metric';
 
@@ -72,8 +73,13 @@ export const TopPosts: FC<{ integrationId: string; date: number }> = ({
 
   const sorted = useMemo(() => {
     const value = (post: ChannelPost) =>
-      Number(post.analytics.find((p) => p.label === sortColumn)?.total) || 0;
-    return [...posts].sort((a, b) => value(b) - value(a));
+      sample(post.analytics.find((p) => p.label === sortColumn)?.total);
+    return [...posts].sort((a, b) => {
+      const left = value(a);
+      const right = value(b);
+      if (left === null) return right === null ? 0 : 1;
+      return right === null ? -1 : right - left;
+    });
   }, [posts, sortColumn]);
 
   if (isLoading) {
@@ -171,7 +177,7 @@ export const TopPosts: FC<{ integrationId: string; date: number }> = ({
                   <span className="hidden mobile:inline text-textItemBlur">
                     {column}{' '}
                   </span>
-                  {metric ? formatMetric(Number(metric.total) || 0, metric) : '-'}
+                  {metric ? formatMetric(sample(metric.total), metric) : '—'}
                 </div>
               );
             })}

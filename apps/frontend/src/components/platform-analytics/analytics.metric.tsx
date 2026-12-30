@@ -1,6 +1,7 @@
 import { FC } from 'react';
 import clsx from 'clsx';
 import { useT } from '@postral/react/translation/get.transation.service.client';
+import { periodValue, sample } from '../../../../../commercial/analytics/report';
 
 export interface AnalyticsBreakdownItem {
   label: string;
@@ -25,36 +26,16 @@ export interface AnalyticsMetric {
 export const isSeries = (metric: AnalyticsMetric) =>
   (metric.data?.length || 0) > 1 && !metric.notDaily;
 
-// The metric's value for the whole period. The service sends it as `total`,
-// a response cached before it did gets the same rule here.
-export const metricTotal = (metric: AnalyticsMetric): number => {
-  if (metric.total !== undefined && metric.total !== '') {
-    return Number(metric.total) || 0;
-  }
-
-  const values = (metric.data || [])
-    .map((point) => Number(point.total))
-    .filter((point) => Number.isFinite(point));
-  if (!values.length) {
-    return 0;
-  }
-
-  if (metric.aggregation === 'latest') {
-    return values[values.length - 1];
-  }
-
-  const sum = values.reduce((all, point) => all + point, 0);
-  return metric.average || metric.aggregation === 'average'
-    ? sum / values.length
-    : sum;
-};
+// Use the same aggregation and missing-data rules as exported reports.
+export const metricTotal = periodValue;
 
 // 284K in tiles and lists, the exact value in titles and tooltips
 export const formatMetric = (
-  value: number,
+  value: number | null,
   metric: Pick<AnalyticsMetric, 'average' | 'ratio'>,
   compact = true
 ) => {
+  if (value === null || !Number.isFinite(value)) return '—';
   // a 0-1 ratio is shown as a percentage
   if (metric.ratio) {
     return `${(Number(value || 0) * 100).toFixed(2)}%`;
@@ -78,7 +59,9 @@ const TileContext: FC<{ metric: AnalyticsMetric; value: number }> = ({
   value,
 }) => {
   const t = useT();
-  const previous = metric.previous ? Number(metric.previous.total) : 0;
+  const previous = sample(metric.previous?.total);
+  // Comparing an incomplete series with a whole period would misstate change.
+  if (metric.data?.some((point) => sample(point.total) === null)) return null;
 
   if (metric.previous && previous) {
     const change = ((value - previous) / previous) * 100;
@@ -168,7 +151,7 @@ export const MetricTile: FC<{
         {formatMetric(value, metric)}
       </div>
       <div className="flex items-center gap-[6px] min-h-[18px] text-[12px] text-textItemBlur min-w-0">
-        <TileContext metric={metric} value={value} />
+        {value !== null && <TileContext metric={metric} value={value} />}
       </div>
       {selected && (
         <div className="absolute start-0 end-0 bottom-0 h-[2px] bg-btnPrimary" />

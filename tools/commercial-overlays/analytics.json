@@ -1,0 +1,78 @@
+{
+  "apps/frontend/src/components/platform-analytics/analytics.metric.tsx": [
+    {
+      "old": "import { useT } from '@postral/react/translation/get.transation.service.client';",
+      "new": "import { useT } from '@postral/react/translation/get.transation.service.client';\nimport { periodValue, sample } from '../../../../../commercial/analytics/report';"
+    },
+    {
+      "old": "// The metric's value for the whole period. The service sends it as `total`,\n// a response cached before it did gets the same rule here.\nexport const metricTotal = (metric: AnalyticsMetric): number => {\n  if (metric.total !== undefined && metric.total !== '') {\n    return Number(metric.total) || 0;\n  }\n\n  const values = (metric.data || [])\n    .map((point) => Number(point.total))\n    .filter((point) => Number.isFinite(point));\n  if (!values.length) {\n    return 0;\n  }\n\n  if (metric.aggregation === 'latest') {\n    return values[values.length - 1];\n  }\n\n  const sum = values.reduce((all, point) => all + point, 0);\n  return metric.average || metric.aggregation === 'average'\n    ? sum / values.length\n    : sum;\n};\n\n",
+      "new": "// Use the same aggregation and missing-data rules as exported reports.\nexport const metricTotal = periodValue;\n\n"
+    },
+    {
+      "old": "  value: number,\n  metric: Pick<AnalyticsMetric, 'average' | 'ratio'>,",
+      "new": "  value: number | null,\n  metric: Pick<AnalyticsMetric, 'average' | 'ratio'>,"
+    },
+    {
+      "old": "  // a 0-1 ratio is shown as a percentage",
+      "new": "  if (value === null || !Number.isFinite(value)) return '—';\n  // a 0-1 ratio is shown as a percentage"
+    },
+    {
+      "old": "  const previous = metric.previous ? Number(metric.previous.total) : 0;",
+      "new": "  const previous = sample(metric.previous?.total);\n  // Comparing an incomplete series with a whole period would misstate change.\n  if (metric.data?.some((point) => sample(point.total) === null)) return null;"
+    },
+    {
+      "old": "        <TileContext metric={metric} value={value} />",
+      "new": "        {value !== null && <TileContext metric={metric} value={value} />}"
+    }
+  ],
+  "apps/frontend/src/components/platform-analytics/analytics.chart.tsx": [
+    {
+      "old": "import { useT } from '@postral/react/translation/get.transation.service.client';",
+      "new": "import { useT } from '@postral/react/translation/get.transation.service.client';\nimport { chartSeries } from '../../../../../commercial/analytics/report';"
+    },
+    {
+      "old": "  const points = useMemo(\n    () =>\n      (metric.data || []).map((point) => ({\n        date: point.date,\n        value: Number(point.total) || 0,\n      })),\n    [metric]\n  );\n\n  const average = useMemo(\n    () =>\n      points.length\n        ? points.reduce((all, point) => all + point.value, 0) / points.length\n        : 0,\n    [points]\n  );\n\n  const peak = useMemo(\n    () =>\n      points.reduce(\n        (best, point) => (!best || point.value > best.value ? point : best),\n        undefined as undefined | { date: string; value: number }\n      ),\n    [points]\n  );\n\n",
+      "new": "  const { points, average, peak } = useMemo(\n    () => chartSeries(metric.data || []),\n    [metric]\n  );\n\n"
+    },
+    {
+      "old": "            data: points.map((point) => point.value),",
+      "new": "            data: points.map((point) => point.value),\n            spanGaps: false,"
+    },
+    {
+      "old": "                  Number(item.raw),",
+      "new": "                  item.raw === null ? null : Number(item.raw),"
+    }
+  ],
+  "apps/frontend/src/components/platform-analytics/render.analytics.tsx": [
+    {
+      "old": "import { useT } from '@postral/react/translation/get.transation.service.client';",
+      "new": "import { useT } from '@postral/react/translation/get.transation.service.client';\nimport { useTranslation } from 'react-i18next';\nimport {\n  channelReport,\n  printReport,\n  reportLabels,\n  saveCsv,\n} from '../../../../../commercial/analytics/report';"
+    },
+    {
+      "old": "  const { integration, date } = props;",
+      "new": "  const { integration, date } = props;\n  const { i18n } = useTranslation();\n  const locale = i18n.resolvedLanguage || i18n.language;\n  const labels = reportLabels(locale);\n  const [printBlocked, setPrintBlocked] = useState(false);"
+    },
+    {
+      "old": "  const rest = ordered.slice(MAX_MOBILE_TILES);",
+      "new": "  const rest = ordered.slice(MAX_MOBILE_TILES);\n  const report = () => channelReport(integration.name, date, ordered, locale);"
+    },
+    {
+      "old": "    <div className=\"flex flex-col gap-[16px] min-w-0\">",
+      "new": "    <div className=\"flex flex-col gap-[16px] min-w-0\">\n      <section className=\"flex flex-wrap items-center gap-[12px]\" aria-label={labels.title}>\n        <p className=\"flex-1 min-w-[180px] text-[13px] text-textItemBlur\">{labels.hint}</p>\n        <button\n          type=\"button\"\n          className=\"px-[14px] py-[8px] text-[14px] font-medium rounded-[8px] text-white bg-[#612bd3] hover:bg-[#5023b8]\"\n          onClick={() => saveCsv(report())}\n        >\n          {labels.csv}\n        </button>\n        <button\n          type=\"button\"\n          className=\"px-[14px] py-[8px] text-[14px] font-medium rounded-[8px] border border-newTableBorder hover:bg-boxHover\"\n          onClick={() => setPrintBlocked(!printReport(report()))}\n        >\n          {labels.print}\n        </button>\n        {printBlocked && <p role=\"alert\" className=\"w-full\">{labels.blocked}</p>}\n      </section>"
+    }
+  ],
+  "apps/frontend/src/components/platform-analytics/analytics.top.posts.tsx": [
+    {
+      "old": "import { useT } from '@postral/react/translation/get.transation.service.client';",
+      "new": "import { useT } from '@postral/react/translation/get.transation.service.client';\nimport { sample } from '../../../../../commercial/analytics/report';"
+    },
+    {
+      "old": "      Number(post.analytics.find((p) => p.label === sortColumn)?.total) || 0;\n    return [...posts].sort((a, b) => value(b) - value(a));",
+      "new": "      sample(post.analytics.find((p) => p.label === sortColumn)?.total);\n    return [...posts].sort((a, b) => {\n      const left = value(a);\n      const right = value(b);\n      if (left === null) return right === null ? 0 : 1;\n      return right === null ? -1 : right - left;\n    });"
+    },
+    {
+      "old": "                  {metric ? formatMetric(Number(metric.total) || 0, metric) : '-'}",
+      "new": "                  {metric ? formatMetric(sample(metric.total), metric) : '—'}"
+    }
+  ]
+}
