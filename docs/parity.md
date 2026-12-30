@@ -9,7 +9,7 @@ only. Every row still has an open runtime case. Keep the TypeScript implementati
 | Check | Result | Limit |
 | --- | --- | --- |
 | 35 requested capabilities and 33 controller files | 68 rows compared | Search hits can include irrelevant files. Bulk scheduling has no register hit. |
-| 329 distinct source paths | 55 identical, 207 changed only by the workspace namespace substitution, 45 other edits, 22 absent | The absent files are 19 authentication images, two testimonial components and a developer guidance file. |
+| 329 distinct source paths | 55 identical, 204 changed only by the workspace namespace substitution, 48 other edits, 22 absent | The absent files are 19 authentication images, two testimonial components and a developer guidance file. The three guarded draft files are now explicit edits. |
 | Nest declarations in 33 files | All 275 HTTP routes matched in order | Three decorated handler bodies changed. Guards, filters and middleware were not run. |
 | Counter, slicer, links and post codecs | 18 of 18 examples matched | Both sides use the same installed dependencies. Calendar and history tests round-trip synthetic JSON. |
 | Provider methods | 42 length cases across 36 adapter entries and six inline-image cases matched | Includes inherited methods and X account and article variants. Registration, payloads and live support remain open. |
@@ -22,6 +22,8 @@ With an explicit scheme the redirect and query encoding matched. The SDK changed
 base from the hosted API to `http://localhost:3000`. With the same explicit base the request
 method, path and encoded filters matched. The callback is linked from two rows. This accounts
 for three rows with fixture differences. Counts across rows overlap.
+
+The separate [PostgreSQL comparison](pg-roundtrip.md) tests real persistence. Unversioned saves preserve the original behavior. The opt-in single-draft version check intentionally rejects a stale edit. Its additional cases are outside the 88 isolated comparisons.
 
 The other changed route bodies update billing cancellation mail and the unauthenticated
 channel-limit response. Outside those bodies, the research command now checks consent and

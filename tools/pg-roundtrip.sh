@@ -53,4 +53,4 @@ if [[ $1 == --write ]]; then
 else
   diff -u "$dest" report.json
 fi
-echo "Matched draft and calendar round trips on the pinned and current sources ($1)."
+echo "Verified legacy draft parity and the opt-in version conflict on the current sources ($1)."

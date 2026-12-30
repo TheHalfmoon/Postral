@@ -101,6 +101,11 @@ class Tags {
 }
 
 export class CreatePostDto {
+  // Echo the editor's posts[0].updatedAt together with posts[0].group.
+  @ValidateIf((_, value) => value !== undefined)
+  @IsString()
+  expectedVersion?: string;
+
   @IsDefined()
   @IsIn(['draft', 'schedule', 'now', 'update'])
   type: 'draft' | 'schedule' | 'now' | 'update';

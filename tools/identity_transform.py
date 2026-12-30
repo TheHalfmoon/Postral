@@ -187,6 +187,87 @@ PANELS.update({
 })
 
 
+def draft_guard(name, text):
+    """Apply the opt-in draft protocol to reviewed spans after namespace rewriting."""
+    def edit(old, new):
+        nonlocal text
+        if text.count(old) != 1:
+            raise RuntimeError('Draft guard overlay drift in ' + name)
+        text = text.replace(old, new)
+
+    base = 'libraries/nestjs-libraries/src/'
+    if name == base + 'dtos/posts/create.post.dto.ts':
+        edit('export class CreatePostDto {', '''export class CreatePostDto {
+  // Echo the editor's posts[0].updatedAt together with posts[0].group.
+  @ValidateIf((_, value) => value !== undefined)
+  @IsString()
+  expectedVersion?: string;
+''')
+    elif name == base + 'database/prisma/posts/posts.service.ts':
+        edit('    const postList = [];\n    const batchId = uuidv4();', '''    if (body.expectedVersion !== undefined) {
+      const input = body.posts?.[0];
+      if (
+        body.type !== 'draft' ||
+        body.shortLink ||
+        body.posts?.length !== 1 ||
+        input?.value?.length !== 1 ||
+        !input.value[0]?.id ||
+        !input.group ||
+        !input.integration?.id ||
+        typeof body.expectedVersion !== 'string' ||
+        !Number.isFinite(Date.parse(body.expectedVersion)) ||
+        new Date(body.expectedVersion).toISOString() !== body.expectedVersion
+      ) {
+        throw new BadRequestException(
+          'Provide one existing draft, its group and ISO version with short links disabled.'
+        );
+      }
+    }
+    const postList = [];
+    const batchId = uuidv4();''')
+        edit('        keepGroup,\n        batchId\n', '''        keepGroup,
+        batchId,
+        body.expectedVersion
+''')
+        edit("      if (body.type !== 'update') {\n        this.startWorkflow(", """      // A guarded edit only changes an existing DRAFT. Workflow cleanup
+      // here could terminate a newer schedule committed after the edit.
+      if (body.expectedVersion === undefined && body.type !== 'update') {
+        this.startWorkflow(""")
+        edit('        postId: posts[0].id,\n        integration: post.integration.id,', '''        postId: posts[0].id,
+        integration: post.integration.id,
+        ...(body.expectedVersion !== undefined
+          ? { version: posts[0].updatedAt.toISOString(), group: posts[0].group }
+          : {}),''')
+    elif name == base + 'database/prisma/posts/posts.repository.ts':
+        edit("import { Injectable } from '@nestjs/common';", """import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';""")
+        edit("_post: PrismaRepository<'post'>", "_post: PrismaRepository<'post' | '$transaction'>")
+        method = Path(__file__).with_name('draft-guard.txt').read_text('utf8')
+        edit('  async createOrUpdatePost(', method.rstrip() + '\n\n  async createOrUpdatePost(')
+        edit('    batchId?: string\n  ) {\n    const posts: Post[] = [];', '''    batchId?: string,
+    expectedVersion?: string
+  ) {
+    if (expectedVersion !== undefined) {
+      if (
+        state !== 'draft' ||
+        !orgId ||
+        !body.integration?.id ||
+        !body.group ||
+        body.value?.length !== 1 ||
+        !body.value[0]?.id
+      ) {
+        throw new BadRequestException('A guarded edit requires one existing draft.');
+      }
+      return this.editDraft(orgId, date, body, tags, inter, keepGroup, expectedVersion);
+    }
+    const posts: Post[] = [];''')
+    return text
+
+
 def rewrite(name, s):
     if name == 'apps/frontend/next.config.js':
         s = s.replace('const nextConfig = {', "const nextConfig = {\n  // The Node entry point loads jsdom's stylesheet relative to its own installation.\n  serverExternalPackages: ['isomorphic-dompurify'],")
@@ -417,7 +498,7 @@ export const RenderPreviewDate: FC<{ date: string }> = ({ date }) => {
         s = s.replace("name: 'postiz-", "name: 'postral-")
     # Mobile callback defaults must never route users to another application.
     s = s.replace('postiz://', 'postral://')
-    return brand(s).replace('__RIGHTSHOLDER__', 'Gitroom')
+    return draft_guard(name, brand(s).replace('__RIGHTSHOLDER__', 'Gitroom'))
 
 
 def artwork(*, render=False):

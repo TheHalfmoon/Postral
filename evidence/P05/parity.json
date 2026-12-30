@@ -7,22 +7,22 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "f96798197f21758878a3d3d0a22763325b587c82da7fc28b826fcb9b20ef9c6d",
+  "inventorySha256": "8ad8ebb7989e4dcedbc6e37e07860c3724196e04e4bb190ce6361363a05b3e91",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 29,
     "results": {
-      "SOURCE_DIFFERENCE": 18,
+      "SOURCE_DIFFERENCE": 21,
       "FIXTURE_DIFFERENCE": 3,
-      "NAMESPACE_ONLY": 41,
+      "NAMESPACE_ONLY": 38,
       "REGISTER_GAP": 1,
       "MISSING_PATHS": 1,
       "SOURCE_MATCH": 4
     },
     "sources": {
       "missing": 22,
-      "namespaceOnly": 207,
-      "changed": 45,
+      "namespaceOnly": 204,
+      "changed": 48,
       "same": 55
     },
     "controllers": {
@@ -530,7 +530,7 @@
     {
       "id": "PR-FUNC-1610",
       "feature": "Drafts",
-      "result": "NAMESPACE_ONLY",
+      "result": "SOURCE_DIFFERENCE",
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts"
       ],
@@ -539,7 +539,8 @@
         "libraries/nestjs-libraries/src/dtos/posts/create.post.dto.ts"
       ],
       "counts": {
-        "namespaceOnly": 3
+        "changed": 2,
+        "namespaceOnly": 1
       },
       "scope": [
         "source",
@@ -563,7 +564,7 @@
     {
       "id": "PR-FUNC-1611",
       "feature": "Scheduling",
-      "result": "NAMESPACE_ONLY",
+      "result": "SOURCE_DIFFERENCE",
       "source": [
         "apps/orchestrator/src/workflows/autopost.workflow.ts",
         "apps/orchestrator/src/workflows/missing.post.workflow.ts",
@@ -586,7 +587,8 @@
         "libraries/nestjs-libraries/src/dtos/posts/create.post.dto.ts"
       ],
       "counts": {
-        "namespaceOnly": 17
+        "namespaceOnly": 16,
+        "changed": 1
       },
       "scope": [
         "source",
@@ -617,7 +619,8 @@
         "libraries/nestjs-libraries/src/dtos/posts/create.post.dto.ts"
       ],
       "counts": {
-        "namespaceOnly": 2
+        "namespaceOnly": 1,
+        "changed": 1
       },
       "scope": [
         "source",
@@ -748,7 +751,7 @@
     {
       "id": "PR-FUNC-1616",
       "feature": "Publishing history",
-      "result": "NAMESPACE_ONLY",
+      "result": "SOURCE_DIFFERENCE",
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts"
       ],
@@ -757,8 +760,9 @@
         "apps/backend/src/api/routes/posts.controller.ts"
       ],
       "counts": {
-        "namespaceOnly": 2,
-        "same": 1
+        "changed": 1,
+        "same": 1,
+        "namespaceOnly": 1
       },
       "scope": [
         "source",
@@ -6190,14 +6194,14 @@
       "current": "ede7e1fa0e897c9c8fde7803172608b92a7926eb693e566c57962901e483da54"
     },
     "libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "1cc60119658a9a80b0205f3fa238f807e5706bd6a608777e863bd16240779a3c",
-      "current": "1310761f0f62e36436ac76cbcf2ea1ca8e00549a873e16839f474bb3dcb823a0"
+      "current": "507081a0db8d9e9ee9be602beeeac09090e50e7b7fb25ccc71d41ddbe96f8ef7"
     },
     "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "df1a30c5087fbc5cf5c96d7377af7c5bf7db97755627ffb32c3e8dcca1f86805",
-      "current": "536701e23070d50852c0547f484c8c9b4fd5be8f48b32ef4151ffcb282f66a7c"
+      "current": "9b3eca558bc219252e9b2611b06f5bb95366009a3194d554d128239a08b6bcda"
     },
     "libraries/nestjs-libraries/src/dtos/auth/create.org.user.dto.ts": {
       "result": "same",
@@ -6230,9 +6234,9 @@
       "reference": "6d3c7fac42e26af3289ee51eead709b0359e50af97319480af8f4ded8278ecc5"
     },
     "libraries/nestjs-libraries/src/dtos/posts/create.post.dto.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "0a9e23d369764e8dd47527259763656f6169d7166d40fa3d624612d804447b71",
-      "current": "2ced79af78b5ce905c02c6881122f1d52cc99c8515b1d4b96a04f60b5c2e0216"
+      "current": "5105a500f65deb96893f462e0c4f94b58a84398a46e7e3938688ab7cdbe721a5"
     },
     "libraries/nestjs-libraries/src/dtos/settings/add.team.member.dto.ts": {
       "result": "same",

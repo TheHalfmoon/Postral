@@ -1326,6 +1326,25 @@ export class PostsService {
     creationMethod: CreationMethod,
     keepGroup = false
   ): Promise<any[]> {
+    if (body.expectedVersion !== undefined) {
+      const input = body.posts?.[0];
+      if (
+        body.type !== 'draft' ||
+        body.shortLink ||
+        body.posts?.length !== 1 ||
+        input?.value?.length !== 1 ||
+        !input.value[0]?.id ||
+        !input.group ||
+        !input.integration?.id ||
+        typeof body.expectedVersion !== 'string' ||
+        !Number.isFinite(Date.parse(body.expectedVersion)) ||
+        new Date(body.expectedVersion).toISOString() !== body.expectedVersion
+      ) {
+        throw new BadRequestException(
+          'Provide one existing draft, its group and ISO version with short links disabled.'
+        );
+      }
+    }
     const postList = [];
     const batchId = uuidv4();
 
@@ -1415,7 +1434,8 @@ export class PostsService {
         creationMethod,
         body.inter,
         keepGroup,
-        batchId
+        batchId,
+        body.expectedVersion
       );
 
       if (!posts?.length) {
@@ -1435,7 +1455,9 @@ export class PostsService {
         posts.filter((p) => existingIds.includes(p.id))
       );
 
-      if (body.type !== 'update') {
+      // A guarded edit only changes an existing DRAFT. Workflow cleanup
+      // here could terminate a newer schedule committed after the edit.
+      if (body.expectedVersion === undefined && body.type !== 'update') {
         this.startWorkflow(
           post.settings.__type.split('-')[0].toLowerCase(),
           posts[0].id,
@@ -1448,6 +1470,9 @@ export class PostsService {
       postList.push({
         postId: posts[0].id,
         integration: post.integration.id,
+        ...(body.expectedVersion !== undefined
+          ? { version: posts[0].updatedAt.toISOString(), group: posts[0].group }
+          : {}),
       });
     }
 

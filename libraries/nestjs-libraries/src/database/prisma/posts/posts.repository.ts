@@ -1,5 +1,10 @@
 import { PrismaRepository } from '@postral/nestjs-libraries/database/prisma/prisma.service';
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Post as PostBody } from '@postral/nestjs-libraries/dtos/posts/create.post.dto';
 import {
   APPROVED_SUBMIT_FOR_ORDER,
@@ -33,7 +38,7 @@ dayjs.extend(utc);
 @Injectable()
 export class PostsRepository {
   constructor(
-    private _post: PrismaRepository<'post'>,
+    private _post: PrismaRepository<'post' | '$transaction'>,
     private _popularPosts: PrismaRepository<'popularPosts'>,
     private _comments: PrismaRepository<'comments'>,
     private _tags: PrismaRepository<'tags'>,
@@ -933,6 +938,93 @@ export class PostsRepository {
     });
   }
 
+  // A guarded edit must never upsert a missing ID or sweep an entire group.
+  private async editDraft(
+    orgId: string,
+    date: string,
+    body: PostBody,
+    tags: { value: string; label: string }[],
+    inter: number | undefined,
+    keepGroup: boolean,
+    expectedVersion: string
+  ) {
+    const value = body.value[0];
+    const id = value.id;
+    const updatedAt = new Date(expectedVersion);
+    const stale = () => new ConflictException('Draft changed. Reload before saving.');
+
+    return this._post.model.$transaction(async (tx) => {
+      // Keep the compare-and-set predicate on the row itself. A contending
+      // UPDATE must recheck the exact version after waiting for the row lock.
+      const changed = await tx.post.updateMany({
+        where: {
+          id,
+          organizationId: orgId,
+          integrationId: body.integration.id,
+          group: body.group,
+          updatedAt,
+          state: 'DRAFT',
+          deletedAt: null,
+          parentPostId: null,
+        },
+        data: {
+          updatedAt: new Date(Math.max(Date.now(), updatedAt.getTime() + 1)),
+          group: keepGroup ? body.group : uuidv4(),
+          publishDate: dayjs(date).toDate(),
+          content: value.content,
+          delay: value.delay || 0,
+          intervalInDays: inter ? +inter : null,
+          approvedSubmitForOrder: APPROVED_SUBMIT_FOR_ORDER.NO,
+          image: JSON.stringify(value.image),
+          settings: JSON.stringify(body.settings),
+          ...(body.automationId !== undefined
+            ? { automationId: body.automationId || null }
+            : {}),
+          lastMessageId: null,
+          submittedForOrderId: null,
+        },
+      });
+      if (changed.count !== 1) {
+        const owned = await tx.post.findFirst({
+          where: { id, organizationId: orgId, deletedAt: null },
+          select: { id: true },
+        });
+        if (!owned) throw new NotFoundException('Post not found');
+        throw stale();
+      }
+
+      // Reject a thread or a disconnected ownership relation and roll back
+      // the preceding update. A disabled channel may still hold drafts.
+      const post = await tx.post.findFirst({
+        where: {
+          id,
+          organizationId: orgId,
+          integration: { organizationId: orgId, deletedAt: null },
+          childrenPost: { none: { deletedAt: null } },
+        },
+      });
+      if (!post) throw stale();
+
+      await tx.tagsPosts.deleteMany({ where: { postId: id } });
+      if (tags.length) {
+        const selected = await tx.tags.findMany({
+          where: {
+            orgId,
+            deletedAt: null,
+            name: { in: tags.map((tag) => tag.label).filter(Boolean) },
+          },
+          select: { id: true },
+        });
+        if (selected.length) {
+          await tx.tagsPosts.createMany({
+            data: selected.map((tag) => ({ postId: id, tagId: tag.id })),
+          });
+        }
+      }
+      return { previousPost: id, posts: [post] };
+    });
+  }
+
   async createOrUpdatePost(
     state: 'draft' | 'schedule' | 'now' | 'update',
     orgId: string,
@@ -947,8 +1039,22 @@ export class PostsRepository {
     keepGroup = false,
     // Shared by the posts saved together for several channels, so opening one
     // of them in the editor brings the others.
-    batchId?: string
+    batchId?: string,
+    expectedVersion?: string
   ) {
+    if (expectedVersion !== undefined) {
+      if (
+        state !== 'draft' ||
+        !orgId ||
+        !body.integration?.id ||
+        !body.group ||
+        body.value?.length !== 1 ||
+        !body.value[0]?.id
+      ) {
+        throw new BadRequestException('A guarded edit requires one existing draft.');
+      }
+      return this.editDraft(orgId, date, body, tags, inter, keepGroup, expectedVersion);
+    }
     const posts: Post[] = [];
     const uuid = uuidv4();
     const group = keepGroup && body.group ? body.group : uuid;

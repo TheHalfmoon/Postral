@@ -23,16 +23,24 @@ const base = 'libraries/nestjs-libraries/src/database/prisma/';
 const paths = {
   schema: base + 'schema.prisma', prisma: base + 'prisma.service.ts',
   repository: base + 'posts/posts.repository.ts', service: base + 'posts/posts.service.ts',
+  dto: 'libraries/nestjs-libraries/src/dtos/posts/create.post.dto.ts',
   controller: 'apps/backend/src/api/routes/posts.controller.ts',
   codec: 'libraries/helpers/src/utils/posts.list.minify.ts',
 };
 const sha = text => createHash('sha256').update(text).digest('hex');
+// These three reviewed overlays implement the opt-in version contract. All
+// other executable sources must still match the pinned tree after renaming.
+const reviewed = {
+  repository: '507081a0db8d9e9ee9be602beeeac09090e50e7b7fb25ccc71d41ddbe96f8ef7',
+  service: '9b3eca558bc219252e9b2611b06f5bb95366009a3194d554d128239a08b6bcda',
+  dto: '5105a500f65deb96893f462e0c4f94b58a84398a46e7e3938688ab7cdbe721a5',
+};
 const files = {}, sources = {};
 for (const [name, file] of Object.entries(paths)) {
   const reference = execFileSync('git', ['cat-file', 'blob', referenceTree + ':' + file],
     { cwd: root, encoding: 'utf8' });
   const current = fs.readFileSync(root + '/' + file, 'utf8').replace(/\r\n/g, '\n');
-  assert.equal(sha(reference.replace(/(['"])@gitroom\//g, '$1@postral/')), sha(current),
+  assert.equal(reviewed[name] || sha(reference.replace(/(['"])@gitroom\//g, '$1@postral/')), sha(current),
     'Review changed source before running ' + file);
   files[name] = { reference, current };
   sources[file] = { reference: sha(reference), current: sha(current) };
@@ -83,7 +91,12 @@ async function run(side) {
       list() { events.workflowLists++; return []; },
       get start() { events.workflowStarts++; throw Error('unexpected workflow'); },
     };
-    const shared = { dayjs, uuidv4: require('uuid').v4 };
+    const shared = {
+      Date, dayjs, uuidv4: require('uuid').v4,
+      NotFoundException: require('@nestjs/common/exceptions/not-found.exception').NotFoundException,
+      BadRequestException: require('@nestjs/common/exceptions/bad-request.exception').BadRequestException,
+      ConflictException: require('@nestjs/common/exceptions/conflict.exception').ConflictException,
+    };
     const codec = typescript(files.codec[side]);
     const PrismaRepository = select(side, 'prisma', 'PrismaRepository');
     const PostsRepository = select(side, 'repository', 'PostsRepository', null,
@@ -92,7 +105,6 @@ async function run(side) {
     const Service = select(side, 'service', 'PostsService',
       ['createPost', 'detachStaleAnchors', 'startWorkflow', 'getPostsMinified'], {
         ...shared, minifyPosts: codec.minifyPosts,
-        NotFoundException: require('@nestjs/common/exceptions/not-found.exception').NotFoundException,
         Sentry: { metrics: { count(name) { assert.equal(name, 'post_created'); events.createdMetrics++; } } },
       });
     const service = Object.assign(new Service(), {
@@ -101,15 +113,17 @@ async function run(side) {
     });
     const Controller = select(side, 'controller', 'PostsController', ['getPosts']);
     const controller = Object.assign(new Controller(), { _postsService: service });
-    const save = async (org, content, id) => {
-      const result = await service.createPost(org, {
+    const draft = (content, id) => ({
         type: 'draft', date: input.date, tags: [], shortLink: false, posts: [{
           integration: { id: 'channel-A' }, settings: { __type: 'threads' },
           value: [{ content, id, image: [] }],
         }],
-      }, 'WEB');
+    });
+    const save = async (org, content, id) => {
+      const result = await service.createPost(org, draft(content, id), 'WEB');
       assert.equal(result.length, 1);
       assert.equal(result[0].integration, 'channel-A');
+      assert.deepEqual(Object.keys(result[0]).sort(), ['integration', 'postId']);
       return result[0].postId;
     };
     const calendar = async (org, query) => {
@@ -186,9 +200,133 @@ async function run(side) {
     assert.equal(await save('A', 'stale edit', id), id);
     const final = await snapshot('stale edit');
     assert.deepEqual(events, { workflowLists: 2, workflowStarts: 0, createdMetrics: 2 });
-    return { version, observed, stableIdAndGroupAfterRefreshAndRestart: true,
+    const legacy = { version, observed, stableIdAndGroupAfterRefreshAndRestart: true,
       foreignEditStatus: 404, staleEdit: 'accepted', finalContent: final.row.content,
-      create: before.events, afterRestart: events };
+      create: before.events, afterRestart: { ...events } };
+
+    // Count entry into workflow maintenance itself. A draft must not look
+    // for running workflows after commit, even if no workflow would start.
+    const maintain = service.startWorkflow.bind(service);
+    let maintenanceCalls = 0;
+    service.startWorkflow = (...args) => {
+      maintenanceCalls++;
+      return maintain(...args);
+    };
+    const read = () => repository.getPost(id, false, 'A');
+    const origin = await read();
+    const guarded = (content, previous = origin) => {
+      const body = draft(content, id);
+      body.expectedVersion = previous.updatedAt.toISOString();
+      body.posts[0].group = previous.group;
+      return body;
+    };
+    const submit = (body, org = 'A', keepGroup = false) => service.createPost(org, body, 'WEB', keepGroup);
+    const status = code => error => error.getStatus() === code;
+    await assert.rejects(submit(guarded('wrong owner'), 'B'), status(404));
+    const [ack] = await submit(guarded('first editor'));
+    assert.equal(ack.postId, id);
+    await snapshot('first editor');
+    const first = await read();
+    if (side === 'reference') {
+      await submit(guarded('second editor'));
+      await snapshot('second editor');
+      assert.equal(events.workflowStarts, 0);
+      assert.equal(maintenanceCalls, 2);
+      return { legacy, declaredVersion: { foreignEditStatus: 404, staleEdit: 'accepted',
+        finalContent: 'second editor', maintenanceCalls, workflowStarts: events.workflowStarts } };
+    }
+    assert.equal(ack.group, first.group);
+    assert.notEqual(ack.group, origin.group);
+    assert.equal(ack.version, first.updatedAt.toISOString());
+    assert(first.updatedAt > origin.updatedAt);
+    const foreign = guarded('wrong owner', first);
+    await assert.rejects(repository.createOrUpdatePost(
+      'draft', 'B', input.date, foreign.posts[0], [], 'WEB',
+      undefined, false, undefined, foreign.expectedVersion
+    ), status(404));
+    assert.deepEqual(await read(), first);
+    await assert.rejects(submit(guarded('second editor')), status(409));
+    await snapshot('first editor');
+    assert.equal(maintenanceCalls, 0);
+    const declaredVersion = { foreignEditStatus: 404, staleEdit: 'rejected', staleEditStatus: 409,
+      finalContent: 'first editor', maintenanceCalls, workflowStarts: events.workflowStarts };
+    const checkFailure = async (code, change) => {
+      const body = guarded('must roll back', first);
+      change(body);
+      await assert.rejects(submit(body), status(code));
+      assert.deepEqual(await read(), first);
+    };
+    for (const version of [null, '', 'bad-date', '2020-01-01', 123]) {
+      await checkFailure(400, body => { body.expectedVersion = version; });
+    }
+    await checkFailure(400, body => { body.type = 'schedule'; });
+    await checkFailure(400, body => { body.shortLink = true; });
+    await checkFailure(400, body => { body.posts.push(body.posts[0]); });
+    await checkFailure(400, body => { body.posts[0].value.push({ content: 'reply' }); });
+    await checkFailure(400, body => { delete body.posts[0].value[0].id; });
+    await checkFailure(400, body => { delete body.posts[0].group; });
+    await checkFailure(404, body => { body.posts[0].value[0].id = 'missing'; });
+    await checkFailure(409, body => { body.posts[0].group = origin.group; });
+    await checkFailure(409, body => { body.posts[0].integration.id = 'wrong-channel'; });
+    assert.equal(await db.post.count(), 1);
+
+    // Two guarded submissions keep the same group. Force a future timestamp
+    // to exercise monotonicity even when the writer's clock is behind.
+    const sharedVersion = await db.post.update({ where: { id },
+      data: { updatedAt: new Date(Date.now() + 86400000) } });
+    const contenders = ['alpha', 'beta'];
+    const race = await Promise.allSettled(contenders.map(content =>
+      submit(guarded(content, sharedVersion), 'A', true)));
+    const winner = race.findIndex(item => item.status === 'fulfilled');
+    assert(winner >= 0);
+    assert.equal(race[1 - winner].reason.getStatus(), 409);
+    const winning = await read();
+    assert.equal(winning.content, contenders[winner]);
+    assert.equal(winning.group, sharedVersion.group);
+    assert.equal(winning.updatedAt.getTime(), sharedVersion.updatedAt.getTime() + 1);
+    assert.equal(race[winner].value[0].version, winning.updatedAt.toISOString());
+
+    // Tag selection is tenant-scoped. Force a late database rejection to
+    // prove both the earlier draft update and the old tag deletion roll back.
+    await db.tags.createMany({ data: [
+      { id: 'tag-A', orgId: 'A', name: 'local', color: 'red' },
+      { id: 'tag-B', orgId: 'B', name: 'local', color: 'blue' },
+      { id: 'blocked', orgId: 'A', name: 'blocked', color: 'green' },
+    ] });
+    const tagged = guarded('tagged', winning);
+    tagged.tags = [{ label: 'local', value: 'local' }];
+    await submit(tagged);
+    const retained = await read();
+    const tagIds = async () => (await db.tagsPosts.findMany({ where: { postId: id } })).map(t => t.tagId);
+    assert.deepEqual(await tagIds(), ['tag-A']);
+    await db.$executeRawUnsafe(`ALTER TABLE "TagsPosts" ADD CONSTRAINT fixture_failure CHECK ("tagId" <> 'blocked')`);
+    const rejected = guarded('failed tag write', retained);
+    rejected.tags = [{ label: 'blocked', value: 'blocked' }];
+    await assert.rejects(submit(rejected), error => error.message.includes('fixture_failure'));
+    assert.deepEqual(await read(), retained);
+    assert.deepEqual(await tagIds(), ['tag-A']);
+    const child = await db.post.create({ data: {
+      state: 'DRAFT', publishDate: retained.publishDate, organizationId: 'A', integrationId: 'channel-A',
+      content: 'reply', group: retained.group, parentPostId: id,
+    } });
+    await assert.rejects(submit(guarded('thread edit', retained)), status(409));
+    await db.post.delete({ where: { id: child.id } });
+    assert.deepEqual(await read(), retained);
+    const archived = await db.post.update({ where: { id }, data: { state: 'PUBLISHED' } });
+    await assert.rejects(submit(guarded('published edit', archived)), status(409));
+    assert.equal((await read()).state, 'PUBLISHED');
+    const deleted = await db.post.update({ where: { id }, data: { state: 'DRAFT', deletedAt: new Date() } });
+    await assert.rejects(submit(guarded('deleted edit', deleted)), status(404));
+    assert.deepEqual(await db.post.findUnique({ where: { id } }), deleted);
+    assert.equal(maintenanceCalls, 0);
+    assert.deepEqual(events, { workflowLists: 2, workflowStarts: 0, createdMetrics: 5 });
+    return { legacy, declaredVersion, guardedChecks: {
+      badInputStatus: 400, missingOrDeletedStatus: 404, foreignRepositoryEditStatus: 404,
+      wrongGroupOrChannelStatus: 409,
+      threadOrPublishedStatus: 409, race: { successes: 1, conflicts: 1, keptGroup: true,
+        advancedVersionWhenClockBehind: true }, tenantScopedTags: true, draftAndTagRollback: true,
+      maintenanceCalls, workflowStarts: events.workflowStarts,
+    } };
   } finally {
     await db.$disconnect();
   }
@@ -197,9 +335,10 @@ async function run(side) {
   const reference = await run('reference');
   const current = await run('current');
   if (phase === 'restart') {
-    assert.deepEqual(current, reference);
+    assert.deepEqual(current.legacy, reference.legacy);
     console.log(JSON.stringify({
-      status: 'PARTIAL', comparison: 'MATCH', referenceTree,
+      status: 'PARTIAL', comparison: { legacy: 'MATCH', declaredVersion: 'INTENTIONAL_DIFFERENCE' },
+      referenceTree,
       scope: 'Draft service, repository and calendar handler on separate PostgreSQL databases. See docs/pg-roundtrip.md.',
       input, reference, current, sources,
     }, null, 2));
