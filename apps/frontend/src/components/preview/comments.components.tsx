@@ -299,7 +299,7 @@ const CommentComposer: FC<{
             </Button>
           )}
           <Button type="submit" loading={loading}>
-            {parentId ? t('reply', 'Reply') : t('post', 'Post')}
+            {parentId ? t('reply', 'Reply') : t('add_comment', 'Add comment')}
           </Button>
         </div>
       </form>

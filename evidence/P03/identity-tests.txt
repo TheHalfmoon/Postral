@@ -7,6 +7,6 @@ test_regressions (__main__.Identity.test_regressions) ... ok
 test_replay (__main__.Identity.test_replay) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 3.748s
+Ran 7 tests in 3.272s
 
 OK

@@ -52,6 +52,9 @@ async function listen(server){
    await page.getByText('Postral demo',{exact:true}).first().waitFor()
    await page.locator('bdi').filter({hasText:/فبراير|February/}).first().waitFor()
    await page.getByText(locale==='ar'?'تعليقات':'Comments',{exact:true}).first().waitFor()
+   await page.getByRole('button',{name:locale==='ar'?'أضف تعليقًا':'Add comment',exact:true}).first().waitFor()
+   const handleDirection=await page.locator('bdi').filter({hasText:'@sample'}).evaluate(e=>getComputedStyle(e).direction)
+   assert.equal(handleDirection,'ltr')
    const text=await page.locator('body').innerText()
    const title=await page.title()
    assert.match(title,/Postral/)
@@ -61,7 +64,7 @@ async function listen(server){
    assert.equal(dir,locale==='ar'?'rtl':'ltr')
    const normalized=text.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
    const localizedDate=(locale==='ar'?text.includes('تاريخ النشر')&&text.includes('فبراير'):text.includes('Publication Date')&&text.includes('February'))&&normalized.includes('12:00')&&normalized.includes('2030')
-   results.push({locale,title,dir,localizedDate,instant:fixture.publishDate,browserZone:'UTC',timezone:'Asia/Riyadh',visiblePost:true,visibleLegacyMatches:0})
+   results.push({locale,title,dir,handleDirection,commentAction:true,localizedDate,instant:fixture.publishDate,browserZone:'UTC',timezone:'Asia/Riyadh',visiblePost:true,visibleLegacyMatches:0})
    await page.screenshot({path:'evidence/P05/preview-'+locale+'.png'})
    await page.close()
   }

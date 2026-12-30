@@ -110,7 +110,7 @@ export default async function Auth(
                       <div className="w-[50px] h-[50px] z-[20]">
                         <img
                           className="w-full h-full relative z-[20] bg-newBgColor aspect-square rounded-full"
-                          alt={post[0].integration.name}
+                          alt=<bdi>{post[0].integration.name}</bdi>
                           src={post[0].integration.picture}
                         />
                       </div>
@@ -127,10 +127,10 @@ export default async function Auth(
                   <div className="flex-1 flex flex-col gap-[8px] min-w-0">
                     <div className="flex items-center gap-[8px]">
                       <h2 className="text-[14px] font-[600]">
-                        {post[0].integration.name}
+                        <bdi>{post[0].integration.name}</bdi>
                       </h2>
                       <span className="text-[14px] text-textItemBlur">
-                        @{post[0].integration.profile}
+                        <bdi dir="ltr">@{post[0].integration.profile}</bdi>
                       </span>
                       {index === 0 && (
                         <CreationMethodBadge
