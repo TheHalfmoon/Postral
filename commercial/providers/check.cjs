@@ -224,7 +224,7 @@ async function linkedin(id) {
     reply({elements:[{timeRange,totalShareStatistics:{engagement:.25,shareCount:2,clickCount:null}}]})],
     async (p,calls)=>{
       const rows=await p.analytics('104',fake,7);
-      eq(metrics(rows),{'Organic Followers':0,Shares:2,Engagement:.25});
+      eq(metrics(rows),{'Organic Followers':'0',Shares:'2',Engagement:'0.25'});
       assert.ok(rows.every(r=>!('percentageChange' in r)));
       calls.forEach(bearer);
       assert.ok(rows.find(r=>r.label==='Engagement').ratio);

@@ -26,7 +26,12 @@ q = read('qualification')
 statuses = {k:v for k,v in read('progress').items() if k.startswith('P') and k[1:].isdigit()}
 evidence = read('order-evidence')
 counts = Counter(t['status'] for t in r['requirements'])
-paired = json.loads(Path('evidence/P05/parity.json').read_bytes())['summary']
+comparison = json.loads(Path('evidence/P05/parity.json').read_bytes())
+paired = comparison['summary']
+drift = [a['endpoint'] for file in comparison['routes'].values() if file['result'] == 'DIFFERENT'
+         for a, b in zip(file['referenceDeclarations'], file['currentDeclarations'], strict=True) if a != b]
+assert drift == ['POST /billing/sync'], 'Review changed route declarations before reporting'
+unchanged = paired['routes'] - len(drift)
 matched, changed = (paired['fixtures'][key] for key in ('MATCH','DIFFERENT'))
 assert {o['order'] for o in r['orders']} == set(statuses) == set(evidence)
 assert [g['id'] for g in q['gates']] == list('ABCDEFGHIJ')
@@ -45,7 +50,7 @@ lines = [
     '',
     '[EGM continuation](master-plan-v1/implementation_readiness_report.md) · [Acceptance cases](master-plan-v1/continuation.md) · [Independent recheck](../evidence/P22/continuation-recheck.md) · [Test scope review](../evidence/P22/reliability-review.md)',
     '',
-    f"All {paired['rows']} [comparisons](parity.md) have records. {paired['rowsWithFixtures']} include executable examples. {matched} examples matched and {changed} differed. The {paired['routes']} route declarations agree. No full end-to-end comparison has passed.",
+    f"All {paired['rows']} [comparisons](parity.md) have records. {paired['rowsWithFixtures']} include executable examples. {matched} examples matched and {changed} differed. Of {paired['routes']} route declarations, {unchanged} matched. `POST /billing/sync` adds an admin permission check. No full end-to-end comparison has passed.",
     '',
     '[Draft persistence](pg-roundtrip.md) · [Scheduling](scheduling.md) · [Load and recovery](reliability.md) · [Native media](native-media.md) · [Local SDK](sdk.md) · [Mastodon delivery and metrics](provider-delivery.md)',
     '',
@@ -73,7 +78,7 @@ lines += ['## Next engineering work', '', *['- '+s for s in q['next']], '',
 lines += table(['البوابة', 'الحالة', 'نتيجة التحقق'], (
     [g['id'], {'PASS':'اجتاز','PARTIAL':'جزئي','BLOCKED':'متعذّر','FAIL':'أخفق','NOT_APPLICABLE':'لا ينطبق'}[g['status']],g['reasonAr']] for g in q['gates']))
 lines += table(['حالة المتطلبات', 'العدد'], sorted(counts.items()))
-lines += [f"تشمل المقارنة {paired['rows']} بندًا، منها {paired['rowsWithFixtures']} بندًا بأمثلة منفذة. تطابق {matched} مثالًا واختلف {changed}. لم يكتمل اختبار مسار كامل بعد.", '',
+lines += [f"تشمل المقارنة {paired['rows']} بندًا، منها {paired['rowsWithFixtures']} بندًا بأمثلة منفذة. تطابق {matched} مثالًا واختلف {changed}. تطابق تعريف {unchanged} مسارًا من أصل {paired['routes']}، وأُضيف التحقق من صلاحية المسؤول إلى `POST /billing/sync`. لم يكتمل اختبار مسار كامل بعد.", '',
           'اجتاز موصل ماستودون اختبارات محلية معزولة لإرسال النص وقراءة الإحصاءات. لم يُنشر أي محتوى حقيقي.', '',
           '### العمل التالي', '', *['- '+s for s in q['nextAr']], '',
           '---', 'Regenerate with `python tools/github-report.py`. Check with `python tools/github-report.py --check`.', '']

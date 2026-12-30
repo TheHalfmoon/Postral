@@ -10,6 +10,7 @@ import sys
 import time
 import traceback
 
+from browser import exercise
 from journey import HOST, WEB, api, closed_payments, draft, mailbox, owner, page, preflight, quotes, request, trial
 
 ROOT = Path.cwd()
@@ -29,7 +30,7 @@ def stage(label, fn):
     except Exception as error:
         FAILED.append(label)
         where = [f"{Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(error.__traceback__)
-                 if Path(f.filename).name in ("journey.py", "check.py")]
+                 if Path(f.filename).name in ("journey.py", "check.py", "browser.py")]
         print(f"FAIL {label} | {type(error).__name__} | {' > '.join(where)}")
         return None
     print(f"PASS {label} | {time.monotonic() - before:.1f}s")
@@ -100,7 +101,7 @@ def configure():
         raise RuntimeError("Requires unprivileged namespace init")
     assert re.fullmatch(r"/tmp/postral-cloud\.[a-zA-Z0-9]{8}", str(LAB))
     assert [name for _, name in socket.if_nameindex()] == ["lo"]
-    for port in (3000, 3002, 4200, 5432, 6379, 7233, 2525):
+    for port in (3000, 3002, 4200, 4300, 5432, 6379, 7233, 2525):
         with socket.socket() as sock:
             sock.bind((HOST, port))
     (LAB / "uploads").mkdir()
@@ -191,7 +192,7 @@ def restart():
 def main():
     if not stage("isolated namespace and free ports", configure):
         return
-    # Keep these independent checks off the application configuration. No browser download.
+    # Keep these independent checks off the application configuration.
     test_env = {key: os.environ[key] for key in ("PATH", "LANG", "HOME", "TMPDIR", "TZ")}
     test_env["NODE_ENV"] = "test"
     stage("English and Arabic marketing routes and catalog prices over loopback HTTP",
@@ -204,6 +205,8 @@ def main():
         "node", "--experimental-strip-types", "--test", "--test-concurrency=1",
         "commercial/analytics/report.test.mjs", "commercial/studio/test.cjs", "commercial/console/test.cjs", "commercial/reviews/test.cjs"
     ], env=test_env))
+    stage("No social dispatch from Cloud holds", lambda: run("held",
+          ["node", "commercial/db/held-test.cjs"], env=test_env))
     stage("Provider contract regression tests", lambda: run("providers",
           ["node", "commercial/providers/check.cjs", "--check"], env=test_env))
     builds = {}
@@ -238,6 +241,9 @@ def main():
                       lambda: trial(a, b))
                 stage("authenticated draft and tenant calendars before and after Nest and PostgreSQL restart",
                       lambda: draft(a, b, sql, restart))
+            if b and builds["frontend"]:
+                stage("Chromium customer journeys through Next, Nest and PostgreSQL",
+                      lambda: exercise(messages, b, sql, restart))
         for name, process in PROCESSES.items():
             if process.poll() is not None:
                 print("FAIL premature exit", name)
@@ -256,4 +262,4 @@ if __name__ == "__main__":
     if FAILED:
         print("FAILED checks:", ", ".join(FAILED))
         sys.exit(1)
-    print("CW02 HTTP and service checks passed. No browser interaction, external delivery or billing tested.")
+    print("CW02 browser, HTTP and service checks passed. No external delivery or real payment.")

@@ -1,0 +1,102 @@
+"""Supervise Chromium inside the isolated stack. Only fixed progress fields leave this process."""
+import json
+import os
+import re
+import selectors
+import subprocess as sp
+from journey import WEB, request
+
+TAGS = [f'{lang}-{width}' for lang in ('en', 'ar') for width in (1366, 375)]
+PROGRESS = {
+    'discovery': 'public links, prices, trial and limits',
+    'account': 'registration, duplicate refusal, SMTP activation, trial replay and workspace reload',
+    'persistence': 'approval, held UTC schedule, media digest, cookies and restart',
+    'returning': 'returning login and trial expiry',
+}
+
+
+def exercise(messages, other, sql, restart):
+    assert os.getpid() == 1 and os.geteuid() != 0
+    env = {key: os.environ[key] for key in ('PATH', 'LANG', 'HOME', 'TMPDIR', 'TZ')}
+    expected = [(key, tag) for tag in TAGS for key in PROGRESS]
+    observed = []
+    with sp.Popen(['node', 'commercial/browser/journeys.cjs', '--isolated'],
+                  stdout=sp.PIPE, stdin=sp.PIPE, bufsize=0, stderr=sp.DEVNULL, env=env) as child:
+        try:
+            with selectors.DefaultSelector() as ready:
+                ready.register(child.stdout, selectors.EVENT_READ)
+                while True:
+                    if not ready.select(timeout=150):
+                        raise TimeoutError('Browser step timeout')
+                    raw = child.stdout.readline(1024)
+                    if not raw:
+                        break
+                    op, *fields = json.loads(raw)
+                    if op == 'failed':
+                        step, status, line = fields
+                        assert re.fullmatch('[a-z-]{1,32}', step)
+                        assert type(status) is int and type(line) is int
+                        print(f'Browser failed at {step}, HTTP error {status}, journeys.cjs line {line}')
+                        raise AssertionError('Browser assertion')
+                    if op == 'complete':
+                        assert observed == expected
+                        break
+                    if op in PROGRESS:
+                        lang, width = fields
+                        tag = f'{lang}-{width}'
+                        assert tag in TAGS
+                        observed.append((op, tag))
+                        print(f'PASS Chromium {tag} | {PROGRESS[op]}')
+                        continue
+                    tag, = fields
+                    assert tag in TAGS
+                    result = control(op, tag, messages, other, sql, restart)
+                    child.stdin.write((json.dumps(result) + '\n').encode())
+                    child.stdin.flush()
+            assert child.wait(timeout=25) == 0
+            assert observed == expected
+        finally:
+            if child.poll() is None:
+                child.kill()
+
+
+def control(op, tag, messages, other, sql, restart):
+    email = f'browser-{tag}@example.invalid'
+    if op == 'inbox':
+        message, = [m for m in messages if m['To'] == email and m['Subject'] == 'Activate your account']
+        html = message.get_body(preferencelist=('html',)).get_content()
+        link, = re.findall(re.escape(WEB) + r'/auth/activate/[^"]+', html)
+        return link
+    org, = sql("""SELECT uo."organizationId" FROM "UserOrganization" uo
+        JOIN "User" u ON u.id=uo."userId" WHERE u.email=:'email' AND u.activated
+        AND NOT uo.disabled AND uo.role='SUPERADMIN';""", email=email).splitlines()
+    assert org and org != other[1]
+    channel = 'offline-' + tag
+    if op == 'target':
+        # A tokenless channel permits approval only. All social workers are excluded.
+        assert 'threads' in os.environ['EXCLUDE_QUEUE'].split(',')
+        assert sql("""SELECT count(*) FROM postral.space s JOIN postral.contract c USING(org)
+            WHERE s.org=:'org' AND c.state='trial' AND c.trial_end=c.ends
+            AND c.trial_end=c.starts+interval '14 days';""", org=org) == '1'
+        media, = sql("SELECT media FROM postral.workspace_media WHERE org=:'org';", org=org).splitlines()
+        request('/commercial/media/'+media, cookie=other[0], status=404)
+        sql("""INSERT INTO "Integration"(id,"internalId","organizationId",name,
+               "providerIdentifier",type,token,disabled,"refreshNeeded","inBetweenSteps")
+               VALUES (:'channel',:'channel',:'org','Offline channel','threads','social','',false,false,false);""",
+            channel=channel, org=org)
+        return channel
+    if op == 'restart':
+        restart()
+        assert sql("""SELECT count(*) FROM postral.dispatch d
+          JOIN "Post" p ON p.id=d.post AND p."organizationId"=d.org AND p."integrationId"=d.channel
+          JOIN postral.review r USING(org,space,brand,channel,post,revision)
+          WHERE d.org=:'org' AND d.channel=:'channel' AND r.decision AND d.status='held'
+            AND d.publish_at=(p."publishDate" AT TIME ZONE 'UTC') AND p.state='QUEUE'
+            AND p."releaseId" IS NULL AND p."releaseURL" IS NULL AND p."publishedAt" IS NULL;""",
+                   org=org, channel=channel) == '1'
+        return True
+    assert op == 'expire'
+    assert sql("""UPDATE postral.contract SET ends=starts WHERE org=:'org' AND state='trial'
+        RETURNING org;""", org=org) == org
+    assert sql("SELECT postral.capacity(:'org','scheduled');", org=org) == '0'
+    return True

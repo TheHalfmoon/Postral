@@ -17,6 +17,10 @@ test -s "$lab/schema.sql"
 # redis-tools pulls the shared libraries. Extract the server without service hooks.
 sudo apt-get update -qq
 sudo apt-get install -y --no-install-recommends redis-tools
+# Chrome ships with the GitHub-hosted Ubuntu image. Use a disposable driver only.
+test -x /opt/google/chrome/chrome
+/opt/google/chrome/chrome --version
+npm install --prefix "$lab" --ignore-scripts --no-fund --no-audit playwright-core@1.58.2
 cd "$lab"
 apt-get download redis-server redis-tools
 dpkg-deb --extract redis-server_*.deb redis

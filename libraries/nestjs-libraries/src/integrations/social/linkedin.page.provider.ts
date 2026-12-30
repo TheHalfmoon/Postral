@@ -485,7 +485,8 @@ export class LinkedinPageProvider
     return Object.entries(analytics)
       .map(([label, points]) => ({
         label,
-        data: points.filter((point) => Number.isFinite(point.total)),
+        data: points.filter((point) => Number.isFinite(point.total))
+          .map(({ total, date }) => ({ total: String(total), date })),
         // Followers are daily gains. Engagement is a daily ratio.
         ...(label === 'Engagement'
           ? { average: true, ratio: true }

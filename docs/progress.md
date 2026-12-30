@@ -12,7 +12,7 @@ Studio can save, approve and schedule synthetic text. The native queue records s
 
 [EGM continuation](master-plan-v1/implementation_readiness_report.md) · [Acceptance cases](master-plan-v1/continuation.md) · [Independent recheck](../evidence/P22/continuation-recheck.md) · [Test scope review](../evidence/P22/reliability-review.md)
 
-All 68 [comparisons](parity.md) have records. 68 include executable examples. 132 examples matched and 10 differed. The 275 route declarations agree. No full end-to-end comparison has passed.
+All 68 [comparisons](parity.md) have records. 68 include executable examples. 132 examples matched and 10 differed. Of 275 route declarations, 274 matched. `POST /billing/sync` adds an admin permission check. No full end-to-end comparison has passed.
 
 [Draft persistence](pg-roundtrip.md) · [Scheduling](scheduling.md) · [Load and recovery](reliability.md) · [Native media](native-media.md) · [Local SDK](sdk.md) · [Mastodon delivery and metrics](provider-delivery.md)
 
@@ -169,7 +169,7 @@ This table keeps earlier failures and later reruns together. The [build history]
 | PARTIAL | 210 |
 | VERIFIED | 24 |
 
-تشمل المقارنة 68 بندًا، منها 68 بندًا بأمثلة منفذة. تطابق 132 مثالًا واختلف 10. لم يكتمل اختبار مسار كامل بعد.
+تشمل المقارنة 68 بندًا، منها 68 بندًا بأمثلة منفذة. تطابق 132 مثالًا واختلف 10. تطابق تعريف 274 مسارًا من أصل 275، وأُضيف التحقق من صلاحية المسؤول إلى `POST /billing/sync`. لم يكتمل اختبار مسار كامل بعد.
 
 اجتاز موصل ماستودون اختبارات محلية معزولة لإرسال النص وقراءة الإحصاءات. لم يُنشر أي محتوى حقيقي.
 
