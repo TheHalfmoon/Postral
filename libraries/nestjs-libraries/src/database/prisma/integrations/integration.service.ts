@@ -5,6 +5,7 @@ import {
   Inject,
   Injectable,
 } from '@nestjs/common';
+import { createHash } from 'node:crypto';
 import { IntegrationRepository } from '@postral/nestjs-libraries/database/prisma/integrations/integration.repository';
 import { IntegrationManager } from '@postral/nestjs-libraries/integrations/integration.manager';
 import {
@@ -961,7 +962,8 @@ export class IntegrationService {
     );
 
     // A deleted channel is neither refreshed nor called
-    if (getIntegration.deletedAt) {
+    if (getIntegration.deletedAt || getIntegration.disabled ||
+        getIntegration.refreshNeeded || getIntegration.inBetweenSteps) {
       return [];
     }
 
@@ -991,12 +993,15 @@ export class IntegrationService {
       }
     }
 
-    const getIntegrationData = await ioRedis.get(
-      `integration:period-v2:${org.id}:${integration}:${days}`
-    );
-    if (getIntegrationData) {
-      return JSON.parse(getIntegrationData);
-    }
+    // Scope cache entries to the account and receipt. A reconnected channel
+    // may retain its integration ID while pointing at a different account.
+    const cacheKey = 'analytics:channel:' + createHash('sha256').update(JSON.stringify([
+      org.id, integration, days, getIntegration.id, getIntegration.providerIdentifier,
+      getIntegration.internalId, getIntegration.updatedAt,
+    ])).digest('hex');
+    const cached = !forceRefresh && !(getIntegration.tokenExpiration &&
+      dayjs(getIntegration.tokenExpiration).isBefore(dayjs())) && await ioRedis.get(cacheKey);
+    if (cached) return JSON.parse(cached);
 
     if (integrationProvider.analytics) {
       try {
@@ -1030,7 +1035,7 @@ export class IntegrationService {
         );
 
         await ioRedis.set(
-          `integration:period-v2:${org.id}:${integration}:${days}`,
+          cacheKey,
           JSON.stringify(analytics),
           'EX',
           !process.env.NODE_ENV || process.env.NODE_ENV === 'development'
@@ -1039,7 +1044,7 @@ export class IntegrationService {
         );
         return analytics;
       } catch (e) {
-        if (e instanceof RefreshToken) {
+        if (e instanceof RefreshToken && !forceRefresh) {
           return this.checkAnalytics(org, integration, date, true);
         }
       }

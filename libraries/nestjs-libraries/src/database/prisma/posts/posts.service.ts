@@ -4,6 +4,7 @@ import {
   NotFoundException,
   ValidationPipe,
 } from '@nestjs/common';
+import { createHash } from 'node:crypto';
 import { PostsRepository } from '@postral/nestjs-libraries/database/prisma/posts/posts.repository';
 import { CreatePostDto } from '@postral/nestjs-libraries/dtos/posts/create.post.dto';
 import { MediaDto } from '@postral/nestjs-libraries/dtos/media/media.dto';
@@ -345,7 +346,15 @@ export class PostsService {
     forceRefresh = false
   ): Promise<AnalyticsData[] | { missing: true }> {
     const post = await this._postRepository.getPostById(postId, orgId);
-    if (!post || !post.releaseId) {
+    if (!post || post.deletedAt || !post.releaseId || !post.integration || post.integration.organizationId !== orgId) {
+      return [];
+    }
+
+    const getIntegration = post.integration!;
+
+    // A deleted channel is neither refreshed nor called
+    if (getIntegration.deletedAt || getIntegration.disabled ||
+        getIntegration.refreshNeeded || getIntegration.inBetweenSteps) {
       return [];
     }
 
@@ -358,13 +367,6 @@ export class PostsService {
     );
 
     if (!integrationProvider.postAnalytics) {
-      return [];
-    }
-
-    const getIntegration = post.integration!;
-
-    // A deleted channel is neither refreshed nor called
-    if (getIntegration.deletedAt) {
       return [];
     }
 
@@ -394,15 +396,19 @@ export class PostsService {
       }
     }
 
-    const getIntegrationData = await ioRedis.get(
-      `integration:${orgId}:${post.id}:${date}`
-    );
-    if (getIntegrationData) {
-      return JSON.parse(getIntegrationData);
-    }
+    // Scope cache entries to the account and receipt. A reconnected channel
+    // may retain its integration ID while pointing at a different account.
+    const cacheKey = 'analytics:post:' + createHash('sha256').update(JSON.stringify([
+      orgId, post.id, post.releaseId, date, getIntegration.id, getIntegration.providerIdentifier,
+      getIntegration.internalId, getIntegration.updatedAt,
+    ])).digest('hex');
+    const cached = !forceRefresh && !(getIntegration.tokenExpiration &&
+      dayjs(getIntegration.tokenExpiration).isBefore(dayjs())) && await ioRedis.get(cacheKey);
+    if (cached) return JSON.parse(cached);
 
     try {
-      const { releaseId } = await this.resolveRelease(orgId, post);
+      const { releaseId, pending, unavailable } = await this.resolveRelease(orgId, post);
+      if (pending || unavailable || !releaseId) return [];
 
       const loadAnalytics = this._integrationService.withPeriodTotals(
         await integrationProvider.postAnalytics(
@@ -414,7 +420,7 @@ export class PostsService {
         )
       );
       await ioRedis.set(
-        `integration:${orgId}:${post.id}:${date}`,
+        cacheKey,
         JSON.stringify(loadAnalytics),
         'EX',
         !process.env.NODE_ENV || process.env.NODE_ENV === 'development'
@@ -427,7 +433,7 @@ export class PostsService {
       if (e instanceof RefreshToken && !forceRefresh) {
         return this.checkPostAnalytics(orgId, postId, date, true);
       }
-      console.log(e);
+      // Provider error details may include credentials or signed media URLs.
     }
 
     return [];

@@ -305,3 +305,89 @@ test('service totals preserve missing values, measured zeros and exact compariso
   const [aggregate]=api.withPeriodTotals([metric([1])],[metric([0],{notDaily:true})],7);
   assert.deepEqual(aggregate.previous,{total:'0',from:'2025-12-23',to:'2025-12-29'});
 });
+
+test('channel and post reads bind cache to the current grant, window and receipt and stop after one refresh', async () => {
+  const ts = require('typescript');
+  const dayjs = require('dayjs');
+  const { createHash } = require('node:crypto');
+  const cache = new Map();
+  const reads = [];
+  const ioRedis = {
+    async get(key) { reads.push(key); return cache.get(key); },
+    async set(key,value) { cache.set(key,value); },
+  };
+  class RefreshToken extends Error {}
+  function service(name,methods) {
+    const path='libraries/nestjs-libraries/src/database/prisma/'+name+'.service.ts';
+    const file=ts.createSourceFile(path,readFileSync(resolve(path),'utf8'),ts.ScriptTarget.Latest,true);
+    const selected=file.statements.filter(ts.isClassDeclaration).flatMap(cls=>
+      cls.members.filter(m=>methods.includes(m.name?.getText())));
+    assert.equal(selected.length,methods.length);
+    const source='class Service {\n'+selected.map(m=>m.getText()).join('\n')+'\n}';
+    const {outputText}=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022}});
+    return new Function('ioRedis','dayjs','createHash','RefreshToken',outputText+';return new Service()')(
+      ioRedis,dayjs,createHash,RefreshToken);
+  }
+  const channels=service('integrations/integration',['checkAnalytics','withPeriodTotals','periodTotal']);
+  const posts=service('posts/posts',['checkPostAnalytics','resolveRelease']);
+  const org={id:'org-a'};
+  const connection={organizationId:org.id,id:'channel-a',internalId:'profile-private',type:'social',
+    providerIdentifier:'fixture',token:'fixture-only',tokenExpiration:null};
+  const post={id:'channel-a',releaseId:'receipt-private',integration:connection};
+  let calls=0, refreshes=0, reject=false, resolution;
+  const count=async()=>{
+    calls++;
+    if(reject) throw new RefreshToken();
+    return [{label:'Measured',data:points(calls)}];
+  };
+  const provider={analytics:count,postAnalytics:count,resolveReleaseId:async()=>resolution};
+  for (const target of [channels,posts]) {
+    target._integrationManager={getSocialIntegration:()=>provider};
+    target._refreshIntegrationService={refresh:async()=>{refreshes++;return {accessToken:'rotated'};}};
+  }
+  channels.getIntegrationById=async()=>connection;
+  posts._integrationService=channels;
+  posts._postRepository={getPostById:async()=>post};
+  const account=(days=7)=>channels.checkAnalytics(org,connection.id,String(days));
+  const receipt=()=>posts.checkPostAnalytics(org.id,post.id,7);
+  assert.equal((await account())[0].total,'1');
+  assert.equal((await receipt())[0].total,'2');
+  assert.equal((await account())[0].total,'1');
+  assert.equal((await receipt())[0].total,'2');
+  for (const flag of ['disabled','inBetweenSteps','refreshNeeded','deletedAt']) {
+    connection[flag]=true;
+    assert.deepEqual(await account(),[]);
+    assert.deepEqual(await receipt(),[]);
+    delete connection[flag];
+  }
+  post.deletedAt=true;
+  assert.deepEqual(await receipt(),[]);
+  delete post.deletedAt;
+  post.releaseId='missing';
+  connection.disabled=true;
+  assert.deepEqual(await receipt(),[]);
+  delete connection.disabled;
+  assert.deepEqual(await receipt(),{missing:true});
+  post.releaseId='receipt-private';
+  assert.equal(reads.length,4);
+  assert.equal((await account(30))[0].total,'3');
+  connection.internalId='another-private-account';
+  assert.equal((await account())[0].total,'4');
+  assert.equal((await receipt())[0].total,'5');
+  post.releaseId='new-receipt';
+  resolution={pending:true};
+  assert.deepEqual(await receipt(),[]);
+  resolution={unavailable:true};
+  assert.deepEqual(await receipt(),[]);
+  resolution=undefined;
+  assert.equal((await receipt())[0].total,'6');
+  assert(reads.every(key=>/^analytics:(channel|post):[a-f0-9]{64}$/.test(key)));
+  connection.internalId='expired';
+  reject=true;
+  assert.deepEqual(await account(),[]);
+  assert.equal(refreshes,1);
+  assert.equal(calls,8);
+  assert.deepEqual(await receipt(),[]);
+  assert.equal(refreshes,2);
+  assert.equal(calls,10);
+});
