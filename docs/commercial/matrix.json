@@ -10,8 +10,8 @@
         "apps/backend/src/main.ts",
         "apps/frontend/src/app"
       ],
-      "implementation": "Acquired application and isolated service check. Hosted integration result pending.",
-      "gap": "Complete end-to-end verification and close differences for Original frontend.",
+      "implementation": "The retained production builds, PostgreSQL, Temporal, local mail and both customer sessions passed the worker restart check at d8025392.",
+      "gap": "Registered startup and restart behavior passed. Live services, longevity and release rights are separate gates.",
       "dependencies": [
         "CW01"
       ],
@@ -19,9 +19,11 @@
       "acceptance": "Original frontend — Boot the full stack, persist a customer session and compare after a worker restart.",
       "evidence": [
         "commercial/stack/check.py",
-        "commercial/stack/journey.py"
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "OPEN"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-06-02",
@@ -32,8 +34,8 @@
         "apps/backend/src/main.ts",
         "apps/frontend/src/app"
       ],
-      "implementation": "Acquired application and isolated service check. Hosted integration result pending.",
-      "gap": "Complete end-to-end verification and close differences for Original backend.",
+      "implementation": "The retained production builds, PostgreSQL, Temporal, local mail and both customer sessions passed the worker restart check at d8025392.",
+      "gap": "Registered startup and restart behavior passed. Live services, longevity and release rights are separate gates.",
       "dependencies": [
         "CW01"
       ],
@@ -41,9 +43,11 @@
       "acceptance": "Original backend — Boot the full stack, persist a customer session and compare after a worker restart.",
       "evidence": [
         "commercial/stack/check.py",
-        "commercial/stack/journey.py"
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "OPEN"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-06-03",
@@ -54,15 +58,20 @@
         "apps/backend/src/main.ts",
         "apps/frontend/src/app"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Original authentication.",
+      "implementation": "The retained production builds, PostgreSQL, Temporal, local mail and both customer sessions passed the worker restart check at d8025392.",
+      "gap": "Registered startup and restart behavior passed. Live services, longevity and release rights are separate gates.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW02",
       "acceptance": "Original authentication — Boot the full stack, persist a customer session and compare after a worker restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-06-04",
@@ -73,15 +82,21 @@
         "apps/backend/src/main.ts",
         "apps/frontend/src/app"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Original onboarding.",
+      "implementation": "Account, activation, login, session, trial and workspace flow passed with real browser cookies and local mail. Cloud uses its own activation page.",
+      "gap": "Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW02",
       "acceptance": "Original onboarding — Boot the full stack, persist a customer session and compare after a worker restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/frontend/src/components/commercial/access.tsx"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-06-05",
@@ -92,15 +107,20 @@
         "apps/backend/src/main.ts",
         "apps/frontend/src/app"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Original database.",
+      "implementation": "The retained production builds, PostgreSQL, Temporal, local mail and both customer sessions passed the worker restart check at d8025392.",
+      "gap": "Registered startup and restart behavior passed. Live services, longevity and release rights are separate gates.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW02",
       "acceptance": "Original database — Boot the full stack, persist a customer session and compare after a worker restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-06-06",
@@ -111,15 +131,20 @@
         "apps/backend/src/main.ts",
         "apps/frontend/src/app"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Original workflow orchestration.",
+      "implementation": "The retained production builds, PostgreSQL, Temporal, local mail and both customer sessions passed the worker restart check at d8025392.",
+      "gap": "Registered startup and restart behavior passed. Live services, longevity and release rights are separate gates.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW02",
       "acceptance": "Original workflow orchestration — Boot the full stack, persist a customer session and compare after a worker restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-06-07",
@@ -130,15 +155,20 @@
         "apps/backend/src/main.ts",
         "apps/frontend/src/app"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Original background workers.",
+      "implementation": "The retained production builds, PostgreSQL, Temporal, local mail and both customer sessions passed the worker restart check at d8025392.",
+      "gap": "Registered startup and restart behavior passed. Live services, longevity and release rights are separate gates.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW02",
       "acceptance": "Original background workers — Boot the full stack, persist a customer session and compare after a worker restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-06-08",
@@ -149,15 +179,22 @@
         "apps/backend/src/main.ts",
         "apps/frontend/src/app"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Original scheduling.",
+      "implementation": "One bilingual text draft, scoped approval, exact UTC hold and calendar recovery after restart.",
+      "gap": "Compare an edited two-channel revision and complete history with the acquired app.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW02",
       "acceptance": "Original scheduling — Boot the full stack, persist a customer session and compare after a worker restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/schedule-test.cjs",
+        "apps/frontend/src/components/commercial/planner.tsx"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-06-09",
@@ -279,8 +316,8 @@
       "reference": "Postral target for Home. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -290,9 +327,11 @@
       "acceptance": "Home — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-02",
@@ -300,8 +339,8 @@
       "reference": "Postral target for Features. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -311,9 +350,11 @@
       "acceptance": "Features — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-03",
@@ -321,8 +362,8 @@
       "reference": "Postral target for Pricing. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -332,9 +373,11 @@
       "acceptance": "Pricing — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-04",
@@ -342,8 +385,8 @@
       "reference": "Postral target for Integrations. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -353,9 +396,11 @@
       "acceptance": "Integrations — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-05",
@@ -363,8 +408,8 @@
       "reference": "Postral target for Social channels. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -374,9 +419,11 @@
       "acceptance": "Social channels — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-06",
@@ -384,8 +431,8 @@
       "reference": "Postral target for AI Studio. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -395,9 +442,11 @@
       "acceptance": "AI Studio — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-07",
@@ -405,8 +454,8 @@
       "reference": "Postral target for AI Agents. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -416,9 +465,11 @@
       "acceptance": "AI Agents — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-08",
@@ -426,8 +477,8 @@
       "reference": "Postral target for Analytics. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -437,9 +488,11 @@
       "acceptance": "Analytics — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-09",
@@ -447,8 +500,8 @@
       "reference": "Postral target for Collaboration. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -458,9 +511,11 @@
       "acceptance": "Collaboration — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-10",
@@ -468,8 +523,8 @@
       "reference": "Postral target for Agencies. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -479,9 +534,11 @@
       "acceptance": "Agencies — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-11",
@@ -489,8 +546,8 @@
       "reference": "Postral target for Enterprise. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -500,9 +557,11 @@
       "acceptance": "Enterprise — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-12",
@@ -510,8 +569,8 @@
       "reference": "Postral target for Developers. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -521,9 +580,11 @@
       "acceptance": "Developers — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-13",
@@ -531,8 +592,8 @@
       "reference": "Postral target for API documentation. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -542,9 +603,11 @@
       "acceptance": "API documentation — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-14",
@@ -552,8 +615,8 @@
       "reference": "Postral target for MCP documentation. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -563,9 +626,11 @@
       "acceptance": "MCP documentation — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-15",
@@ -573,8 +638,8 @@
       "reference": "Postral target for Self-hosting. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -584,9 +649,11 @@
       "acceptance": "Self-hosting — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-16",
@@ -594,8 +661,8 @@
       "reference": "Postral target for Desktop download. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -605,9 +672,11 @@
       "acceptance": "Desktop download — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-17",
@@ -615,8 +684,8 @@
       "reference": "Postral target for Mobile applications. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -626,9 +695,11 @@
       "acceptance": "Mobile applications — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-18",
@@ -636,8 +707,8 @@
       "reference": "Postral target for Help center. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -647,9 +718,11 @@
       "acceptance": "Help center — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-19",
@@ -657,8 +730,8 @@
       "reference": "Postral target for Blog. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -668,9 +741,11 @@
       "acceptance": "Blog — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-20",
@@ -678,8 +753,8 @@
       "reference": "Postral target for Changelog. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -689,9 +764,11 @@
       "acceptance": "Changelog — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-21",
@@ -699,8 +776,8 @@
       "reference": "Postral target for About. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -710,9 +787,11 @@
       "acceptance": "About — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-22",
@@ -720,8 +799,8 @@
       "reference": "Postral target for Contact. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -731,9 +810,11 @@
       "acceptance": "Contact — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-23",
@@ -741,8 +822,8 @@
       "reference": "Postral target for Privacy. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -752,9 +833,11 @@
       "acceptance": "Privacy — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-24",
@@ -762,8 +845,8 @@
       "reference": "Postral target for Terms. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -773,9 +856,11 @@
       "acceptance": "Terms — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-25",
@@ -783,8 +868,8 @@
       "reference": "Postral target for Cookies. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -794,9 +879,11 @@
       "acceptance": "Cookies — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-26",
@@ -804,8 +891,8 @@
       "reference": "Postral target for Data processing information. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -815,9 +902,11 @@
       "acceptance": "Data processing information — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-27",
@@ -825,8 +914,8 @@
       "reference": "Postral target for Service status. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -836,9 +925,11 @@
       "acceptance": "Service status — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-28",
@@ -846,8 +937,8 @@
       "reference": "Postral target for Sign in. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -857,9 +948,11 @@
       "acceptance": "Sign in — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-07-29",
@@ -867,8 +960,8 @@
       "reference": "Postral target for Sign up. Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "url": "https://postiz.com/",
       "source": [],
-      "implementation": "Bilingual website source in marketing/.",
-      "gap": "Verify deployment, destinations, accessibility and review content before launch.",
+      "implementation": "Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.",
+      "gap": "Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -878,9 +971,11 @@
       "acceptance": "Sign up — Load the English and Arabic route on desktop and mobile, follow navigation and reject a missing destination.",
       "evidence": [
         "marketing/test.mjs",
-        "marketing/QA.md"
+        "marketing/QA.md",
+        "marketing/site.mjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-08-01",
@@ -891,8 +986,8 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "Acquired application and isolated service check. Hosted integration result pending.",
-      "gap": "Complete end-to-end verification and close differences for Account registration.",
+      "implementation": "Account, activation, login, session, trial and workspace flow passed with real browser cookies and local mail. Cloud uses its own activation page.",
+      "gap": "Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison.",
       "dependencies": [
         "CW02"
       ],
@@ -900,9 +995,12 @@
       "acceptance": "Account registration — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
       "evidence": [
         "commercial/stack/check.py",
-        "commercial/stack/journey.py"
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/frontend/src/components/commercial/access.tsx"
       ],
-      "readiness": "OPEN"
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-08-02",
@@ -913,8 +1011,8 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "Acquired application and isolated service check. Hosted integration result pending.",
-      "gap": "Complete end-to-end verification and close differences for Email verification.",
+      "implementation": "Account, activation, login, session, trial and workspace flow passed with real browser cookies and local mail. Cloud uses its own activation page.",
+      "gap": "Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison.",
       "dependencies": [
         "CW02"
       ],
@@ -922,9 +1020,12 @@
       "acceptance": "Email verification — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
       "evidence": [
         "commercial/stack/check.py",
-        "commercial/stack/journey.py"
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/frontend/src/components/commercial/access.tsx"
       ],
-      "readiness": "OPEN"
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-08-03",
@@ -935,8 +1036,8 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "Acquired application and isolated service check. Hosted integration result pending.",
-      "gap": "Complete end-to-end verification and close differences for Sign in.",
+      "implementation": "Account, activation, login, session, trial and workspace flow passed with real browser cookies and local mail. Cloud uses its own activation page.",
+      "gap": "Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison.",
       "dependencies": [
         "CW02"
       ],
@@ -944,9 +1045,12 @@
       "acceptance": "Sign in — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
       "evidence": [
         "commercial/stack/check.py",
-        "commercial/stack/journey.py"
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/frontend/src/components/commercial/access.tsx"
       ],
-      "readiness": "OPEN"
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-08-04",
@@ -995,15 +1099,21 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Session management.",
+      "implementation": "Account, activation, login, session, trial and workspace flow passed with real browser cookies and local mail. Cloud uses its own activation page.",
+      "gap": "Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Session management — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/frontend/src/components/commercial/access.tsx"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-08-07",
@@ -1071,15 +1181,21 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Organization creation.",
+      "implementation": "Account, activation, login, session, trial and workspace flow passed with real browser cookies and local mail. Cloud uses its own activation page.",
+      "gap": "Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Organization creation — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/frontend/src/components/commercial/access.tsx"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-08-11",
@@ -1090,17 +1206,19 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "PostgreSQL workspace creation, membership checks, owner review of a specific draft and audit trail. Full client isolation and dispatch approval remain open.",
-      "gap": "Complete end-to-end verification and close differences for Workspace creation.",
+      "implementation": "Account, activation, login, session, trial and workspace flow passed with real browser cookies and local mail. Cloud uses its own activation page.",
+      "gap": "Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Workspace creation — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
       "evidence": [
-        "commercial/db/001.sql",
-        "commercial/db/results.txt",
-        "apps/backend/src/api/routes/commercial.routes.ts"
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/frontend/src/components/commercial/access.tsx"
       ],
       "readiness": "PARTIAL"
     },
@@ -1212,17 +1330,21 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "PostgreSQL workspace creation, membership checks, owner review of a specific draft and audit trail. Full client isolation and dispatch approval remain open.",
-      "gap": "Complete end-to-end verification and close differences for Subscription management.",
+      "implementation": "The owner sees catalog quotes, period, usage and redacted event history. A reconciliation check detects missing or inconsistent ledger entries.",
+      "gap": "Compare real sandbox statements and authorized lifecycle changes. Payments are disabled.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Subscription management — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
       "evidence": [
-        "commercial/db/001.sql",
-        "commercial/db/results.txt",
-        "apps/backend/src/api/routes/commercial.routes.ts"
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/007.sql",
+        "commercial/db/reconciliation.sql",
+        "apps/frontend/src/components/commercial/subscription.tsx"
       ],
       "readiness": "PARTIAL"
     },
@@ -1275,15 +1397,23 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Annual subscriptions.",
+      "implementation": "The owner sees catalog quotes, period, usage and redacted event history. A reconciliation check detects missing or inconsistent ledger entries.",
+      "gap": "Compare real sandbox statements and authorized lifecycle changes. Payments are disabled.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Annual subscriptions — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/007.sql",
+        "commercial/db/reconciliation.sql",
+        "apps/frontend/src/components/commercial/subscription.tsx"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-09-03",
@@ -1618,15 +1748,23 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Customer billing portal.",
+      "implementation": "The owner sees catalog quotes, period, usage and redacted event history. A reconciliation check detects missing or inconsistent ledger entries.",
+      "gap": "Compare real sandbox statements and authorized lifecycle changes. Payments are disabled.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Customer billing portal — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/007.sql",
+        "commercial/db/reconciliation.sql",
+        "apps/frontend/src/components/commercial/subscription.tsx"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-09-20",
@@ -1637,15 +1775,21 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Offline PostgreSQL projection with internal synthetic events.",
-      "gap": "Complete end-to-end verification and close differences for Usage-based limits.",
+      "implementation": "The owner sees catalog quotes, period, usage and redacted event history. A reconciliation check detects missing or inconsistent ledger entries.",
+      "gap": "Compare real sandbox statements and authorized lifecycle changes. Payments are disabled.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Usage-based limits — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
       "evidence": [
-        "commercial/db/results.txt"
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/007.sql",
+        "commercial/db/reconciliation.sql",
+        "apps/frontend/src/components/commercial/subscription.tsx"
       ],
       "readiness": "PARTIAL"
     },
@@ -1658,15 +1802,21 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Offline PostgreSQL projection with internal synthetic events.",
-      "gap": "Complete end-to-end verification and close differences for Billing reconciliation.",
+      "implementation": "The owner sees catalog quotes, period, usage and redacted event history. A reconciliation check detects missing or inconsistent ledger entries.",
+      "gap": "Compare real sandbox statements and authorized lifecycle changes. Payments are disabled.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Billing reconciliation — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
       "evidence": [
-        "commercial/db/results.txt"
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/007.sql",
+        "commercial/db/reconciliation.sql",
+        "apps/frontend/src/components/commercial/subscription.tsx"
       ],
       "readiness": "PARTIAL"
     },
@@ -1679,15 +1829,21 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Offline PostgreSQL projection with internal synthetic events.",
-      "gap": "Complete end-to-end verification and close differences for Subscription history.",
+      "implementation": "The owner sees catalog quotes, period, usage and redacted event history. A reconciliation check detects missing or inconsistent ledger entries.",
+      "gap": "Compare real sandbox statements and authorized lifecycle changes. Payments are disabled.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Subscription history — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
       "evidence": [
-        "commercial/db/results.txt"
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/007.sql",
+        "commercial/db/reconciliation.sql",
+        "apps/frontend/src/components/commercial/subscription.tsx"
       ],
       "readiness": "PARTIAL"
     },
@@ -3247,15 +3403,22 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Unified composer.",
+      "implementation": "One bilingual text draft, scoped approval, exact UTC hold and calendar recovery after restart.",
+      "gap": "Compare an edited two-channel revision and complete history with the acquired app.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Unified composer — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/schedule-test.cjs",
+        "apps/frontend/src/components/commercial/planner.tsx"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-02",
@@ -3285,15 +3448,22 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Drafts.",
+      "implementation": "One bilingual text draft, scoped approval, exact UTC hold and calendar recovery after restart.",
+      "gap": "Compare an edited two-channel revision and complete history with the acquired app.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Drafts — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/schedule-test.cjs",
+        "apps/frontend/src/components/commercial/planner.tsx"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-04",
@@ -3399,15 +3569,22 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Content calendar.",
+      "implementation": "One bilingual text draft, scoped approval, exact UTC hold and calendar recovery after restart.",
+      "gap": "Compare an edited two-channel revision and complete history with the acquired app.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Content calendar — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/schedule-test.cjs",
+        "apps/frontend/src/components/commercial/planner.tsx"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-10",
@@ -3513,15 +3690,22 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Content queues.",
+      "implementation": "One bilingual text draft, scoped approval, exact UTC hold and calendar recovery after restart.",
+      "gap": "Compare an edited two-channel revision and complete history with the acquired app.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Content queues — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/schedule-test.cjs",
+        "apps/frontend/src/components/commercial/planner.tsx"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-16",
@@ -3646,15 +3830,22 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Content approval.",
+      "implementation": "One bilingual text draft, scoped approval, exact UTC hold and calendar recovery after restart.",
+      "gap": "Compare an edited two-channel revision and complete history with the acquired app.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Content approval — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/schedule-test.cjs",
+        "apps/frontend/src/components/commercial/planner.tsx"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-23",
@@ -3665,15 +3856,22 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Approval history.",
+      "implementation": "One bilingual text draft, scoped approval, exact UTC hold and calendar recovery after restart.",
+      "gap": "Compare an edited two-channel revision and complete history with the acquired app.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Approval history — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/schedule-test.cjs",
+        "apps/frontend/src/components/commercial/planner.tsx"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-24",
@@ -3760,15 +3958,22 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Media library.",
+      "implementation": "Workspace owner upload, normalization to WebP, quota and duplicate protection with authenticated byte recovery.",
+      "gap": "Qualify retries following a decoder failure, all supported formats and deletion.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Media library — Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/media-test.cjs",
+        "apps/backend/src/api/routes/commercial-media.routes.ts"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-14-02",
@@ -3779,15 +3984,22 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Image uploads.",
+      "implementation": "Workspace owner upload, normalization to WebP, quota and duplicate protection with authenticated byte recovery.",
+      "gap": "Qualify retries following a decoder failure, all supported formats and deletion.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Image uploads — Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/media-test.cjs",
+        "apps/backend/src/api/routes/commercial-media.routes.ts"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-14-03",
@@ -3855,15 +4067,22 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Image resizing.",
+      "implementation": "Workspace owner upload, normalization to WebP, quota and duplicate protection with authenticated byte recovery.",
+      "gap": "Qualify retries following a decoder failure, all supported formats and deletion.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Image resizing — Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/media-test.cjs",
+        "apps/backend/src/api/routes/commercial-media.routes.ts"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-14-07",
@@ -3969,15 +4188,22 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Media compression.",
+      "implementation": "Workspace owner upload, normalization to WebP, quota and duplicate protection with authenticated byte recovery.",
+      "gap": "Qualify retries following a decoder failure, all supported formats and deletion.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Media compression — Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/media-test.cjs",
+        "apps/backend/src/api/routes/commercial-media.routes.ts"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-14-13",
@@ -4045,15 +4271,22 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Storage quotas.",
+      "implementation": "Workspace owner upload, normalization to WebP, quota and duplicate protection with authenticated byte recovery.",
+      "gap": "Qualify retries following a decoder failure, all supported formats and deletion.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Storage quotas — Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/media-test.cjs",
+        "apps/backend/src/api/routes/commercial-media.routes.ts"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-14-17",
@@ -6324,15 +6557,22 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Tenant-scoped object storage.",
+      "implementation": "Workspace owner upload, normalization to WebP, quota and duplicate protection with authenticated byte recovery.",
+      "gap": "Qualify retries following a decoder failure, all supported formats and deletion.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Tenant-scoped object storage — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/media-test.cjs",
+        "apps/backend/src/api/routes/commercial-media.routes.ts"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-09-X01",
@@ -10264,20 +10504,32 @@
     {
       "id": "CG03",
       "name": "Complete web application",
-      "status": "OPEN",
-      "proof": "Run the complete web stack on a fresh host"
+      "status": "VERIFIED",
+      "proof": "Run the complete web stack on a fresh host · All three builds and services started on a clean hosted runner. See d8025392 and cec89bfa in verification.md.",
+      "acceptance": "Run the complete web stack on a fresh host",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CG04",
       "name": "Customer registration",
-      "status": "OPEN",
-      "proof": "Activate two distinct customers and reject replay"
+      "status": "VERIFIED",
+      "proof": "Activate two distinct customers and reject replay · Two verified owners, single-use activation and duplicate registration denial. See d8025392 and cec89bfa in verification.md.",
+      "acceptance": "Activate two distinct customers and reject replay",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CG05",
       "name": "Customer onboarding",
-      "status": "OPEN",
-      "proof": "Resume onboarding without duplicate trials"
+      "status": "VERIFIED",
+      "proof": "Resume onboarding without duplicate trials · Reload before enrollment, replay, returning login and one durable workspace. See d8025392 and cec89bfa in verification.md.",
+      "acceptance": "Resume onboarding without duplicate trials",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CG06",
@@ -10318,8 +10570,12 @@
     {
       "id": "CG12",
       "name": "Media processing",
-      "status": "OPEN",
-      "proof": "Verify media, ownership, failure and quotas"
+      "status": "VERIFIED",
+      "proof": "Verify media, ownership, failure and quotas · PNG, JPEG and WebP input checks, image ownership, bad input, quota denial and recovery. Still images only. See d8025392 and cec89bfa in verification.md.",
+      "acceptance": "Verify media, ownership, failure and quotas",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CG13",
@@ -10446,32 +10702,52 @@
     {
       "id": "CJ01",
       "name": "Visitor discovers Postral",
-      "status": "OPEN",
-      "proof": "Follow a working public link in both languages"
+      "status": "VERIFIED",
+      "proof": "Follow a working public link in both languages · Both localized sites, actual navigation and the application handoff. See d8025392 and cec89bfa in verification.md.",
+      "acceptance": "Follow a working public link in both languages",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CJ02",
       "name": "Visitor reviews pricing",
-      "status": "OPEN",
-      "proof": "Compare plan prices and limits with server catalog"
+      "status": "VERIFIED",
+      "proof": "Compare plan prices and limits with server catalog · Localized tables, trial terms and plan limits compared with the catalog and Nest quotes. See d8025392 and cec89bfa in verification.md.",
+      "acceptance": "Compare plan prices and limits with server catalog",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CJ03",
       "name": "Visitor creates an account",
-      "status": "OPEN",
-      "proof": "Activate a new account and reject a duplicate"
+      "status": "VERIFIED",
+      "proof": "Activate a new account and reject a duplicate · Duplicate rejected, early login refused, activation and returning login succeeded. See d8025392 and cec89bfa in verification.md.",
+      "acceptance": "Activate a new account and reject a duplicate",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CJ04",
       "name": "Customer starts a trial",
-      "status": "OPEN",
-      "proof": "Claim exactly one trial and verify expiry"
+      "status": "VERIFIED",
+      "proof": "Claim exactly one trial and verify expiry · One enrollment despite replay, expired capacity denied. See d8025392 and cec89bfa in verification.md.",
+      "acceptance": "Claim exactly one trial and verify expiry",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CJ05",
       "name": "Customer creates a workspace",
-      "status": "OPEN",
-      "proof": "Reload and isolate the new workspace"
+      "status": "VERIFIED",
+      "proof": "Reload and isolate the new workspace · One workspace after reload and no access through the second organization. See d8025392 and cec89bfa in verification.md.",
+      "acceptance": "Reload and isolate the new workspace",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CJ06",
@@ -10482,20 +10758,32 @@
     {
       "id": "CJ07",
       "name": "Customer creates a post",
-      "status": "OPEN",
-      "proof": "Recover a saved bilingual draft"
+      "status": "VERIFIED",
+      "proof": "Recover a saved bilingual draft · Saved bilingual draft recovered by identity and content after reload. See d8025392 and cec89bfa in verification.md.",
+      "acceptance": "Recover a saved bilingual draft",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CJ08",
       "name": "Customer uploads media",
-      "status": "OPEN",
-      "proof": "Confirm upload, processing and retained bytes"
+      "status": "VERIFIED",
+      "proof": "Confirm upload, processing and retained bytes · Decoded WebP, binary digest and scoped download after restart. See d8025392 and cec89bfa in verification.md.",
+      "acceptance": "Confirm upload, processing and retained bytes",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CJ09",
       "name": "Customer schedules publication",
-      "status": "OPEN",
-      "proof": "Inspect the persisted instant and channel"
+      "status": "VERIFIED",
+      "proof": "Inspect the persisted instant and channel · One approved instant and channel in the held queue after restart. No dispatch credit. See d8025392 and cec89bfa in verification.md.",
+      "acceptance": "Inspect the persisted instant and channel",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CJ10",

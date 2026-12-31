@@ -2,6 +2,10 @@
 
 30 December 2026 UTC · Windows · Node 24.19.0 · headless Microsoft Edge · synthetic addresses and loopback HTTP
 
+The [hosted suite](https://github.com/TheHalfmoon/Postral/actions/runs/52866532452/job/163661118661) at `cec89bfa` passed 116 Chromium renders, keyboard language switches, per-route missing destinations and automated axe WCAG 2.1 A/AA checks. The [integrated check](https://github.com/TheHalfmoon/Postral/actions/runs/52866946073) separately followed the public handoff through registration, activation and returning login in both languages at 375 and 1366 pixels.
+
+### Earlier development run
+
 The original [test suite](test.mjs) ran with Playwright enabled before the locale handoff change. No production services or real accounts were used.
 
 | Check | Observed |

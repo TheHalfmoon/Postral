@@ -161,9 +161,38 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
             status='PARTIAL'
             implementation='Audited operator counts for trials, expiry, grace and publishing backlog. Read-only, no customer content.'
             evidence=[routes+'commercial.routes.ts',ui+'commercial/console.tsx','commercial/db/results.txt']
-        if key in ('CP-06-01','CP-06-02','CP-08-01','CP-08-02','CP-08-03'):
-            implementation='Acquired application and isolated service check. Hosted integration result pending.'
-            evidence=['commercial/stack/check.py','commercial/stack/journey.py']
+        proof='docs/commercial/verification.md'
+        hosted=['commercial/stack/check.py','commercial/stack/journey.py','commercial/browser/journeys.cjs',proof]
+        if key in ('CP-06-01','CP-06-02','CP-06-03','CP-06-05','CP-06-06','CP-06-07'):
+            status='VERIFIED'
+            implementation='The retained production builds, PostgreSQL, Temporal, local mail and both customer sessions passed the worker restart check at d8025392.'
+            evidence=hosted
+            gap='Registered startup and restart behavior passed. Live services, longevity and release rights are separate gates.'
+        if category==7:
+            status='VERIFIED'
+            evidence+=['marketing/site.mjs',proof]
+            implementation='Hosted job 163661118661 at cec89bfa verified this public route in both languages at both widths, keyboard navigation, a missing route and automated accessibility rules.'
+            gap='Route only. The capabilities described on the page, external destinations, notices and production approval remain separate.'
+        if key in ('CP-06-04','CP-08-01','CP-08-02','CP-08-03','CP-08-06','CP-08-10','CP-08-11'):
+            status='PARTIAL'
+            implementation='Account, activation, login, session, trial and workspace flow passed with real browser cookies and local mail. Cloud uses its own activation page.'
+            evidence=hosted+[ui+'commercial/access.tsx']
+            gap='Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison.'
+        if key in ('CP-06-08','CP-13-01','CP-13-03','CP-13-09','CP-13-15','CP-13-22','CP-13-23'):
+            status='PARTIAL'
+            implementation='One bilingual text draft, scoped approval, exact UTC hold and calendar recovery after restart.'
+            gap='Compare an edited two-channel revision and complete history with the acquired app.'
+            evidence=hosted+['commercial/db/schedule-test.cjs',ui+'commercial/planner.tsx']
+        if key in ('CP-08-X03','CP-14-01','CP-14-02','CP-14-06','CP-14-12','CP-14-16'):
+            status='PARTIAL'
+            implementation='Workspace owner upload, normalization to WebP, quota and duplicate protection with authenticated byte recovery.'
+            gap='Qualify retries following a decoder failure, all supported formats and deletion.'
+            evidence=hosted+['commercial/db/media-test.cjs',routes+'commercial-media.routes.ts']
+        if key in ('CP-09-02','CP-09-19','CP-09-20','CP-09-21','CP-09-22','CP-08-17'):
+            status='PARTIAL'
+            implementation='The owner sees catalog quotes, period, usage and redacted event history. A reconciliation check detects missing or inconsistent ledger entries.'
+            gap='Compare real sandbox statements and authorized lifecycle changes. Payments are disabled.'
+            evidence=hosted+['commercial/db/007.sql','commercial/db/reconciliation.sql',ui+'commercial/subscription.tsx']
         if key in ('CP-15-01','CP-15-02','CP-15-03','CP-15-04','CP-15-05','CP-15-06','CP-15-07','CP-15-09','CP-15-10','CP-15-X01','CP-15-X02'):
             status='PARTIAL'
             implementation='Local model task and voice inputs with per-attempt consent, owner authorization and a UTC daily meter. No inference quality or paid service approval.'
@@ -229,9 +258,32 @@ assert len(rows)==len({r['id'] for r in rows})
 assert all(P(f).is_file() for r in rows for f in r['evidence'])
 gate_proofs=['Verify provenance and redistribution rights for every imported component','Capture browser, API and worker origins on clean profiles','Run the complete web stack on a fresh host','Activate two distinct customers and reject replay','Resume onboarding without duplicate trials','Isolate two brands and revoke a member','Reconcile full event history against provider state','Use approved sandbox accounts with no real charges','Deny over-quota writes across UI, API and workers','Revoke and reconnect every supported provider','Persist multilingual content and per-channel overrides','Verify media, ownership, failure and quotas','Recover schedules without duplicate dispatch','Match receipts to provider objects and history','Review operation-specific provider evidence','Reconcile totals and unavailable metrics','Prove consent, metering and human approval','Revoke roles and verify revision decisions','Prevent cross-client publication and export','Independently audit redacted operator actions','Test every page in two languages, accessibility and destination configuration','Round-trip each authorized client and revoke access','Install, upgrade and remove on clean Windows and macOS hosts','Test signed builds, revocation and pairing on both mobile OS families','Restore data and media with receipt fencing','Measure incident drills, latency and always-on delivery','Review notices, export, purge and retention policy','Replace cost assumptions with quotes and measured demand','Rehearse escalation, incident communication and resolution','Require every dependency and explicit launch authorization','Inspect matching corresponding source for a deployed revision','Simulate lost acknowledgement and prove zero unsafe replays']
 journey_proofs=['Follow a working public link in both languages','Compare plan prices and limits with server catalog','Activate a new account and reject a duplicate','Claim exactly one trial and verify expiry','Reload and isolate the new workspace','Verify callback, selection, revocation and refresh','Recover a saved bilingual draft','Confirm upload, processing and retained bytes','Inspect the persisted instant and channel','Observe the worker with the browser offline','Compare actual delivery ID and operation identity','Verify durable status and no duplicated attempt','Compare provider period and totals including missing values','Accept once and reject a revoked invitation','Freeze the submitted revision and its attachments','Reject stale approval after an edit','Reconcile a sandbox receipt with the owner contract','Change tier and observe effective limits','Compare invoice amount, currency and ownership','Check access before and after cancellation','Validate complete scoped export and media','Verify removal, retention exceptions and session revocation','Switch clients and prove no draft or metric crosses scope','Audit redacted diagnosis without a second send','Reject unauthorized transfer and prevent publication before approval']
+# Independent dispositions apply only to the registered test and the cited revision.
+accepted={
+ 'CG03':'All three builds and services started on a clean hosted runner.',
+ 'CG04':'Two verified owners, single-use activation and duplicate registration denial.',
+ 'CG05':'Reload before enrollment, replay, returning login and one durable workspace.',
+ 'CG12':'PNG, JPEG and WebP input checks, image ownership, bad input, quota denial and recovery. Still images only.',
+ 'CJ01':'Both localized sites, actual navigation and the application handoff.',
+ 'CJ02':'Localized tables, trial terms and plan limits compared with the catalog and Nest quotes.',
+ 'CJ03':'Duplicate rejected, early login refused, activation and returning login succeeded.',
+ 'CJ04':'One enrollment despite replay, expired capacity denied.',
+ 'CJ05':'One workspace after reload and no access through the second organization.',
+ 'CJ07':'Saved bilingual draft recovered by identity and content after reload.',
+ 'CJ08':'Decoded WebP, binary digest and scoped download after restart.',
+ 'CJ09':'One approved instant and channel in the held queue after restart. No dispatch credit.',
+}
 def track(names,proofs,blocks):
-    return [dict(id=k,name=v,status='BLOCKED_EXTERNAL' if int(k[2:]) in blocks else 'OPEN',proof=p)
-            for (k,v),p in zip(names.items(),proofs,strict=True)]
+    result=[]
+    for (k,v),p in zip(names.items(),proofs,strict=True):
+        state='BLOCKED_EXTERNAL' if int(k[2:]) in blocks else 'OPEN'
+        item=dict(id=k,name=v,status=state,proof=p)
+        if k in accepted:
+            assert state=='OPEN'
+            item.update(status='VERIFIED',acceptance=p,evidence=['docs/commercial/verification.md'],
+                        proof=p+' · '+accepted[k]+' See d8025392 and cec89bfa in verification.md.')
+        result.append(item)
+    return result
 assert len(rows)==len({x['id'] for x in rows})==516
 assert all(P(file).exists() for item in rows for file in item['evidence'])
 assert len(set(op['id'] for a in provider_rows for op in a['operations']))==540

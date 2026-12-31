@@ -107,3 +107,7 @@ def assess(read, mark):
     mark('2603', 'PARTIAL', 'evidence/P05/counter.json', 'A subset of text counting cases across the original and native implementations.')
     mark('2613 2616 2619 2804 2808 2810 2812 2813 2815 2816 3420 3503 3504', 'PARTIAL', sdk,
          'Local client with explicit grants and versioned approval, edits and schedule commands. No hosted role policy.')
+    mark('2203 2207 2210 2223', 'PARTIAL', 'docs/commercial/verification.md',
+         'Hosted Cloud owner and second-tenant checks, held UTC queue and isolated PostgreSQL restore. Full server upgrade and cross-client recovery still require qualification.')
+    mark('2413 2516', 'PARTIAL', 'docs/commercial/verification.md',
+         'Browser approval of the current text revision on desktop and phone widths. Delegated roles, attachments and full keyboard, contrast and theme coverage remain open.')
