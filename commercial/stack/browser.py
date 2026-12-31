@@ -42,6 +42,11 @@ def exercise(messages, other, sql, restart):
                     if not raw:
                         break
                     op, *fields = json.loads(raw)
+                    if op == 'checkpoint':
+                        name, = fields
+                        assert re.fullmatch('close-[a-z-]{1,26}', name)
+                        print(f'Chromium step {name}', flush=True)
+                        continue
                     if op == 'failed':
                         step, status, line = fields
                         assert re.fullmatch('[a-z-]{1,32}', step)
