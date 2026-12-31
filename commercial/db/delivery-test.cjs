@@ -137,6 +137,11 @@ module.exports = async function deliveryChecks(db, routes, org, owner, member, s
   const oldJob = await consent(restored);
   const lateJob = await consent(late);
   await db.$executeRaw`UPDATE postral.delivery SET instance='old-cluster' WHERE job=${oldJob}::uuid`;
+  await denied(() => consent(restored));
+  await denied(() => db.$executeRaw`UPDATE "Post" SET state='DRAFT' WHERE id=${restored.id}`,'23514');
+  const beforePoll = (await routes.history(org,owner)).items.find(row => row.id===oldJob);
+  assert.equal(beforePoll.status,'restore_review');
+  assert.equal(beforePoll.attemptedAt,null);
   await db.$executeRaw`UPDATE postral.delivery SET publish_at=clock_timestamp()-interval '16 minutes'
     WHERE job=${lateJob}::uuid`;
   await db.integration.update({ where: { id: revoked }, data: { scopes: null }, select: { id: true } });
@@ -151,7 +156,8 @@ module.exports = async function deliveryChecks(db, routes, org, owner, member, s
   const jobs = batches.flat();
   assert.deepEqual(jobs.map(j => j.job).sort(), [first, second, third].sort());
   assert.equal(await archived(fourth), 'blocked');
-  assert.equal(await archived(oldJob), 'blocked');
+  assert.equal(await status(oldJob), 'restore_review');
+  assert.equal(await finish(oldJob,'uncertain'),false);
   for (const [job, record] of [[first, one], [second, two], [third, three]]) {
     const claim = jobs.find(entry => entry.job === job);
     assert.ok(claim.token === token && claim.account === account && claim.content === record.content);
@@ -179,7 +185,7 @@ module.exports = async function deliveryChecks(db, routes, org, owner, member, s
   assert.equal(await archived(third), 'rejected');
   assert.equal(await finish(third, 'confirmed', '112000000000000003'), false);
   assert.equal(await finish(second, 'confirmed', '112000000000000002'), false);
-  for (const locked of [one, two]) {
+  for (const locked of [one, two, restored]) {
     await denied(() => db.$executeRaw`DELETE FROM "Post" WHERE id=${locked.id}`, '23514');
     await denied(() => db.$executeRaw`UPDATE "Post" SET state='DRAFT' WHERE id=${locked.id}`, '23514');
     await denied(() => db.$executeRaw`UPDATE "Post" SET "deletedAt"=now() WHERE id=${locked.id}`, '23514');
@@ -193,7 +199,7 @@ module.exports = async function deliveryChecks(db, routes, org, owner, member, s
     id: { in: [two.id, held.id, threads.id, over.id] },
     state: 'QUEUE', publishedAt: null, releaseId: null, releaseURL: null,
   } }), 4);
-  for (const record of [three, four, restored, late]) {
+  for (const record of [three, four, late]) {
     const post = await db.post.findUniqueOrThrow({ where: { id: record.id } });
     assert.equal(post.state, 'DRAFT');
     assert.equal(post.content, record.content);
@@ -231,12 +237,20 @@ module.exports = async function deliveryChecks(db, routes, org, owner, member, s
   assert.deepEqual(await db.$queryRaw`SELECT column_name FROM information_schema.columns
     WHERE table_schema='postral' AND table_name='delivery_archive'
       AND column_name IN ('content','body_hash','account','credential','token','token_digest')`, []);
-  console.log('PASS known-unsent recovery · grant revocation, late and restored holds, draft edits, fresh review and consent, deletion-safe audit');
+  console.log('PASS known-unsent recovery · grant revocation, late holds, ambiguous restore fenced, draft edits, fresh review and consent, deletion-safe audit');
   console.log('PASS opt-in Mastodon delivery · current owner and grants, future-only consent, concurrent claims, withdrawal, receipt binding, no automatic retry');
 
   if (finalize) {
     // Remove the first synthetic receipt so the worker reads its own metrics.
     await db.$executeRaw`DELETE FROM postral.delivery WHERE org=${org.id} AND job=${first}::uuid`;
+    // Simulate process loss after the durable claim and before the HTTP call.
+    const crashDue=await next(1800);
+    const crash=await hold('Interrupted worker claim',primary,crashDue);
+    const abandoned=await consent(crash);
+    await due(crashDue);
+    assert.equal((await take())[0].job,abandoned);
+    await db.$executeRaw`UPDATE postral.delivery SET sending_at=clock_timestamp()-interval '11 minutes'
+      WHERE job=${abandoned}::uuid`;
     for (const lost of [true,false]) {
       const at = await next(2400);
       const fixture = await hold('Offline worker transport check', primary, at);
@@ -255,6 +269,8 @@ module.exports = async function deliveryChecks(db, routes, org, owner, member, s
       await due(at);
       await finalize(account, token, fixture.content, fixture.id, job, lost);
     }
+    assert.equal(await status(abandoned),'uncertain');
+    await require('./trace-test.cjs')(db,routes,org,owner);
   }
 
   // Remove only this run's synthetic records in the verified disposable database.

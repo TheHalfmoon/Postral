@@ -44,6 +44,19 @@ function rasterFormat(input: Buffer) {
   return null;
 }
 
+// Inspect chunk types, not the compressed bytes or metadata of a still PNG.
+function animatedPng(buffer: Buffer) {
+  for (let offset = 8; offset + 12 <= buffer.length;) {
+    const length = buffer.readUInt32BE(offset);
+    if (length > buffer.length - offset - 12) throw new Error();
+    const type = buffer.readUInt32BE(offset + 4);
+    if (type === 0x6163544c) return true; // acTL
+    if (type === 0x49454e44) return false; // IEND
+    offset += length + 12;
+  }
+  throw new Error();
+}
+
 async function normalize(file: Upload) {
   if (!Buffer.isBuffer(file?.buffer) || !file.size || file.size !== file.buffer.length) {
     throw new BadRequestException('Choose an image');
@@ -59,7 +72,7 @@ async function normalize(file: Upload) {
     const meta = await source.metadata();
     if (meta.format !== format || !meta.width || !meta.height ||
         meta.width * meta.height > maxPixels || (meta.pages ?? 1) !== 1 ||
-        (format === 'png' && file.buffer.includes(Buffer.from('acTL')))) {
+        (format === 'png' && animatedPng(file.buffer))) {
       throw new Error();
     }
     // Apply EXIF orientation before discarding metadata and the original bytes.

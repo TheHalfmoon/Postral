@@ -28,6 +28,7 @@ const phases = [
   'sending',
   'confirmed',
   'uncertain',
+  'restore_review',
   'rejected',
   'blocked',
 ] as const;
@@ -145,6 +146,7 @@ function DeliveryHistory({ rows, ar }: { rows: Delivery[]; ar: boolean }) {
     consented: t('Public delivery authorized', 'تم السماح بالنشر العام'),
     sending: t('Sending', 'جارٍ الإرسال'),
     confirmed: t('Confirmed by Mastodon', 'أكّد ماستودون النشر'),
+    restore_review: t('Receipt unknown after restore', 'حالة النشر غير معروفة بعد الاستعادة'),
     uncertain: t('Delivery uncertain', 'النشر غير مؤكّد'),
     rejected: t('Rejected', 'مرفوض'),
     blocked: t('Blocked', 'محظور'),
@@ -208,7 +210,7 @@ function DeliveryHistory({ rows, ar }: { rows: Delivery[]; ar: boolean }) {
                   <bdi>{row.channel}</bdi>
                 </strong>
                 <p dir="auto">{row.content}</p>
-                {row.status === 'uncertain' && (
+                {(row.status === 'uncertain' || row.status === 'restore_review') && (
                   <p>
                     {t(
                       'Check the public account before taking any further action.',

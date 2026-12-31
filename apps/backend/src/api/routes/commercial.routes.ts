@@ -1,6 +1,6 @@
 import {
   BadRequestException, Body, ConflictException, Controller, ForbiddenException,
-  Get, Header, Headers, NotFoundException, Post,
+  Get, Header, Headers, NotFoundException, Post, UseGuards, type ExecutionContext,
 } from '@nestjs/common';
 import { z } from 'zod';
 import { mastodonEnabled } from '@postral/helpers/commercial/delivery';
@@ -24,6 +24,16 @@ const scheduleRequest = draftIdentity.extend({
   publishDate: z.string().datetime({ precision: 3 }),
 }).strict();
 
+// Impersonation changes req.user in the retained middleware. It cannot
+// establish the actual actor for a publication, review or operator audit.
+export const directSession = {
+  canActivate(context: ExecutionContext) {
+    const request = context.switchToHttp().getRequest();
+    return !request.cookies?.impersonate && !request.headers?.impersonate;
+  },
+};
+
+@UseGuards(directSession)
 @Controller('/commercial')
 export class CommercialRoutes {
   constructor(private readonly db: PrismaService) {}
@@ -167,6 +177,58 @@ export class CommercialRoutes {
     });
   }
 
+  @Post('/edits')
+  @Header('Cache-Control', 'no-store')
+  async edit(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,
+             @Headers('x-postral-action') action: string, @Body() input: unknown) {
+    this.enabled();
+    if (action !== 'edit') throw new ForbiddenException();
+    const parsed = draftIdentity.extend({
+      group: z.string().uuid(),
+      content: z.string().trim().min(1).max(2000).regex(/^[^<>\u0000]+$/),
+    }).strict().safeParse(input);
+    if (!parsed.success) throw new BadRequestException('Check the draft and plain text');
+    const data = parsed.data;
+    if (data.expectedOrg !== org.id) throw new ConflictException('Organization changed');
+    try {
+      return await this.db.$transaction(async tx => {
+        const [lock] = await tx.$queryRaw<{locked:boolean}[]>`
+          SELECT postral.lock_owner_draft(${org.id},${user.id},${data.spaceId}::uuid,
+            ${data.postId},${data.channelId}) AS locked`;
+        if (!lock?.locked) throw new ConflictException('Reload the current draft');
+        // Refresh eligibility on a new snapshot after waiting for the Post.
+        const [current] = await tx.$queryRaw<{content:string}[]>`
+          SELECT p.content FROM postral.text_draft d
+          JOIN "Post" p ON (p."organizationId",p.id)=(d.org,d.post)
+          JOIN postral.draft_request k ON (k.org,k.post,k.actor,k.space,k.brand,k.channel)=
+            (d.org,d.post,${user.id},d.space,d.brand,d.channel)
+          JOIN postral.channel_brand cb ON (cb.org,cb.space,cb.brand,cb.channel)=(d.org,d.space,d.brand,d.channel)
+          JOIN "Integration" i ON (i."organizationId",i.id)=(d.org,d.channel)
+          WHERE d.org=${org.id} AND d.post=${data.postId} AND d.channel=${data.channelId}
+            AND d.space=${data.spaceId}::uuid AND d.brand=${data.brandId}::uuid
+            AND p."group"=${data.group} AND p."group"=k.request::text AND p."lastMessageId" IS NULL AND d.revision=${data.revision}
+            AND NOT EXISTS (SELECT FROM "TagsPosts" t WHERE t."postId"=d.post)
+          FOR SHARE OF cb,i,k`;
+        if (!current) throw new ConflictException('Reload the current draft');
+        if (current.content===data.content) throw new BadRequestException('Change the text before saving');
+        const [updated] = await tx.$queryRaw<{id:string;revision:string;group:string}[]>`
+          UPDATE "Post" SET content=${data.content},
+            "updatedAt"=greatest("updatedAt"+interval '1 millisecond',clock_timestamp() AT TIME ZONE 'UTC')
+          WHERE id=${data.postId} AND "organizationId"=${org.id} AND state='DRAFT' AND "deletedAt" IS NULL
+            AND "group"=${data.group} AND "integrationId"=${data.channelId}
+            AND "updatedAt"=(${data.revision}::timestamptz AT TIME ZONE 'UTC')
+          RETURNING id,"group",to_char("updatedAt",'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS revision`;
+        if (!updated) throw new ConflictException('Reload the current draft');
+        await tx.$executeRaw`INSERT INTO postral.audit(org,actor,action,target)
+          VALUES(${org.id},${user.id},'draft-edited',${data.postId})`;
+        return updated;
+      });
+    } catch (error) {
+      if ((error as {meta?:{code?:string}}).meta?.code==='42501') throw new ForbiddenException();
+      throw error;
+    }
+  }
+
   @Get('/reviews')
   @Header('Cache-Control', 'no-store')
   async reviews(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal) {
@@ -177,8 +239,15 @@ export class CommercialRoutes {
           'id',d.post,'revision',d.revision,'channelId',d.channel,'channel',d.channel_name,
           'provider',d.provider,'spaceId',d.space,'space',d.space_name,'brandId',d.brand,
           'brand',d.brand_name,'content',d.content,'publishDate',d.publish_date,'decision',r.decision)
+          || CASE WHEN d.edit_group IS NOT NULL THEN jsonb_build_object('group',d.edit_group) ELSE '{}'::jsonb END
           ORDER BY d.revision_time DESC,d.post)
-        FROM (SELECT v.* FROM postral.text_draft v
+        FROM (SELECT v.*,(
+            SELECT p."group" FROM "Post" p JOIN postral.draft_request k ON (k.org,k.post)=(v.org,v.post)
+            WHERE (p."organizationId",p.id)=(v.org,v.post) AND k.actor=${user.id}
+              AND (k.space,k.brand,k.channel)=(v.space,v.brand,v.channel)
+              AND p."lastMessageId" IS NULL AND p."group"=k.request::text
+              AND NOT EXISTS (SELECT FROM "TagsPosts" t WHERE t."postId"=v.post)
+          ) AS edit_group FROM postral.text_draft v
           JOIN postral.member m ON (m.org,m.space)=(v.org,v.space)
           WHERE v.org=${org.id} AND m.actor=${user.id} AND m.level='owner'
           ORDER BY v.revision_time DESC,v.post LIMIT 30) d
@@ -297,7 +366,8 @@ export class CommercialRoutes {
           AND p."publishDate"=d.publish_at AT TIME ZONE 'UTC'
       ),'[]'::jsonb)) || coalesce((
         SELECT jsonb_build_object('deliveries',jsonb_agg(jsonb_build_object(
-          'id',d.post,'channel',c.channel_name,'content',p.content,'status',a.status,
+          'id',d.post,'channel',c.channel_name,'content',p.content,'status',CASE WHEN a.status='consented'
+            AND a.instance IS DISTINCT FROM postral.instance_id() THEN 'restore_review' ELSE a.status END,
           'publishDate',to_char(d.publish_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
           'releaseURL',CASE WHEN a.status='confirmed' THEN 'https://mastodon.social/statuses/'||a.remote_id END,
           'metrics',CASE WHEN a.status='confirmed' AND s.job IS NOT NULL THEN jsonb_build_object(
@@ -311,6 +381,89 @@ export class CommercialRoutes {
       ),'{}'::jsonb) AS result
       WHERE postral.member_role(${org.id},${user.id})='SUPERADMIN'`;
     if (!row) throw new ForbiddenException();
+    return row.result;
+  }
+
+  @Get('/history')
+  @Header('Cache-Control', 'no-store')
+  async history(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal) {
+    this.enabled();
+    // Never reconstruct archived messages from a later revision of the Post.
+    // A re-bound channel must not leak its new client name into old records.
+    const [row] = await this.db.$queryRaw<{result: object}[]>`
+      WITH owned AS (
+        SELECT s.org,s.id AS space,s.name FROM postral.space s
+        JOIN postral.member m ON (m.org,m.space)=(s.org,s.id)
+        WHERE s.org=${org.id} AND m.actor=${user.id} AND m.level='owner'
+      ), events AS (
+        SELECT d.org,d.space,d.brand,d.channel,d.publish_at,a.job::text AS ref,
+          CASE WHEN a.status='consented' AND a.instance IS DISTINCT FROM postral.instance_id()
+            THEN 'restore_review' WHEN a.status='consented' THEN 'armed' ELSE a.status END AS status,
+          a.sending_at,CASE WHEN a.status='confirmed' THEN a.finished_at END AS confirmed_at,
+          a.consented_at AS recorded
+        FROM postral.delivery a JOIN postral.dispatch d USING(org,post,revision)
+        WHERE a.org=${org.id}
+        UNION ALL
+        SELECT org,space,brand,channel,publish_at,job::text,status,sending_at,NULL,consented_at
+        FROM postral.delivery_archive WHERE org=${org.id}
+        UNION ALL
+        SELECT d.org,d.space,d.brand,d.channel,d.publish_at,d.post,'held',NULL,NULL,d.created_at
+        FROM postral.dispatch d JOIN "Post" p ON (p."organizationId",p.id,p."integrationId",p."updatedAt")=
+          (d.org,d.post,d.channel,d.revision)
+        WHERE d.org=${org.id} AND p.state='QUEUE' AND p."deletedAt" IS NULL
+          AND p."publishedAt" IS NULL AND p."releaseId" IS NULL AND p."releaseURL" IS NULL
+          AND p."publishDate"=d.publish_at AT TIME ZONE 'UTC'
+          AND NOT EXISTS(SELECT FROM postral.delivery a WHERE a.post=d.post)
+      )
+      SELECT jsonb_build_object('orgId',${org.id}::text,'items',coalesce((
+        SELECT jsonb_agg(jsonb_build_object(
+          'id',e.ref,'space',e.name,'brand',b.name,'channel',coalesce(c.channel_name,'mastodon.social'),
+          'provider',coalesce(c.provider,'mastodon'),'publishDate',e.publish_at,
+          'status',e.status,'attemptedAt',e.sending_at,'confirmedAt',e.confirmed_at)
+          ORDER BY e.recorded DESC,e.ref DESC)
+        FROM (SELECT events.*,owned.name FROM events JOIN owned USING(org,space)
+          ORDER BY recorded DESC,ref DESC LIMIT 30) e
+        JOIN postral.brand b ON (b.org,b.space,b.id)=(e.org,e.space,e.brand)
+        LEFT JOIN postral.owner_channel c ON (c.org,c.space,c.brand,c.channel,c.actor)=
+          (e.org,e.space,e.brand,e.channel,${user.id})
+          AND e.status NOT IN ('blocked','rejected','withdrawn')
+        WHERE e.status<>'held' OR c.channel IS NOT NULL
+      ),'[]'::jsonb)) AS result
+      WHERE postral.member_role(${org.id},${user.id})='SUPERADMIN'`;
+    if (!row) throw new ForbiddenException();
+    return row.result;
+  }
+
+  @Post('/diagnosis')
+  @Header('Cache-Control', 'no-store')
+  async diagnosis(@GetUserFromRequest() user: Principal,
+                  @Headers('x-postral-action') action: string, @Body() input: unknown) {
+    this.enabled();
+    if (action !== 'diagnosis') throw new ForbiddenException();
+    const parsed = z.object({reference:z.string().uuid()}).strict().safeParse(input);
+    if (!parsed.success) throw new BadRequestException('Check the reference');
+    const {reference}=parsed.data;
+    // Lookup and audit are one transaction. An inaccessible reference is
+    // indistinguishable from a missing or successful publication.
+    const [row] = await this.db.$queryRaw<{result:object}[]>`
+      WITH failure AS (
+        SELECT org,job,CASE WHEN status='consented' THEN 'restore_review' ELSE status END AS status,
+          publish_at,coalesce(finished_at,statement_timestamp()) AS finished_at FROM postral.delivery
+          WHERE job=${reference}::uuid AND (status IN ('uncertain','restore_review')
+            OR (status='consented' AND instance IS DISTINCT FROM postral.instance_id()))
+        UNION ALL
+        SELECT org,job,status,publish_at,finished_at FROM postral.delivery_archive
+          WHERE job=${reference}::uuid AND status IN ('blocked','rejected')
+      ), logged AS (
+        INSERT INTO postral.audit(org,actor,action,target)
+        SELECT f.org,u.id,'inspect-publication',f.job::text FROM "User" u CROSS JOIN failure f
+        WHERE u.id=${user.id} AND u.activated AND u."deletedAt" IS NULL AND u."isSuperAdmin"
+        RETURNING target
+      )
+      SELECT jsonb_build_object('reference',f.job,'status',f.status,
+        'publishDate',f.publish_at,'recordedAt',f.finished_at,'retryAllowed',false) AS result
+      FROM failure f JOIN logged l ON l.target=f.job::text`;
+    if (!row) throw new NotFoundException();
     return row.result;
   }
 

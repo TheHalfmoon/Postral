@@ -69,10 +69,27 @@ module.exports = async function mediaChecks(db, api, org, owner, member, spaceId
   await denied(400, () => upload(photo(Buffer.from('not an image'))));
   await denied(400, () => upload(photo(png.buffer.subarray(0, 12))));
   await denied(400, () => upload(photo(png.buffer, 'image/jpeg')));
+  // The header is readable, but IDAT cannot be decoded. Do not save
+  // partial data or charge storage before the corrected upload succeeds.
+  const broken=Buffer.from(png.buffer);
+  broken[broken.indexOf('IDAT')+6]^=255;
+  assert.equal((await sharp(broken).metadata()).format,'png');
+  await assert.rejects(sharp(broken).webp().toBuffer());
+  await denied(400,()=>multipart(photo(broken)));
   await denied(413, () => multipart(photo(Buffer.alloc(5 * 1024 * 1024 + 1))));
   assert.equal(await media(), 0);
 
-  const results = await Promise.all([multipart(png), multipart(png)]);
+  // Legitimate metadata may contain the letters acTL. Only a chunk
+  // of that type marks an animated PNG.
+  const label=Buffer.from('label\0acTL');
+  const {crc32}=require('node:zlib');
+  const chunk=Buffer.alloc(label.length+12);
+  chunk.writeUInt32BE(label.length);
+  chunk.write('tEXt',4);
+  label.copy(chunk,8);
+  chunk.writeUInt32BE(crc32(chunk.subarray(4,-4)),chunk.length-4);
+  const tagged=photo(Buffer.concat([png.buffer.subarray(0,33),chunk,png.buffer.subarray(33)]));
+  const results = await Promise.all([multipart(tagged), multipart(png)]);
   assert.deepEqual(results.map(item => item.duplicate).sort(), [false, true]);
   const { duplicate, ...item } = results[0];
   assert.deepEqual(results[1], { ...item, duplicate: !duplicate });

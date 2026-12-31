@@ -20,9 +20,10 @@ PASS Cloud self + permissions · CREATOR, actual channel limit, owner role, clos
 PASS Studio controller + Prisma · synthetic model only, consent, owner, duplicate, failure metering, final slot race and zero posts
 PASS billing controller + Prisma · owner trial summary, quota and member denial
 PASS review controller + Prisma · scoped latest 30, owner revocation, duplicate race, stale edit, return and no queue or receipts
+PASS concurrent edit, stale review denial, fresh approval, revoked membership
 PASS draft controller + Prisma · race, replay, deleted key, tenant, actor, workspace, content and date
 PASS schedule controller + Prisma · owner targets, reviewed UTC instant, stale and revoked denial, concurrent single hold and no receipt
-PASS known-unsent recovery · grant revocation, late and restored holds, draft edits, fresh review and consent, deletion-safe audit
+PASS known-unsent recovery · grant revocation, late holds, ambiguous restore fenced, draft edits, fresh review and consent, deletion-safe audit
 PASS opt-in Mastodon delivery · current owner and grants, future-only consent, concurrent claims, withdrawal, receipt binding, no automatic retry
 PASS Cloud controller + Prisma · concurrent trial replay, owner workspace and history, member revocation
 PASS Cloud controller + Prisma · counts, redaction, operator grant, single audit record and revocation

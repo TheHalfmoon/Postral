@@ -38,10 +38,14 @@ function load(file) {
 }
 
 async function run() {
-  const { CommercialRoutes } = load('apps/backend/src/api/routes/commercial.routes.ts');
+  const { CommercialRoutes, directSession } = load('apps/backend/src/api/routes/commercial.routes.ts');
   const { CommercialMediaRoutes } = load('apps/backend/src/api/routes/commercial-media.routes.ts');
-  const { deliverNext, refreshSnapshot } = load('apps/orchestrator/src/cloud-delivery.ts');
+  const { CloudDelivery, deliverNext, refreshSnapshot } = load('apps/orchestrator/src/cloud-delivery.ts');
   const { mastodonEnabled } = load('libraries/helpers/src/commercial/delivery.ts');
+  const session = request => directSession.canActivate({switchToHttp:()=>({getRequest:()=>request})});
+  assert(session({headers:{},cookies:{}}));
+  assert(!session({headers:{impersonate:'selected'}}));
+  assert(!session({cookies:{impersonate:'selected'}}));
   const pg = await database();
   try {
     process.env.POSTRAL_CLOUD_PREVIEW = '1';
@@ -74,7 +78,7 @@ async function run() {
     global.fetch = async () => { unexpected++; throw Error('No provider network'); };
     const mock = require('../db/worker-test.cjs');
     await require('../db/delivery-test.cjs')(db, routes, org, owner, member, spaceId,
-      mock({db,routes,org,owner,member,deliverNext,refreshSnapshot,mastodonEnabled,pg}));
+      mock({CloudDelivery,db,routes,org,owner,member,deliverNext,refreshSnapshot,mastodonEnabled,pg}));
     assert.equal(unexpected,0);
   } finally {
     await pg.stop();
@@ -83,7 +87,7 @@ async function run() {
 
 run().catch(error => {
   const locations = error.stack?.split('\n')
-    .filter(line => /(?:storage|media-test|schedule-test|delivery-test|worker-test|database)\.cjs:\d+:\d+/.test(line))
+    .filter(line => /(?:storage|media-test|schedule-test|delivery-test|trace-test|worker-test|database)\.cjs:\d+:\d+/.test(line))
     .map(line => line.match(/[\w-]+\.cjs:\d+:\d+/)?.[0]);
   console.error(error.name, error.code || error.errorCode || error.getStatus?.(), error.meta?.code, locations);
   process.exitCode = 1;

@@ -12,6 +12,7 @@ type Props = {
 };
 type Draft = {
   id: string;
+  group?: string;
   revision: string;
   spaceId: string;
   space: string;
@@ -24,6 +25,21 @@ type Draft = {
   content: string;
   decision: boolean | null;
 };
+
+const canonical = (value: string) =>
+  typeof value === 'string' &&
+  Number.isFinite(Date.parse(value)) &&
+  new Date(value).toISOString() === value;
+const plainText = (text: string) =>
+  !!text.trim() &&
+  text.length <= 2000 &&
+  !/[<>]/.test(text) &&
+  !text.includes('\0');
+const editable = (item: Draft) =>
+  typeof item.group === 'string' &&
+  /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(item.group) &&
+  canonical(item.revision) &&
+  plainText(item.content);
 
 function isDraft(item: Partial<Draft> | null): item is Draft {
   if (!item || !(item.decision === null || typeof item.decision === 'boolean'))
@@ -50,6 +66,33 @@ function isDraft(item: Partial<Draft> | null): item is Draft {
   );
 }
 
+class AccessChanged extends Error {}
+
+async function readDrafts(
+  request: ReturnType<typeof useFetch>,
+  orgId: string,
+  signal: AbortSignal
+) {
+  if (!orgId.trim()) throw new AccessChanged();
+  const response = await request('/commercial/reviews', {
+    cache: 'no-store',
+    signal,
+  });
+  if (response.status === 403) throw new AccessChanged();
+  if (!response.ok) throw Error();
+  const data = await response.json();
+  if (data?.orgId !== orgId) throw new AccessChanged();
+  const rows = data.items;
+  if (
+    !Array.isArray(rows) ||
+    rows.length > 30 ||
+    !rows.every(isDraft) ||
+    new Set(rows.map((row) => row.id)).size !== rows.length
+  )
+    throw Error();
+  return rows;
+}
+
 // Reset the whole review, including an unconfirmed action, before rendering a different tenant.
 export function DraftReviews(props: Props) {
   return <ReviewPanel key={props.orgId} {...props} />;
@@ -67,13 +110,17 @@ function ReviewPanel({
   const [index, setIndex] = useState(0);
   const [version, setVersion] = useState(0);
   const [problem, setProblem] = useState<
-    'load' | 'scope' | 'stale' | 'unknown' | 'schedule'
+    'load' | 'scope' | 'stale' | 'unknown' | 'schedule' | 'edit'
   >();
   const [intent, setIntent] = useState<{
     item: Draft;
     action: 'approve' | 'return' | 'schedule';
   }>();
   const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState<{ item: Draft; text: string }>();
+  const [editResult, setEditResult] = useState<
+    'saved' | 'changed' | 'denied'
+  >();
   const pending = useRef<AbortController | null>(null);
   const item = items?.[index];
 
@@ -82,28 +129,12 @@ function ReviewPanel({
     setItems(undefined);
     setIndex(0);
     setIntent(undefined);
+    setEditing(undefined);
+    setEditResult(undefined);
     setProblem(undefined);
     (async () => {
-      if (!orgId.trim()) throw Error();
-      const response = await request('/commercial/reviews', {
-        cache: 'no-store',
-        signal: read.signal,
-      });
-      if (!response.ok) throw Error();
-      const data = await response.json();
+      const rows = await readDrafts(request, orgId, read.signal);
       if (read.signal.aborted) return;
-      if (data?.orgId !== orgId) {
-        setProblem('scope');
-        return;
-      }
-      const rows = data.items;
-      if (
-        !Array.isArray(rows) ||
-        rows.length > 30 ||
-        !rows.every(isDraft) ||
-        new Set(rows.map((row) => row.id)).size !== rows.length
-      )
-        throw Error();
       const selected = rows.findIndex((row) => row.id === selectedDraftId);
       // Never substitute a different draft when opening a newly saved post.
       if (selectedDraftId && version === 0 && selected < 0) {
@@ -112,19 +143,116 @@ function ReviewPanel({
       }
       setIndex(Math.max(0, selected));
       setItems(rows);
-    })().catch(() => {
-      if (!read.signal.aborted) setProblem('load');
+    })().catch((error) => {
+      if (!read.signal.aborted)
+        setProblem(error instanceof AccessChanged ? 'scope' : 'load');
     });
     return () => read.abort();
   }, [orgId, request, version, selectedDraftId]);
 
   useEffect(() => () => pending.current?.abort(), []);
 
+  async function saveEdit() {
+    if (
+      !item ||
+      !editing ||
+      editing.item !== item ||
+      !editable(item) ||
+      !plainText(editing.text) ||
+      editing.text.trim() === item.content.trim() ||
+      pending.current ||
+      saving ||
+      problem
+    )
+      return;
+    const operation = new AbortController();
+    const content = editing.text.trim();
+    pending.current = operation;
+    setSaving(true);
+    try {
+      const response = await request('/commercial/edits', {
+        method: 'POST',
+        cache: 'no-store',
+        signal: operation.signal,
+        headers: {
+          'x-postral-action': 'edit',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          expectedOrg: orgId,
+          postId: item.id,
+          channelId: item.channelId,
+          spaceId: item.spaceId,
+          brandId: item.brandId,
+          group: item.group,
+          revision: item.revision,
+          content,
+        }),
+      });
+      if (operation.signal.aborted) return;
+      const conflict = response.status === 409 || response.status === 403;
+      if (!conflict && response.status !== 201) throw Error();
+      const result = conflict ? null : await response.json();
+      if (operation.signal.aborted) return;
+      if (
+        !conflict &&
+        (result?.id !== item.id ||
+          result.group !== item.group ||
+          !canonical(result.revision) ||
+          Date.parse(result.revision) <= Date.parse(item.revision))
+      )
+        throw Error();
+
+      // An edit and a conflict both invalidate the displayed snapshot. Never
+      // carry its approval across the write or substitute another draft.
+      setItems(undefined);
+      setEditing(undefined);
+      const rows = await readDrafts(request, orgId, operation.signal);
+      if (operation.signal.aborted) return;
+      const position = rows.findIndex((row) => row.id === item.id);
+      const fresh = rows[position];
+      if (
+        !fresh ||
+        fresh.spaceId !== item.spaceId ||
+        fresh.brandId !== item.brandId ||
+        fresh.channelId !== item.channelId ||
+        fresh.provider !== item.provider
+      ) {
+        setProblem(response.status === 403 ? 'scope' : 'stale');
+        return;
+      }
+      if (
+        !conflict &&
+        (fresh.revision !== result.revision ||
+          fresh.group !== result.group ||
+          fresh.content !== content ||
+          fresh.publishDate !== item.publishDate ||
+          fresh.decision !== null)
+      )
+        throw Error();
+      setItems(rows);
+      setIndex(position);
+      setEditResult(
+        response.status === 403 ? 'denied' : conflict ? 'changed' : 'saved'
+      );
+    } catch (error) {
+      if (!operation.signal.aborted) {
+        setEditing(undefined);
+        setItems(undefined);
+        setProblem(error instanceof AccessChanged ? 'scope' : 'edit');
+      }
+    } finally {
+      pending.current = null;
+      if (!operation.signal.aborted) setSaving(false);
+    }
+  }
+
   async function confirm() {
     // The decision belongs to the exact object shown when the user chose it.
     if (
       !item ||
       !intent ||
+      editing ||
       intent.item !== item ||
       (intent.action === 'schedule'
         ? !onScheduled || item.decision !== true
@@ -138,6 +266,7 @@ function ReviewPanel({
     pending.current = operation;
     setSaving(true);
     setIntent(undefined);
+    setEditResult(undefined);
     const schedule = intent.action === 'schedule';
     const approve = intent.action === 'approve';
     try {
@@ -210,6 +339,10 @@ function ReviewPanel({
       ? t('Approved', 'تمت الموافقة')
       : t('Returned for edits', 'أُعيدت للتعديل');
   const messages = {
+    edit: t(
+      'Could not verify the saved revision. Refresh the drafts and check the text before editing again.',
+      'تعذّر التحقق من النسخة المحفوظة. حدّث المسودات وراجع النص قبل تعديله من جديد.'
+    ),
     schedule: t(
       'The schedule could not be confirmed. Refresh the held queue and drafts before trying again.',
       'تعذّر تأكيد الجدولة. حدّث قائمة الانتظار والمسودات قبل المحاولة مجددًا.'
@@ -243,7 +376,7 @@ function ReviewPanel({
         <button
           type="button"
           className={styles.secondary}
-          disabled={loading || saving}
+          disabled={loading || saving || !!editing}
           onClick={() => {
             setIntent(undefined);
             setItems(undefined);
@@ -259,7 +392,11 @@ function ReviewPanel({
           'تظهر أحدث ٣٠ مسودة نصية كحد أقصى. يسري القرار على النسخة والقناة المعروضتين فقط، ولا يؤدي إلى جدولة المنشور أو نشره.'
         )}
       </p>
-      {problem && <p role="alert">{messages[problem]}</p>}
+      {problem && (
+        <p role="alert" data-testid="review-edit-error">
+          {messages[problem]}
+        </p>
+      )}
       {loading && (
         <p role="status">{t('Loading drafts…', 'جارٍ تحميل المسودات…')}</p>
       )}
@@ -278,9 +415,11 @@ function ReviewPanel({
             <select
               data-testid="review-draft"
               value={index}
-              disabled={saving}
+              disabled={saving || !!editing}
               onChange={(e) => {
                 setIntent(undefined);
+                setEditing(undefined);
+                setEditResult(undefined);
                 setIndex(Number(e.target.value));
               }}
             >
@@ -322,104 +461,215 @@ function ReviewPanel({
               </dd>
             </div>
           </dl>
-          <div className={styles.text} dir="auto">
-            {item.content}
-          </div>
-          <div className={styles.line}>
-            <strong role="status">
-              {saving
-                ? item.decision === true
-                  ? t('Saving schedule…', 'جارٍ حفظ الموعد…')
-                  : t('Recording decision…', 'جارٍ تسجيل القرار…')
-                : state(item.decision)}
-            </strong>
-            {item.decision === null &&
-              !saving &&
-              (intent?.item === item ? (
-                <div className={styles.actions}>
-                  <button
-                    type="button"
-                    data-testid="review-confirm"
-                    className={
-                      intent.action === 'approve' ? styles.approve : styles.back
-                    }
-                    onClick={confirm}
-                  >
-                    {intent.action === 'approve'
-                      ? t('Confirm approval', 'تأكيد الموافقة')
-                      : t('Confirm return', 'تأكيد الإعادة')}
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.secondary}
-                    onClick={() => setIntent(undefined)}
-                  >
-                    {t('Cancel', 'إلغاء')}
-                  </button>
-                </div>
-              ) : (
-                <div className={styles.actions}>
-                  <button
-                    type="button"
-                    className={styles.approve}
-                    data-testid="review-approve"
-                    onClick={() => setIntent({ item, action: 'approve' })}
-                  >
-                    {t('Approve this version', 'الموافقة على هذه النسخة')}
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.back}
-                    onClick={() => setIntent({ item, action: 'return' })}
-                  >
-                    {t('Return for edits', 'إعادة للتعديل')}
-                  </button>
-                </div>
-              ))}
-            {onScheduled &&
-              item.decision === true &&
-              !saving &&
-              (Date.parse(item.publishDate) <= Date.now() ? (
-                <span>
-                  {t(
-                    'Choose a future time and request a new review.',
-                    'حدّد موعدًا مستقبليًا واطلب مراجعة جديدة.'
+          {editResult === 'saved' && (
+            <p
+              role="status"
+              className={styles.saved}
+              data-testid="review-edit-saved"
+            >
+              {t(
+                'Changes saved. This version needs a new review.',
+                'حُفظت التعديلات. تحتاج هذه النسخة إلى مراجعة جديدة.'
+              )}
+            </p>
+          )}
+          {(editResult === 'changed' || editResult === 'denied') && (
+            <p role="alert" data-testid="review-edit-error">
+              {editResult === 'changed'
+                ? t(
+                    'The draft changed. We reloaded the current version. Your changes were not saved.',
+                    'تغيّرت المسودة. أعدنا تحميل النسخة الحالية ولم تُحفظ تعديلاتك.'
+                  )
+                : t(
+                    'Editing was denied. We reloaded the draft. Check your workspace permissions.',
+                    'لم يُسمح بالتعديل. أعدنا تحميل المسودة. تحقّق من صلاحياتك في مساحة العمل.'
                   )}
+            </p>
+          )}
+          {editing?.item === item ? (
+            <form
+              className={styles.editor}
+              onSubmit={(e) => {
+                e.preventDefault();
+                void saveEdit();
+              }}
+            >
+              <label>
+                <span className={styles.line}>
+                  {t('Edit draft text', 'تعديل نص المسودة')}
+                  <small dir="ltr" aria-hidden="true">
+                    {editing.text.length} / 2000
+                  </small>
                 </span>
-              ) : intent?.action === 'schedule' && intent.item === item ? (
-                <div className={styles.actions}>
-                  <span>
-                    {t(
-                      'This time will be reserved. Publishing stays on hold.',
-                      'سيُحجز هذا الموعد وسيبقى النشر معلّقًا.'
-                    )}
-                  </span>
-                  <button
-                    type="button"
-                    data-testid="schedule-confirm"
-                    className={styles.approve}
-                    onClick={confirm}
-                  >
-                    {t('Confirm schedule', 'تأكيد الجدولة')}
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.secondary}
-                    onClick={() => setIntent(undefined)}
-                  >
-                    {t('Cancel', 'إلغاء')}
-                  </button>
-                </div>
-              ) : (
+                <textarea
+                  data-testid="review-edit-text"
+                  dir="auto"
+                  rows={5}
+                  required
+                  maxLength={2000}
+                  disabled={saving}
+                  value={editing.text}
+                  aria-invalid={!plainText(editing.text)}
+                  onChange={(e) => setEditing({ item, text: e.target.value })}
+                />
+              </label>
+              {!plainText(editing.text) && (
+                <p role="alert" data-testid="review-edit-error">
+                  {t(
+                    'Enter plain text without angle brackets.',
+                    'أدخل نصًا عاديًا دون أقواس زاوية.'
+                  )}
+                </p>
+              )}
+              <p>
+                {t(
+                  'Saving keeps the channel and time and requires a new review.',
+                  'يبقى الموعد والقناة كما هما عند الحفظ، وتلزم مراجعة جديدة.'
+                )}
+              </p>
+              <div className={styles.actions}>
+                <button
+                  type="submit"
+                  className={styles.approve}
+                  data-testid="review-edit-save"
+                  disabled={
+                    saving ||
+                    !plainText(editing.text) ||
+                    editing.text.trim() === item.content.trim()
+                  }
+                >
+                  {saving
+                    ? t('Saving changes…', 'جارٍ حفظ التعديلات…')
+                    : t('Save changes', 'حفظ التعديلات')}
+                </button>
                 <button
                   type="button"
-                  data-testid="review-schedule"
-                  onClick={() => setIntent({ item, action: 'schedule' })}
+                  className={styles.secondary}
+                  data-testid="review-edit-cancel"
+                  disabled={saving}
+                  onClick={() => setEditing(undefined)}
                 >
-                  {t('Schedule this version', 'جدولة هذه النسخة')}
+                  {t('Cancel', 'إلغاء')}
                 </button>
-              ))}
-          </div>
+              </div>
+            </form>
+          ) : (
+            <>
+              <div className={styles.text} dir="auto">
+                {item.content}
+              </div>
+              <div className={styles.line}>
+                <strong role="status">
+                  {saving
+                    ? item.decision === true
+                      ? t('Saving schedule…', 'جارٍ حفظ الموعد…')
+                      : t('Recording decision…', 'جارٍ تسجيل القرار…')
+                    : state(item.decision)}
+                </strong>
+                {editable(item) && !saving && !intent && (
+                  <button
+                    type="button"
+                    className={styles.secondary}
+                    data-testid="review-edit"
+                    onClick={() => {
+                      setEditResult(undefined);
+                      setEditing({ item, text: item.content });
+                    }}
+                  >
+                    {t('Edit text', 'تعديل النص')}
+                  </button>
+                )}
+                {item.decision === null &&
+                  !saving &&
+                  (intent?.item === item ? (
+                    <div className={styles.actions}>
+                      <button
+                        type="button"
+                        data-testid="review-confirm"
+                        className={
+                          intent.action === 'approve'
+                            ? styles.approve
+                            : styles.back
+                        }
+                        onClick={confirm}
+                      >
+                        {intent.action === 'approve'
+                          ? t('Confirm approval', 'تأكيد الموافقة')
+                          : t('Confirm return', 'تأكيد الإعادة')}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.secondary}
+                        onClick={() => setIntent(undefined)}
+                      >
+                        {t('Cancel', 'إلغاء')}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className={styles.actions}>
+                      <button
+                        type="button"
+                        className={styles.approve}
+                        data-testid="review-approve"
+                        onClick={() => setIntent({ item, action: 'approve' })}
+                      >
+                        {t('Approve this version', 'الموافقة على هذه النسخة')}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.back}
+                        onClick={() => setIntent({ item, action: 'return' })}
+                      >
+                        {t('Return for edits', 'إعادة للتعديل')}
+                      </button>
+                    </div>
+                  ))}
+                {onScheduled &&
+                  item.decision === true &&
+                  !saving &&
+                  (Date.parse(item.publishDate) <= Date.now() ? (
+                    <span>
+                      {t(
+                        'Choose a future time and request a new review.',
+                        'حدّد موعدًا مستقبليًا واطلب مراجعة جديدة.'
+                      )}
+                    </span>
+                  ) : intent?.action === 'schedule' && intent.item === item ? (
+                    <div className={styles.actions}>
+                      <span>
+                        {t(
+                          'This time will be reserved. Publishing stays on hold.',
+                          'سيُحجز هذا الموعد وسيبقى النشر معلّقًا.'
+                        )}
+                      </span>
+                      <button
+                        type="button"
+                        data-testid="schedule-confirm"
+                        className={styles.approve}
+                        onClick={confirm}
+                      >
+                        {t('Confirm schedule', 'تأكيد الجدولة')}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.secondary}
+                        onClick={() => setIntent(undefined)}
+                      >
+                        {t('Cancel', 'إلغاء')}
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      data-testid="review-schedule"
+                      onClick={() => setIntent({ item, action: 'schedule' })}
+                    >
+                      {t('Schedule this version', 'جدولة هذه النسخة')}
+                    </button>
+                  ))}
+              </div>
+            </>
+          )}
         </>
       )}
     </section>

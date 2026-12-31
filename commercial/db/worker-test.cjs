@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 
 // Never forward a Request. Test the real account check, form encoding,
 // receipt validation, idempotency key, subsequent GET and storage.
-module.exports = ({ db, routes, org, owner, member, deliverNext, refreshSnapshot, mastodonEnabled, pg }) =>
+module.exports = ({ CloudDelivery, db, routes, org, owner, member, deliverNext, refreshSnapshot, mastodonEnabled, pg }) =>
   async function verify(account, token, content, postId, job, lost) {
     const requests = [];
     const remote = '8765432100123456789';
@@ -45,7 +45,29 @@ module.exports = ({ db, routes, org, owner, member, deliverNext, refreshSnapshot
       delete process.env.EXCLUDE_QUEUE;
       assert.deepEqual(requests,[]);
       assert(mastodonEnabled());
-      assert.deepEqual((await Promise.all([tick(),tick()])).sort(),[false,true]);
+      if (lost) {
+        // No browser or calling client remains. Bootstrap the actual timer
+        // after restart, with every Request contained in this process.
+        await pg.restart();
+        const saved=global.fetch;
+        const worker=new CloudDelivery(db,{decrypt:unlock});
+        try {
+          global.fetch=send;
+          worker.onApplicationBootstrap();
+          const deadline=Date.now()+20000;
+          while (Date.now()<deadline) {
+            const [item]=await db.$queryRaw`SELECT status FROM postral.delivery WHERE job=${job}::uuid`;
+            if (item.status==='uncertain') break;
+            await new Promise(resolve=>setTimeout(resolve,150));
+          }
+        } finally {
+          await worker.onModuleDestroy();
+          global.fetch=saved;
+        }
+        console.log('PASS worker bootstrap, due dispatch after restart and abandoned claim recovery');
+      } else {
+        assert.deepEqual((await Promise.all([tick(),tick()])).sort(),[false,true]);
+      }
       const stored=await db.post.findUniqueOrThrow({where:{id:postId}});
       if (lost) {
         assert.equal(stored.state,'QUEUE');

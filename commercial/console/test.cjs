@@ -135,6 +135,7 @@ function mount(responses, operator = false) {
     }),
     '@postral/helpers/commercial/catalog.json': catalog,
     './planner': { Planner: () => null },
+    './history': { PublishingHistory: () => null },
     './media': { WorkspaceMedia: () => null },
     './console.module.css': {},
   });
@@ -412,7 +413,7 @@ test('operator aggregates omit customer content and stay read-only across refres
     ['Active trials', 'trials'],
     ['Ending within 72 hours', 'expiring'],
     ['Grace periods', 'grace'],
-    ['Failed posts', 'failed'],
+    ['Posts in error state', 'failed'],
     ['Overdue by 15 min', 'overdue'],
   ])
     assert.equal(metric(label), String(totals[key]));
@@ -422,8 +423,9 @@ test('operator aggregates omit customer content and stay read-only across refres
     '3'
   );
   assert.ok(screen.getByText(/read-only/));
-  assert.equal(document.querySelector('form'), null);
-  assert.equal(screen.queryByRole('textbox'), null);
+  assert.equal(document.querySelectorAll('form').length,1);
+  assert.ok(screen.getByRole('textbox',{name:'Publication reference'}));
+  assert.equal(button('Check status').disabled,true);
   assert.ok(!document.body.innerHTML.includes(extra));
   fireEvent.click(button('العربية'));
   assert.equal(screen.getByRole('main').dir, 'rtl');
@@ -652,6 +654,7 @@ function mountPlanner({
       './subscription.module.css': {},
     }),
     './planner': planner,
+    './history': { PublishingHistory: () => null },
     './media': media,
     './console.module.css': {},
   });
@@ -1189,4 +1192,24 @@ test('duplicate receipt refreshes once and incorrect byte length does not open a
   await screen.findByTestId('media-error');
   assert.equal(screen.queryByTestId('media-image'), null);
   assert.equal(results.length, 0);
+});
+
+test('operator diagnosis accepts only an exact reference and displays no raw provider response',async()=>{
+  const reference='a131f8f5-967f-478b-afd2-1824b2c98df8';
+  const record={reference,status:'uncertain',recordedAt:'2030-01-02T12:00:00Z',
+    retryAllowed:false,content:'private-origin-detail'};
+  const calls=mount([ok(totals),ok(record),ok({...record,retryAllowed:true})],true);
+  await screen.findByText('Organizations');
+  fill('diagnosis-reference',reference);
+  clickId('diagnosis-submit');
+  const result=await screen.findByTestId('diagnosis-result');
+  assert.match(result.textContent,/Receipt missing/);
+  assert.doesNotMatch(document.body.innerHTML,/private-origin-detail/);
+  assert.equal(calls[1].url,'/commercial/diagnosis');
+  assert.deepEqual(JSON.parse(calls[1].options.body),{reference});
+  assert.equal(calls[1].options.headers['x-postral-action'],'diagnosis');
+  clickId('diagnosis-submit');
+  await screen.findByRole('alert');
+  assert.equal(screen.queryByTestId('diagnosis-result'),null);
+  assert.equal(calls.length,3);
 });

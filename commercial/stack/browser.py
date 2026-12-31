@@ -10,7 +10,9 @@ TAGS = [f'{lang}-{width}' for lang in ('en', 'ar') for width in (1366, 375)]
 PROGRESS = {
     'discovery': 'public links, prices, trial and limits',
     'account': 'registration, duplicate refusal, SMTP activation, trial replay and workspace reload',
+    'revision': 'two tabs, edited text and stale approval denial',
     'persistence': 'approval, held UTC schedule, media digest, cookies and restart',
+    'operator': 'persisted history, redacted diagnosis, single audit, revoked access and no retry',
     'returning': 'returning login and trial expiry',
 }
 
@@ -72,6 +74,30 @@ def control(op, tag, messages, other, sql, restart):
         AND NOT uo.disabled AND uo.role='SUPERADMIN';""", email=email).splitlines()
     assert org and org != other[1]
     channel = 'offline-' + tag
+    if op == 'failure':
+        # A synthetic archived rejection for support lookup. It has no live
+        # delivery or provider grant, and cannot be consumed by a worker.
+        assert not api('/commercial/history',cookie=other[0])['items']
+        return sql("""INSERT INTO postral.delivery_archive
+          (job,org,post,revision,space,brand,channel,actor,reviewer,scheduled_by,status,
+           publish_at,consented_at,sending_at,finished_at)
+          SELECT gen_random_uuid(),org,'past-'||channel,revision,space,brand,'past-'||channel,
+            actor,actor,actor,'rejected',now(),now(),now(),now()
+          FROM postral.dispatch WHERE org=:'org' AND channel=:'channel' RETURNING job;""",
+          org=org,channel=channel)
+    if op in ('grant','revoke'):
+        enabled = 'true' if op == 'grant' else 'false'
+        actor, = sql("""UPDATE "User" SET "isSuperAdmin"=:'enabled'::boolean
+          WHERE email=:'email' AND "isSuperAdmin"<>:'enabled'::boolean RETURNING id;""",
+          email=email,enabled=enabled).splitlines()
+        expected = '0' if op == 'grant' else '1'
+        assert sql("""SELECT count(*) FROM postral.audit WHERE org='platform'
+          AND actor=:'actor' AND action='inspect-operations' AND target IS NULL;""",actor=actor) == expected
+        assert sql("""SELECT count(*) FROM postral.audit a JOIN postral.delivery_archive h
+          ON h.org=a.org AND h.job::text=a.target WHERE a.org=:'org' AND a.actor=:'actor'
+          AND a.action='inspect-publication' AND h.status='rejected';""",actor=actor,org=org) == expected
+        assert sql("SELECT count(*) FROM postral.delivery WHERE org=:'org';",org=org) == '0'
+        return True
     if op == 'fill':
         assert not api('/commercial/overview', cookie=other[0])['spaces']
         assert sql("SELECT count(*) FROM postral.audit WHERE org=:'org' AND action='trial';", org=org) == '1'

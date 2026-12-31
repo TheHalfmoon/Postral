@@ -203,7 +203,7 @@ def main():
           ["node", "commercial/payment/verify.cjs"], env=test_env))
     stage("Cloud UI and analytics tests", lambda: run("ui-tests", [
         "node", "--experimental-strip-types", "--test", "--test-concurrency=1",
-        "commercial/analytics/report.test.mjs", "commercial/studio/test.cjs", "commercial/console/test.cjs", "commercial/reviews/test.cjs"
+        "commercial/analytics/report.test.mjs", "commercial/studio/test.cjs", "commercial/console/test.cjs", "commercial/reviews/test.cjs", "commercial/history/test.cjs"
     ], env=test_env))
     stage("No social dispatch from Cloud holds", lambda: run("held",
           ["node", "commercial/db/held-test.cjs"], env=test_env))

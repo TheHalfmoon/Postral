@@ -93,7 +93,8 @@ function mount(steps, ar = false) {
   const request = async (url, options) => {
     const entry = steps[calls.length];
     calls.push({ url, options });
-    if (!entry || url !== reviewURL) throw Error('Unexpected request');
+    if (!entry || ![reviewURL, '/commercial/edits'].includes(url))
+      throw Error('Unexpected request');
     if (entry instanceof Error) throw entry;
     return entry;
   };
@@ -297,4 +298,193 @@ test('past decisions are read-only and an in-flight decision cannot update the n
   await act(async () => hold.finish(decided(false)));
   assert.equal(screen.getByRole('status').textContent, 'Approved');
   assert.equal(calls.length, 3);
+});
+
+const editable = {
+  ...draft,
+  content: 'Original text',
+  group: 'ff01a488-c99d-4d01-a2b8-b871a168cf27',
+  revision: '2030-01-01T00:00:00.000Z',
+  decision: true,
+};
+const edited = {
+  ...editable,
+  content: 'Revised text\nنصّ معدّل',
+  revision: '2030-01-01T00:00:00.001Z',
+  decision: null,
+};
+const editReply = (row = edited) =>
+  response(201, { id: row.id, group: row.group, revision: row.revision });
+const editClick = (action) =>
+  fireEvent.click(screen.getByTestId('review-edit' + action));
+const typeText = (value) =>
+  fireEvent.change(screen.getByTestId('review-edit-text'), {
+    target: { value },
+  });
+async function beginEdit() {
+  await screen.findByTestId('review-edit');
+  editClick('');
+  typeText(edited.content);
+}
+
+test('editable plain text needs an owner group and exact version, and cancellation preserves the original decision', async () => {
+  const { calls } = mount([
+    list([
+      { ...editable, group: undefined },
+      { ...editable, id: 'b', group: 'not-a-uuid' },
+      { ...editable, id: 'c', revision: 'not-a-date' },
+      { ...editable, id: 'd', content: '<b>caption</b>' },
+      { ...editable, id: 'e' },
+    ]),
+  ]);
+  await screen.findByRole('combobox');
+  for (let i = 0; i < 4; i++) {
+    pick(i);
+    assert.equal(screen.queryByTestId('review-edit'), null);
+  }
+  pick(4);
+  editClick('');
+  assert.equal(screen.getByTestId('review-edit-text').value, editable.content);
+  assert.equal(screen.getByTestId('review-edit-save').disabled, true);
+  assert.equal(screen.getByRole('combobox').disabled, true);
+  assert.equal(button('Refresh drafts').disabled, true);
+  for (const text of [
+    '  ',
+    ' ' + editable.content + ' ',
+    '<p>new</p>',
+    'hello\0',
+    'x'.repeat(2001),
+  ]) {
+    typeText(text);
+    assert.equal(screen.getByTestId('review-edit-save').disabled, true);
+  }
+  typeText(edited.content);
+  editClick('-cancel');
+  assert.equal(screen.getByRole('status').textContent, 'Approved');
+  assert.equal(
+    document.querySelector('[dir=auto]').textContent,
+    editable.content
+  );
+  assert.equal(calls.length, 1);
+});
+
+test('explicit Arabic edit clears approval only after scoped readback, then requires a fresh approval', async () => {
+  const hold = pending();
+  const { calls } = mount(
+    [list([editable]), hold.promise, list([second, edited]), decided(true)],
+    true
+  );
+  await beginEdit();
+  assert.ok(button('حفظ التعديلات'));
+  typeText('  ' + edited.content + '  ');
+  editClick('-save');
+  fireEvent.submit(screen.getByTestId('review-edit-text').form);
+  assert.equal(calls.length, 2);
+  assert.equal(screen.getByTestId('review-edit-save').disabled, true);
+  assert.equal(calls[1].url, '/commercial/edits');
+  assert.equal(calls[1].options.method, 'POST');
+  assert.equal(calls[1].options.cache, 'no-store');
+  assert.deepEqual(calls[1].options.headers, {
+    'x-postral-action': 'edit',
+    'Content-Type': 'application/json',
+  });
+  assert.deepEqual(JSON.parse(calls[1].options.body), {
+    expectedOrg: 'org-A',
+    postId: editable.id,
+    channelId: editable.channelId,
+    spaceId: editable.spaceId,
+    brandId: editable.brandId,
+    group: editable.group,
+    revision: editable.revision,
+    content: edited.content,
+  });
+  await act(async () => hold.finish(editReply()));
+  assert.equal(calls[2].url, reviewURL);
+  assert.equal(calls[2].options.method, undefined);
+  assert.equal(screen.getByRole('combobox').value, '1');
+  assert.ok(screen.getByTestId('review-edit-saved'));
+  assert.equal(
+    document.querySelector('[dir=auto]').textContent,
+    edited.content
+  );
+  assert.equal(
+    document.querySelector('strong').textContent,
+    'بانتظار المراجعة'
+  );
+  assert.equal(screen.queryByTestId('review-schedule'), null);
+  actOn('الموافقة على هذه النسخة');
+  actOn('تأكيد الموافقة');
+  await screen.findByText('تمت الموافقة', { selector: 'strong' });
+  assertReview(calls[3], edited, true);
+});
+
+test('edit conflicts and access loss reload once, discard the editor and never repeat the mutation', async () => {
+  for (const code of [409, 403]) {
+    const { calls } = mount([
+      list([editable]),
+      response(code, {}),
+      code === 409 ? list([edited]) : response(403, {}),
+    ]);
+    await beginEdit();
+    editClick('-save');
+    await screen.findByTestId('review-edit-error');
+    assert.equal(calls.length, 3);
+    assert.equal(calls[2].url, reviewURL);
+    assert.equal(calls[2].options.method, undefined);
+    assert.equal(screen.queryByTestId('review-edit-text'), null);
+    assert.equal(screen.queryByTestId('review-edit-saved'), null);
+    assert.equal(
+      document.querySelector('[dir=auto]')?.textContent,
+      code === 409 ? edited.content : undefined
+    );
+    cleanup();
+  }
+});
+
+test('mismatched receipt, revision, approval or owner readback cannot present an edit as saved', async () => {
+  for (const result of [
+    [editReply({ ...edited, id: 'another' })],
+    [editReply({ ...edited, group: 'another' })],
+    [editReply(editable)],
+    [editReply(), list([second])],
+    [editReply(), list([edited], 'org-B')],
+    [editReply(), list([{ ...edited, decision: true }])],
+    [editReply(), list([{ ...edited, content: 'different' }])],
+    [editReply(), list([{ ...edited, channelId: 'different' }])],
+    [editReply(), list([{ ...edited, publishDate: '2030-12-31T00:00:00Z' }])],
+    [new Error('private error')],
+  ]) {
+    const { calls } = mount([list([editable]), ...result]);
+    await beginEdit();
+    editClick('-save');
+    await screen.findByTestId('review-edit-error');
+    assert.equal(screen.queryByTestId('review-edit-saved'), null);
+    assert.equal(screen.queryByRole('combobox'), null);
+    assert.equal(
+      calls.filter((call) => call.options.method === 'POST').length,
+      1
+    );
+    assert.doesNotMatch(
+      document.body.textContent,
+      /private error|Original text/
+    );
+    cleanup();
+  }
+});
+
+test('changing organizations while saving aborts the edit and ignores its late reply', async () => {
+  const hold = pending();
+  const { calls, change } = mount([
+    list([editable]),
+    hold.promise,
+    list([], 'org-B'),
+  ]);
+  await beginEdit();
+  editClick('-save');
+  change('org-B');
+  assert.equal(calls[1].options.signal.aborted, true);
+  await screen.findByText('No text drafts available for review.');
+  await act(async () => hold.finish(editReply()));
+  assert.equal(calls.length, 3);
+  assert.equal(screen.queryByTestId('review-edit-saved'), null);
 });

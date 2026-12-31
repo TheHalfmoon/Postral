@@ -5,6 +5,7 @@ import { useFetch } from '@postral/helpers/utils/custom.fetch';
 import catalog from '@postral/helpers/commercial/catalog.json';
 import styles from './console.module.css';
 import { Planner } from './planner';
+import { PublishingHistory } from './history';
 import { WorkspaceMedia } from './media';
 import { Subscription } from './subscription';
 
@@ -130,15 +131,17 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
       </section>
       {data.role === 'SUPERADMIN' && data.spaces.some(s => s.role === 'owner') && <>
         <Planner key={data.orgId} orgId={data.orgId} ar={ar} onChange={() => setActivity(v => v + 1)} />
+        <PublishingHistory key={'history-' + data.orgId} orgId={data.orgId} ar={ar} activity={activity} />
         <WorkspaceMedia key={'media-' + data.orgId} orgId={data.orgId} ar={ar} spaces={data.spaces.filter(s => s.role === 'owner')} />
       </>}
     </>}
     {data && 'recentFailures' in data && <>
-      <div className={styles.grid}>
+      <div className={styles.grid} data-testid="operations-report">
         {metric(t('Organizations','المؤسسات'),data.organizations)}{metric(t('Active trials','التجارب النشطة'),data.trials)}
         {metric(t('Ending within 72 hours','تنتهي خلال ٧٢ ساعة'),data.expiring)}{metric(t('Grace periods','فترات السماح'),data.grace)}
-        {metric(t('Failed posts','المنشورات المتعثرة'),data.failed)}{metric(t('Overdue by 15 min','متأخر أكثر من ١٥ دقيقة'),data.overdue)}
+        {metric(t('Posts in error state','منشورات بحالة خطأ'),data.failed)}{metric(t('Overdue by 15 min','متأخر أكثر من ١٥ دقيقة'),data.overdue)}
       </div>
+      <Diagnosis ar={ar} />
       <section><h2>{t('Failures updated in the last seven days','الإخفاقات المحدّثة خلال آخر سبعة أيام')}</h2>
         {data.recentFailures.map(row=><div key={row.date} className={styles.row}><time>{date(row.date)}</time><strong>{num(row.total)}</strong></div>)}
         {!data.recentFailures.length && <p>{t('No recent failures recorded.','لم تسجل إخفاقات مؤخرًا.')}</p>}
@@ -148,4 +151,65 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
     </>}
     <footer><a href="https://github.com/TheHalfmoon/Postral" rel="noreferrer">{t('Postral source and license','شفرة بوسترال والترخيص')}</a></footer>
   </main>;
+}
+
+
+function Diagnosis({ar}:{ar:boolean}) {
+  const request=useFetch();
+  const [reference,setReference]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [failed,setFailed]=useState(false);
+  const [result,setResult]=useState<{status:keyof typeof guidance; date:string}>();
+  const t=(en:string,arabic:string)=>ar?arabic:en;
+  const guidance={
+    blocked:t('Stopped before sending. Check the delivery window, access and approval.',
+      'توقّف قبل الإرسال. تحقّق من موعد النشر والصلاحيات والموافقة.'),
+    rejected:t('Publication did not complete. Check account access and content requirements with the owner.',
+      'لم يكتمل النشر. راجع صلاحيات الحساب ومتطلبات المحتوى مع المالك.'),
+    uncertain:t('Receipt missing. Check the provider account for the original publication before any further action.',
+      'الإيصال مفقود. تحقّق من المنشور الأصلي في حساب المزوّد قبل أي إجراء آخر.'),
+    restore_review:t('Database restored. Reconcile the original provider receipt before proceeding.',
+      'استُعيدت قاعدة البيانات. طابق إيصال النشر الأصلي لدى المزوّد قبل المتابعة.'),
+  };
+  const valid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(reference.trim());
+  async function inspect(event: React.FormEvent) {
+    event.preventDefault();
+    if(!valid || busy) return;
+    setBusy(true); setFailed(false); setResult(undefined);
+    const id=reference.trim().toLowerCase();
+    try {
+      const response=await request('/commercial/diagnosis',{
+        method:'POST',headers:{'x-postral-action':'diagnosis','Content-Type':'application/json'},
+        body:JSON.stringify({reference:id}),
+      });
+      if(!response.ok) throw Error();
+      const row=await response.json();
+      if(row.reference!==id || row.retryAllowed!==false || typeof row.status!=='string' ||
+        !Object.prototype.hasOwnProperty.call(guidance,row.status) ||
+        typeof row.recordedAt!=='string' || !Number.isFinite(Date.parse(row.recordedAt))) throw Error();
+      setResult({status:row.status,date:new Date(row.recordedAt).toISOString()});
+    } catch {setFailed(true);}
+    finally {setBusy(false);}
+  }
+  return <section>
+    <h2>{t('Investigate a publication','فحص عملية نشر')}</h2>
+    <p>{t('Use the reference from publishing history. Each successful lookup is logged. This action cannot resend a post.',
+      'استخدم المرجع من سجل النشر. يُسجّل كل فحص ناجح ولا يُعاد إرسال المنشور.')}</p>
+    <form onSubmit={inspect} data-testid="diagnosis-form">
+      <label>{t('Publication reference','مرجع النشر')}
+        <input autoComplete="off" dir="ltr" required maxLength={36} value={reference}
+          disabled={busy} data-testid="diagnosis-reference" onChange={e=>{
+            setReference(e.target.value);setFailed(false);setResult(undefined);
+          }} />
+      </label>
+      <button type="submit" data-testid="diagnosis-submit" disabled={!valid||busy}>
+        {busy?t('Checking…','جارٍ الفحص…'):t('Check status','فحص الحالة')}
+      </button>
+    </form>
+    {failed && <p role="alert">{t('Unable to find an accessible failure. Check the reference and your access.',
+      'تعذّر العثور على عملية متعثرة متاحة. راجع المرجع وصلاحياتك.')}</p>}
+    {result && <p role="status" data-testid="diagnosis-result" data-status={result.status}>
+      {guidance[result.status]} <time dateTime={result.date} dir="ltr">{result.date.slice(0,16).replace('T',' ')} UTC</time>
+    </p>}
+  </section>;
 }

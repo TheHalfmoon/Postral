@@ -43,7 +43,7 @@ function controllerClass(name='commercial', transport) {
       ...require('@nestjs/common/exceptions/forbidden.exception'),
       ...require('@nestjs/common/exceptions/not-found.exception'),
       Body: decorator, Controller: decorator, Get: decorator,
-      Header: decorator, Headers: decorator, Post: decorator,
+      Header: decorator, Headers: decorator, Post: decorator, UseGuards: decorator,
     }],
     ['@postral/nestjs-libraries/user/org.from.request', { GetOrgFromRequest: decorator }],
     ['@postral/nestjs-libraries/user/user.from.request', { GetUserFromRequest: decorator }],
