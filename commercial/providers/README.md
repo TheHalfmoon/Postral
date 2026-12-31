@@ -1,6 +1,6 @@
 # Offline provider contracts
 
-These 227 scenarios execute selected TypeScript methods from twelve provider adapters. All response bodies, status codes, identifiers, timestamps and SDK exchanges are synthetic. No publishing account is connected. The results establish local behavior only. They do not qualify a provider, a production workflow, a sandbox or a live delivery.
+These 292 scenarios execute selected TypeScript methods from fourteen provider adapters. All response bodies, status codes, identifiers, timestamps and SDK exchanges are synthetic. No publishing account is connected. The results establish local behavior only. They do not qualify a provider, a production workflow, a sandbox or a live delivery.
 
 ## Qualification prerequisites
 
@@ -34,6 +34,8 @@ After an intentional source change, inspect the affected scenarios and refresh t
 | `instagram` | 29 | Signed media, carousel, Reel and story handling, ambiguous receipts and measured insights |
 | `x` | 35 | Tweets, articles, replies, upload chunks, receipt checks, bounded pagination and incomplete analytics |
 | `youtube` | 34 | Single MP4, resumable sessions, offsets, lost responses, thumbnail processing and reported metrics |
+| `pinterest` | 24 | Pin intent and account checks, upload registration, video processing, publication and bounded report dates |
+| `tiktok` | 41 | Video chunks, photo requests, status polling, moderation, refresh, public receipts and observed counters |
 
 ## Method
 
@@ -65,3 +67,7 @@ The corresponding reviewed source replacements are in [provider.json](../../tool
 [X](x.cjs) uses synthetic HTTP and SDK responses. It does not qualify OAuth signing, file storage or the cost of live timeline requests. [YouTube](youtube.cjs) checks the upload origin before transferring any bytes, verifies resumable offsets and binds returned measurements to the requested video. An upload acknowledgement alone does not establish successful processing or public visibility. Both suites use in-memory media and local clocks. Neither runs a real provider SDK.
 
 The retained analytics service now labels prior daily totals with the measured date range and rejects empty samples, non-finite totals and an unavailable latest value. The [period tests](../analytics/report.test.mjs) compare the service with fixed dates, missing data and genuine zeroes. Cached results use a separate key to avoid serving the previous calculation.
+
+## Pinterest and TikTok
+
+[Pinterest](pinterest.cjs) checks a verified account and witnessed creation attempt before creating a pin. Its video processing tests use synthetic responses. [TikTok](tiktok.cjs) restricts chunk uploads to approved HTTPS hostnames and rejects redirects. A pending moderation result or a private inbox upload cannot establish a public post receipt. The tests use synthetic range markers and credentials, with no file transfers or platform login.

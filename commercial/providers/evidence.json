@@ -17,7 +17,9 @@
     "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts": "44c2bde9a9e71d3f3851fbab857c2e2c01f98f9b7c7972940aa6e7505f662200",
     "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts": "aec8e4831aa0cbce824c37d56a404299e4058fdf87d744180c6db65dfa15ee9b",
     "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts": "2908f93c890b94342a3c7471f0fbba0f7e33f71f3dd5aef0f23d2d30bec51a75",
-    "libraries/nestjs-libraries/src/integrations/social/x.provider.ts": "c5d5e9bd73b4419497c9e020781b83a9929f57b22dca1977a1c7e0d187cd8e78"
+    "libraries/nestjs-libraries/src/integrations/social/x.provider.ts": "c5d5e9bd73b4419497c9e020781b83a9929f57b22dca1977a1c7e0d187cd8e78",
+    "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts": "441cf46d1bfd61e50d4867d0502116a7dc660d4c0a867c348e2d958accf6febe",
+    "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts": "31f2690fe2644b3bbd7333f9d7997fcc2af2e94ab4e4a38eb6e44f79768dda17"
   },
   "members": {
     "SocialAbstract": [
@@ -174,10 +176,50 @@
       "uploadVideoInChunks",
       "xMediaId",
       "X_UPLOAD_CHUNK_SIZE"
+    ],
+    "PinterestProvider": [
+      "identifier",
+      "checkValidity",
+      "handleErrors",
+      "postPending",
+      "checkPostStatus",
+      "finalizePost",
+      "post",
+      "analyticsDays",
+      "analytics",
+      "postAnalytics",
+      "pinterestVideo",
+      "pinterestNumber"
+    ],
+    "TiktokProvider": [
+      "identifier",
+      "handleErrors",
+      "checkValidity",
+      "exchangeRefresh",
+      "checkPostStatus",
+      "postUrl",
+      "parsePublishStatus",
+      "contentPostingMethod",
+      "postingMethod",
+      "buildTikokPostInfoBody",
+      "TIKTOK_MAX_SINGLE_CHUNK",
+      "TIKTOK_CHUNK_SIZE",
+      "tiktokChunkPlan",
+      "uploadTikTokVideoBytes",
+      "uploadTikTokChunk",
+      "buildTikokSourceInfoBody",
+      "postPending",
+      "post",
+      "resolveReleaseId",
+      "releaseUrl",
+      "analytics",
+      "postAnalytics",
+      "tiktokCount",
+      "isTikTokVideo"
     ]
   },
-  "providerCount": 12,
-  "scenarioCount": 227,
+  "providerCount": 14,
+  "scenarioCount": 292,
   "providers": {
     "threads": {
       "scope": "isolated adapter methods",
@@ -1168,6 +1210,280 @@
         {
           "scenario": "another upload ID at finalize cannot be attached",
           "inMemoryFetchCalls": 0
+        }
+      ]
+    },
+    "pinterest": {
+      "scope": "isolated adapter methods",
+      "sandboxVerified": false,
+      "liveVerified": false,
+      "checks": [
+        {
+          "scenario": "reject absent media, two videos, missing cover and oversized carousels",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "image dimensions must match despite MP4 query parameter",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "image pin requires witnessed intent, verified account and board receipt",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "legacy carousel retains image order and limits alt text",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "account mismatch stops before creation",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "expired account check permits token refresh before arming",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "missing ID never replays pin creation",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "malformed ID never replays pin creation",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "different board never replays pin creation",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "explicit error with ID never replays pin creation",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "ambiguous server failure never replays pin creation",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "lost response never replays pin creation",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "video form, processing, cover and witnessed single pin",
+          "inMemoryFetchCalls": 6
+        },
+        {
+          "scenario": "missing media ID stops before media transfer",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "insecure upload stops before media transfer",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "absent form fields stops before media transfer",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "failed processing cannot authorize creation",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "unrelated media cannot authorize creation",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "pin summary counts are scoped to the requested period, zero is not missing",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "daily account counts survive missing rates and omit withheld measures",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "90 day ceiling bounds pin and account windows",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "empty account report contains no invented totals",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "pin authentication failure permits refresh",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "account authentication failure permits refresh",
+          "inMemoryFetchCalls": 1
+        }
+      ]
+    },
+    "tiktok": {
+      "scope": "isolated adapter methods",
+      "sandboxVerified": false,
+      "liveVerified": false,
+      "checks": [
+        {
+          "scenario": "empty selection, mixed uppercase MP4 and oversized image blocked before init",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "photo defaults to direct posting and preserves signed URLs and bilingual copy",
+          "inMemoryFetchCalls": 3
+        },
+        {
+          "scenario": "explicit photo inbox ignores direct-only settings",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "video streams a single range and preserves creator settings",
+          "inMemoryFetchCalls": 3
+        },
+        {
+          "scenario": "inbox submission stays unresolved until published in the app",
+          "inMemoryFetchCalls": 5
+        },
+        {
+          "scenario": "legacy blocking path waits and does not initialize twice",
+          "inMemoryFetchCalls": 3
+        },
+        {
+          "scenario": "large video final range absorbs remainder; only throttled chunk reopens",
+          "inMemoryFetchCalls": 7
+        },
+        {
+          "scenario": "lost chunk response retains original publish ID for polling",
+          "inMemoryFetchCalls": 3
+        },
+        {
+          "scenario": "explicit upload rejection stops immediately",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "zero size never starts a video upload",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "missing ID blocks unconfirmed submission",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "invalid ID blocks unconfirmed submission",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "lost init response blocks unconfirmed submission",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "conflicting envelope blocks unconfirmed submission",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "missing video upload URL blocks unconfirmed submission",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "unrecognized video upload host blocks unconfirmed submission",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "embedded credentials blocks unconfirmed submission",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "insecure video upload URL blocks unconfirmed submission",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "unquoted 64-bit receipt is exact and nested diagnostic IDs ignored",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "moderation preserves publish ID until a confirmed public ID appears",
+          "inMemoryFetchCalls": 3
+        },
+        {
+          "scenario": "private post never requests a public ID",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "partial digit prefix cannot confirm publication",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "overflowing int64 cannot confirm publication",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "zero ID cannot confirm publication",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "conflicting status cannot confirm publication",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "temporary transport failure cannot confirm publication",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "terminal processing failure cannot supply a public receipt",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "expired token on status lookup remains refreshable",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "refresh rotates the token and caps the next refresh interval",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "expired grant never reaches profile fetch",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "missing token never reaches profile fetch",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "denied refresh never reaches profile fetch",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "post observations bind to requested ID and preserve zeros",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "malformed counts excluded from post observations",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "another video cannot supply observations or a release link",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "release links omit client tracking parameters",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "recent totals include only fully observed counters",
+          "inMemoryFetchCalls": 3
+        },
+        {
+          "scenario": "incomplete recent video lookup keeps only observed profile stats",
+          "inMemoryFetchCalls": 3
+        },
+        {
+          "scenario": "legacy polling after acceptance never refreshes by replaying init",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "refresh cannot bind a different TikTok account",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "share URL must identify the same video as the receipt",
+          "inMemoryFetchCalls": 1
         }
       ]
     }

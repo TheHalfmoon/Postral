@@ -28,6 +28,11 @@ export class RefreshIntegrationService {
       return false as const;
     }
 
+    // A TikTok refresh identifies its subject. Never attach a token
+    // returned for a different creator to the current integration.
+    if (integration.providerIdentifier === 'tiktok' && refresh.id !== integration.internalId) {
+      return false;
+    }
     await this._integrationService.createOrUpdateIntegration(
       undefined,
       // a root that is a page id (older channels) names no login: other

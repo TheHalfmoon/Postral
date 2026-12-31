@@ -815,12 +815,15 @@ export class PostsRepository {
     id: string,
     orgId: string,
     releaseId: string,
-    releaseURL: string
+    releaseURL: string,
+    expected?: {releaseId: string; releaseURL: string; integrationId: string}
   ) {
     return this._post.model.post.update({
       where: {
         id,
         organizationId: orgId,
+        deletedAt: null,
+        ...expected,
       },
       data: {
         releaseId,

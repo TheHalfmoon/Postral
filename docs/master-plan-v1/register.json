@@ -5286,7 +5286,7 @@
       "need": "Understand channel constraints",
       "implementation": "libraries/nestjs-libraries",
       "verification": "Validate every registered adapter and sandbox receipt separately",
-      "evidence": "evidence/P10",
+      "evidence": "commercial/providers/evidence.json",
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts",
         "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts",
@@ -5333,7 +5333,8 @@
         "P02",
         "P06"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt.",
       "scenario": "P10"
     },
     {
@@ -5405,7 +5406,7 @@
       "need": "Understand channel constraints",
       "implementation": "libraries/nestjs-libraries",
       "verification": "Validate every registered adapter and sandbox receipt separately",
-      "evidence": "evidence/P10",
+      "evidence": "commercial/providers/evidence.json",
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts",
         "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts",
@@ -5452,7 +5453,8 @@
         "P02",
         "P06"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt.",
       "scenario": "P10"
     },
     {
@@ -5524,7 +5526,7 @@
       "need": "Understand channel constraints",
       "implementation": "libraries/nestjs-libraries",
       "verification": "Validate every registered adapter and sandbox receipt separately",
-      "evidence": "evidence/P10",
+      "evidence": "commercial/providers/evidence.json",
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts",
         "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts",
@@ -5571,7 +5573,8 @@
         "P02",
         "P06"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt.",
       "scenario": "P10"
     },
     {
@@ -5643,7 +5646,7 @@
       "need": "Understand channel constraints",
       "implementation": "libraries/nestjs-libraries",
       "verification": "Validate every registered adapter and sandbox receipt separately",
-      "evidence": "evidence/P10",
+      "evidence": "commercial/providers/evidence.json",
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts",
         "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts",
@@ -5690,7 +5693,8 @@
         "P02",
         "P06"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt.",
       "scenario": "P10"
     },
     {
@@ -5702,7 +5706,7 @@
       "need": "Understand channel constraints",
       "implementation": "libraries/nestjs-libraries",
       "verification": "Validate every registered adapter and sandbox receipt separately",
-      "evidence": "evidence/P10",
+      "evidence": "commercial/providers/evidence.json",
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts",
         "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts",
@@ -5749,7 +5753,8 @@
         "P02",
         "P06"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt.",
       "scenario": "P10"
     },
     {

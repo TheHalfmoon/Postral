@@ -1035,11 +1035,31 @@
     "evidence": "commercial/providers/evidence.json",
     "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt."
   },
+  "PR-FUNC-2303": {
+    "evidence": "commercial/providers/evidence.json",
+    "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt."
+  },
   "PR-FUNC-2304": {
     "evidence": "commercial/providers/evidence.json",
     "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt."
   },
+  "PR-FUNC-2305": {
+    "evidence": "commercial/providers/evidence.json",
+    "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt."
+  },
   "PR-FUNC-2306": {
+    "evidence": "commercial/providers/evidence.json",
+    "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt."
+  },
+  "PR-FUNC-2307": {
+    "evidence": "commercial/providers/evidence.json",
+    "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt."
+  },
+  "PR-FUNC-2309": {
+    "evidence": "commercial/providers/evidence.json",
+    "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt."
+  },
+  "PR-FUNC-2310": {
     "evidence": "commercial/providers/evidence.json",
     "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt."
   },

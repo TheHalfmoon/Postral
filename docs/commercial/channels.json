@@ -3988,8 +3988,10 @@
           "id": "CHANNEL-pinterest-image",
           "operation": "image",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.pinterest",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "OAuth app with board and pin grants, controlled writable board and authorized media.",
@@ -3999,8 +4001,10 @@
           "id": "CHANNEL-pinterest-video",
           "operation": "video",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.pinterest",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "OAuth app with board and pin grants, controlled writable board and authorized media.",
@@ -4043,8 +4047,10 @@
           "id": "CHANNEL-pinterest-analytics",
           "operation": "analytics",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.pinterest",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "OAuth app with board and pin grants, controlled writable board and authorized media.",
@@ -4054,8 +4060,10 @@
           "id": "CHANNEL-pinterest-errors",
           "operation": "errors",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.pinterest",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "OAuth app with board and pin grants, controlled writable board and authorized media.",
@@ -4065,8 +4073,10 @@
           "id": "CHANNEL-pinterest-limits",
           "operation": "limits",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.pinterest",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "OAuth app with board and pin grants, controlled writable board and authorized media.",
@@ -4076,8 +4086,10 @@
           "id": "CHANNEL-pinterest-reconcile",
           "operation": "reconcile",
           "implementation": "NEEDS_REVIEW",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.pinterest",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "OAuth app with board and pin grants, controlled writable board and authorized media.",
@@ -5119,8 +5131,10 @@
           "id": "CHANNEL-tiktok-renew",
           "operation": "renew",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.tiktok",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Approved Content Posting API client, creator grant, current privacy options and upload rights. Check test visibility restrictions.",
@@ -5152,8 +5166,10 @@
           "id": "CHANNEL-tiktok-image",
           "operation": "image",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.tiktok",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Approved Content Posting API client, creator grant, current privacy options and upload rights. Check test visibility restrictions.",
@@ -5163,8 +5179,10 @@
           "id": "CHANNEL-tiktok-video",
           "operation": "video",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.tiktok",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Approved Content Posting API client, creator grant, current privacy options and upload rights. Check test visibility restrictions.",
@@ -5207,8 +5225,10 @@
           "id": "CHANNEL-tiktok-analytics",
           "operation": "analytics",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.tiktok",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Approved Content Posting API client, creator grant, current privacy options and upload rights. Check test visibility restrictions.",
@@ -5218,8 +5238,10 @@
           "id": "CHANNEL-tiktok-errors",
           "operation": "errors",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.tiktok",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Approved Content Posting API client, creator grant, current privacy options and upload rights. Check test visibility restrictions.",
@@ -5229,8 +5251,10 @@
           "id": "CHANNEL-tiktok-limits",
           "operation": "limits",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.tiktok",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Approved Content Posting API client, creator grant, current privacy options and upload rights. Check test visibility restrictions.",
@@ -5240,8 +5264,10 @@
           "id": "CHANNEL-tiktok-reconcile",
           "operation": "reconcile",
           "implementation": "NEEDS_REVIEW",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.tiktok",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Approved Content Posting API client, creator grant, current privacy options and upload rights. Check test visibility restrictions.",

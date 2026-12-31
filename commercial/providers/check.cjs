@@ -688,6 +688,8 @@ async function run() {
   await require('./instagram.cjs')(shared);
   await require('./youtube.cjs')(shared);
   await require('./x.cjs')(shared);
+  await require('./pinterest.cjs')(shared);
+  await require('./tiktok.cjs')(shared);
   pendingCase='evidence freshness';
   assert.equal(escaped,0);
   const document={

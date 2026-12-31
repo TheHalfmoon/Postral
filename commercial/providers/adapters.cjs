@@ -37,7 +37,7 @@ function extract(file, name, methods, parent = '') {
   members[name] = methods.split(' ');
   const body = members[name].map(key => {
     const node = source.members.find(item => item.name?.getText() === key &&
-      (ts.isMethodDeclaration(item) || (['identifier','scopes','X_UPLOAD_CHUNK_SIZE','YOUTUBE_CHUNK_SIZE','YOUTUBE_UPLOAD_BATCH_MS','YOUTUBE_PROCESSING_WAIT_MS'].includes(key) && ts.isPropertyDeclaration(item))));
+      (ts.isMethodDeclaration(item) || (['identifier','scopes','TIKTOK_MAX_SINGLE_CHUNK','TIKTOK_CHUNK_SIZE','X_UPLOAD_CHUNK_SIZE','YOUTUBE_CHUNK_SIZE','YOUTUBE_UPLOAD_BATCH_MS','YOUTUBE_PROCESSING_WAIT_MS'].includes(key) && ts.isPropertyDeclaration(item))));
     assert.ok(node, 'Missing member ' + name + '.' + key);
     assert.equal(ts.getDecorators(node)?.length || 0, 0);
     return node.getText();
@@ -93,6 +93,11 @@ register('youtube',
 
 register('x',
   'handleErrors authorization mediaProcessingStatus postPending checkPostStatus xReceipt finalizeArticle finalizePost post comment postAnalytics loadAllTweets analytics xCount uploadVideoInChunks xMediaId X_UPLOAD_CHUNK_SIZE');
+
+register('pinterest',
+  'checkValidity handleErrors postPending checkPostStatus finalizePost post analyticsDays analytics postAnalytics pinterestVideo pinterestNumber');
+register('tiktok',
+  'handleErrors checkValidity exchangeRefresh checkPostStatus postUrl parsePublishStatus contentPostingMethod postingMethod buildTikokPostInfoBody TIKTOK_MAX_SINGLE_CHUNK TIKTOK_CHUNK_SIZE tiktokChunkPlan uploadTikTokVideoBytes uploadTikTokChunk buildTikokSourceInfoBody postPending post resolveReleaseId releaseUrl analytics postAnalytics tiktokCount isTikTokVideo');
 
 const scripts = {};
 for (const [id, source] of Object.entries(sources)) {
@@ -156,6 +161,9 @@ function fixture(id, replies = [], options = {}) {
     getClient:options.getClient, uploadMediaEntries:options.uploadMediaEntries,
     uploadMedia:options.uploadMedia, toTweetText:text=>text, stripLinks:()=>false,
     articleContentState:options.articleContentState, analyticsDisabled:()=>!!options.analyticsDisabled, refreshRepeat:true,
+  });
+  if (id==='tiktok') Object.assign(adapter,{
+    mediaSize:options.mediaSize, tiktokChunkStream:options.tiktokChunkStream, getImageDimensions:options.getImageDimensions,
   });
   if (options.getAgent) adapter.getAgent = options.getAgent;
   assert.equal(adapter.identifier, id);

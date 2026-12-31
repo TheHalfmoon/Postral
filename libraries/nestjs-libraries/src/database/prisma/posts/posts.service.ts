@@ -264,7 +264,8 @@ export class PostsService {
       post.id,
       orgId,
       resolved.postId,
-      resolved.releaseURL
+      resolved.releaseURL,
+      {releaseId: post.releaseId, releaseURL: post.releaseURL, integrationId: post.integration.id}
     );
     return {
       releaseId: resolved.postId,
@@ -358,14 +359,13 @@ export class PostsService {
       return [];
     }
 
-    if (post.releaseId === 'missing') {
-      return { missing: true };
-    }
-
     const integrationProvider = this._integrationManager.getSocialIntegration(
       post.integration.providerIdentifier
     );
 
+    if (post.releaseId === 'missing' && !integrationProvider.resolveReleaseId) {
+      return { missing: true };
+    }
     if (!integrationProvider.postAnalytics) {
       return [];
     }
@@ -385,7 +385,14 @@ export class PostsService {
       const { accessToken } = data;
 
       if (accessToken) {
-        getIntegration.token = accessToken;
+        const current = await this._integrationService.getIntegrationById(orgId, getIntegration.id);
+        if (!current || current.deletedAt || current.disabled || current.refreshNeeded ||
+            current.inBetweenSteps || current.token !== accessToken ||
+            current.internalId !== getIntegration.internalId ||
+            current.providerIdentifier !== getIntegration.providerIdentifier) return [];
+        getIntegration.token = current.token;
+        getIntegration.updatedAt = current.updatedAt;
+        getIntegration.tokenExpiration = current.tokenExpiration;
 
         if (integrationProvider.refreshWait) {
           await timer(10000);
@@ -398,16 +405,17 @@ export class PostsService {
 
     // Scope cache entries to the account and receipt. A reconnected channel
     // may retain its integration ID while pointing at a different account.
-    const cacheKey = 'analytics:post:' + createHash('sha256').update(JSON.stringify([
-      orgId, post.id, post.releaseId, date, getIntegration.id, getIntegration.providerIdentifier,
-      getIntegration.internalId, getIntegration.updatedAt,
+    const cacheKey = (receipt: string) => 'analytics:post:' + createHash('sha256').update(JSON.stringify([
+      orgId, post.id, receipt, date, getIntegration.id, getIntegration.providerIdentifier,
+      getIntegration.internalId, getIntegration.updatedAt, dayjs().format('YYYY-MM-DD'),
     ])).digest('hex');
-    const cached = !forceRefresh && !(getIntegration.tokenExpiration &&
-      dayjs(getIntegration.tokenExpiration).isBefore(dayjs())) && await ioRedis.get(cacheKey);
+    const cached = post.releaseId !== 'missing' && !forceRefresh && !(getIntegration.tokenExpiration &&
+      dayjs(getIntegration.tokenExpiration).isBefore(dayjs())) && await ioRedis.get(cacheKey(post.releaseId));
     if (cached) return JSON.parse(cached);
 
     try {
       const { releaseId, pending, unavailable } = await this.resolveRelease(orgId, post);
+      if (releaseId === 'missing') return { missing: true };
       if (pending || unavailable || !releaseId) return [];
 
       const loadAnalytics = this._integrationService.withPeriodTotals(
@@ -419,8 +427,8 @@ export class PostsService {
           getIntegration
         )
       );
-      await ioRedis.set(
-        cacheKey,
+      if (loadAnalytics.length) await ioRedis.set(
+        cacheKey(releaseId),
         JSON.stringify(loadAnalytics),
         'EX',
         !process.env.NODE_ENV || process.env.NODE_ENV === 'development'

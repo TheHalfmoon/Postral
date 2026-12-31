@@ -1,0 +1,14 @@
+{
+  "libraries/nestjs-libraries/src/integrations/refresh.integration.service.ts": [
+    {
+      "old": "    await this._integrationService.createOrUpdateIntegration(",
+      "new": "    // A TikTok refresh identifies its subject. Never attach a token\n    // returned for a different creator to the current integration.\n    if (integration.providerIdentifier === 'tiktok' && refresh.id !== integration.internalId) {\n      return false;\n    }\n    await this._integrationService.createOrUpdateIntegration("
+    }
+  ],
+  "libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts": [
+    {
+      "old": "  updateResolvedRelease(\n    id: string,\n    orgId: string,\n    releaseId: string,\n    releaseURL: string\n  ) {\n    return this._post.model.post.update({\n      where: {\n        id,\n        organizationId: orgId,\n      },",
+      "new": "  updateResolvedRelease(\n    id: string,\n    orgId: string,\n    releaseId: string,\n    releaseURL: string,\n    expected?: {releaseId: string; releaseURL: string; integrationId: string}\n  ) {\n    return this._post.model.post.update({\n      where: {\n        id,\n        organizationId: orgId,\n        deletedAt: null,\n        ...expected,\n      },"
+    }
+  ]
+}

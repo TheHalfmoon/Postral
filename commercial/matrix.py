@@ -111,13 +111,15 @@ isolated={
     'reddit':'text errors analytics limits reconcile',
     'x':'text image video thread errors analytics limits reconcile',
     'youtube':'video errors analytics limits reconcile',
+    'tiktok':'renew image video errors analytics limits reconcile',
+    'pinterest':'image video errors analytics limits reconcile',
     'linkedin':'text errors',
     'linkedin-page':'text select errors analytics',
     'mastodon':'text errors analytics',
     'bluesky':'text thread errors analytics reconcile',
     'telegram':'text image video carousel errors',
 }
-assert tested['scenarioCount']==sum(len(x['checks']) for x in tested['providers'].values())==227
+assert tested['scenarioCount']==sum(len(x['checks']) for x in tested['providers'].values())==292
 assert set(isolated)==set(tested['providers'])
 provider_rows=[]
 for p in providers:

@@ -19,7 +19,6 @@ import {
 import { TikTokDto } from '@postral/nestjs-libraries/dtos/posts/providers-settings/tiktok.dto';
 import { timer } from '@postral/helpers/utils/timer';
 import { setHeartbeatDetails } from '@postral/nestjs-libraries/temporal/temporal.heartbeat';
-import { hasExtension } from '@postral/helpers/utils/has.extension';
 import { createReadStream } from 'fs';
 import { getSsrfSafeDispatcher } from '@postral/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
 import { Integration } from '@prisma/client';
@@ -53,6 +52,11 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
     return 2000;
   }
 
+  private isTikTokVideo(path?: string) {
+    // Signed query parameters may name a different asset.
+    return /\.mp4$/i.test((path || '').split(/[?#]/, 1)[0]);
+  }
+
   override async checkValidity(
     items: Array<ValidityMedia[]>
   ): Promise<string | true> {
@@ -62,19 +66,14 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
     }
     if (
       (firstItems?.length ?? 0) > 1 &&
-      firstItems?.some((p) => (p?.path?.indexOf?.('mp4') ?? -1) > -1)
+      firstItems?.some((p) => this.isTikTokVideo(p?.path))
     ) {
       return 'Only pictures are supported when selecting multiple items';
-    } else if (
-      firstItems?.length !== 1 &&
-      (firstItems?.[0]?.path?.indexOf?.('mp4') ?? -1) > -1
-    ) {
-      return 'You need one media';
     }
 
     // TikTok fails the whole photo post when a single image is oversized, and
     // the status only says `picture_size_check_failed` without naming it.
-    if (firstItems?.every((p) => (p?.path?.indexOf?.('mp4') ?? -1) === -1)) {
+    if (firstItems?.every((p) => !this.isTikTokVideo(p?.path))) {
       const dimensions = await Promise.all(
         firstItems?.map((p) => this.getImageDimensions(p?.path)) ?? []
       );
@@ -296,42 +295,55 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
   }
 
   async refreshToken(refreshToken: string): Promise<AuthTokenDetails> {
-    const value = {
-      client_key: process.env.TIKTOK_CLIENT_ID!,
-      client_secret: process.env.TIKTOK_CLIENT_SECRET!,
-      grant_type: 'refresh_token',
-      refresh_token: refreshToken,
-    };
+    return this.exchangeRefresh(
+      refreshToken,
+      process.env.TIKTOK_CLIENT_ID!,
+      process.env.TIKTOK_CLIENT_SECRET!
+    );
+  }
 
-    const { access_token, refresh_token, expires_in } = await (
-      await fetch('https://open.tiktokapis.com/v2/oauth/token/', {
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        method: 'POST',
-        body: new URLSearchParams(value).toString(),
-      })
-    ).json();
+  private async exchangeRefresh(
+    refreshToken: string,
+    clientKey: string,
+    clientSecret: string
+  ): Promise<AuthTokenDetails> {
+    const response = await fetch('https://open.tiktokapis.com/v2/oauth/token/', {
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      method: 'POST',
+      body: new URLSearchParams({
+        client_key: clientKey,
+        client_secret: clientSecret,
+        grant_type: 'refresh_token',
+        refresh_token: refreshToken,
+      }).toString(),
+    });
+    const grant = await response.json();
+    const { access_token, refresh_token, expires_in } = grant || {};
+    if (
+      !response.ok || grant?.error ||
+      typeof access_token !== 'string' || !access_token.trim() ||
+      typeof refresh_token !== 'string' || !refresh_token.trim() ||
+      !/^[1-9][0-9]*$/.test(String(expires_in)) ||
+      !Number.isSafeInteger(Number(expires_in))
+    ) {
+      throw Error('TikTok did not confirm the token refresh');
+    }
 
-    const {
-      data: {
-        user: { avatar_url, display_name, open_id, username },
-      },
-    } = await (
-      await fetch(
-        'https://open.tiktokapis.com/v2/user/info/?fields=open_id,avatar_url,display_name,union_id,username',
-        {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${access_token}`,
-          },
-        }
-      )
-    ).json();
+    const profile = await fetch(
+      'https://open.tiktokapis.com/v2/user/info/?fields=open_id,avatar_url,display_name,union_id,username',
+      { method: 'GET', headers: { Authorization: `Bearer ${access_token}` } }
+    );
+    const info = await profile.json();
+    const { avatar_url, display_name, open_id, username } = info?.data?.user || {};
+    if (!profile.ok || (info?.error && info.error.code !== 'ok') ||
+        typeof open_id !== 'string' || !open_id.replace(/-/g, '').trim() ||
+        (grant.open_id !== undefined && grant.open_id !== open_id)) {
+      throw Error('TikTok did not confirm the refreshed profile');
+    }
 
     return {
       refreshToken: refresh_token,
-      expiresIn: Math.min(Number(expires_in) || 7200, 7200),
+      expiresIn: Math.min(Number(expires_in), 7200),
       accessToken: access_token,
       id: open_id.replace(/-/g, ''),
       name: display_name,
@@ -509,10 +521,10 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
     if (status === 'FAILED') {
       const handleError = this.handleErrors(JSON.stringify(post));
       throw new BadBody(
-        'titok-error-upload',
-        JSON.stringify(post),
-        Buffer.from(JSON.stringify(post)),
-        handleError?.value || ''
+        'tiktok-error-upload',
+        '{}',
+        '{}',
+        handleError?.value || 'TikTok reported that the submission failed'
       );
     }
 
@@ -527,13 +539,28 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
     }/${postId}`;
   }
 
-  // TikTok returns publicaly_available_post_id as an int64, which JSON.parse
-  // rounds past 2^53 - pull the digits out of the raw body before parsing.
+  // Preserve the first int64 as a string before JSON.parse rounds it.
+  // Read it only from the actual data object, never a nested diagnostic.
   private parsePublishStatus(raw: string) {
-    const [, publicPostId] =
-      raw.match(/"publicaly_available_post_id"\s*:\s*\[\s*"?(\d+)/) || [];
-
-    return { post: JSON.parse(raw), publicPostId };
+    const post = JSON.parse(raw.replace(
+      /("publicaly_available_post_id"\s*:\s*\[\s*)([1-9][0-9]*)(?=\s*[,\]])/g,
+      '$1"$2"'
+    ));
+    if (post?.error && post.error.code !== 'ok') {
+      if (post.error.code === 'access_token_invalid') {
+        throw new RefreshToken(this.identifier, '{}', '{}');
+      }
+      throw Error('TikTok did not confirm the publish status');
+    }
+    const ids = post?.data?.publicaly_available_post_id;
+    const publicPostId = ids?.[0];
+    if (ids != null && (!Array.isArray(ids) || (ids.length &&
+        (typeof publicPostId !== 'string' ||
+         !/^[1-9][0-9]{0,18}$/.test(publicPostId) ||
+         (publicPostId.length === 19 && publicPostId > '9223372036854775807'))))) {
+      throw Error('TikTok returned an invalid post ID');
+    }
+    return { post, publicPostId };
   }
 
   // UPLOAD does not publish - it only drops the media into the user's TikTok
@@ -562,7 +589,7 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
   }
 
   private buildTikokPostInfoBody(firstPost: PostDetails<TikTokDto>) {
-    const isPhoto = !hasExtension(firstPost?.media?.[0]?.path, 'mp4');
+    const isPhoto = !this.isTikTokVideo(firstPost?.media?.[0]?.path);
     const method = this.contentPostingMethod(firstPost);
 
     if (method === 'DIRECT_POST') {
@@ -823,6 +850,7 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
         'Content-Length': String(end - start + 1),
         'Content-Range': `bytes ${start}-${end}/${videoSize}`,
       },
+      redirect: 'error',
       body,
       // Required by undici when streaming a request body.
       duplex: 'half',
@@ -872,7 +900,7 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
     firstPost: PostDetails<TikTokDto>,
     videoSize?: number
   ) {
-    const isPhoto = !hasExtension(firstPost?.media?.[0]?.path, 'mp4');
+    const isPhoto = !this.isTikTokVideo(firstPost?.media?.[0]?.path);
 
     // TikTok photo posts only support PULL_FROM_URL, there is no FILE_UPLOAD
     // path for photos, so this branch keeps pulling from the URL.
@@ -910,8 +938,15 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
     integration: Integration
   ): Promise<PostResponse[]> {
     const [firstPost] = postDetails;
-    const isPhoto = !hasExtension(firstPost?.media?.[0]?.path, 'mp4');
-    const videoPath = firstPost?.media?.[0]?.path!;
+    const attachments = firstPost?.media || [];
+    const videoPath = attachments[0]?.path;
+    const isPhoto = !this.isTikTokVideo(videoPath);
+    if (
+      !videoPath || attachments.some((m) => !m?.path?.trim()) ||
+      (attachments.length > 1 && attachments.some((m) => this.isTikTokVideo(m.path)))
+    ) {
+      throw new BadBody(this.identifier, '{}', '{}', 'Choose one video or a set of photos');
+    }
 
     // For videos we only need the total size up front (HEAD / statSync) so we
     // can init the upload; the bytes themselves are streamed later, never fully
@@ -920,27 +955,47 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
       ? undefined
       : await this.mediaSize(videoPath, 'tiktok-error-upload');
 
-    const {
-      data: { publish_id, upload_url },
-    } = await (
-      await this.fetch(
-        `https://open.tiktokapis.com/v2/post/publish${this.postingMethod(
-          this.contentPostingMethod(firstPost),
-          isPhoto
-        )}`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json; charset=UTF-8',
-            Authorization: `Bearer ${accessToken}`,
-          },
-          body: JSON.stringify({
-            ...this.buildTikokPostInfoBody(firstPost),
-            ...this.buildTikokSourceInfoBody(firstPost, videoSize),
-          }),
-        }
-      )
-    ).json();
+    if (!isPhoto && (!Number.isSafeInteger(videoSize) || !videoSize || videoSize < 1)) {
+      throw new BadBody(this.identifier, '{}', '{}', 'TikTok requires a nonempty video');
+    }
+
+    // A photo init can itself cause publication. An unconfirmed receipt must
+    // not make the activity replay the create after a lost response.
+    const receipt = await this.fetch(
+      `https://open.tiktokapis.com/v2/post/publish${this.postingMethod(
+        this.contentPostingMethod(firstPost),
+        isPhoto
+      )}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json; charset=UTF-8',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({
+          ...this.buildTikokPostInfoBody(firstPost),
+          ...this.buildTikokSourceInfoBody(firstPost, videoSize),
+        }),
+      }
+    ).then((response) => response.json()).catch((error) => {
+      if (error instanceof BadBody || error instanceof RefreshToken || error instanceof Disconnect) {
+        throw error;
+      }
+      return null;
+    });
+    const { publish_id, upload_url } = receipt?.data || {};
+    if (receipt?.error?.code === 'access_token_invalid' && !publish_id) {
+      throw new RefreshToken(this.identifier, '{}', '{}');
+    }
+    if (
+      (receipt?.error && receipt.error.code !== 'ok') ||
+      typeof publish_id !== 'string' || !/^[A-Za-z0-9._~-]+$/.test(publish_id) ||
+      (!isPhoto && (typeof upload_url !== 'string' ||
+        !/^https:\/\/(?:[a-z0-9-]+\.)+tiktokapis\.com\/\S+$/i.test(upload_url)))
+    ) {
+      throw new BadBody(this.identifier, '{}', '{}',
+        'TikTok did not confirm an upload receipt. Check TikTok before trying again.');
+    }
 
     // Videos: stream the bytes to the upload_url returned by the init call.
     if (!isPhoto && upload_url && videoSize) {
@@ -1003,7 +1058,15 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
         accessToken,
         response.pendingData,
         integration
-      );
+      ).catch((error) => {
+        // Refreshing and re-entering this legacy activity would initialize
+        // another post. The pending workflow can refresh its poll separately.
+        if (error instanceof RefreshToken) {
+          throw new BadBody(this.identifier, '{}', '{}',
+            'TikTok accepted the upload. Reconnect and check your account before posting again.');
+        }
+        throw error;
+      });
 
       if (check.status === 'completed') {
         return [
@@ -1027,11 +1090,15 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
     }
 
     throw new BadBody(
-      'titok-error-upload',
+      'tiktok-error-upload',
       JSON.stringify({}),
       Buffer.from(JSON.stringify({})),
-      'TikTok refused to publish your post'
+      'TikTok did not confirm publication. Check your account before submitting again.'
     );
+  }
+
+  private tiktokCount(value: unknown): value is number {
+    return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
   }
 
   analyticsDays() {
@@ -1065,8 +1132,8 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
       // range for any of them, so there is no previous period to load.
       const result: AnalyticsData[] = [];
 
-      if (userStats) {
-        if (userStats.follower_count !== undefined) {
+      if (userStatsResponse.ok && (!userStatsData?.error || userStatsData.error.code === 'ok') && userStats) {
+        if (this.tiktokCount(userStats.follower_count)) {
           result.push({
             label: 'Followers',
             percentageChange: 0,
@@ -1075,7 +1142,7 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
           });
         }
 
-        if (userStats.following_count !== undefined) {
+        if (this.tiktokCount(userStats.following_count)) {
           result.push({
             label: 'Following',
             percentageChange: 0,
@@ -1084,7 +1151,7 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
           });
         }
 
-        if (userStats.likes_count !== undefined) {
+        if (this.tiktokCount(userStats.likes_count)) {
           result.push({
             label: 'Total Likes',
             percentageChange: 0,
@@ -1093,7 +1160,7 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
           });
         }
 
-        if (userStats.video_count !== undefined) {
+        if (this.tiktokCount(userStats.video_count)) {
           result.push({
             label: 'Videos',
             percentageChange: 0,
@@ -1119,8 +1186,11 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
       const videoListData = await videoListResponse.json();
       const videos = videoListData?.data?.videos;
 
-      if (videos && videos.length > 0) {
-        const videoIds = videos.map((v: { id: string }) => v.id);
+      if (videoListResponse.ok && (!videoListData?.error || videoListData.error.code === 'ok') &&
+          Array.isArray(videos) && videos.length > 0) {
+        const videoIds = videos.map(v => v?.id);
+        if (videoIds.some(id => typeof id !== 'string' || !id.trim()) ||
+            new Set(videoIds).size !== videoIds.length) return result;
 
         // Query video details to get engagement metrics
         const videoQueryResponse = await fetch(
@@ -1140,45 +1210,25 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
         const videoQueryData = await videoQueryResponse.json();
         const videoDetails = videoQueryData?.data?.videos;
 
-        if (videoDetails && videoDetails.length > 0) {
-          let totalViews = 0;
-          let totalLikes = 0;
-          let totalComments = 0;
-          let totalShares = 0;
+        if (!videoQueryResponse.ok || (videoQueryData?.error && videoQueryData.error.code !== 'ok') ||
+            !Array.isArray(videoDetails) || videoDetails.length !== videoIds.length ||
+            new Set(videoDetails.map(video => video?.id)).size !== videoIds.length ||
+            videoDetails.some(video => !videoIds.includes(video?.id))) return result;
 
-          for (const video of videoDetails) {
-            totalViews += video.view_count || 0;
-            totalLikes += video.like_count || 0;
-            totalComments += video.comment_count || 0;
-            totalShares += video.share_count || 0;
-          }
-
+        // Missing observations must not appear as measured zeros.
+        for (const [key, label] of [
+          ['view_count', 'Views'], ['like_count', 'Recent Likes'],
+          ['comment_count', 'Recent Comments'], ['share_count', 'Recent Shares'],
+        ]) {
+          const values = videoDetails.map(video => video[key]);
+          if (!values.every(value => this.tiktokCount(value))) continue;
+          const total = values.reduce((sum, value) => sum + value, 0);
+          if (!this.tiktokCount(total)) continue;
           result.push({
-            label: 'Views',
+            label,
             percentageChange: 0,
             aggregation: 'latest',
-            data: [{ total: String(totalViews), date: today }],
-          });
-
-          result.push({
-            label: 'Recent Likes',
-            percentageChange: 0,
-            aggregation: 'latest',
-            data: [{ total: String(totalLikes), date: today }],
-          });
-
-          result.push({
-            label: 'Recent Comments',
-            percentageChange: 0,
-            aggregation: 'latest',
-            data: [{ total: String(totalComments), date: today }],
-          });
-
-          result.push({
-            label: 'Recent Shares',
-            percentageChange: 0,
-            aggregation: 'latest',
-            data: [{ total: String(totalShares), date: today }],
+            data: [{ total: String(total), date: today }],
           });
         }
       }
@@ -1270,12 +1320,9 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
     ).text();
     const { post, publicPostId } = this.parsePublishStatus(raw);
 
-    if (draft && post?.data?.status === 'FAILED') {
-      // an inbox item TikTok confirmed and then failed - the only trace of it
-      console.log(`TikTok inbox upload ${publishId} failed later: ${raw}`);
-    }
+    if (post?.data?.status === 'FAILED') return { unavailable: true as const };
 
-    if (!publicPostId) {
+    if (post?.data?.status !== 'PUBLISH_COMPLETE' || !publicPostId) {
       // a draft with no public post (not published yet, or published as
       // non-public) keeps opening the inbox instead of asking to retry
       return draft ? undefined : { pending: true as const };
@@ -1307,9 +1354,13 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
     ).json();
 
     // share_url carries tracking params (the app's client key among them)
-    return data?.data?.videos?.[0]?.share_url?.split('?')[0] as
-      | string
-      | undefined;
+    const video = data?.data?.videos?.[0];
+    if ((data?.error && data.error.code !== 'ok') || video?.id !== releaseId ||
+        typeof video.share_url !== 'string' ||
+        !/^https:\/\/(?:[a-z0-9-]+\.)*tiktok\.com\//i.test(video.share_url)) return undefined;
+    const clean = video.share_url.split(/[?#]/)[0] as string;
+    const match = clean.match(/\/(?:video|photo)\/([0-9]+)\/?$/);
+    return match?.[1] === releaseId ? clean : undefined;
   }
 
   async postAnalytics(
@@ -1341,13 +1392,13 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
       const data = await response.json();
       const video = data?.data?.videos?.[0];
 
-      if (!video) {
+      if (!response.ok || (data?.error && data.error.code !== 'ok') || video?.id !== postId) {
         return [];
       }
 
       const result: AnalyticsData[] = [];
 
-      if (video.view_count !== undefined) {
+      if (this.tiktokCount(video.view_count)) {
         result.push({
           label: 'Views',
           percentageChange: 0,
@@ -1355,7 +1406,7 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
         });
       }
 
-      if (video.like_count !== undefined) {
+      if (this.tiktokCount(video.like_count)) {
         result.push({
           label: 'Likes',
           percentageChange: 0,
@@ -1363,7 +1414,7 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
         });
       }
 
-      if (video.comment_count !== undefined) {
+      if (this.tiktokCount(video.comment_count)) {
         result.push({
           label: 'Comments',
           percentageChange: 0,
@@ -1371,7 +1422,7 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
         });
       }
 
-      if (video.share_count !== undefined) {
+      if (this.tiktokCount(video.share_count)) {
         result.push({
           label: 'Shares',
           percentageChange: 0,

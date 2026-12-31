@@ -982,7 +982,14 @@ export class IntegrationService {
       const { accessToken } = data;
 
       if (accessToken) {
-        getIntegration.token = accessToken;
+        const current = await this.getIntegrationById(org.id, integration);
+        if (!current || current.deletedAt || current.disabled || current.refreshNeeded ||
+            current.inBetweenSteps || current.token !== accessToken ||
+            current.internalId !== getIntegration.internalId ||
+            current.providerIdentifier !== getIntegration.providerIdentifier) return [];
+        getIntegration.token = current.token;
+        getIntegration.updatedAt = current.updatedAt;
+        getIntegration.tokenExpiration = current.tokenExpiration;
 
         if (integrationProvider.refreshWait) {
           await timer(10000);
@@ -997,7 +1004,7 @@ export class IntegrationService {
     // may retain its integration ID while pointing at a different account.
     const cacheKey = 'analytics:channel:' + createHash('sha256').update(JSON.stringify([
       org.id, integration, days, getIntegration.id, getIntegration.providerIdentifier,
-      getIntegration.internalId, getIntegration.updatedAt,
+      getIntegration.internalId, getIntegration.updatedAt, dayjs().format('YYYY-MM-DD'),
     ])).digest('hex');
     const cached = !forceRefresh && !(getIntegration.tokenExpiration &&
       dayjs(getIntegration.tokenExpiration).isBefore(dayjs())) && await ioRedis.get(cacheKey);
@@ -1034,7 +1041,7 @@ export class IntegrationService {
           days
         );
 
-        await ioRedis.set(
+        if (analytics.length) await ioRedis.set(
           cacheKey,
           JSON.stringify(analytics),
           'EX',

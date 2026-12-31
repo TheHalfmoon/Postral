@@ -20,7 +20,6 @@ import {
 import dayjs from 'dayjs';
 import { Tool } from '@postral/nestjs-libraries/integrations/tool.decorator';
 import { Rules } from '@postral/nestjs-libraries/chat/rules.description.decorator';
-import { hasExtension } from '@postral/helpers/utils/has.extension';
 
 // Travels through the workflow history between postPending, checkPostStatus
 // and finalizePost - keep it small JSON (the media id and the pin content).
@@ -69,32 +68,25 @@ export class PinterestProvider
 
   dto = PinterestSettingsDto;
 
+  private pinterestVideo(path?: string): boolean {
+    return /\.mp4$/i.test(path?.split(/[?#]/, 1)[0] || '');
+  }
+
   override async checkValidity([firstItem]: Array<ValidityMedia[]>): Promise<
     string | true
   > {
-    const isMp4 = firstItem?.find(
-      (item) => (item?.path?.indexOf?.('mp4') ?? -1) > -1
-    );
-    const isPicture = firstItem?.find(
-      (item) => (item?.path?.indexOf?.('mp4') ?? -1) === -1
-    );
-    if ((firstItem?.length ?? 0) === 0) {
+    if (!firstItem?.length || firstItem.some((item) => !item?.path?.trim())) {
       return 'Requires at least one media';
     }
+    const videos = firstItem.filter((item) => this.pinterestVideo(item.path));
     if ((firstItem?.length ?? 0) > 5) {
       return 'You can only have up to 5 media items';
     }
-    if (isMp4 && firstItem?.length !== 2 && !isPicture) {
-      return 'If posting a video you have to also include a cover image as second media';
-    }
-    if (isMp4 && (firstItem?.length ?? 0) > 2) {
-      return 'If posting a video you can only have two media items';
+    if (videos.length && (videos.length !== 1 || firstItem.length !== 2)) {
+      return 'If posting a video, include exactly one video and one cover image';
     }
 
-    if (
-      (firstItem?.length ?? 0) > 1 &&
-      firstItem?.every((p) => (p?.path?.indexOf?.('mp4') ?? -1) === -1)
-    ) {
+    if (firstItem.length > 1 && !videos.length) {
       const loadAll = await Promise.all(
         firstItem?.map((p) => this.getImageDimensions(p?.path)) ?? []
       );
@@ -300,18 +292,23 @@ export class PinterestProvider
     postDetails: PostDetails<PinterestSettingsDto>[]
   ): Promise<PostResponse[]> {
     let mediaId = '';
-    const findMp4 = postDetails?.[0]?.media?.find((p) =>
-      hasExtension(p.path, 'mp4')
-    );
-    const picture = postDetails?.[0]?.media?.find(
-      (p) => !hasExtension(p.path, 'mp4')
-    );
+    const media = postDetails?.[0]?.media || [];
+    const videos = media.filter((item) => this.pinterestVideo(item.path));
+    const [findMp4] = videos;
+    const picture = media.find((item) => !this.pinterestVideo(item.path));
+    if (
+      !media.length || media.length > 5 || media.some((item) => !item.path?.trim()) ||
+      (findMp4 && (media.length !== 2 || !picture)) ||
+      !/^\d+$/.test(postDetails[0].settings?.board || '')
+    ) {
+      throw new BadBody(this.identifier, '{}', '{}', 'Check the Pinterest board and media.');
+    }
 
     // Upload the video now; the processing wait moves to checkPostStatus and
     // the pin itself is only created by finalizePost, so nothing here is
     // irreversible - a failure leaves only an orphaned media upload.
     if (findMp4) {
-      const { upload_url, media_id, upload_parameters } = await (
+      const registration = await (
         await this.fetch('https://api.pinterest.com/v5/media', {
           method: 'POST',
           body: JSON.stringify({
@@ -323,6 +320,18 @@ export class PinterestProvider
           },
         })
       ).json();
+
+      const { upload_url, media_id, upload_parameters } = registration || {};
+      if (
+        typeof media_id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(media_id) ||
+        typeof upload_url !== 'string' || !/^https:\/\/[^/\s@]+(?:\/|$)/i.test(upload_url) ||
+        !upload_parameters || typeof upload_parameters !== 'object' ||
+        Array.isArray(upload_parameters) || !Object.keys(upload_parameters).length ||
+        Object.keys(upload_parameters).some((key) => !key || key === 'file' ||
+          typeof upload_parameters[key] !== 'string')
+      ) {
+        throw new BadBody(this.identifier, '{}', '{}', 'Invalid Pinterest media registration.');
+      }
 
       const { data } = await this.getSsrfSafeAxios().get(findMp4.path, {
         responseType: 'stream',
@@ -336,7 +345,7 @@ export class PinterestProvider
         }, new FormData());
 
       formData.append('file', data);
-      await this.getSsrfSafeAxios().post(upload_url, formData);
+      await this.getSsrfSafeAxios().post(upload_url, formData, { maxRedirects: 0 });
 
       mediaId = media_id;
     }
@@ -396,7 +405,7 @@ export class PinterestProvider
       return witness();
     }
 
-    let mediafile: { status?: string };
+    let mediafile: { status?: string; media_id?: string };
     try {
       mediafile = await (
         await this.fetch(
@@ -423,7 +432,10 @@ export class PinterestProvider
       return { status: 'pending', pendingData };
     }
 
-    if (mediafile.status === 'failed') {
+    if (mediafile?.media_id != null && mediafile.media_id !== pendingData.mediaId) {
+      throw new BadBody(this.identifier, '{}', '{}', 'Unexpected Pinterest media identifier.');
+    }
+    if (mediafile?.status === 'failed') {
       throw new BadBody(
         'pinterest',
         JSON.stringify({}),
@@ -432,7 +444,7 @@ export class PinterestProvider
       );
     }
 
-    if (mediafile.status !== 'succeeded') {
+    if (mediafile?.status !== 'succeeded') {
       return { status: 'pending', pendingData };
     }
 
@@ -451,13 +463,17 @@ export class PinterestProvider
       // Image pins make no API call before the create, so an expired token
       // would 401 there and the refresh retry would hit the armed state as a
       // false duplicate: probe the token read-only before arming instead.
-      await this.fetch('https://api.pinterest.com/v5/user_account', {
+      const account = await this.fetch('https://api.pinterest.com/v5/user_account', {
         method: 'GET',
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },
       });
 
+      const owner = await account.json().catch(() => null);
+      if (!owner?.id || owner.id !== integration.internalId) {
+        throw new BadBody(this.identifier, '{}', '{}', 'Check the connected Pinterest account.');
+      }
       return {
         status: 'pending',
         pendingData: { ...pendingData, attempting: true, confirmed: false },
@@ -466,9 +482,9 @@ export class PinterestProvider
 
     const mapImages = (pendingData.imagePaths || []).map((path) => ({ path }));
 
-    const { id: pId } = await (
-      await this.fetch('https://api.pinterest.com/v5/pins', {
+    const receipt = await this.fetch('https://api.pinterest.com/v5/pins', {
         method: 'POST',
+        redirect: 'error',
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
@@ -504,8 +520,24 @@ export class PinterestProvider
                 })),
               },
         }),
-      })
-    ).json();
+      }, this.identifier)
+      .then((response) => response.json())
+      .catch((err) => {
+        if (err instanceof RefreshToken || err instanceof BadBody) throw err;
+        // A transport or decoding failure can happen after the pin was created.
+        // The old blocking activity must not start the create again.
+        return null;
+      });
+    const pId = receipt?.id;
+    if (
+      typeof pId !== 'string' || !/^\d+$/.test(pId) || receipt.error ||
+      (receipt.board_id != null && receipt.board_id !== pendingData.settings.board)
+    ) {
+      throw new BadBody(
+        this.identifier, '{}', '{}',
+        'Missing or invalid Pinterest receipt. Check the board before posting again.'
+      );
+    }
 
     return {
       status: 'completed',
@@ -577,6 +609,13 @@ export class PinterestProvider
     }
   }
 
+  private pinterestNumber(value: unknown, ratio = false): string | undefined {
+    if (typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value)) value = Number(value);
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return undefined;
+    if (ratio ? value > 1 : !Number.isSafeInteger(value)) return undefined;
+    return String(value);
+  }
+
   analyticsDays() {
     return [7, 30, 90];
   }
@@ -593,68 +632,46 @@ export class PinterestProvider
     // reaching past the limit is cut there
     const end = dayjs().subtract(offset, 'day');
     const limit = dayjs().subtract(89, 'day');
-    const start = end.subtract(date, 'day');
+    const start = end.subtract(date - 1, 'day');
     if (end.isBefore(limit)) {
       return [];
     }
     const until = end.format('YYYY-MM-DD');
     const since = (start.isBefore(limit) ? limit : start).format('YYYY-MM-DD');
 
-    const {
-      all: { daily_metrics },
-    } = await (
-      await fetch(
-        `https://api.pinterest.com/v5/user_account/analytics?start_date=${since}&end_date=${until}`,
-        {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
-          },
-        }
-      )
-    ).json();
-
-    return daily_metrics.reduce(
-      (acc: any, item: any) => {
-        if (typeof item.metrics.PIN_CLICK_RATE !== 'undefined') {
-          acc[0].data.push({
-            date: item.date,
-            total: item.metrics.PIN_CLICK_RATE,
-          });
-
-          acc[1].data.push({
-            date: item.date,
-            total: item.metrics.IMPRESSION,
-          });
-
-          acc[2].data.push({
-            date: item.date,
-            total: item.metrics.PIN_CLICK,
-          });
-
-          acc[3].data.push({
-            date: item.date,
-            total: item.metrics.ENGAGEMENT,
-          });
-
-          acc[4].data.push({
-            date: item.date,
-            total: item.metrics.SAVE,
-          });
-        }
-
-        return acc;
-      },
-      [
-        // a 0-1 ratio per day, averaged over the period
-        { label: 'Pin click rate', average: true, ratio: true, data: [] as any[] },
-        { label: 'Impressions', aggregation: 'sum', data: [] as any[] },
-        { label: 'Pin Clicks', aggregation: 'sum', data: [] as any[] },
-        { label: 'Engagement', aggregation: 'sum', data: [] as any[] },
-        { label: 'Saves', aggregation: 'sum', data: [] as any[] },
-      ]
+    const response = await this.fetch(
+      'https://api.pinterest.com/v5/user_account/analytics?start_date=' + since + '&end_date=' + until,
+      { headers: { Authorization: 'Bearer ' + accessToken } },
+      this.identifier
     );
+    const daily = (await response.json())?.all?.daily_metrics;
+    if (!Array.isArray(daily)) return [];
+
+    // Pinterest can withhold individual metrics. Missing click rate must not
+    // erase other observations, and unavailable counts must not become zero.
+    const result: AnalyticsData[] = [];
+    for (const [key, label] of [
+      ['PIN_CLICK_RATE', 'Pin click rate'],
+      ['IMPRESSION', 'Impressions'],
+      ['PIN_CLICK', 'Pin Clicks'],
+      ['ENGAGEMENT', 'Engagement'],
+      ['SAVE', 'Saves'],
+    ]) {
+      const ratio = key === 'PIN_CLICK_RATE';
+      const points: AnalyticsData['data'] = [];
+      for (const row of daily) {
+        if (typeof row?.date !== 'string' || row.date < since || row.date > until ||
+            (row.data_status && row.data_status !== 'READY')) continue;
+        const total = this.pinterestNumber(row.metrics?.[key], ratio);
+        if (total !== undefined) points.push({ total, date: row.date });
+      }
+      if (points.length) result.push({
+        label,
+        ...(ratio ? { average: true, ratio: true } : { aggregation: 'sum' as const }),
+        data: points,
+      });
+    }
+    return result;
   }
 
   async postAnalytics(
@@ -665,21 +682,17 @@ export class PinterestProvider
   ): Promise<AnalyticsData[]> {
     const today = dayjs().format('YYYY-MM-DD');
     // Pinterest only serves pin analytics for the last 90 days (89 for a UTC safety margin)
-    const since = dayjs().subtract(89, 'day').format('YYYY-MM-DD');
+    if (!/^\d+$/.test(postId)) return [];
+    const days = Number.isInteger(date) && date > 0 ? Math.min(date, 90) : 90;
+    const since = dayjs().subtract(days - 1, 'day').format('YYYY-MM-DD');
 
     try {
-      // Fetch pin analytics from Pinterest API
-      const response = await fetch(
-        `https://api.pinterest.com/v5/pins/${postId}/analytics?start_date=${since}&end_date=${today}&metric_types=IMPRESSION,PIN_CLICK,OUTBOUND_CLICK,SAVE`,
-        {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
-          },
-        }
+      const response = await this.fetch(
+        'https://api.pinterest.com/v5/pins/' + postId + '/analytics?start_date=' + since +
+          '&end_date=' + today + '&metric_types=IMPRESSION,PIN_CLICK,OUTBOUND_CLICK,SAVE',
+        { headers: { Authorization: 'Bearer ' + accessToken } },
+        this.identifier
       );
-
       const data = await response.json();
 
       if (!data || !data.all) {
@@ -692,47 +705,19 @@ export class PinterestProvider
       // The requested metric types are period metrics: Pinterest returns them
       // in summary_metrics, never in lifetime_metrics (that only ever carries
       // TOTAL_COMMENTS / TOTAL_REACTIONS).
-      if (metrics.summary_metrics) {
-        const summaryMetrics = metrics.summary_metrics;
-
-        if (summaryMetrics.IMPRESSION !== undefined) {
-          result.push({
-            label: 'Impressions',
-            percentageChange: 0,
-            data: [{ total: String(summaryMetrics.IMPRESSION), date: today }],
-          });
-        }
-
-        if (summaryMetrics.PIN_CLICK !== undefined) {
-          result.push({
-            label: 'Pin Clicks',
-            percentageChange: 0,
-            data: [{ total: String(summaryMetrics.PIN_CLICK), date: today }],
-          });
-        }
-
-        if (summaryMetrics.OUTBOUND_CLICK !== undefined) {
-          result.push({
-            label: 'Outbound Clicks',
-            percentageChange: 0,
-            data: [
-              { total: String(summaryMetrics.OUTBOUND_CLICK), date: today },
-            ],
-          });
-        }
-
-        if (summaryMetrics.SAVE !== undefined) {
-          result.push({
-            label: 'Saves',
-            percentageChange: 0,
-            data: [{ total: String(summaryMetrics.SAVE), date: today }],
-          });
-        }
+      for (const [key, label] of [
+        ['IMPRESSION', 'Impressions'],
+        ['PIN_CLICK', 'Pin Clicks'],
+        ['OUTBOUND_CLICK', 'Outbound Clicks'],
+        ['SAVE', 'Saves'],
+      ]) {
+        const total = this.pinterestNumber(metrics.summary_metrics?.[key]);
+        if (total !== undefined) result.push({ label, data: [{ total, date: today }] });
       }
 
       return result;
     } catch (err) {
-      console.error('Error fetching Pinterest post analytics:', err);
+      if (err instanceof RefreshToken) throw err;
       return [];
     }
   }

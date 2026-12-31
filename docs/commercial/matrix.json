@@ -2804,7 +2804,7 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts"
       ],
-      "implementation": "See the per-operation channel inventory. No provider is qualified.",
+      "implementation": "Selected offline provider methods and synthetic response checks. See channel inventory for the exact scope.",
       "gap": "Complete end-to-end verification and close differences for TikTok.",
       "dependencies": [
         "CW03",
@@ -2814,9 +2814,10 @@
       "order": "CW07",
       "acceptance": "TikTok — Check creator privacy options, authorize the upload and poll its final publishing status. Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
-        "docs/commercial/channels.json"
+        "docs/commercial/channels.json",
+        "commercial/providers/evidence.json"
       ],
-      "readiness": "OPEN"
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-12-08",
@@ -2849,7 +2850,7 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts"
       ],
-      "implementation": "See the per-operation channel inventory. No provider is qualified.",
+      "implementation": "Selected offline provider methods and synthetic response checks. See channel inventory for the exact scope.",
       "gap": "Complete end-to-end verification and close differences for Pinterest.",
       "dependencies": [
         "CW03",
@@ -2859,9 +2860,10 @@
       "order": "CW07",
       "acceptance": "Pinterest — Bind the selected board to the authorized account and retain the returned pin identifier. Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
-        "docs/commercial/channels.json"
+        "docs/commercial/channels.json",
+        "commercial/providers/evidence.json"
       ],
-      "readiness": "OPEN"
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-12-10",

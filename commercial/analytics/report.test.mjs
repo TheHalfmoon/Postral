@@ -343,7 +343,7 @@ test('channel and post reads bind cache to the current grant, window and receipt
   const provider={analytics:count,postAnalytics:count,resolveReleaseId:async()=>resolution};
   for (const target of [channels,posts]) {
     target._integrationManager={getSocialIntegration:()=>provider};
-    target._refreshIntegrationService={refresh:async()=>{refreshes++;return {accessToken:'rotated'};}};
+    target._refreshIntegrationService={refresh:async()=>{refreshes++;connection.token='rotated';return {accessToken:'rotated'};}};
   }
   channels.getIntegrationById=async()=>connection;
   posts._integrationService=channels;
@@ -390,4 +390,31 @@ test('channel and post reads bind cache to the current grant, window and receipt
   assert.deepEqual(await receipt(),[]);
   assert.equal(refreshes,2);
   assert.equal(calls,10);
+  // A reconnect that wins the refresh race must never receive the old response.
+  reject=false;
+  connection.tokenExpiration=new Date(0);
+  connection.token='reconnected';
+  for (const handler of [channels,posts]) {
+    handler._refreshIntegrationService={refresh:async()=>({accessToken:'stale'})};
+  }
+  assert.deepEqual(await account(),[]);
+  assert.deepEqual(await receipt(),[]);
+  assert.equal(calls,10);
+  connection.tokenExpiration=null;
+  post.releaseId='missing';
+  post.releaseURL='inbox#pending';
+  resolution={postId:'resolved',releaseURL:'https://example.invalid/video/resolved'};
+  let expected;
+  posts._postRepository.updateResolvedRelease=async (...args)=>{
+    expected=args[4];
+    throw new Error('receipt changed during lookup');
+  };
+  assert.deepEqual(await receipt(),[]);
+  assert.deepEqual(expected,{releaseId:'missing',releaseURL:post.releaseURL,integrationId:connection.id});
+  assert.equal(calls,10);
+  posts._postRepository.updateResolvedRelease=async()=>({});
+  assert.equal((await receipt())[0].total,'11');
+  post.releaseId='resolved';
+  assert.equal((await receipt())[0].total,'11');
+  assert.equal(calls,11);
 });
