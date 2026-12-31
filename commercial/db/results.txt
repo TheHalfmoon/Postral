@@ -6,6 +6,7 @@ PASS Cloud enrollment required, disabled channel draft edits, unavailable and fo
 PASS owner/brand/target/revision binding, rejection, stale edit, revocation, queue admission and fresh review after unschedule
 PASS local draft quota · owner, tenant, cancellation, UTC rollover, replay and shared workspace limits
 PASS local draft quota · actor-scoped single completion, failed and pending attempts still counted
+PASS trial closure · observed queued media write rejected after tombstone commit
 PASS concurrent final channel · observed lock wait, one commit and one capacity denial
 PASS concurrent final draft · observed lock wait, one commit and one capacity denial
 PASS concurrent final member · observed lock wait, one commit and one capacity denial
@@ -31,6 +32,7 @@ PASS known-unsent recovery · grant revocation, late holds, ambiguous restore fe
 PASS opt-in Mastodon delivery · current owner and grants, future-only consent, concurrent claims, withdrawal, receipt binding, no automatic retry
 PASS Cloud controller + Prisma · concurrent trial replay, owner workspace and history, member revocation
 PASS operator subscription totals exclude cancellation and expired grace from imminent expiry
+PASS campaign proposals, rollback, competing single and batch saves, scoped and independent approvals, edit invalidation, no dispatch and closure
 PASS Cloud controller + Prisma · counts, redaction, operator grant, single audit record and revocation
 PASS restored job authority differs from source database
-PASS logical backup and clean database restore · 111 tables, rows, sequences, triggers, constraints, Cloud functions, role, audit and quota
+PASS logical backup and clean database restore · 112 tables, rows, sequences, triggers, constraints, Cloud functions, role, audit and quota

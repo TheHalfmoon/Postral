@@ -475,3 +475,118 @@ test('a failed campaign regeneration preserves the edited proposal and requires 
   assert.equal(saved.studioAttempt, original.requestId);
   assert.equal(saved.content, 'Reviewed first version');
 });
+
+test('campaign approval required, ordered, scoped and frozen on ambiguous response', async () => {
+  const proposals = ['Review sample', 'مقترح', 'Conclusion'];
+  const { posts } = mount({
+    targets,
+    reply: (n) => {
+      if (n === 1)
+        return {
+          ok: true,
+          json: async () => ({
+            draft: proposals.join('\n\n'),
+            proposals,
+            remaining: 1,
+          }),
+        };
+      if (n === 2) throw Error('lost');
+      if (n === 3)
+        return {
+          status: 201,
+          json: async () => ({
+            campaignId: JSON.parse(posts[0].options.body).requestId,
+            ids: ['one', 'one', 'three'],
+          }),
+        };
+      return {
+        status: 201,
+        json: async () => ({
+          campaignId: JSON.parse(posts[0].options.body).requestId,
+          ids: ['one', 'two', 'three'],
+        }),
+      };
+    },
+  });
+  change(await screen.findByTestId('studio-task'), 'campaign');
+  change(field('brief'), 'campaign brief');
+  click('consent');
+  click('generate');
+  await screen.findByTestId('studio-campaign');
+  change(field('task'), 'translate');
+  click('campaign');
+  click('prepare');
+  change(await screen.findByTestId('studio-channel'), 'one');
+  assert.equal(field('channel').options.length, 2);
+  for (let i = 1; i <= 3; i++) {
+    assert.equal(field('campaign-text-' + i).value, proposals[i - 1]);
+    change(field('campaign-date-' + i), '2099-03-01T00:01');
+  }
+  assert.equal(field('review').disabled, true);
+  for (let i = 2; i <= 3; i++)
+    change(field('campaign-date-' + i), '2099-03-01T00:0' + i);
+  click('review');
+  change(field('campaign-text-1'), proposals[2]);
+  assert.equal(field('review').checked, false);
+  assert.equal(field('review').disabled, true);
+  change(field('campaign-text-1'), 'Edited');
+  click('review');
+  click('save');
+  await screen.findByText('Retry save');
+  assert.equal(field('campaign').disabled, true);
+  assert(field('campaign-text-1').matches(':disabled'));
+  assert(field('campaign-date-2').matches(':disabled'));
+  assert.equal(field('channel').disabled, true);
+  click('save');
+  await screen.findByText('Retry save');
+  assert.equal(screen.queryByTestId('studio-campaign-saved'), null);
+  click('locale');
+  click('save');
+  await screen.findByTestId('studio-campaign-saved');
+  assert.match(field('campaign-saved').textContent, /ثلاث مسودات/);
+  assert.equal(posts.length, 4);
+  assert.equal(posts[2].options.body, posts[3].options.body);
+  assert.equal(posts[1].url, '/commercial/campaigns');
+  assert.equal(posts[1].options.headers['x-postral-action'], 'campaign');
+  assert.equal(posts[1].options.body, posts[2].options.body);
+  assert.equal(
+    field('campaign-reviews').getAttribute('href'),
+    '/billing#draft-reviews'
+  );
+  assert.deepEqual(JSON.parse(posts[1].options.body), {
+    expectedOrg: 'org1',
+    spaceId: owner.id,
+    channelId: 'one',
+    brandId: 'brand',
+    studioAttempt: JSON.parse(posts[0].options.body).requestId,
+    items: ['Edited', proposals[1], proposals[2]].map((content, i) => ({
+      content,
+      publishDate: '2099-03-01T00:0' + (i + 1) + ':00.000Z',
+    })),
+  });
+});
+
+test('campaign tools require a completed campaign and three structured proposals', async () => {
+  for (const [task, proposals] of [
+    ['campaign', undefined],
+    ['campaign', ['a', 'b']],
+    ['translate', ['a', 'b', 'c']],
+  ]) {
+    const { posts } = mount({
+      reply: () => ({
+        ok: true,
+        json: async () => ({ draft: 'Freeform', proposals, remaining: 1 }),
+      }),
+    });
+    change(await screen.findByTestId('studio-task'), task);
+    change(field('brief'), 'brief');
+    click('consent');
+    click('generate');
+    await screen.findByTestId('studio-prepare');
+    change(field('task'), 'campaign');
+    assert.equal(screen.queryByTestId('studio-campaign'), null);
+    assert.equal(field('output').value, 'Freeform');
+    assert.equal(posts.length, 1);
+    cleanup();
+  }
+});

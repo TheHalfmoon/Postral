@@ -357,7 +357,7 @@ export class CommercialRoutes {
       const [previous] = await tx.$queryRaw<{id:string,alsoId:string|null,same:boolean}[]>`
         SELECT r.post AS id,a.post AS "alsoId",
           (r.actor=${user.id} AND r.space=${data.spaceId}::uuid AND r.brand=${data.brandId}::uuid
-            AND r.channel=${data.channelId} AND p."integrationId"=r.channel AND p."deletedAt" IS NULL
+            AND r.campaign_id IS NULL AND r.channel=${data.channelId} AND p."integrationId"=r.channel AND p."deletedAt" IS NULL
             AND p.content=${data.content} AND p."group"=r.request::text
             AND p."publishDate"=(${data.publishDate}::timestamptz AT TIME ZONE 'UTC')
             AND a.channel IS NOT DISTINCT FROM ${data.alsoChannelId ?? null}::text
@@ -396,6 +396,87 @@ export class CommercialRoutes {
         ids.push(post.id);
       }
       return paired ? {id:ids[0],alsoId:ids[1]} : {id:ids[0]};
+    });
+  }
+
+  @Post('/campaigns')
+  @Header('Cache-Control', 'no-store')
+  async campaign(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,
+                 @Headers('x-postral-action') action: string, @Body() input: unknown) {
+    this.enabled();
+    if (action !== 'campaign') throw new ForbiddenException();
+    const parsed = draftIdentity.omit({postId:true,revision:true}).extend({
+      studioAttempt:z.string().uuid(),
+      items:z.array(z.object({
+        content:z.string().trim().min(1).max(2000).regex(/^[^<>\u0000]+$/),
+        publishDate:z.string().datetime({precision:3}),
+      }).strict()).length(3),
+    }).strict().safeParse(input);
+    if (!parsed.success) throw new BadRequestException('Check the three campaign drafts');
+    const data=parsed.data;
+    if (data.expectedOrg!==org.id) throw new ConflictException('Organization changed');
+    const campaignId=data.studioAttempt.toLowerCase();
+    const dates=data.items.map(item=>new Date(item.publishDate));
+    if (new Set(data.items.map(item=>item.content)).size!==3 ||
+        dates.some((date,i)=>!Number.isFinite(date.getTime()) ||
+          date.toISOString()!==data.items[i].publishDate || (i>0 && date<=dates[i-1]))) {
+      throw new BadRequestException('Use distinct drafts in chronological UTC order');
+    }
+
+    // Reserve the same request key as the single-draft transfer. Serializing
+    // at the tenant lock makes competing saves mutually exclusive, even if
+    // the client lost a response. Each post has its own group and revision.
+    return this.db.$transaction(async tx=>{
+      const [target]=await tx.$queryRaw<{provider:string}[]>`
+        SELECT c.provider FROM postral.owner_channel c JOIN "Integration" i ON i.id=c.channel
+        WHERE c.org=${org.id} AND c.actor=${user.id} AND c.channel=${data.channelId}
+          AND c.space=${data.spaceId}::uuid AND c.brand=${data.brandId}::uuid AND c.available
+        FOR SHARE OF i,c`;
+      if (!target) throw new ForbiddenException();
+      await tx.$queryRaw`SELECT id FROM "Organization" WHERE id=${org.id} FOR NO KEY UPDATE`;
+      const [eligible]=await tx.$queryRaw<{ok:boolean}[]>`
+        SELECT postral.owner_at(a.org,a.actor,a.space) AND postral.capacity(a.org,'scheduled')>0 AS ok
+        FROM postral.draft_attempt a JOIN postral.campaign_proposal c USING(org,request_id)
+        WHERE a.org=${org.id} AND a.actor=${user.id} AND a.space=${data.spaceId}::uuid
+          AND a.request_id=${campaignId}::uuid AND a.completed_at IS NOT NULL AND a.failed_at IS NULL`;
+      if (!eligible?.ok) throw new ForbiddenException();
+      const prior=await tx.$queryRaw<{id:string;position:number;content:string;date:string;matches:boolean}[]>`
+        SELECT r.post AS id,r.campaign_index AS position,p.content,
+          to_char(p."publishDate",'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS date,
+          (r.campaign_id=${campaignId}::uuid AND r.actor=${user.id}
+            AND r.space=${data.spaceId}::uuid AND r.brand=${data.brandId}::uuid
+            AND r.channel=${data.channelId} AND p."integrationId"=r.channel AND p."deletedAt" IS NULL
+            AND p."group"=r.request::text) AS matches
+        FROM postral.draft_request r LEFT JOIN "Post" p ON (p."organizationId",p.id)=(r.org,r.post)
+        WHERE r.org=${org.id} AND (r.request=${campaignId}::uuid OR r.campaign_id=${campaignId}::uuid)
+        ORDER BY r.campaign_index`;
+      if (prior.length) {
+        if (prior.length!==3 || prior.some((row,i)=>!row.matches || row.position!==i+1 ||
+            row.content!==data.items[i].content || row.date!==data.items[i].publishDate)) {
+          throw new ConflictException('Review existing workspace drafts');
+        }
+        return {campaignId,ids:prior.map(row=>row.id)};
+      }
+      if (dates[0].getTime()<=Date.now()) throw new BadRequestException('Select future times');
+      const ids:string[]=[];
+      for (const [i,item] of data.items.entries()) {
+        const group=i===0 ? campaignId : randomUUID();
+        const post=await tx.post.create({data:{
+          organizationId:org.id,integrationId:data.channelId,group,creationMethod:'WEB',
+          state:'DRAFT',content:item.content,publishDate:dates[i],image:'[]',
+          settings:JSON.stringify({__type:target.provider}),
+        },select:{id:true}});
+        await tx.$executeRaw`INSERT INTO postral.draft_request
+          (org,request,actor,space,brand,channel,post,campaign_id,campaign_index)
+          VALUES(${org.id},${group}::uuid,${user.id},${data.spaceId}::uuid,${data.brandId}::uuid,
+            ${data.channelId},${post.id},${campaignId}::uuid,${i+1}::int)`;
+        await tx.$executeRaw`INSERT INTO postral.audit(org,actor,action,target)
+          VALUES(${org.id},${user.id},'draft-created',${post.id})`;
+        ids.push(post.id);
+      }
+      await tx.$executeRaw`INSERT INTO postral.audit(org,actor,action,target)
+        VALUES(${org.id},${user.id},'campaign-created',${campaignId})`;
+      return {campaignId,ids};
     });
   }
 
@@ -461,6 +542,8 @@ export class CommercialRoutes {
           'id',d.post,'revision',d.revision,'channelId',d.channel,'channel',d.channel_name,
           'provider',d.provider,'spaceId',d.space,'space',d.space_name,'brandId',d.brand,
           'brand',d.brand_name,'content',d.content,'publishDate',d.publish_date,'decision',r.decision)
+          || CASE WHEN link.campaign_id IS NOT NULL THEN jsonb_build_object(
+            'campaignId',link.campaign_id,'campaignIndex',link.campaign_index) ELSE '{}'::jsonb END
           || CASE WHEN d.edit_group IS NOT NULL THEN jsonb_build_object('group',d.edit_group) ELSE '{}'::jsonb END
           ORDER BY d.revision_time DESC,d.post)
         FROM (SELECT v.*,(
@@ -473,6 +556,8 @@ export class CommercialRoutes {
           JOIN postral.member m ON (m.org,m.space)=(v.org,v.space)
           WHERE v.org=${org.id} AND m.actor=${user.id} AND m.level='owner'
           ORDER BY v.revision_time DESC,v.post LIMIT 30) d
+        LEFT JOIN postral.draft_request link ON (link.org,link.post,link.space,link.brand,link.channel)=
+          (d.org,d.post,d.space,d.brand,d.channel)
         LEFT JOIN postral.review r ON (r.org,r.space,r.brand,r.channel,r.post,r.revision)=
           (d.org,d.space,d.brand,d.channel,d.post,d.revision_time)
       ),'[]'::jsonb)) AS result

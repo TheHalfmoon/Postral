@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useFetch } from '@postral/helpers/utils/custom.fetch';
 import styles from './studio.module.css';
 
+type Proposal = { content: string; date: string };
 type Workspace = { id: string; name: string; role: string };
 type Overview = {
   orgId: string;
@@ -131,6 +132,9 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
   const [platform, setPlatform] = useState('');
   const [consent, setConsent] = useState(false);
   const [draft, setDraft] = useState('');
+  const [campaignResult, setCampaignResult] = useState(false);
+  const [campaign, setCampaign] = useState(false);
+  const [proposals, setProposals] = useState<Proposal[]>();
   const [attempt, setAttempt] = useState<string>();
   const [transfer, setTransfer] = useState<Transfer>('idle');
   const [reviewed, setReviewed] = useState(false);
@@ -158,6 +162,15 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
   const hasWork = !!(attempt || text || draft || voice || platform);
 
   useEffect(() => () => pending.current?.abort(), []);
+
+  function updateProposal(index: number, change: Partial<Proposal>) {
+    if (busy || transfer !== 'idle') return;
+    setProposals((items) =>
+      items?.map((item, i) => (i === index ? { ...item, ...change } : item))
+    );
+    setReviewed(false);
+    setConsent(false);
+  }
 
   async function generate(event: React.FormEvent) {
     event.preventDefault();
@@ -206,6 +219,25 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
         throw Error();
       if (!controller.signal.aborted) {
         setDraft(result.draft);
+        // Bind the choice to the completed generation, not the next task selector.
+        const parts = result.proposals;
+        setCampaignResult(task === 'campaign');
+        setCampaign(false);
+        setProposals(
+          task === 'campaign' &&
+            Array.isArray(parts) &&
+            parts.length === 3 &&
+            parts.every(
+              (part) =>
+                typeof part === 'string' &&
+                part.trim() &&
+                part.length <= 2000 &&
+                !/[<>\u0000]/.test(part)
+            ) &&
+            new Set(parts.map((part) => part.trim())).size === 3
+            ? parts.map((content) => ({ content, date: '' }))
+            : undefined
+        );
         setAttempt(requestId);
         setTransfer('idle');
         setReviewed(false);
@@ -249,6 +281,9 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
     setPlatform('');
     setDraft('');
     setAttempt(undefined);
+    setCampaign(false);
+    setCampaignResult(false);
+    setProposals(undefined);
     setTransfer('idle');
     setReviewed(false);
     setConsent(false);
@@ -308,8 +343,11 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
           <form onSubmit={generate} autoComplete="off" className={styles.panel}>
             <h2>{t('Writing brief', 'تعليمات الكتابة')}</h2>
             <fieldset
-              disabled={busy || !model}
-              onChange={() => setConsent(false)}
+              disabled={busy || frozen || !model}
+              onChange={() => {
+                setConsent(false);
+                setReviewed(false);
+              }}
             >
               <div className={styles.pair}>
                 <label>
@@ -390,7 +428,9 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
                 required
                 data-testid="studio-consent"
                 checked={consent}
-                disabled={busy || !model || !text.trim() || remaining === 0}
+                disabled={
+                  busy || frozen || !model || !text.trim() || remaining === 0
+                }
                 onChange={(e) => setConsent(e.target.checked)}
               />
               <span>
@@ -456,27 +496,112 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
                 </>
               )}
             </p>
-            <textarea
-              data-testid="studio-output"
-              ref={output}
-              dir="auto"
-              rows={12}
-              autoComplete="off"
-              spellCheck={false}
-              aria-label={t('Editable draft', 'مسودة قابلة للتحرير')}
-              value={draft}
-              readOnly={busy || frozen}
-              onChange={(e) => {
-                setDraft(e.target.value);
-                setReviewed(false);
-                setConsent(false);
-                setCopy(undefined);
-              }}
-              placeholder={t(
-                'Write here or review a generated draft.',
-                'اكتب هنا أو راجع مسودة مولّدة.'
-              )}
-            />
+            {campaignResult && !proposals && transfer !== 'saved' && (
+              <p data-testid="studio-campaign-fallback">
+                {t(
+                  'This result is available as one draft. A campaign needs three distinct plain text drafts, each up to 2,000 characters, separated by blank lines.',
+                  'يمكن حفظ هذه النتيجة كمسودة واحدة. تتطلب الحملة ثلاث مسودات نصية مختلفة لا تزيد كل منها على ٢٠٠٠ حرف، تفصل بينها أسطر فارغة.'
+                )}
+              </p>
+            )}
+            {proposals && transfer !== 'saved' && (
+              <div className={styles.campaignChoice}>
+                <p>
+                  {t(
+                    'Save either one draft or three campaign drafts. Each option keeps its own edits until you clear this result or generate a new one.',
+                    'احفظ مسودة واحدة أو ثلاث مسودات للحملة. يحتفظ كل خيار بتعديلاته حتى تمسح النتيجة أو تولّد نتيجة جديدة.'
+                  )}
+                </p>
+                <button
+                  type="button"
+                  data-testid="studio-campaign"
+                  disabled={busy || frozen}
+                  onClick={() => {
+                    setCampaign(!campaign);
+                    setReviewed(false);
+                    setConsent(false);
+                    setCopy(undefined);
+                  }}
+                >
+                  {campaign
+                    ? t('Switch to one draft', 'التبديل إلى مسودة واحدة')
+                    : t(
+                        'Review three campaign drafts',
+                        'مراجعة ثلاث مسودات للحملة'
+                      )}
+                </button>
+              </div>
+            )}
+            {campaign && proposals ? (
+              <div className={styles.campaign}>
+                <p>
+                  {t(
+                    'Choose three future times in order, in UTC. An owner must approve each draft separately before scheduling.',
+                    'اختر ثلاثة مواعيد مستقبلية مرتبة بالتوقيت العالمي. يجب أن يوافق المالك على كل مسودة على حدة قبل الجدولة.'
+                  )}
+                </p>
+                {proposals.map(({ content, date }, i) => (
+                  <fieldset key={i} disabled={busy || transfer !== 'idle'}>
+                    <legend>
+                      {t('Draft', 'المسودة')}{' '}
+                      {(i + 1).toLocaleString(ar ? 'ar' : 'en')}
+                    </legend>
+                    <label>
+                      {t('Post text', 'نص المنشور')}
+                      <textarea
+                        dir="auto"
+                        rows={4}
+                        spellCheck={false}
+                        autoComplete="off"
+                        data-testid={'studio-campaign-text-' + (i + 1)}
+                        value={content}
+                        onChange={(e) =>
+                          updateProposal(i, { content: e.target.value })
+                        }
+                      />
+                      <small dir="ltr">{content.trim().length} / 2000</small>
+                    </label>
+                    <label>
+                      {t(
+                        'Proposed time (UTC)',
+                        'الوقت المقترح بالتوقيت العالمي (UTC)'
+                      )}
+                      <input
+                        type="datetime-local"
+                        dir="ltr"
+                        data-testid={'studio-campaign-date-' + (i + 1)}
+                        value={date}
+                        onChange={(e) =>
+                          updateProposal(i, { date: e.target.value })
+                        }
+                      />
+                    </label>
+                  </fieldset>
+                ))}
+              </div>
+            ) : (
+              <textarea
+                data-testid="studio-output"
+                ref={output}
+                dir="auto"
+                rows={12}
+                autoComplete="off"
+                spellCheck={false}
+                aria-label={t('Editable draft', 'مسودة قابلة للتحرير')}
+                value={draft}
+                readOnly={busy || frozen}
+                onChange={(e) => {
+                  setDraft(e.target.value);
+                  setReviewed(false);
+                  setConsent(false);
+                  setCopy(undefined);
+                }}
+                placeholder={t(
+                  'Write here or review a generated draft.',
+                  'اكتب هنا أو راجع مسودة مولّدة.'
+                )}
+              />
+            )}
             {attempt && (
               <WorkspaceDraft
                 key={attempt}
@@ -485,6 +610,7 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
                 draft={draft}
                 t={t}
                 attempt={attempt}
+                proposals={campaign ? proposals : undefined}
                 transfer={transfer}
                 setTransfer={setTransfer}
                 reviewed={reviewed}
@@ -492,18 +618,20 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
                 busy={busy}
               />
             )}
-            <div className={styles.bar}>
-              <button
-                type="button"
-                disabled={!draft.trim() || busy}
-                onClick={copyDraft}
-              >
-                {t('Copy draft', 'نسخ المسودة')}
-              </button>
-              <a href="/launches" target="_blank" rel="noopener noreferrer">
-                {t('Open calendar ↗', 'فتح التقويم ↖')}
-              </a>
-            </div>
+            {!campaign && (
+              <div className={styles.bar}>
+                <button
+                  type="button"
+                  disabled={!draft.trim() || busy}
+                  onClick={copyDraft}
+                >
+                  {t('Copy draft', 'نسخ المسودة')}
+                </button>
+                <a href="/launches" target="_blank" rel="noopener noreferrer">
+                  {t('Open calendar ↗', 'فتح التقويم ↖')}
+                </a>
+              </div>
+            )}
             <p role="status">
               {copy === 'done'
                 ? t('Draft copied.', 'نُسخت المسودة.')
@@ -541,6 +669,7 @@ function WorkspaceDraft({
   orgId,
   space,
   attempt,
+  proposals,
   draft,
   t,
   transfer,
@@ -552,6 +681,7 @@ function WorkspaceDraft({
   orgId: string;
   space: Workspace;
   attempt: string;
+  proposals?: Proposal[];
   draft: string;
   t: (en: string, arabic: string) => string;
   transfer: Transfer;
@@ -570,11 +700,23 @@ function WorkspaceDraft({
   const retryBody = useRef<string | null>(null);
   const locked = busy || transfer !== 'idle';
   const selected = channels?.find((item) => item.channelId === channelId);
-  const content = draft.trim();
-  const plain =
-    !!content && content.length <= 2000 && !/[<>\u0000]/.test(content);
-  const time = Date.parse(date + 'Z');
-  const future = time > Date.now();
+  const items = (proposals ?? [{ content: draft, date }]).map((item) => ({
+    content: item.content.trim(),
+    time: Date.parse(item.date + 'Z'),
+  }));
+  const plain = items.every(
+    ({ content }) =>
+      !!content && content.length <= 2000 && !/[<>\u0000]/.test(content)
+  );
+  const distinct =
+    new Set(items.map((item) => item.content)).size === items.length;
+  const validTimes = () =>
+    items.every(
+      ({ time }, index) =>
+        Number.isFinite(time) &&
+        time > (index ? items[index - 1].time : Date.now())
+    );
+  const future = validTimes();
   useEffect(() => () => pending.current?.abort(), []);
 
   async function loadChannels() {
@@ -620,20 +762,33 @@ function WorkspaceDraft({
   }
 
   async function save() {
-    if (busy || pending.current || !selected || !reviewed || !plain) return;
+    if (
+      busy ||
+      pending.current ||
+      !selected ||
+      !reviewed ||
+      !plain ||
+      !distinct
+    )
+      return;
     if (transfer === 'idle') {
-      if (time <= Date.now() || !Number.isFinite(time)) {
+      if (!validTimes()) {
+        setReviewed(false);
         setError('invalid');
         return;
       }
+      const entries = items.map(({ content, time }) => ({
+        content,
+        publishDate: new Date(time).toISOString(),
+      }));
       retryBody.current = JSON.stringify({
         expectedOrg: orgId,
         spaceId: space.id,
         brandId: selected.brandId,
         channelId,
-        content,
-        publishDate: new Date(time).toISOString(),
-        requestId: attempt,
+        ...(proposals
+          ? { items: entries }
+          : { ...entries[0], requestId: attempt }),
         studioAttempt: attempt,
       });
     } else if (transfer !== 'retry' || !retryBody.current) return;
@@ -642,16 +797,19 @@ function WorkspaceDraft({
     setError(undefined);
     setTransfer('saving');
     try {
-      const response = await request('/commercial/drafts', {
-        method: 'POST',
-        cache: 'no-store',
-        signal: controller.signal,
-        headers: {
-          'x-postral-action': 'draft',
-          'Content-Type': 'application/json',
-        },
-        body: retryBody.current,
-      });
+      const response = await request(
+        proposals ? '/commercial/campaigns' : '/commercial/drafts',
+        {
+          method: 'POST',
+          cache: 'no-store',
+          signal: controller.signal,
+          headers: {
+            'x-postral-action': proposals ? 'campaign' : 'draft',
+            'Content-Type': 'application/json',
+          },
+          body: retryBody.current,
+        }
+      );
       if (controller.signal.aborted) return;
       if ([400, 403, 409].includes(response.status)) {
         retryBody.current = null;
@@ -667,7 +825,18 @@ function WorkspaceDraft({
       }
       if (response.status !== 201) throw Error();
       const result = await response.json();
-      if (
+      if (proposals) {
+        if (
+          result?.campaignId !== attempt ||
+          !Array.isArray(result.ids) ||
+          result.ids.length !== 3 ||
+          new Set(result.ids).size !== 3 ||
+          !result.ids.every(
+            (id: unknown) => typeof id === 'string' && id.trim() === id && !!id
+          )
+        )
+          throw Error();
+      } else if (
         typeof result?.id !== 'string' ||
         !result.id.trim() ||
         result.alsoId !== undefined
@@ -685,6 +854,34 @@ function WorkspaceDraft({
     }
   }
 
+  if (transfer === 'saved' && proposals) {
+    return (
+      <div className={styles.campaignChoice}>
+        <p role="status" data-testid="studio-campaign-saved">
+          {t(
+            'Three drafts saved for review in',
+            'حُفظت ثلاث مسودات للمراجعة في'
+          )}{' '}
+          <bdi>
+            {space.name} / {selected?.brand} / {selected?.channel}
+          </bdi>{' '}
+          · {t('Campaign', 'الحملة')} <bdi>{attempt.slice(0, 8)}</bdi>.{' '}
+          {t(
+            'Nothing was approved, scheduled or published. Review each draft separately.',
+            'لم تتم الموافقة أو الجدولة أو النشر. راجع كل مسودة على حدة.'
+          )}
+        </p>
+        <a
+          href="/billing#draft-reviews"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="studio-campaign-reviews"
+        >
+          {t('Open draft reviews ↗', 'فتح مراجعة المسودات ↖')}
+        </a>
+      </div>
+    );
+  }
   if (transfer === 'saved')
     return (
       <p role="status" data-testid="studio-saved">
@@ -743,12 +940,33 @@ function WorkspaceDraft({
         </>
       ) : (
         <>
-          <p>
-            {t(
-              'Save one text draft per generation. The proposed time does not reserve a slot or approve publication.',
-              'يمكن حفظ مسودة نصية واحدة لكل عملية توليد. لا يحجز الوقت المقترح موعدًا ولا يمنح موافقة على النشر.'
-            )}
-          </p>
+          {proposals ? (
+            <>
+              {!distinct && (
+                <p role="alert" className={styles.warning}>
+                  {t(
+                    'Each draft needs different text.',
+                    'يجب أن يختلف نص كل مسودة عن الأخرى.'
+                  )}
+                </p>
+              )}
+              {!future && !locked && (
+                <p role="status">
+                  {t(
+                    'Enter three future times, earliest first.',
+                    'أدخل ثلاثة مواعيد مستقبلية بدءًا بالأقرب.'
+                  )}
+                </p>
+              )}
+            </>
+          ) : (
+            <p>
+              {t(
+                'Save one text draft per generation. The proposed time does not reserve a slot or approve publication.',
+                'يمكن حفظ مسودة نصية واحدة لكل عملية توليد. لا يحجز الوقت المقترح موعدًا ولا يمنح موافقة على النشر.'
+              )}
+            </p>
+          )}
           {!plain && (
             <p className={styles.warning} role="alert">
               {t(
@@ -778,48 +996,66 @@ function WorkspaceDraft({
               ))}
             </select>
           </label>
-          <label>
-            {t('Proposed time (UTC)', 'الوقت المقترح بالتوقيت العالمي (UTC)')}
-            <input
-              type="datetime-local"
-              dir="ltr"
-              data-testid="studio-date"
-              disabled={locked}
-              value={date}
-              onChange={(event) => {
-                setDate(event.target.value);
-                setError(undefined);
-                setReviewed(false);
-              }}
-            />
-          </label>
-          {date && !future && !locked && (
-            <p role="status">
-              {t('Choose a future time.', 'اختر وقتًا مستقبليًا.')}
-            </p>
+          {!proposals && (
+            <>
+              {' '}
+              <label>
+                {t(
+                  'Proposed time (UTC)',
+                  'الوقت المقترح بالتوقيت العالمي (UTC)'
+                )}
+                <input
+                  type="datetime-local"
+                  dir="ltr"
+                  data-testid="studio-date"
+                  disabled={locked}
+                  value={date}
+                  onChange={(event) => {
+                    setDate(event.target.value);
+                    setError(undefined);
+                    setReviewed(false);
+                  }}
+                />
+              </label>
+              {date && !future && !locked && (
+                <p role="status">
+                  {t('Choose a future time.', 'اختر وقتًا مستقبليًا.')}
+                </p>
+              )}
+            </>
           )}
           <label className={styles.consent}>
             <input
               type="checkbox"
               data-testid="studio-review"
               checked={reviewed}
-              disabled={locked || !selected || !plain || !future}
+              disabled={locked || !selected || !plain || !distinct || !future}
               onChange={(event) => setReviewed(event.target.checked)}
             />
             <span>
-              {t(
-                'I reviewed the text, channel and proposed time for',
-                'راجعت النص والقناة والوقت المقترح لمساحة العمل'
-              )}{' '}
+              {proposals
+                ? t(
+                    'I reviewed all three texts, times and the channel for',
+                    'راجعت النصوص الثلاثة والمواعيد والقناة لمساحة العمل'
+                  )
+                : t(
+                    'I reviewed the text, channel and proposed time for',
+                    'راجعت النص والقناة والوقت المقترح لمساحة العمل'
+                  )}{' '}
               <bdi>{space.name}</bdi>.
             </span>
           </label>
           {transfer === 'retry' && (
             <p role="alert" className={styles.warning}>
-              {t(
-                'Save unconfirmed. Retry the same draft or check the workspace before clearing.',
-                'تعذّر تأكيد الحفظ. أعد محاولة حفظ المسودة نفسها أو تحقّق من مساحة العمل قبل المسح.'
-              )}
+              {proposals
+                ? t(
+                    'Campaign save unconfirmed. Retry the same three drafts or check the workspace before clearing.',
+                    'تعذّر تأكيد حفظ الحملة. أعد محاولة حفظ المسودات الثلاث نفسها أو تحقق من مساحة العمل قبل المسح.'
+                  )
+                : t(
+                    'Save unconfirmed. Retry the same draft or check the workspace before clearing.',
+                    'تعذّر تأكيد الحفظ. أعد محاولة حفظ المسودة نفسها أو تحقّق من مساحة العمل قبل المسح.'
+                  )}
             </p>
           )}
           <button
@@ -829,7 +1065,8 @@ function WorkspaceDraft({
               busy ||
               transfer === 'saving' ||
               !reviewed ||
-              (transfer !== 'retry' && (!selected || !plain || !future))
+              (transfer !== 'retry' &&
+                (!selected || !plain || !distinct || !future))
             }
             onClick={save}
           >
@@ -837,6 +1074,8 @@ function WorkspaceDraft({
               ? t('Saving…', 'جارٍ الحفظ…')
               : transfer === 'retry'
               ? t('Retry save', 'إعادة محاولة الحفظ')
+              : proposals
+              ? t('Save three drafts for approval', 'حفظ ثلاث مسودات للموافقة')
               : t('Save workspace draft', 'حفظ مسودة في مساحة العمل')}
           </button>
         </>

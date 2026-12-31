@@ -13,6 +13,8 @@ type Props = {
 type Draft = {
   id: string;
   group?: string;
+  campaignId?: string | null;
+  campaignIndex?: number | null;
   revision: string;
   spaceId: string;
   space: string;
@@ -44,6 +46,14 @@ const editable = (item: Draft) =>
 function isDraft(item: Partial<Draft> | null): item is Draft {
   if (!item || !(item.decision === null || typeof item.decision === 'boolean'))
     return false;
+  if (item.campaignId != null || item.campaignIndex != null) {
+    if (
+      typeof item.campaignId !== 'string' ||
+      !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(item.campaignId) ||
+      ![1, 2, 3].includes(item.campaignIndex ?? 0)
+    )
+      return false;
+  }
   const required = [
     item.id,
     item.revision,
@@ -123,6 +133,12 @@ function ReviewPanel({
   >();
   const pending = useRef<AbortController | null>(null);
   const item = items?.[index];
+  const section = useRef<HTMLElement>(null);
+  // The billing console loads this panel after the browser resolves the hash.
+  useEffect(() => {
+    if (window.location.hash === '#draft-reviews')
+      section.current?.scrollIntoView?.();
+  }, []);
 
   useEffect(() => {
     const read = new AbortController();
@@ -367,6 +383,8 @@ function ReviewPanel({
   const loading = !items && !problem;
   return (
     <section
+      id="draft-reviews"
+      ref={section}
       className={styles.reviews}
       dir={ar ? 'rtl' : 'ltr'}
       lang={ar ? 'ar' : 'en'}
@@ -426,11 +444,28 @@ function ReviewPanel({
               {items.map((draft, i) => (
                 <option key={draft.id} value={i}>
                   {i + 1} · {draft.brand} · {draft.channel} ·{' '}
+                  {draft.campaignId &&
+                    t('Campaign', 'الحملة') +
+                      ' ' +
+                      draft.campaignId.slice(0, 8) +
+                      ' · ' +
+                      draft.campaignIndex +
+                      '/3 · '}
                   {state(draft.decision)}
                 </option>
               ))}
             </select>
           </label>
+          {item.campaignId && (
+            <p
+              data-testid="review-campaign"
+              data-campaign-id={item.campaignId}
+              data-campaign-index={item.campaignIndex}
+            >
+              {t('Campaign', 'الحملة')} <bdi>{item.campaignId.slice(0, 8)}</bdi>{' '}
+              · {t('Draft', 'المسودة')} <bdi>{item.campaignIndex}/3</bdi>
+            </p>
+          )}
           <dl className={styles.meta}>
             <div>
               <dt>{t('Workspace', 'مساحة العمل')}</dt>

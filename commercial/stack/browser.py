@@ -20,6 +20,7 @@ PROGRESS = {
     'clients': 'two workspace switches, scoped drafts, 7 and 30 day synthetic reports, zero and missing counts',
     'export': 'two downloaded workspace archives, scoped drafts and synthetic metrics, image digest and foreign data exclusion',
     'studio': 'loopback campaign response, explicit consent, workspace checks and edited draft without scheduling',
+    'campaign': 'three reviewed proposals saved together, approval isolation, edit invalidation and zero dispatch',
     'returning': 'returning login and trial expiry',
 }
 
@@ -297,6 +298,15 @@ def control(op, tag, messages, other, sql, restart, personal):
           AND NOT EXISTS (SELECT FROM postral.review r WHERE (r.org,r.post)=(a.org,d.post))
           AND NOT EXISTS (SELECT FROM postral.dispatch q WHERE (q.org,q.post)=(a.org,d.post));
         """,org=org)=='1'
+        return True
+    if op == 'campaign-proof':
+        assert sql("""SELECT count(*) FROM postral.draft_attempt WHERE org=:'org'
+          AND completed_at IS NOT NULL AND failed_at IS NULL;""",org=org)=='2'
+        assert sql("""SELECT count(*) FROM postral.text_draft d
+          JOIN postral.draft_request r ON (r.org,r.post)=(d.org,d.post)
+          WHERE d.org=:'org' AND r.campaign_id IS NOT NULL AND NOT EXISTS (
+            SELECT FROM postral.dispatch q WHERE (q.org,q.post)=(d.org,d.post)
+          );""",org=org)=='3'
         return True
     assert op == 'expire'
     assert sql("""UPDATE postral.contract SET ends=starts WHERE org=:'org' AND state='trial'

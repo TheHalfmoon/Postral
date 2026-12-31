@@ -215,6 +215,7 @@ def studio_protocol():
                 assert system['role'] == 'system' and user['role'] == 'user'
                 assert set(json.loads(user['content'])) == {'text', 'voice', 'platform'}
                 assert 'campaign drafts' in system['content'] and 'Do not schedule' in system['content']
+                assert 'separated by one blank line' in system['content']
                 language, = [lang for lang in ('English', 'Arabic') if 'in ' + lang + '.' in system['content']]
             except Exception:
                 languages.append('invalid')
@@ -222,6 +223,8 @@ def studio_protocol():
                 return
             languages.append(language)
             result = 'مسودة تجريبية للمراجعة' if language == 'Arabic' else 'Synthetic draft for review'
+            if json.loads(user['content'])['text'].startswith('Three proposals '):
+                result = '\n\n'.join(f'{result} {i}' for i in (1, 2, 3))
             body = json.dumps({'done': True, 'message': {'role': 'assistant', 'content': result}}).encode()
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
@@ -246,7 +249,7 @@ def browser_checks(messages, other):
         stop("backend")
         nest("backend", studio=True)
         exercise(messages, other, sql, lambda: restart(studio=True))
-        assert sorted(languages) == ['Arabic', 'Arabic', 'English', 'English']
+        assert sorted(languages) == ['Arabic'] * 4 + ['English'] * 4
 
 
 def main():

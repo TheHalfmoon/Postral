@@ -298,6 +298,7 @@ async function run(db) {
   await db.user.update({ where: operator, data: { isSuperAdmin: false, activated: true } });
   await rejected(403, () => routes.operations(operator));
   assert.deepEqual(await inspections(), [{ org: 'platform', actor: operator.id, target: null }]);
+  await require('./campaign-test.cjs')(db,routes,controllerClass,rejected);
   console.log('PASS Cloud controller + Prisma · counts, redaction, operator grant, single audit record and revocation');
 }
 

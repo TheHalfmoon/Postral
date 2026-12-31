@@ -16,7 +16,7 @@ const tasks = {
   adapt: 'Adapt the draft to the named platform, preserving facts and source attribution.',
   hashtags: 'Suggest up to five directly relevant hashtags.',
   thread: 'Propose a numbered thread with up to five posts.',
-  campaign: 'Propose three campaign drafts with a distinct angle for each. Do not schedule anything.',
+  campaign: 'Propose three campaign drafts with a distinct angle for each. Do not schedule anything. Return exactly three standalone plain text paragraphs separated by one blank line. No introduction, labels, headings, numbering or commentary. Each draft must be at most 2000 characters.',
 };
 const requestSchema = z.object({
   expectedOrg: z.string().min(1).max(128),
@@ -120,11 +120,23 @@ export class StudioRoutes {
     // this attempt. A retry with the same ID cannot send the prompt again.
     let draft: string | undefined;
     try { draft = await generate(model,data); } catch { /* keep model errors private */ }
-    const [result] = await this.db.$queryRaw<{ok:boolean;allowed:boolean}[]>`
-      SELECT postral.finish_draft(${org.id},${user.id},${data.requestId}::uuid,${draft ? 'completed' : 'failed'}) AS ok,
-             postral.owner_at(${org.id},${user.id},${data.spaceId}::uuid) AS allowed`;
+    const parts = data.task === 'campaign' && draft
+      ? draft.split(/\r?\n[ \t]*\r?\n+/).map(part=>part.trim()) : [];
+    const proposals = parts.length === 3 && new Set(parts).size === 3 &&
+      parts.every(part=>part.length>0 && part.length<=2000 && !/[<>\u0000]/.test(part))
+      ? parts : undefined;
+    const result = await this.db.$transaction(async tx=>{
+      const [finished] = await tx.$queryRaw<{ok:boolean;allowed:boolean}[]>`
+        SELECT postral.finish_draft(${org.id},${user.id},${data.requestId}::uuid,${draft ? 'completed' : 'failed'}) AS ok,
+               postral.owner_at(${org.id},${user.id},${data.spaceId}::uuid) AS allowed`;
+      if (finished?.ok && finished.allowed && proposals) {
+        await tx.$executeRaw`INSERT INTO postral.campaign_proposal(org,request_id)
+          VALUES(${org.id},${data.requestId}::uuid)`;
+      }
+      return finished;
+    });
     if (!result?.allowed) throw new ForbiddenException();
     if (!draft || !result.ok) throw new ServiceUnavailableException('Draft unavailable');
-    return { draft, remaining };
+    return proposals ? { draft, remaining, proposals } : { draft, remaining };
   }
 }
