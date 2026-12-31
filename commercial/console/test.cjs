@@ -139,6 +139,10 @@ function mount(responses, operator = false) {
     './planner': { Planner: () => null },
     './history': { PublishingHistory: () => null },
     './media': { WorkspaceMedia: () => null },
+    './team': load('components/commercial/team.tsx', {
+      '@postral/helpers/utils/custom.fetch': { useFetch: () => request },
+      './team.module.css': {},
+    }),
     './console.module.css': {},
   });
   render(React.createElement(AccountConsole, { operator }));
@@ -662,6 +666,10 @@ function mountPlanner({
     './planner': planner,
     './history': { PublishingHistory: () => null },
     './media': media,
+    './team': load('components/commercial/team.tsx', {
+      ...shared,
+      './team.module.css': {},
+    }),
     './console.module.css': {},
   });
   render(React.createElement(AccountConsole));
@@ -1356,4 +1364,128 @@ test('operator diagnosis accepts only an exact reference and displays no raw pro
   await screen.findByRole('alert');
   assert.equal(screen.queryByTestId('diagnosis-result'),null);
   assert.equal(calls.length,3);
+});
+
+const team = {
+  orgId: account.orgId,
+  address: 'a2f5ea19-69cd-4df4-88ec-c1c2df2ff020',
+  spaces: [],
+  inbox: [],
+};
+const teammate = 'ec230e4e-87ca-4a73-a1e6-840653357fed';
+const invitationId = 'b3dde85c-6077-46b9-9a04-e8711c80c5e9';
+const ownerSpace = {
+  id: 'a9a995d6-ed58-4fdc-8c06-6b46e20ae291',
+  name: 'North studio', used: 1, limit: 2, invites: [],
+};
+const shared = {
+  id: invitationId, space: 'Shared project', state: 'pending', brands: [],
+};
+
+async function teamPanel(responses, profile = account) {
+  const calls = mount([ok(profile), ...responses]);
+  await screen.findByTestId('team-toggle');
+  assert.deepEqual(calls, [getAccount]);
+  clickId('team-toggle');
+  await screen.findByTestId('team-address');
+  assert.equal(calls[1].url, '/commercial/team');
+  assert.equal(calls[1].options.cache, 'no-store');
+  return calls;
+}
+
+test('workspace invites reserve seats, scope the label to the owner and revoke just that invitation', async () => {
+  const before = ok({ ...team, spaces: [ownerSpace] });
+  const after = ok({ ...team, spaces: [{
+    ...ownerSpace, used: 2, invites: [{ id: invitationId, state: 'pending', label: 'Reviewer' }],
+  }] });
+  let finish;
+  const pending = new Promise(resolve => { finish = resolve; });
+  const calls = await teamPanel([before, pending, after, created({id: invitationId}), before], enrolled);
+  fill('team-recipient', team.address);
+  fill('team-label', '  Reviewer  ');
+  assert.equal(byId('team-invite').disabled, true);
+  fill('team-recipient', teammate.toUpperCase());
+  fill('team-label', '<private>');
+  assert.equal(byId('team-invite').disabled, true);
+  fill('team-label', '  Reviewer  ');
+  clickId('team-invite');
+  fireEvent.submit(byId('team-invite').form);
+  assert.equal(calls.length, 3);
+  assert.equal(calls[2].url, '/commercial/team');
+  assert.equal(calls[2].options.method, 'POST');
+  assert.equal(calls[2].options.headers['x-postral-action'], 'team');
+  assert.deepEqual(JSON.parse(calls[2].options.body), {
+    expectedOrg: team.orgId, action: 'invite', spaceId: ownerSpace.id,
+    address: teammate, label: 'Reviewer',
+  });
+  await act(async () => finish(created({ id: invitationId })));
+  await screen.findByTestId('team-capacity');
+  assert.equal(byId('team-invite').disabled, true);
+  assert.equal(byId('team-recipient').value, '');
+  assert.equal(byId('team-outgoing').dataset.state, 'pending');
+  clickId('team-revoke');
+  await screen.findByTestId('team-outbox-empty');
+  assert.deepEqual(JSON.parse(calls[4].options.body), {
+    expectedOrg: team.orgId, action: 'revoke', id: invitationId,
+  });
+  assert.equal(calls.length, 6);
+  assert.equal(screen.queryByTestId('team-capacity'), null);
+  assert.equal(byId('team-seats').dataset.used, '1');
+});
+
+test('invitees without a plan receive brands only after acceptance and lose them on refresh', async () => {
+  document.documentElement.dir = 'rtl';
+  const calls = await teamPanel([
+    ok({ ...team, inbox: [shared] }), created({id: invitationId}),
+    ok({ ...team, inbox: [{...shared, state: 'accepted', brands: ['الشمال']}] }),
+    ok(team),
+  ]);
+  assert.equal(byId('team-address').textContent, team.address);
+  assert.equal(screen.queryByTestId('team-brand'), null);
+  assert.equal(screen.queryByTestId('team-recipient'), null);
+  assert.equal(byId('team-accept').textContent, 'قبول الدعوة');
+  clickId('team-accept');
+  await screen.findByTestId('team-brand');
+  assert.deepEqual(JSON.parse(calls[2].options.body), {
+    expectedOrg: team.orgId, action: 'accept', id: invitationId,
+  });
+  assert.equal(byId('team-brand').textContent, 'الشمال');
+  assert.equal(screen.queryByTestId('team-accept'), null);
+  clickId('team-refresh');
+  await screen.findByTestId('team-inbox-empty');
+  assert.equal(screen.queryByTestId('team-brand'), null);
+  assert.equal(calls.length, 5);
+});
+
+test('revoked and uncertain writes refresh without resending or exposing server details', async () => {
+  for (const refusal of [error(409), Error('Private network detail'), created({id: teammate})]) {
+    const calls = await teamPanel([ok({...team, inbox:[shared]}), refusal, ok(team)]);
+    clickId('team-accept');
+    await screen.findByTestId('team-inbox-empty');
+    assert.ok(byId('team-error'));
+    assert.doesNotMatch(document.body.textContent, /Private|Shared project/);
+    assert.equal(calls.length, 4);
+    assert.equal(calls[3].options.cache, 'no-store');
+    cleanup();
+  }
+});
+
+test('team panel aborts closed requests and discards mismatched or malformed workspace responses', async () => {
+  let finish;
+  const pending = new Promise(resolve => { finish = resolve; });
+  const calls = await teamPanel([
+    ok(team), pending, ok({...team, orgId: 'other', inbox: [shared]}),
+    ok({...team, inbox: [{ ...shared, state: 'accepted', brands: null }]}),
+  ]);
+  clickId('team-refresh');
+  clickId('team-toggle');
+  assert.equal(calls[2].options.signal.aborted, true);
+  clickId('team-toggle');
+  await screen.findByTestId('team-error');
+  await act(async () => finish(ok({...team, inbox: [shared]})));
+  assert.equal(screen.queryByTestId('team-address'), null);
+  clickId('team-refresh');
+  await screen.findByTestId('team-error');
+  assert.equal(screen.queryByTestId('team-address'), null);
+  assert.doesNotMatch(document.body.textContent, /Shared project/);
 });

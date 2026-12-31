@@ -86,8 +86,8 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     await test('password').fill(password);
     await click('submit');
   };
-  const call = async (path,expected=200,action,data) => {
-    const result = await page.evaluate(async ({url,action,data})=>{
+  const call = async (path,expected=200,action,data,tab=page) => {
+    const result = await tab.evaluate(async ({url,action,data})=>{
       const res = await fetch(url,{credentials:'include',...(action?{method:'POST',
         headers:{'Content-Type':'application/json','x-postral-action':action},body:JSON.stringify(data)}:{})});
       return {code:res.status,body:res.ok ? await res.json():null};
@@ -175,6 +175,124 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   assert.equal(ledger.contract.annualCents,catalog.plans[catalog.trialPlan].annualCents);
   assert.deepEqual(ledger.history.map(row=>row.kind),['trial']);
   report('account',lang,width);
+
+  let guestAddress;
+  mark('guest-registration');
+  const guestCtx=await browser.newContext(settings);
+  try {
+    guestCtx.setDefaultTimeout(15000);
+    await guestCtx.route('**/*',r=>[web,api].includes(new URL(r.request().url()).origin)?
+      r.continue():r.abort());
+    const guest=await guestCtx.newPage();
+    const guestTest=id=>guest.getByTestId(id);
+    await guest.goto(web+'/auth?postralLocale='+lang);
+    await guestTest('company').fill('Contributor '+tag);
+    await guestTest('email').fill('guest-'+tag+'@example.invalid');
+    await guestTest('password').fill(randomBytes(18).toString('hex'));
+    await guestTest('submit').click();
+    await guestTest('success').waitFor();
+    const activation=await control('guest-inbox',tag);
+    assert(activation.startsWith(web+'/auth/activate/'));
+    await guest.goto(activation);
+    await guestTest('activate').click();
+    await guestTest('continue').click();
+    await guestTest('trial-workspace').waitFor();
+    const guestBefore=await call('overview',200,null,null,guest);
+    assert.notEqual(guestBefore.orgId,org);
+    assert.equal(guestBefore.contract,null);
+    await guestTest('team-toggle').click();
+    await guestTest('team-inbox-empty').waitFor();
+    const address=await guestTest('team-address').textContent();
+    guestAddress=address;
+    assert.equal(address,(await call('team',200,null,null,guest)).address);
+    assert.equal(await guestTest('team-address').locator('xpath=ancestor::main[1]').getAttribute('lang'),lang);
+    await size(guest);
+
+    mark('team-seat');
+    await click('team-toggle');
+    await locale('team-capacity');
+    assert(await test('team-invite').isDisabled());
+    const label='Guest · مساهم '+tag;
+    await call('team',409,'team',{expectedOrg:org,action:'invite',spaceId,address,label});
+    assert.equal(await control('team-enable',tag),true);
+    await click('team-refresh');
+    const seats=used=>page.locator('[data-testid="team-seats"][data-limit="'+
+      catalog.plans.professional.limits.members+'"][data-used="'+used+'"]').waitFor();
+    await seats(1);
+
+    const inbox=async()=>(await call('team',200,null,null,guest)).inbox;
+    const incoming=state=>guest.locator('[data-testid="team-incoming"][data-state="'+state+'"]');
+    const outgoing=state=>page.locator('[data-testid="team-outgoing"][data-state="'+state+'"]');
+    const submit=async (tab,button,code=201)=>{
+      const response=tab.waitForResponse(r=>r.url()===api+'/commercial/team' && r.request().method()==='POST');
+      await tab.getByTestId(button).click();
+      const reply=await response;
+      status=reply.status();
+      assert.equal(status,code);
+      if(reply.ok()) return (await reply.json()).id;
+    };
+    const invite=async()=>{
+      await test('team-recipient').fill(address);
+      await test('team-label').fill(label);
+      const invitation=await submit(page,'team-invite');
+      assert(invitation);
+      await seats(2);
+      assert.equal(await outgoing('pending').getAttribute('data-id'),invitation);
+      await size(page);
+      await guestTest('team-refresh').click();
+      assert.equal(await incoming('pending').getAttribute('data-id'),invitation);
+      assert((await incoming('pending').textContent()).includes(workspace));
+      assert.deepEqual(await inbox(),[{id:invitation,space:workspace,state:'pending',brands:[]}]);
+      assert.equal(await guestTest('team-brand').count(),0);
+      await size(guest);
+      return invitation;
+    };
+    const remove=async invitation=>{
+      assert.equal(await submit(page,'team-revoke'),invitation);
+      await visible('team-outbox-empty');
+      await seats(1);
+    };
+    mark('team-accept');
+    const accepted=await invite();
+    await call('team',409,'team',{expectedOrg:org,action:'accept',id:accepted});
+    assert.equal(await submit(guest,'team-accept'),accepted);
+    assert.equal(await incoming('accepted').getAttribute('data-id'),accepted);
+    await call('team',409,'team',{expectedOrg:guestBefore.orgId,action:'accept',id:accepted},guest);
+    await click('team-refresh');
+    assert.equal(await outgoing('accepted').getAttribute('data-id'),accepted);
+    await seats(2);
+    assert.deepEqual(await inbox(),[{id:accepted,space:workspace,state:'accepted',brands:[workspace]}]);
+    assert.equal(await guestTest('team-brand').textContent(),workspace);
+    // Access is to the invited workspace only. The guest's own tenant remains selected.
+    assert.deepEqual(await call('overview',200,null,null,guest),guestBefore);
+    await guest.reload();
+    await guestTest('team-toggle').click();
+    assert.equal(await incoming('accepted').getAttribute('data-id'),accepted);
+
+    assert.equal(await guestTest('team-brand').textContent(),workspace);
+    mark('team-remove');
+    await remove(accepted);
+    await guestTest('team-refresh').click();
+    await guestTest('team-inbox-empty').waitFor();
+    assert.deepEqual(await inbox(),[]);
+    assert.equal(await guestTest('team-brand').count(),0);
+    mark('team-revoke');
+    const revoked=await invite();
+    assert.notEqual(revoked,accepted);
+    await remove(revoked);
+    // A stale tab can still click Accept, but no grant should survive.
+    await submit(guest,'team-accept',409);
+    await guestTest('team-error').waitFor();
+    await guestTest('team-inbox-empty').waitFor();
+    assert.deepEqual(await inbox(),[]);
+    assert.equal(await guestTest('team-brand').count(),0);
+    await size(guest);
+    assert.equal(await control('team-reset',tag),true);
+  } finally {await guestCtx.close();}
+  await page.reload();
+  await locale('media-workspace');
+  await checkWorkspace();
+  report('team',lang,width);
 
   mark('media');
   await test('media-workspace').selectOption(spaceId);
@@ -384,7 +502,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   // nonempty impersonation markers when the retained middleware ignores them.
   await ctx.addCookies([{name:'impersonate',value:'test-selection',url:api}]);
   try {
-    for(const path of ['overview','studio','subscription','media/'+mediaId]) {
+    for(const path of ['overview','team','studio','subscription','media/'+mediaId]) {
       await call(path,403);
     }
   } finally {await ctx.clearCookies({name:'impersonate'});}
@@ -417,6 +535,11 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await locale('media-workspace');
   await session();
   await checkWorkspace();
+  const [restoredTeam]=(await call('team')).spaces;
+  assert.equal(restoredTeam.limit,1);
+  assert.equal(restoredTeam.used,1);
+  assert.deepEqual(restoredTeam.invites,[]);
+  await call('team',409,'team',{expectedOrg:org,action:'invite',spaceId,address:guestAddress,label:'After restart'});
   await checkHold();
   await test('media-workspace').selectOption(spaceId);
   await visible('media-item');

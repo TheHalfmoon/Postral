@@ -189,6 +189,7 @@ async function run(db) {
   assert.match(created.spaceId, /^[a-f0-9-]{36}$/);
   const overview = await routes.overview(org, owner);
   await studioChecks(db,org,owner,member,created.spaceId);
+  await require('./team-test.cjs')(db,routes,org,other,owner,member,created.spaceId,rejected);
   const Billing = controllerClass('commercial-billing');
   const billing = new Billing(db);
   await rejected(403, () => billing.subscription(org, member));

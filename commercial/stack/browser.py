@@ -10,6 +10,7 @@ TAGS = [f'{lang}-{width}' for lang in ('en', 'ar') for width in (1366, 375)]
 PROGRESS = {
     'discovery': 'public links, prices, trial and limits',
     'account': 'registration, duplicate refusal, SMTP activation, trial replay and workspace reload',
+    'team': 'two accounts, seat refusal, single acceptance, removal and revoked invitation denial',
     'revision': 'paired channels, two tabs, isolated edit and stale approval denial',
     'membership': 'revoked membership, refused cross-tenant enrollment and single audit',
     'persistence': 'two separate approvals and UTC holds, media digest, cookies and restart',
@@ -65,7 +66,9 @@ def exercise(messages, other, sql, restart):
 
 def control(op, tag, messages, other, sql, restart):
     email = f'browser-{tag}@example.invalid'
-    if op == 'inbox':
+    if op == 'guest-inbox':
+        email = f'guest-{tag}@example.invalid'
+    if op in ('inbox', 'guest-inbox'):
         message, = [m for m in messages if m['To'] == email and m['Subject'] == 'Activate your account']
         html = message.get_body(preferencelist=('html',)).get_content()
         link, = re.findall(re.escape(WEB) + r'/auth/activate/[^"]+', html)
@@ -91,6 +94,15 @@ def control(op, tag, messages, other, sql, restart):
         AND NOT uo.disabled AND uo.role='SUPERADMIN';""", email=email).splitlines()
     assert org and org != other[1]
     channel = 'offline-' + tag
+    if op in ('team-enable', 'team-reset'):
+        # The disposable trial has one seat. Change only its plan for the
+        # collaboration checks. No payment event or subscription is simulated.
+        before, after = ('creator', 'professional') if op == 'team-enable' else ('professional', 'creator')
+        assert sql("""UPDATE postral.contract SET plan=:'after' WHERE org=:'org'
+            AND plan=:'before' AND state='trial' AND cycle='trial' AND provider IS NULL
+            RETURNING org;""", org=org, before=before, after=after) == org
+        assert sql("""SELECT count(*) FROM "UserOrganization" WHERE "organizationId"=:'org';""", org=org) == '1'
+        return True
     if op == 'failure':
         # A synthetic archived rejection for support lookup. It has no live
         # delivery or provider grant, and cannot be consumed by a worker.
@@ -149,6 +161,12 @@ def control(op, tag, messages, other, sql, restart):
         return [channel,second]
     if op == 'restart':
         restart()
+        # The first invitation was accepted once and then removed. The second
+        # was revoked before acceptance. Neither may become active after restart.
+        assert sql("""SELECT count(*),count(accepted),count(revoked),postral.seats(:'org')
+          FROM postral.workspace_invite WHERE org=:'org';""", org=org) == '2|1|2|1'
+        assert sql("""SELECT count(*) FROM postral.audit WHERE org=:'org'
+          AND action='team.accept';""", org=org) == '1'
         assert sql("""SELECT count(*) FROM postral.dispatch d
           JOIN "Post" p ON p.id=d.post AND p."organizationId"=d.org AND p."integrationId"=d.channel
           JOIN postral.review r USING(org,space,brand,channel,post,revision)

@@ -1,0 +1,26 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-block: .55rem;
+}
+.row > p { flex: 1 1 24rem; }
+.title { font-size: 1.1rem; font-weight: 650; margin-block-start: 1rem; }
+.address {
+  display: inline-block;
+  margin-block-start: .55rem;
+  background: var(--paper);
+  padding: .5rem .8rem;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  user-select: all;
+}
+.workspace { margin-block-start: 1rem; border-block-start: 1px solid var(--border); }
+.workspace .title { margin: 0; }
+.form label { min-width: 0; flex: 1 1 14rem; }
+.form label:first-child { flex-basis: 23rem; }
+.form label input { border: 1px solid #718888; margin-block-start: .35rem; }
+.row button.revoke { color: #762e17; background: #fff1e8; }

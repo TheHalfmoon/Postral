@@ -89,6 +89,77 @@ export class CommercialRoutes {
     }
   }
 
+  @Get('/team')
+  @Header('Cache-Control', 'no-store')
+  async team(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal) {
+    this.enabled();
+    const [row] = await this.db.$queryRaw<{result: object}[]>`
+      SELECT jsonb_build_object(
+        'orgId',${org.id}::text,'address',a.address,
+        'spaces',coalesce((
+          SELECT jsonb_agg(jsonb_build_object(
+            'id',s.id,'name',s.name,'limit',postral.capacity(s.org,'members'),'used',postral.seats(s.org),
+            'invites',coalesce((
+              SELECT jsonb_agg(jsonb_build_object(
+                'id',i.id,'label',i.label,'state',CASE WHEN i.accepted IS NULL THEN 'pending' ELSE 'accepted' END
+              ) ORDER BY i.label,i.id)
+              FROM postral.workspace_invite i
+              WHERE (i.org,i.space)=(s.org,s.id) AND i.revoked IS NULL
+                AND (i.accepted IS NOT NULL OR i.expires>clock_timestamp())
+            ),'[]'::jsonb)
+          ) ORDER BY s.name,s.id)
+          FROM postral.space s JOIN postral.member m ON (m.org,m.space)=(s.org,s.id)
+          WHERE s.org=${org.id} AND m.actor=a.actor AND m.level='owner'
+            AND postral.member_role(s.org,a.actor)='SUPERADMIN'
+        ),'[]'::jsonb),
+        'inbox',coalesce((
+          SELECT jsonb_agg(jsonb_build_object(
+            'id',i.id,'space',i.name,'state',CASE WHEN i.accepted IS NULL THEN 'pending' ELSE 'accepted' END,
+            'brands',coalesce((SELECT jsonb_agg(b.name ORDER BY b.name,b.id) FROM postral.brand b
+               WHERE i.accepted IS NOT NULL AND (b.org,b.space)=(i.org,i.space)),'[]'::jsonb)
+          ) ORDER BY i.name,i.id)
+          FROM postral.visible_invite i WHERE i.recipient=a.actor
+        ),'[]'::jsonb)
+      ) AS result FROM postral.team_address a
+      WHERE a.actor=${user.id} AND postral.member_role(${org.id},a.actor) IS NOT NULL`;
+    if (!row) throw new ForbiddenException();
+    return row.result;
+  }
+
+  @Post('/team')
+  @Header('Cache-Control', 'no-store')
+  async changeTeam(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,
+                   @Headers('x-postral-action') action: string, @Body() input: unknown) {
+    this.enabled();
+    if (action !== 'team') throw new ForbiddenException();
+    const expectedOrg = z.string().min(1).max(128);
+    const parsed = z.union([
+      z.object({
+        expectedOrg, action:z.literal('invite'), spaceId:z.string().uuid(), address:z.string().uuid(),
+        label:z.string().trim().min(1).max(64).regex(/^[^<>\x00-\x1f\x7f]+$/),
+      }).strict(),
+      z.object({expectedOrg,action:z.enum(['accept','revoke']),id:z.string().uuid()}).strict(),
+    ]).safeParse(input);
+    if (!parsed.success) throw new BadRequestException('Check the team request');
+    const data = parsed.data;
+    if (data.expectedOrg !== org.id) throw new ConflictException('Organization changed');
+    const invite = data.action === 'invite' ? data : null;
+    const item = data.action === 'invite' ? data.spaceId : data.id;
+    try {
+      const [changed] = await this.db.$queryRaw<{id:string}[]>`
+        SELECT postral.team_change(${org.id},${user.id},${data.action},${item}::uuid,
+          ${invite?.address ?? null}::uuid,${invite?.label ?? null}::text)::text AS id`;
+      return changed;
+    } catch (error) {
+      const code = (error as {meta?: {code?: string}}).meta?.code;
+      if (code === '42501') throw new ForbiddenException();
+      if (code && ['P0001','23505','23514'].includes(code)) {
+        throw new ConflictException('Check the invitation and workspace capacity');
+      }
+      throw error;
+    }
+  }
+
   @Get('/targets')
   @Header('Cache-Control', 'no-store')
   async targets(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal) {

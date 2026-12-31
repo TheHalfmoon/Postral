@@ -8,6 +8,7 @@ import { Planner } from './planner';
 import { PublishingHistory } from './history';
 import { WorkspaceMedia } from './media';
 import { Subscription } from './subscription';
+import { Team } from './team';
 
 type Overview = {
   orgId: string;
@@ -131,6 +132,7 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
         {data.spaces.map(s=><div className={styles.row} key={s.id}><bdi>{s.name}</bdi><span>{t('Brands','العلامات')} · {num(s.brands)}</span></div>)}
         {!data.spaces.length && <p>{t('No workspace assigned yet.','لم تُعين مساحة عمل بعد.')}</p>}
       </section>
+      <Team key={'team-' + data.orgId} orgId={data.orgId} ar={ar} />
       {data.role === 'SUPERADMIN' && data.spaces.some(s => s.role === 'owner') && <>
         <Planner key={data.orgId} orgId={data.orgId} ar={ar} onChange={() => setActivity(v => v + 1)} />
         <PublishingHistory key={'history-' + data.orgId} orgId={data.orgId} ar={ar} activity={activity} />
