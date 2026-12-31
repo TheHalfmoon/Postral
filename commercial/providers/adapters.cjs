@@ -12,6 +12,8 @@ dayjs.extend(require('dayjs/plugin/utc'));
 const striptags = require('striptags');
 const mime = require('mime');
 const capitalize = require('lodash/capitalize');
+const upperFirst = require('lodash/upperFirst');
+const lowerCase = require('lodash/lowerCase');
 
 const root = resolve(__dirname, '../..');
 const base = 'libraries/nestjs-libraries/src/integrations/';
@@ -45,7 +47,7 @@ function extract(file, name, methods, parent = '') {
 const abstract = read(base + 'social.abstract.ts');
 const extension = read('libraries/helpers/src/utils/has.extension.ts');
 const common = declaration(abstract, 'stripQuery') + declaration(extension, 'hasExtension') +
-  extract(abstract, 'SocialAbstract', 'assetBoolean fetch checkScopes');
+  extract(abstract, 'SocialAbstract', 'assetBoolean fetch checkScopes toBreakdown');
 const sources = {};
 const constructorNames = {};
 function register(id, methods, parent = 'SocialAbstract') {
@@ -56,7 +58,8 @@ function register(id, methods, parent = 'SocialAbstract') {
   assert.equal(providers.length, 1, 'Expected one provider class in ' + filename);
   const name = providers[0].name.text;
   const prefix = id === 'linkedin-page' ? sources.linkedin :
-    common + (id === 'linkedin' ? declaration(file, 'LINKEDIN_API_VERSION') :
+    common + (id === 'instagram' ? declaration(read(base + 'social/facebook.provider.ts'), 'META_GRAPH_API_VERSION') :
+      id === 'linkedin' ? declaration(file, 'LINKEDIN_API_VERSION') :
       id === 'facebook' ? declaration(file, 'META_GRAPH_API_VERSION') +
         declaration(read('libraries/nestjs-libraries/src/dtos/posts/providers-settings/facebook.dto.ts'),
           'FACEBOOK_PRESET_MAX_CHARS') : '');
@@ -78,6 +81,11 @@ register('linkedin',
   'handleErrors postPending processMediaForPosts mediaProcessingStatus checkPostStatus finalizePost createMainPost createLinkedInPostPayload buildPostContent fixText');
 register('linkedin-page',
   'checkPageId postPending analytics postAnalytics', constructorNames.linkedin);
+
+register('reddit',
+  'handleErrors checkValidity findSubmittedPost completedResponse postPending checkPostStatus finalizePost post comment postAnalytics');
+register('instagram',
+  'handleErrors stripHandle igReceipt igContainerStatus igPublishedFailedMediaCreate igPermalink postPending checkPostStatus finalizePost post setTitle breakdownValues postAnalytics');
 
 const scripts = {};
 for (const [id, source] of Object.entries(sources)) {
@@ -119,7 +127,7 @@ function fixture(id, replies = [], options = {}) {
     return new Response(JSON.stringify(next.body ?? {}), {status: next.status || 200, headers: next.headers});
   };
   const context = vm.createContext(Object.assign(Object.create(null), {
-    URL, URLSearchParams, FormData: options.formData || FormData, Headers, Blob, Date: FixedDate, capitalize, striptags,
+    URL, URLSearchParams, FormData: options.formData || FormData, Headers, Blob, Date: FixedDate, capitalize, upperFirst, lowerCase, striptags,
     mime: {getType: path => mime.getType(path), lookup: path => mime.getType(path)}, Buffer: {from: value => String(value)},
     mediaStorage: 'fixture', frontendURL: 'https://preview.invalid',
     dayjs: value => dayjs.utc(value ?? instant),

@@ -1460,8 +1460,10 @@
           "id": "CHANNEL-instagram-image",
           "operation": "image",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.instagram",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Meta app with Instagram publishing access, a professional account linked to an authorized Page and externally retrievable test media.",
@@ -1471,8 +1473,10 @@
           "id": "CHANNEL-instagram-video",
           "operation": "video",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.instagram",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Meta app with Instagram publishing access, a professional account linked to an authorized Page and externally retrievable test media.",
@@ -1482,8 +1486,10 @@
           "id": "CHANNEL-instagram-carousel",
           "operation": "carousel",
           "implementation": "NEEDS_REVIEW",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.instagram",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Meta app with Instagram publishing access, a professional account linked to an authorized Page and externally retrievable test media.",
@@ -1515,8 +1521,10 @@
           "id": "CHANNEL-instagram-analytics",
           "operation": "analytics",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.instagram",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Meta app with Instagram publishing access, a professional account linked to an authorized Page and externally retrievable test media.",
@@ -1526,8 +1534,10 @@
           "id": "CHANNEL-instagram-errors",
           "operation": "errors",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.instagram",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Meta app with Instagram publishing access, a professional account linked to an authorized Page and externally retrievable test media.",
@@ -1548,8 +1558,10 @@
           "id": "CHANNEL-instagram-reconcile",
           "operation": "reconcile",
           "implementation": "NEEDS_REVIEW",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.instagram",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Meta app with Instagram publishing access, a professional account linked to an authorized Page and externally retrievable test media.",
@@ -4154,8 +4166,10 @@
           "id": "CHANNEL-reddit-text",
           "operation": "text",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.reddit",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered OAuth client, dedicated account with submit access and a permitted test community. Verify flair rules.",
@@ -4220,8 +4234,10 @@
           "id": "CHANNEL-reddit-analytics",
           "operation": "analytics",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.reddit",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered OAuth client, dedicated account with submit access and a permitted test community. Verify flair rules.",
@@ -4231,8 +4247,10 @@
           "id": "CHANNEL-reddit-errors",
           "operation": "errors",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.reddit",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered OAuth client, dedicated account with submit access and a permitted test community. Verify flair rules.",
@@ -4242,8 +4260,10 @@
           "id": "CHANNEL-reddit-limits",
           "operation": "limits",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.reddit",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered OAuth client, dedicated account with submit access and a permitted test community. Verify flair rules.",
@@ -4253,8 +4273,10 @@
           "id": "CHANNEL-reddit-reconcile",
           "operation": "reconcile",
           "implementation": "NEEDS_REVIEW",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.reddit",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered OAuth client, dedicated account with submit access and a permitted test community. Verify flair rules.",

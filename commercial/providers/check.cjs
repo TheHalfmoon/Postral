@@ -683,6 +683,9 @@ async function run() {
   await telegram();
   await facebook();
   await dribbble();
+  const shared={check,fake,profile,item,reply,clone,eq,metrics,day,route,bearer,prepare,BadBody,RefreshToken,Disconnect,message};
+  await require('./reddit.cjs')(shared);
+  await require('./instagram.cjs')(shared);
   pendingCase='evidence freshness';
   assert.equal(escaped,0);
   const document={

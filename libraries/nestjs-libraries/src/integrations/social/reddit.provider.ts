@@ -327,27 +327,24 @@ export class RedditProvider extends SocialAbstract implements SocialProvider {
       )
     ).json();
 
-    // Only submissions created after this attempt was armed (with a minute of
-    // clock slack): an older post with the same title in the same subreddit -
-    // an earlier schedule, a template repost - must never be mistaken for
-    // this one. Fall back to a one-hour window for pendingData that predates
-    // the armedAt field.
-    const cutoff = armedAt ? armedAt - 60 * 1000 : Date.now() - 60 * 60 * 1000;
-
-    const found = (data?.children || []).find(
+    // Reddit creation timestamps are in seconds. An earlier post or
+    // several plausible matches cannot prove which submission landed.
+    const cutoff = armedAt ? Math.floor(armedAt / 1000) : Date.now() / 1000 - 3600;
+    const matches = (data?.children || []).filter(
       (c: any) =>
         (c?.data?.subreddit || '').toLowerCase() === sr &&
-        (!title || (c?.data?.title || '') === title) &&
-        (c?.data?.created_utc || 0) * 1000 > cutoff
+        !!title && c?.data?.title === title &&
+        Number.isFinite(c?.data?.created_utc) && c.data.created_utc >= cutoff
     );
+    const found = matches.length === 1 ? matches[0] : undefined;
 
-    if (!found?.data?.id) {
+    if (typeof found?.data?.id !== 'string' || !/^[a-z0-9]+$/i.test(found.data.id)) {
       return undefined;
     }
 
     return {
       id: found.data.id,
-      url: found.data.permalink
+      url: typeof found.data.permalink === 'string' && found.data.permalink.startsWith('/')
         ? `https://www.reddit.com${found.data.permalink}`
         : `https://www.reddit.com/r/${sr}`,
     };
@@ -444,23 +441,15 @@ export class RedditProvider extends SocialAbstract implements SocialProvider {
       } else if (data.armed.submitted) {
         // Reddit accepted this submit; media posts are created asynchronously
         // and can lag in the listing for minutes. Keep looking for the real
-        // id (comments and webhooks need it), then accept without one rather
-        // than ever re-submitting (which would duplicate the post).
+        // id. An upload acknowledgement alone cannot confirm publication.
         if (data.armed.lookups < 9) {
           data.armed = { ...data.armed, lookups: data.armed.lookups + 1 };
           return { status: 'pending', pendingData: data };
         }
-
-        data.results = [
-          ...data.results,
-          {
-            postId: '',
-            releaseURL: `https://www.reddit.com/r/${data.armed.sr}`,
-            note: 'Reddit published this post but did not tell us its link, so it links to the subreddit and any comments were not posted.',
-          },
-        ];
-        data.cursor += 1;
-        data.armed = undefined;
+        throw new BadBody(
+          this.identifier, '{}', Buffer.from('{}'),
+          'Reddit accepted the submission but publication could not be verified. Check your profile before posting again.'
+        );
       } else if (
         data.armed.media &&
         (Date.now() - data.armed.armedAt < 10 * 60 * 1000 ||
@@ -482,14 +471,19 @@ export class RedditProvider extends SocialAbstract implements SocialProvider {
         data.armed = { ...data.armed, lookups: data.armed.lookups + 1 };
         return { status: 'pending', pendingData: data };
       } else {
-        // Armed but no accepted response was ever seen and the in-flight
-        // window has passed: conclude the submit never landed and let
-        // finalizePost run it again.
-        data.armed = undefined;
+        // A failed or incomplete listing is not a refusal. Only explicit
+        // rate refusal below permits another automatic submission.
+        throw new BadBody(
+          this.identifier, '{}', Buffer.from('{}'),
+          'Reddit submission outcome is unknown. Check your profile before posting again.'
+        );
       }
     }
 
-    if (data.cursor >= (data.subreddits?.length || 0)) {
+    if (!data.subreddits?.length) {
+      throw new BadBody(this.identifier, '{}', Buffer.from('{}'), 'Select a subreddit.');
+    }
+    if (data.cursor >= data.subreddits.length) {
       return this.completedResponse(data.results);
     }
 
@@ -517,7 +511,7 @@ export class RedditProvider extends SocialAbstract implements SocialProvider {
     const data = { ...pendingData };
     const entry = data.subreddits?.[data.cursor];
 
-    if (!entry || !data.armed) {
+    if (!entry || !data.armed || data.armed.submitted) {
       // Nothing armed for this cursor: let the check re-derive the state.
       return { status: 'pending', pendingData: data };
     }
@@ -569,22 +563,23 @@ export class RedditProvider extends SocialAbstract implements SocialProvider {
         },
         body: new URLSearchParams(postData),
       })
-    ).json();
+    ).json().catch(() => null);
 
     // Reddit rejects submissions with a 200 and an errors array: surface the
     // real reason instead of failing later with an unknown outcome.
-    if (all?.json?.errors?.length) {
+    if (Array.isArray(all?.json?.errors) && all.json.errors.length) {
       // A rate limit is a refusal, nothing was submitted: disarm the marker so
       // the next check re-arms this subreddit and submits it again once the
       // window has passed, instead of failing the whole post.
-      if (all.json.errors.every((e: any[]) => e?.[0] === 'RATELIMIT')) {
+      if (!all.json.data?.id && !all.json.data?.websocket_url && !all.websocket_url &&
+          !all.error && all.json.errors.every((e: any[]) => e?.[0] === 'RATELIMIT')) {
         data.armed = undefined;
         return { status: 'pending', pendingData: data };
       }
 
       throw new BadBody(
         this.identifier,
-        JSON.stringify(all),
+        '{}',
         Buffer.from('{}'),
         `Reddit rejected the post to r/${postData.sr}: ${all.json.errors
           .map((e: any[]) => e?.[1] || e?.[0] || '')
@@ -593,13 +588,19 @@ export class RedditProvider extends SocialAbstract implements SocialProvider {
     }
 
     // Self/link posts answer with the created post directly.
-    if (all?.json?.data?.id) {
+    const receipt = all?.json?.data;
+    const failed = all?.error || (all?.json?.errors != null && !Array.isArray(all.json.errors));
+    if (!failed && typeof receipt?.id === 'string' && /^[a-z0-9]+$/i.test(receipt.id)) {
       data.results = [
         ...data.results,
         {
           postId: all.json.data.id,
           releaseURL:
-            all.json.data.url || `https://www.reddit.com/r/${postData.sr}`,
+            typeof receipt.url === 'string' &&
+            /^https:\/\/(?:www\.)?reddit\.com\//i.test(receipt.url) &&
+            receipt.url.split('/comments/')[1]?.split('/')[0] === receipt.id
+              ? receipt.url
+              : 'https://www.reddit.com/comments/' + receipt.id,
         },
       ];
       data.cursor += 1;
@@ -615,6 +616,14 @@ export class RedditProvider extends SocialAbstract implements SocialProvider {
     // Media posts only answer with a websocket url: mark the submit as
     // accepted, the next check recovers the post id from the submitted
     // listing - a held-open websocket has no place inside an activity.
+    const websocket = receipt?.websocket_url ?? all?.websocket_url;
+    if (failed || value.type !== 'media' || typeof websocket !== 'string' ||
+        !/^wss:\/\/[^/\s]+\/\S+$/i.test(websocket)) {
+      throw new BadBody(
+        this.identifier, '{}', Buffer.from('{}'),
+        'Reddit did not return a valid submission receipt. Check your profile before posting again.'
+      );
+    }
     data.armed = { ...data.armed, submitted: true };
     return { status: 'pending', pendingData: data };
   }
@@ -704,17 +713,7 @@ export class RedditProvider extends SocialAbstract implements SocialProvider {
     // Reddit uses thing_id format like t3_xxx for posts
     const thingId = postId.startsWith('t3_') ? postId : `t3_${postId}`;
 
-    const {
-      json: {
-        data: {
-          things: [
-            {
-              data: { id: commentId, permalink },
-            },
-          ],
-        },
-      },
-    } = await (
+    const response = await (
       await this.fetch('https://oauth.reddit.com/api/comment', {
         method: 'POST',
         headers: {
@@ -727,7 +726,18 @@ export class RedditProvider extends SocialAbstract implements SocialProvider {
           api_type: 'json',
         }),
       })
-    ).json();
+    ).json().catch(() => null);
+
+    const errors = response?.json?.errors;
+    const { id: commentId, permalink } = response?.json?.data?.things?.[0]?.data ?? {};
+    if (response?.error || (errors != null && (!Array.isArray(errors) || errors.length)) ||
+        typeof commentId !== 'string' || !/^[a-z0-9]+$/i.test(commentId) ||
+        typeof permalink !== 'string' || !/^\/[^/\s]\S*$/.test(permalink)) {
+      throw new BadBody(
+        this.identifier, '{}', Buffer.from('{}'),
+        'Reddit did not return a valid comment receipt. Check your profile before commenting again.'
+      );
+    }
 
     return [
       {
@@ -775,36 +785,26 @@ export class RedditProvider extends SocialAbstract implements SocialProvider {
         )
       ).json();
 
+      // A missing post or metric is unknown, never a zero count.
+      const requested = new Set(fullnames.map(name => name.toLowerCase()));
       const posts = (data?.children || [])
         .map((c: any) => c?.data)
-        .filter((p: any) => p?.id);
+        .filter((p: any) => typeof p?.id === 'string' && requested.delete('t3_' + p.id.toLowerCase()));
+      if (!posts.length || requested.size) return [];
 
-      if (!posts.length) {
-        return [];
+      const result: AnalyticsData[] = [];
+      for (const [key, label] of [['score', 'Score'], ['num_comments', 'Comments']]) {
+        if (!posts.every((p: any) => Number.isSafeInteger(p[key]) &&
+            (key === 'score' || p[key] >= 0))) continue;
+        const sum = posts.reduce((acc: number, p: any) => acc + p[key], 0);
+        if (Number.isSafeInteger(sum)) {
+          result.push({ label, percentageChange: 0, data: [{ total: String(sum), date: today }] });
+        }
       }
 
-      const sum = (key: string) =>
-        posts.reduce((acc: number, p: any) => acc + (Number(p[key]) || 0), 0);
-
-      const ratios = posts
-        .map((p: any) => p.upvote_ratio)
-        .filter((p: any) => typeof p === 'number');
-
-      const result: AnalyticsData[] = [
-        {
-          label: 'Score',
-          percentageChange: 0,
-          data: [{ total: String(sum('score')), date: today }],
-        },
-        {
-          label: 'Comments',
-          percentageChange: 0,
-          data: [{ total: String(sum('num_comments')), date: today }],
-        },
-      ];
-
+      const ratios = posts.map((p: any) => p.upvote_ratio);
       // A ratio is never summed: the mean across the subreddits, as a percentage
-      if (ratios.length) {
+      if (ratios.every((n: unknown) => typeof n === 'number' && n >= 0 && n <= 1)) {
         const ratio =
           ratios.reduce((acc: number, p: number) => acc + p, 0) / ratios.length;
 

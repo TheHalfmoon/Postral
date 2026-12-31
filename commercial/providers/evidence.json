@@ -13,13 +13,16 @@
     "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts": "0982f550471a822a8ee353e9acc0e9c95fc726ad4df16958ba8a50f5d6c4dc3c",
     "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts": "613b2f9db31c2e33867ee69b3e2d69febc93978d161c03a83ee24031d54e94e3",
     "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts": "88c995f0287be47a344dc71e813599177791ca4b05b3d8d9201efda4a6bd3959",
-    "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts": "5baad83e33df5b45cb8d5ff9a269e6a3e1dc0882582a8965e0f1356dfa3e982d"
+    "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts": "5baad83e33df5b45cb8d5ff9a269e6a3e1dc0882582a8965e0f1356dfa3e982d",
+    "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts": "57328fb819873774b8c7e26a57c3518d5bcc564afde7fd7a9dd02330e8acd634",
+    "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts": "aec8e4831aa0cbce824c37d56a404299e4058fdf87d744180c6db65dfa15ee9b"
   },
   "members": {
     "SocialAbstract": [
       "assetBoolean",
       "fetch",
-      "checkScopes"
+      "checkScopes",
+      "toBreakdown"
     ],
     "DribbbleProvider": [
       "identifier",
@@ -100,10 +103,39 @@
       "postPending",
       "analytics",
       "postAnalytics"
+    ],
+    "RedditProvider": [
+      "identifier",
+      "handleErrors",
+      "checkValidity",
+      "findSubmittedPost",
+      "completedResponse",
+      "postPending",
+      "checkPostStatus",
+      "finalizePost",
+      "post",
+      "comment",
+      "postAnalytics"
+    ],
+    "InstagramProvider": [
+      "identifier",
+      "handleErrors",
+      "stripHandle",
+      "igReceipt",
+      "igContainerStatus",
+      "igPublishedFailedMediaCreate",
+      "igPermalink",
+      "postPending",
+      "checkPostStatus",
+      "finalizePost",
+      "post",
+      "setTitle",
+      "breakdownValues",
+      "postAnalytics"
     ]
   },
-  "providerCount": 8,
-  "scenarioCount": 105,
+  "providerCount": 10,
+  "scenarioCount": 155,
   "providers": {
     "threads": {
       "scope": "isolated adapter methods",
@@ -578,6 +610,220 @@
         {
           "scenario": "shot destination and numeric receipt",
           "inMemoryFetchCalls": 0
+        }
+      ]
+    },
+    "reddit": {
+      "scope": "isolated adapter methods",
+      "sandboxVerified": false,
+      "liveVerified": false,
+      "checks": [
+        {
+          "scenario": "text and link submissions retain ordered receipts and flair",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "empty destination cannot complete",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "missing receipt never repeats the mutation",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "invalid ID never repeats the mutation",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "media-only response to text never repeats the mutation",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "explicit rejection with ID never repeats the mutation",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "contradictory rate refusal never repeats the mutation",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "ambiguous server failure never repeats the mutation",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "explicit rate refusal disarms only the current destination",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "interrupted submit recovers only a recent matching listing without repost",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "duplicate listing matches and failed lookup never authorize another submit",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "media requires a single file and a video thumbnail",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "empty media receipt cannot advance to submitted",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "media acknowledgement waits for a listing and cannot replay",
+          "inMemoryFetchCalls": 3
+        },
+        {
+          "scenario": "exhausted listing checks require manual verification",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "comment uses the post fullname and verified permalink",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "incomplete comment cannot be published",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "score and comment sums exclude duplicates and foreign IDs, ratio is mean",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "missing measurements remain absent beside observed zero",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "partial listing cannot imply full totals",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "expired token bubbles up for refresh",
+          "inMemoryFetchCalls": 1
+        }
+      ]
+    },
+    "instagram": {
+      "scope": "isolated adapter methods",
+      "sandboxVerified": false,
+      "liveVerified": false,
+      "checks": [
+        {
+          "scenario": "photo preserves signed URL, caption, alt text, collaborator and separate user token",
+          "inMemoryFetchCalls": 5
+        },
+        {
+          "scenario": "Instagram Login reel omits Facebook-only flags and preserves signed cover",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "mixed carousel waits for children and parent before a single publish",
+          "inMemoryFetchCalls": 9
+        },
+        {
+          "scenario": "story recovery skips published containers and waits again on processing",
+          "inMemoryFetchCalls": 6
+        },
+        {
+          "scenario": "no media cannot produce an empty carousel",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "missing container receipt stops before polling",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "invalid container receipt stops before polling",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "unsafe numeric container receipt stops before polling",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "invalid parent receipt cannot restart carousel creation",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "empty publish receipt never triggers permalink lookup",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "transport loss becomes manual review without a second submission",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "error envelope with a media ID is not a receipt",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "published final story cannot inherit an earlier receipt",
+          "inMemoryFetchCalls": 3
+        },
+        {
+          "scenario": "disputed final story cannot inherit an earlier receipt",
+          "inMemoryFetchCalls": 5
+        },
+        {
+          "scenario": "empty story receipt stops remaining story submissions",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "processing state ERROR never arms publication",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "processing state EXPIRED never arms publication",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "processing state UNKNOWN never arms publication",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "processing state undefined never arms publication",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "published single without media ID requires manual review",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "published carousel cannot use its parent ID as a receipt",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "already published stories never replay or invent a media receipt",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "disputed publish 2207051 never guesses latest account media",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "disputed publish 2207032 never guesses latest account media",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "only unpublished container creation retries on 2207032",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "transient publish error does not replay a mutation",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "missing cosmetic link keeps valid published receipt",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "reel insights distinguish zero counts and convert watch time units",
+          "inMemoryFetchCalls": 3
+        },
+        {
+          "scenario": "story insights fall back to supported metrics and merge navigation breakdown",
+          "inMemoryFetchCalls": 5
         }
       ]
     }

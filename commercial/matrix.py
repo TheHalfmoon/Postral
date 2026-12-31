@@ -107,13 +107,15 @@ isolated={
     'dribbble':'authorize renew image errors reconcile',
     'facebook':'text image video carousel errors limits analytics reconcile',
     'threads':'text carousel errors analytics reconcile',
+    'instagram':'image video carousel errors analytics reconcile',
+    'reddit':'text errors analytics limits reconcile',
     'linkedin':'text errors',
     'linkedin-page':'text select errors analytics',
     'mastodon':'text errors analytics',
     'bluesky':'text thread errors analytics reconcile',
     'telegram':'text image video carousel errors',
 }
-assert tested['scenarioCount']==sum(len(x['checks']) for x in tested['providers'].values())==105
+assert tested['scenarioCount']==sum(len(x['checks']) for x in tested['providers'].values())==155
 assert set(isolated)==set(tested['providers'])
 provider_rows=[]
 for p in providers:

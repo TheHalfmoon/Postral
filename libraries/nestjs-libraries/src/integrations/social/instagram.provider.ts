@@ -15,6 +15,7 @@ import dayjs from 'dayjs';
 import {
   BadBody,
   Disconnect,
+  RefreshToken,
   SocialAbstract,
   ValidityMedia,
 } from '@postral/nestjs-libraries/integrations/social.abstract';
@@ -741,90 +742,45 @@ export class InstagramProvider
       );
     }
 
+    if (!['FINISHED', 'IN_PROGRESS', 'PUBLISHED'].includes(status_code)) {
+      throw new BadBody(
+        this.identifier,
+        '{}',
+        '{}',
+        'Instagram did not confirm the media processing status'
+      );
+    }
     return status_code;
   }
 
-  // After a rejected media_publish: the id of the media Instagram created from
-  // the container if it reports it as published, '' if it did not publish.
-  private async igPublishedMediaId(
-    containerId: string,
-    igId: string,
-    checkToken: string,
-    type: string
-  ): Promise<string> {
-    try {
-      const status = await this.igContainerStatus(
-        containerId,
-        checkToken,
-        type
-      );
-      const { data } =
-        status === 'PUBLISHED'
-          ? await (
-              await this.fetch(
-                `https://${type}/${META_GRAPH_API_VERSION}/${igId}/media?fields=id&limit=1&access_token=${checkToken}`,
-                undefined,
-                '',
-                0,
-                true
-              )
-            ).json()
-          : { data: [] };
-      const mediaId = data?.[0]?.id || '';
-      console.log(
-        `Instagram blocked media_publish for container ${containerId}: status ${status}, media ${mediaId || 'none'}`
-      );
-      return mediaId;
-    } catch (e) {
-      console.error(
-        `Instagram blocked media_publish for container ${containerId}: status probe failed`,
-        e
-      );
-      return '';
+  // A successful HTTP response without a Graph ID cannot prove which
+  // container or published item was created. Do not expose the raw payload.
+  private async igReceipt(request?: Promise<Response>): Promise<string> {
+    if (request) {
+      try {
+        const body = await (await request).json();
+        if (!body?.error && typeof body?.id === 'string' && /^[1-9][0-9]*$/.test(body.id)) {
+          return body.id;
+        }
+      } catch (error) {
+        if (error instanceof BadBody || error instanceof RefreshToken || error instanceof Disconnect) {
+          throw error;
+        }
+        // A lost response can follow a committed publication. Never retry
+        // media_publish automatically after a transport or parsing failure.
+      }
     }
+    throw new BadBody(
+      this.identifier,
+      '{}',
+      '{}',
+      request
+        ? 'Instagram returned no valid media receipt. Check Instagram manually before retrying.'
+        : 'Instagram reports this media as published without a media receipt. Do not resubmit. Review it on Instagram.'
+    );
   }
 
-  // Log only: whether a media published in the last 15 minutes carries the
-  // caption we sent, to learn if a rejected media_publish went live anyway.
-  private async igLogRecentMediaMatch(
-    containerId: string,
-    igId: string,
-    caption: string,
-    checkToken: string,
-    type: string
-  ) {
-    try {
-      const { data } = await (
-        await this.fetch(
-          `https://${type}/${META_GRAPH_API_VERSION}/${igId}/media?fields=id,caption,timestamp&limit=5&access_token=${checkToken}`,
-          undefined,
-          '',
-          0,
-          true
-        )
-      ).json();
-      const since = Date.now() - 15 * 60 * 1000;
-      const recent = (data || []).filter(
-        (m: { timestamp?: string }) =>
-          new Date(m.timestamp || 0).getTime() >= since
-      );
-      const match = recent.find(
-        (m: { caption?: string }) =>
-          (m.caption || '').trim() === caption.trim()
-      );
-      console.log(
-        `Instagram blocked media_publish for container ${containerId}: recent media ${recent.length}, caption match ${match?.id || 'none'}`
-      );
-    } catch (e) {
-      console.error(
-        `Instagram blocked media_publish for container ${containerId}: recent media read failed`,
-        e
-      );
-    }
-  }
-
-  // After a media_publish rejected with 2207032: whether Instagram reports
-  // the container as published anyway.
+  // Only the original container can confirm a disputed publication.
   private async igPublishedFailedMediaCreate(
     containerId: string,
     checkToken: string,
@@ -837,7 +793,7 @@ export class InstagramProvider
       status = 'probe failed';
     }
     console.log(
-      `Instagram answered media_publish with 2207032 for container ${containerId}: status ${status}`
+      `Instagram disputed media_publish for container ${containerId}: status ${status}`
     );
     return status === 'PUBLISHED';
   }
@@ -856,7 +812,10 @@ export class InstagramProvider
           `https://${type}/${META_GRAPH_API_VERSION}/${mediaId}?fields=permalink&access_token=${checkToken}`
         )
       ).json();
-      return permalink;
+      return typeof permalink === 'string' &&
+        /^https:\/\/(?:www\.)?instagram\.com\/.+/i.test(permalink)
+        ? permalink
+        : `https://www.instagram.com/${integration.profile}`;
     } catch (err) {
       return `https://www.instagram.com/${integration.profile}`;
     }
@@ -871,6 +830,9 @@ export class InstagramProvider
   ): Promise<PostResponse[]> {
     const [accessToken] = token.split('___');
     const [firstPost] = postDetails;
+    if (!firstPost?.media?.length) {
+      throw new BadBody(this.identifier, '{}', '{}', 'Instagram requires media');
+    }
     const isStory = firstPost.settings.post_type === 'story';
     const collaborators =
       firstPost?.settings?.collaborators?.length && !isStory
@@ -901,22 +863,22 @@ export class InstagramProvider
         const mediaType = hasExtension(m.path, 'mp4')
           ? firstPost?.media?.length === 1
             ? isStory
-              ? `video_url=${m.path}&media_type=STORIES`
+              ? `video_url=${encodeURIComponent(m.path)}&media_type=STORIES`
               : m?.thumbnail
-              ? `video_url=${m.path}&media_type=REELS&cover_url=${encodeURIComponent(
+              ? `video_url=${encodeURIComponent(m.path)}&media_type=REELS&cover_url=${encodeURIComponent(
                   m.thumbnail
                 )}`
-              : `video_url=${m.path}&media_type=REELS&thumb_offset=${
+              : `video_url=${encodeURIComponent(m.path)}&media_type=REELS&thumb_offset=${
                   m?.thumbnailTimestamp || 0
                 }`
             : isStory
-            ? `video_url=${m.path}&media_type=STORIES`
-            : `video_url=${m.path}&media_type=VIDEO&thumb_offset=${
+            ? `video_url=${encodeURIComponent(m.path)}&media_type=STORIES`
+            : `video_url=${encodeURIComponent(m.path)}&media_type=VIDEO&thumb_offset=${
                 m?.thumbnailTimestamp || 0
               }`
           : isStory
-          ? `image_url=${m.path}&media_type=STORIES`
-          : `image_url=${m.path}`;
+          ? `image_url=${encodeURIComponent(m.path)}&media_type=STORIES`
+          : `image_url=${encodeURIComponent(m.path)}`;
 
         // alt_text is only supported on images (single or carousel item),
         // not on videos or stories
@@ -976,14 +938,14 @@ export class InstagramProvider
         let photoId = '';
         for (let attempt = 0; attempt < 3; attempt++) {
           try {
-            ({ id: photoId } = await (
-              await this.fetch(
+            photoId = await this.igReceipt(
+              this.fetch(
                 `https://${type}/${META_GRAPH_API_VERSION}/${id}/media?${mediaType}${altText}${isCarousel}${itemCollaborators}${itemAiGenerated}${itemPaidPartnership}${trialParams}${audioConfiguration}&access_token=${accessToken}${caption}`,
                 {
                   method: 'POST',
                 }
               )
-            ).json());
+            );
             break;
           } catch (err) {
             if (
@@ -1066,11 +1028,7 @@ export class InstagramProvider
       // a previous finalizePost published but died before reporting: the post
       // is live, never publish again
       if (status === 'PUBLISHED') {
-        return {
-          status: 'completed',
-          postId: pendingData.carouselId,
-          releaseURL: `https://www.instagram.com/${integration.profile}`,
-        };
+        await this.igReceipt();
       }
 
       return { status: 'ready', pendingData };
@@ -1091,11 +1049,7 @@ export class InstagramProvider
         // a previous finalizePost died mid-way: a single post is fully live,
         // stories are resumed by finalizePost (it skips published containers)
         if (pendingData.postType === 'single') {
-          return {
-            status: 'completed',
-            postId: containerId,
-            releaseURL: `https://www.instagram.com/${integration.profile}`,
-          };
+          await this.igReceipt();
         }
       }
     }
@@ -1132,19 +1086,23 @@ export class InstagramProvider
           pendingData.type
         );
         if (status === 'PUBLISHED') {
+          lastMediaId = '';
           continue;
+        }
+        if (status === 'IN_PROGRESS') {
+          return { status: 'pending', pendingData };
         }
 
         let mediaId = '';
         try {
-          ({ id: mediaId } = await (
-            await this.fetch(
+          mediaId = await this.igReceipt(
+            this.fetch(
               `https://${pendingData.type}/${META_GRAPH_API_VERSION}/${igId}/media_publish?creation_id=${mediaCreationId}&access_token=${accessToken}&field=id`,
               {
                 method: 'POST',
               }
             )
-          ).json());
+          );
         } catch (err) {
           // 2207032 on media_publish: ask Instagram whether the story went
           // live anyway before failing it
@@ -1160,20 +1118,20 @@ export class InstagramProvider
             throw err;
           }
         }
-        lastMediaId = mediaId || lastMediaId;
+        lastMediaId = mediaId;
       }
 
+      // An earlier story's receipt cannot identify the final story.
+      if (!lastMediaId) await this.igReceipt();
       return {
         status: 'completed',
-        postId: lastMediaId || pendingData.containers.at(-1)!,
-        releaseURL: !lastMediaId
-          ? `https://www.instagram.com/${integration.profile}`
-          : await this.igPermalink(
-              lastMediaId,
-              checkToken,
-              pendingData.type,
-              integration
-            ),
+        postId: lastMediaId,
+        releaseURL: await this.igPermalink(
+          lastMediaId,
+          checkToken,
+          pendingData.type,
+          integration
+        ),
       };
     }
 
@@ -1181,8 +1139,8 @@ export class InstagramProvider
       // create the carousel container and hand back to the workflow to wait
       // for it (an orphan container from a crashed run is invisible, so
       // re-running this is safe)
-      const { id: containerId } = await (
-        await this.fetch(
+      const containerId = await this.igReceipt(
+        this.fetch(
           `https://${pendingData.type}/${META_GRAPH_API_VERSION}/${igId}/media?caption=${encodeURIComponent(
             pendingData.message || ''
           )}&media_type=CAROUSEL&children=${encodeURIComponent(
@@ -1202,7 +1160,7 @@ export class InstagramProvider
             method: 'POST',
           }
         )
-      ).json();
+      );
 
       return {
         status: 'pending',
@@ -1217,57 +1175,33 @@ export class InstagramProvider
 
     let mediaId: string;
     try {
-      ({ id: mediaId } = await (
-        await this.fetch(
+      mediaId = await this.igReceipt(
+        this.fetch(
           `https://${pendingData.type}/${META_GRAPH_API_VERSION}/${igId}/media_publish?creation_id=${creationId}&access_token=${accessToken}&field=id`,
           {
             method: 'POST',
           }
         )
-      ).json());
+      );
     } catch (err) {
       // Instagram sometimes answers media_publish with 2207051 ("action is
       // blocked") and still publishes the container: ask Instagram before
       // failing a post that may already be live.
       if (
         err instanceof BadBody &&
-        err.message.includes('Failed to create media') &&
+        (err.message.includes('Failed to create media') ||
+          err.message.includes('blocked')) &&
         (await this.igPublishedFailedMediaCreate(
           creationId!,
           checkToken,
           pendingData.type
         ))
       ) {
-        // same for 2207032; this can be a single story, which the newest
-        // media lookup may not return, so no media id here
-        return {
-          status: 'completed',
-          postId: creationId!,
-          releaseURL: `https://www.instagram.com/${integration.profile}`,
-        };
+        // The latest account media could belong to a concurrent post.
+        await this.igReceipt();
       }
 
-      if (!(err instanceof BadBody) || !err.message.includes('blocked')) {
-        throw err;
-      }
-
-      await this.igLogRecentMediaMatch(
-        creationId!,
-        igId,
-        pendingData.message || '',
-        checkToken,
-        pendingData.type
-      );
-
-      mediaId = await this.igPublishedMediaId(
-        creationId!,
-        igId,
-        checkToken,
-        pendingData.type
-      );
-      if (!mediaId) {
-        throw err;
-      }
+      throw err;
     }
 
     return {
