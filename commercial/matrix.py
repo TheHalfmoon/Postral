@@ -115,7 +115,7 @@ isolated={
     'bluesky':'text thread errors analytics reconcile',
     'telegram':'text image video carousel errors',
 }
-assert tested['scenarioCount']==sum(len(x['checks']) for x in tested['providers'].values())==155
+assert tested['scenarioCount']==sum(len(x['checks']) for x in tested['providers'].values())==158
 assert set(isolated)==set(tested['providers'])
 provider_rows=[]
 for p in providers:

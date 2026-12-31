@@ -450,3 +450,28 @@ test('erasing both fields keeps the generation scoped until explicit clear', asy
   assert.equal(screen.queryByTestId('studio-save'), null);
   assert.equal(posts.length, 1);
 });
+
+test('a failed campaign regeneration preserves the edited proposal and requires fresh review', async () => {
+  const { posts } = await prepare({
+    reply: (n) => n === 1 ? generated : n === 2 ? {ok: false, status: 503} : success,
+  });
+  change(await screen.findByTestId('studio-output'), 'Reviewed first version');
+  await review();
+  change(field('task'), 'campaign');
+  click('consent');
+  click('generate');
+  await screen.findByRole('alert');
+  assert.equal(field('output').value, 'Reviewed first version');
+  assert.equal(field('consent').checked, false);
+  assert.equal(field('review').checked, false);
+  assert.equal(field('save').disabled, true);
+  assert.equal(posts.length, 2);
+  click('review');
+  click('save');
+  await screen.findByTestId('studio-saved');
+  const [original, failed, saved] = posts.map(p => JSON.parse(p.options.body));
+  assert.equal(failed.task, 'campaign');
+  assert.notEqual(failed.requestId, original.requestId);
+  assert.equal(saved.studioAttempt, original.requestId);
+  assert.equal(saved.content, 'Reviewed first version');
+});

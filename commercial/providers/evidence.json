@@ -14,7 +14,7 @@
     "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts": "613b2f9db31c2e33867ee69b3e2d69febc93978d161c03a83ee24031d54e94e3",
     "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts": "88c995f0287be47a344dc71e813599177791ca4b05b3d8d9201efda4a6bd3959",
     "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts": "5baad83e33df5b45cb8d5ff9a269e6a3e1dc0882582a8965e0f1356dfa3e982d",
-    "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts": "57328fb819873774b8c7e26a57c3518d5bcc564afde7fd7a9dd02330e8acd634",
+    "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts": "44c2bde9a9e71d3f3851fbab857c2e2c01f98f9b7c7972940aa6e7505f662200",
     "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts": "aec8e4831aa0cbce824c37d56a404299e4058fdf87d744180c6db65dfa15ee9b"
   },
   "members": {
@@ -135,7 +135,7 @@
     ]
   },
   "providerCount": 10,
-  "scenarioCount": 155,
+  "scenarioCount": 158,
   "providers": {
     "threads": {
       "scope": "isolated adapter methods",
@@ -620,6 +620,18 @@
       "checks": [
         {
           "scenario": "text and link submissions retain ordered receipts and flair",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "legacy blocking submission stops on lost first response",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "legacy blocking submission stops on lost second response",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "legacy blocking submission stops on authorization lost after first receipt",
           "inMemoryFetchCalls": 2
         },
         {

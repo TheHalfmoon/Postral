@@ -32,6 +32,14 @@ module.exports = async function reddit({check,fake,profile,item,reply,clone,eq,m
       form(calls[1],'submit',{kind:'link',sr:'news',title:'News',flair_id:'f1',url:link.url});
       eq(delays,[5000]);
     });
+  for(const [reason,responses] of [
+    ['lost first response',[{error:true}]],
+    ['lost second response',[receipt({id:'abc'}),{error:true}]],
+    ['authorization lost after first receipt',[receipt({id:'abc'}),reply({},401)]],
+  ]) await test('legacy blocking submission stops on '+reason,responses,async p=>{
+    await assert.rejects(p.post(profile.internalId,fake,
+      posts(entry,{...entry,subreddit:'r/News'}),profile),BadBody);
+  });
   await test('empty destination cannot complete',[],async p=>{
     await assert.rejects(p.checkPostStatus(fake,await prepare(p,posts()),profile),BadBody);
   });

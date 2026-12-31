@@ -655,7 +655,18 @@ export class RedditProvider extends SocialAbstract implements SocialProvider {
           accessToken,
           check.pendingData,
           integration
-        );
+        ).catch((error) => {
+          // Blocking activities have no durable per-subreddit cursor. A replay
+          // would resend even the destinations already acknowledged by Reddit.
+          if (error instanceof BadBody || error instanceof Disconnect ||
+              (error instanceof RefreshToken && check.pendingData.cursor === 0)) {
+            throw error;
+          }
+          throw new BadBody(
+            this.identifier, '{}', Buffer.from('{}'),
+            'Reddit submission uncertain. Review each destination before posting again.'
+          );
+        });
 
         if (finalize.status === 'completed') {
           return [

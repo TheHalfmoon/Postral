@@ -165,6 +165,7 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
     const controller = new AbortController();
     pending.current = controller;
     setConsent(false);
+    setReviewed(false);
     setBusy(true);
     setIssue(undefined);
     setCopy(undefined);

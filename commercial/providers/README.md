@@ -1,6 +1,6 @@
 # Offline provider contracts
 
-These 155 scenarios execute selected TypeScript methods from ten provider adapters. All response bodies, status codes, identifiers, timestamps and SDK exchanges are synthetic. No publishing account is connected. The results establish local behavior only. They do not qualify a provider, a production workflow, a sandbox or a live delivery.
+These 158 scenarios execute selected TypeScript methods from ten provider adapters. All response bodies, status codes, identifiers, timestamps and SDK exchanges are synthetic. No publishing account is connected. The results establish local behavior only. They do not qualify a provider, a production workflow, a sandbox or a live delivery.
 
 ## Qualification prerequisites
 
@@ -53,5 +53,5 @@ The corresponding reviewed source replacements are in [provider.json](../../tool
 ## Instagram and Reddit
 
 - [Instagram](instagram.cjs) exercises signed media URLs, photos, reels, story sequences, carousel processing, analytics and conflicting or absent receipts. Never infer publication identity from the newest item on an account. A published container without a media ID requires reconciliation, including the last story in a sequence.
-- [Reddit](reddit.cjs) checks ordered submissions, flair, media acknowledgement, listing recovery, comments, rate refusal and analytics. A websocket acknowledgement is insufficient evidence of publication. A missing, ambiguous or unavailable listing after an interrupted write cannot authorize automatic resubmission. Review the account before retrying.
+- [Reddit](reddit.cjs) checks ordered submissions, flair, media acknowledgement, listing recovery, comments, rate refusal and analytics. A websocket acknowledgement is insufficient evidence of publication. A missing, ambiguous or unavailable listing after an interrupted write cannot authorize automatic resubmission. The legacy blocking activity must also stop if a response is lost or access expires after an earlier destination succeeded. Review the account before retrying.
 - The [Instagram](../../tools/commercial-overlays/instagram.json) and [Reddit](../../tools/commercial-overlays/reddit.json) patches replay against the pinned source. These tests exercise adapter methods. They do not cover a worker crash between individual platform writes, vendor permissions or real media processing.

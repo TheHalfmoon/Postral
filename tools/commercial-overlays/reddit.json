@@ -41,6 +41,10 @@
       "new": "    // accepted, the next check recovers the post id from the submitted\n    // listing - a held-open websocket has no place inside an activity.\n    const websocket = receipt?.websocket_url ?? all?.websocket_url;\n    if (failed || value.type !== 'media' || typeof websocket !== 'string' ||\n        !/^wss:\\/\\/[^/\\s]+\\/\\S+$/i.test(websocket)) {\n      throw new BadBody(\n        this.identifier, '{}', Buffer.from('{}'),\n        'Reddit did not return a valid submission receipt. Check your profile before posting again.'\n      );\n    }\n    data.armed = { ...data.armed, submitted: true };\n    return { status: 'pending', pendingData: data };\n"
     },
     {
+      "old": "          check.pendingData,\n          integration\n        );\n\n        if (finalize.status === 'completed') {\n",
+      "new": "          check.pendingData,\n          integration\n        ).catch((error) => {\n          // Blocking activities have no durable per-subreddit cursor. A replay\n          // would resend even the destinations already acknowledged by Reddit.\n          if (error instanceof BadBody || error instanceof Disconnect ||\n              (error instanceof RefreshToken && check.pendingData.cursor === 0)) {\n            throw error;\n          }\n          throw new BadBody(\n            this.identifier, '{}', Buffer.from('{}'),\n            'Reddit submission uncertain. Review each destination before posting again.'\n          );\n        });\n\n        if (finalize.status === 'completed') {\n"
+    },
+    {
       "old": "    const thingId = postId.startsWith('t3_') ? postId : `t3_${postId}`;\n\n    const {\n      json: {\n        data: {\n          things: [\n            {\n              data: { id: commentId, permalink },\n            },\n          ],\n        },\n      },\n    } = await (\n      await this.fetch('https://oauth.reddit.com/api/comment', {\n        method: 'POST',\n",
       "new": "    const thingId = postId.startsWith('t3_') ? postId : `t3_${postId}`;\n\n    const response = await (\n      await this.fetch('https://oauth.reddit.com/api/comment', {\n        method: 'POST',\n"
     },
