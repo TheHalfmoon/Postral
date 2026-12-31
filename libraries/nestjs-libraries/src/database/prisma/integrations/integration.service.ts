@@ -1110,10 +1110,13 @@ export class IntegrationService {
   private periodTotal(metric?: AnalyticsData): string | undefined {
     const samples = (metric?.data || []).map(point => {
       const value: unknown = point?.total;
-      if (typeof value === 'number') return value;
+      if (typeof value === 'number')
+        return Math.abs(value) <= Number.MAX_SAFE_INTEGER ? value : NaN;
       if (typeof value !== 'string' ||
           !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim())) return NaN;
-      return Number(value);
+      const n = Number(value);
+      if (n === 0 && /[1-9]/.test(value.split(/[eE]/)[0])) return NaN;
+      return Math.abs(n) <= Number.MAX_SAFE_INTEGER ? n : NaN;
     });
     if (!metric || !samples.length) return undefined;
     if (metric.aggregation === 'latest') {
@@ -1125,7 +1128,7 @@ export class IntegrationService {
     const sum = values.reduce((all, point) => all + point, 0);
     const result = metric.average || metric.aggregation === 'average'
       ? Math.round((sum / values.length) * 100) / 100 : sum;
-    return Number.isFinite(result) ? String(result) : undefined;
+    return Math.abs(result) <= Number.MAX_SAFE_INTEGER ? String(result) : undefined;
   }
 
   customers(orgId: string) {

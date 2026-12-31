@@ -61,9 +61,19 @@ test('zero, missing, numeric strings and invalid inputs remain distinct', () => 
     {},
     '0x01',
     '8e999',
+    '1e-900',
+    '9007199254740993',
+    -9007199254740992,
   ])
     assert.equal(sample(value), null);
   assert.equal(sample('-1.5e2'), -150);
+  assert.equal(sample('0e-900'), 0);
+  assert.equal(sample('9007199254740991'), Number.MAX_SAFE_INTEGER);
+  assert.equal(periodValue({data:points(Number.MAX_SAFE_INTEGER,1)}), null);
+  const unsafe = points('9007199254740993',0);
+  assert.deepEqual(chartSeries(unsafe).points.map(p=>p.value),[null,0]);
+  const {rows}=channelReport('test',2,[{label:'Views',data:unsafe}]);
+  assert.deepEqual(rows.map(r=>[r[6],r[8]]),[[0,'Partial'],['','Unavailable'],[0,'Reported']]);
 });
 test('period totals respect provider rounding and use only real observations for incomplete data', () => {
   assert.equal(periodValue(fixtures[0]), 4);
@@ -298,6 +308,10 @@ test('service totals preserve missing values, measured zeros and exact compariso
     metric([1e308,1e308]),
   ], [metric([5,6,999])], 7);
   assert.equal(daily.total,'4');
+  assert.deepEqual(api.withPeriodTotals([
+    metric(['9007199254740993']),metric([Number.MAX_SAFE_INTEGER,1]),
+    metric(['1e-900']),metric([0,'9007199254740993']),metric(['0e-900']),
+  ],[],7).map(m=>m.total),[undefined,undefined,undefined,'0','0']);
   assert.deepEqual(daily.previous,{total:'11',from:'2026-12-10',to:'2026-12-11'});
   assert.equal(average.total,'4');
   assert.equal(zero.total,'0');

@@ -13,12 +13,16 @@ type Metric = {
 };
 
 export function sample(raw: unknown): number | null {
-  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
+  // Do not manufacture a rounded count when the provider sends a count
+  // outside the chart's exact integer range.
+  if (typeof raw === 'number')
+    return Math.abs(raw) <= Number.MAX_SAFE_INTEGER ? raw : null;
   if (typeof raw !== 'string') return null;
   const input = raw.trim();
   if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(input)) return null;
   const parsed = Number(input);
-  return Number.isFinite(parsed) ? parsed : null;
+  if (parsed === 0 && /[1-9]/.test(input.split(/[eE]/)[0])) return null;
+  return sample(parsed);
 }
 
 export function periodValue(metric: Metric): number | null {
