@@ -1,0 +1,269 @@
+'use strict';
+
+// Disposable PostgreSQL only. No credentials, account lookups or provider calls.
+const assert = require('node:assert/strict');
+const { createHash, randomUUID } = require('node:crypto');
+const { setTimeout: wait } = require('node:timers/promises');
+
+async function denied(operation, sqlstate = 'P0001') {
+  await assert.rejects(operation, error => {
+    assert.equal(error.meta?.code, sqlstate, error.code);
+    return true;
+  });
+}
+
+module.exports = async function deliveryChecks(db, routes, org, owner, member, spaceId, finalize) {
+  assert.equal(org.id, 'console-org');
+  assert.equal(process.env.POSTRAL_CLOUD_PREVIEW, '1');
+  const [{ dir }] = await db.$queryRaw`SELECT current_setting('data_directory') AS dir`;
+  assert.match(dir, /^\/dev\/shm\/(?:cloud-contract|postral-browser)\.[a-zA-Z0-9]{8}\/db$/);
+  const account = '104000000000000003';
+  const token = 'syntheticMastodonTokenForOfflineChecksOnly1';
+  const scopes = JSON.stringify(['write:statuses', 'profile', 'write:media']);
+  const primary = randomUUID(), revoked = randomUUID(), other = randomUUID();
+  const channels = [primary, revoked, other];
+  const channel = (id, internalId, providerIdentifier) => ({
+    id, internalId, rootInternalId: internalId, providerIdentifier,
+    organizationId: org.id, name: 'Offline delivery check', token, scopes, type: 'social',
+  });
+  await db.integration.createMany({ data: [
+    channel(primary, account, 'mastodon'),
+    channel(revoked, '104000000000000004', 'mastodon'),
+    channel(other, '104000000000000005', 'threads'),
+  ] });
+  const { items } = await routes.targets(org, owner);
+  const target = items.find(row => row.channelId === primary);
+  assert.equal(target.spaceId, spaceId);
+  const { brandId } = target;
+  const grant = id => db.$executeRaw`INSERT INTO postral.mastodon_grant(
+    org,channel,account,origin,scopes,token_hash,stored_hash)
+    SELECT "organizationId",id,"internalId",'https://mastodon.social',scopes,
+      sha256(convert_to(token,'UTF8')),sha256(convert_to(token,'UTF8'))
+    FROM "Integration" WHERE id=${id} AND "organizationId"=${org.id}`;
+  async function hold(content, channelId, publishDate) {
+    const selected = { expectedOrg: org.id, spaceId, brandId, channelId };
+    const { id } = await routes.createDraft(org, owner, 'draft', {
+      ...selected, content, publishDate, requestId: randomUUID(),
+    });
+    const draft = (await routes.reviews(org, owner)).items.find(row => row.id === id);
+    assert.ok(draft);
+    const identity = { ...selected, postId: id, revision: draft.revision };
+    await routes.review(org, owner, 'review', { ...identity, approve: true });
+    await routes.schedule(org, owner, 'schedule', { ...identity, publishDate });
+    return { id, revision: draft.revision, content };
+  }
+  const consent = async (record, actor = owner) => {
+    const [{ job }] = await db.$queryRaw`SELECT postral.consent_text(
+      ${org.id},${actor.id},${record.id},${record.revision}) AS job`;
+    return job;
+  };
+  const take = () => db.$queryRaw`SELECT * FROM postral.take_text()`;
+  const finish = async (job, outcome, receipt = null) => {
+    const [{ done }] = await db.$queryRaw`SELECT postral.finish_text(
+      ${job}::uuid,${outcome},${receipt}) AS done`;
+    return done;
+  };
+  const status = async job => (await db.$queryRaw`SELECT status FROM postral.delivery
+    WHERE job=${job}::uuid`)[0]?.status;
+  const archived = async job => {
+    assert.equal(await status(job), undefined);
+    return (await db.$queryRaw`SELECT status FROM postral.delivery_archive
+      WHERE org=${org.id} AND job=${job}::uuid`)[0]?.status;
+  };
+  const update = data => db.integration.update({ where: { id: primary }, data, select: { id: true } });
+  const next = async delta => {
+    const [{ stamp }] = await db.$queryRaw`SELECT clock_timestamp() AS stamp`;
+    return new Date(Math.max(stamp.getTime(), Date.now()) + delta).toISOString();
+  };
+  const due = async date => {
+    const [{ ms }] = await db.$queryRaw`SELECT ceil(extract(epoch FROM
+      (${date}::timestamptz-clock_timestamp()))*1000)::int AS ms`;
+    assert.ok(ms < 30000);
+    if (ms > 0) await wait(ms + 20);
+  };
+
+  // A single real deadline for these fixtures. No clock override or trigger bypass.
+  const date = await next(8000);
+  const one = await hold('Opted-in status · مرحبا', primary, date);
+  const two = await hold('Uncertain delivery', primary, date);
+  const three = await hold('Explicit rejection', primary, date);
+  const four = await hold('Revoked authorization', revoked, date);
+  const five = await hold('Withdraw before claim', primary, date);
+  const restored = await hold('Consent from a previous database', primary, date);
+  const late = await hold('Overdue after worker downtime', primary, date);
+  const held = await hold('Never consented', primary, date);
+  const threads = await hold('Other network', other, date);
+  const over = await hold('x'.repeat(501), primary, date);
+  await denied(() => consent(one, member), '42501');
+  await denied(() => consent(one)); // Requested scopes alone do not establish a grant.
+  assert.equal(await grant(primary), 1);
+  assert.equal(await grant(revoked), 1);
+  await update({ token: 'offlineReplacement' });
+  await update({ token });
+  await denied(() => consent(one));
+  assert.equal(await grant(primary), 1);
+  await denied(() => consent({ ...one, revision: 'stale' }));
+  await denied(() => consent(threads));
+  await denied(() => consent(over));
+  for (const bad of [null, 'not JSON', '{}', '["profile"]', '["write:statuses"]']) {
+    await update({ scopes: bad });
+    await denied(() => consent(one));
+  }
+  await update({ scopes, tokenExpiration: new Date(0) });
+  assert.equal(await grant(primary), 1);
+  await denied(() => consent(one));
+  await update({ tokenExpiration: null, customInstanceDetails: 'custom' });
+  await denied(() => consent(one));
+  await update({ customInstanceDetails: null, refreshNeeded: true });
+  assert.equal(await grant(primary), 1);
+  await denied(() => consent(one));
+  await update({ refreshNeeded: false });
+  await db.$executeRaw`UPDATE postral.contract SET ends=starts WHERE org=${org.id}`;
+  await denied(() => consent(one));
+  await db.$executeRaw`UPDATE postral.contract SET ends=trial_end WHERE org=${org.id}`;
+
+  const [first, replay] = await Promise.all([consent(one), consent(one)]);
+  assert.equal(first, replay);
+  assert.equal(await finish(first, 'confirmed', '123456'), false);
+  const second = await consent(two);
+  const third = await consent(three);
+  const fourth = await consent(four);
+  const withdrawn = await consent(five);
+  await db.post.update({ where: { id: five.id }, data: { state: 'DRAFT' } });
+  assert.equal(await archived(withdrawn), 'withdrawn');
+  await db.post.update({ where: { id: five.id }, data: { content: 'Editable after withdrawal' } });
+  await db.post.delete({ where: { id: five.id } });
+  assert.equal(await archived(withdrawn), 'withdrawn');
+  const oldJob = await consent(restored);
+  const lateJob = await consent(late);
+  await db.$executeRaw`UPDATE postral.delivery SET instance='old-cluster' WHERE job=${oldJob}::uuid`;
+  await db.$executeRaw`UPDATE postral.delivery SET publish_at=clock_timestamp()-interval '16 minutes'
+    WHERE job=${lateJob}::uuid`;
+  await db.integration.update({ where: { id: revoked }, data: { scopes: null }, select: { id: true } });
+  assert.equal((await take()).length, 0);
+  assert.equal(await archived(lateJob), 'blocked');
+  assert.equal((await db.$queryRaw`SELECT id FROM postral.audit WHERE org=${org.id}
+    AND target=${late.id} AND action='publication-late'`).length, 1);
+  await due(date);
+  await denied(() => consent(held));
+  const batches = await Promise.all(Array.from({ length: 6 }, take));
+  assert.ok(batches.every(batch => batch.length <= 1));
+  const jobs = batches.flat();
+  assert.deepEqual(jobs.map(j => j.job).sort(), [first, second, third].sort());
+  assert.equal(await archived(fourth), 'blocked');
+  assert.equal(await archived(oldJob), 'blocked');
+  for (const [job, record] of [[first, one], [second, two], [third, three]]) {
+    const claim = jobs.find(entry => entry.job === job);
+    assert.ok(claim.token === token && claim.account === account && claim.content === record.content);
+    assert.equal(claim.token_digest, createHash('sha256').update(token).digest('hex'));
+    assert.equal(await status(job), 'sending');
+  }
+  // Even after a crash there is no second automatic claim.
+  assert.equal((await take()).length, 0);
+  await denied(() => db.$executeRaw`DELETE FROM "Post" WHERE id=${one.id}`, '23514');
+  await denied(() => db.$executeRaw`UPDATE "Post" SET state='DRAFT' WHERE id=${one.id}`, '23514');
+  await denied(() => db.$executeRaw`UPDATE postral.review SET decision=false WHERE post=${one.id}`, '23514');
+  await denied(() => db.$executeRaw`UPDATE "Post" SET state='PUBLISHED' WHERE id=${one.id}`, '23514');
+  assert.equal(await finish(first, 'confirmed', 'invalid'), false);
+  assert.equal(await finish(first, 'confirmed'), false);
+  assert.equal(await finish(first, 'uncertain', '777'), false);
+  assert.equal(await finish(randomUUID(), 'confirmed', '777'), false);
+  const receipt = '112000000000000001';
+  assert.equal(await finish(first, 'confirmed', receipt), true);
+  assert.equal(await finish(first, 'confirmed', receipt), true);
+  assert.equal(await finish(first, 'confirmed', '112000000000000002'), false);
+  assert.equal(await finish(second, 'confirmed', receipt), false);
+  assert.equal(await finish(second, 'uncertain'), true);
+  assert.equal(await finish(third, 'rejected'), true);
+  assert.equal(await finish(third, 'rejected'), true);
+  assert.equal(await archived(third), 'rejected');
+  assert.equal(await finish(third, 'confirmed', '112000000000000003'), false);
+  assert.equal(await finish(second, 'confirmed', '112000000000000002'), false);
+  for (const locked of [one, two]) {
+    await denied(() => db.$executeRaw`DELETE FROM "Post" WHERE id=${locked.id}`, '23514');
+    await denied(() => db.$executeRaw`UPDATE "Post" SET state='DRAFT' WHERE id=${locked.id}`, '23514');
+    await denied(() => db.$executeRaw`UPDATE "Post" SET "deletedAt"=now() WHERE id=${locked.id}`, '23514');
+  }
+  assert.equal((await take()).length, 0);
+  assert.equal(await db.post.count({ where: {
+    id: one.id, state: 'PUBLISHED', publishedAt: { not: null }, releaseId: receipt,
+    releaseURL: 'https://mastodon.social/statuses/' + receipt,
+  } }), 1);
+  assert.equal(await db.post.count({ where: {
+    id: { in: [two.id, held.id, threads.id, over.id] },
+    state: 'QUEUE', publishedAt: null, releaseId: null, releaseURL: null,
+  } }), 4);
+  for (const record of [three, four, restored, late]) {
+    const post = await db.post.findUniqueOrThrow({ where: { id: record.id } });
+    assert.equal(post.state, 'DRAFT');
+    assert.equal(post.content, record.content);
+    assert.notEqual(post.updatedAt.toISOString(), record.revision);
+    assert.equal(post.publishedAt, null);
+    assert.equal(post.releaseId, null);
+    assert.equal(post.releaseURL, null);
+    await denied(() => consent(record));
+  }
+  await db.post.update({ where: { id: four.id }, data: { content: 'Editable after blocked claim' } });
+  await db.post.delete({ where: { id: four.id } });
+  assert.equal(await archived(fourth), 'blocked');
+  const rescheduleAt = await next(10000);
+  await db.post.update({ where: { id: three.id }, data: {
+    content: 'New revision for a new decision', publishDate: new Date(rescheduleAt),
+  } });
+  await denied(() => db.$executeRaw`UPDATE "Post" SET state='QUEUE' WHERE id=${three.id}`, '23514');
+  const draft = (await routes.reviews(org, owner)).items.find(row => row.id === three.id);
+  assert.ok(draft && draft.revision !== three.revision && draft.decision === null);
+  const identity = {
+    expectedOrg: org.id, spaceId, brandId, channelId: primary, postId: draft.id, revision: draft.revision,
+  };
+  await routes.review(org, owner, 'review', { ...identity, approve: true });
+  await routes.schedule(org, owner, 'schedule', { ...identity, publishDate: rescheduleAt });
+  await denied(() => consent(three));
+  const fresh = await consent(draft);
+  assert.notEqual(fresh, third);
+  assert.equal(await status(fresh), 'consented');
+  assert.equal(await archived(third), 'rejected');
+  await db.post.update({ where: { id: draft.id }, data: { deletedAt: new Date() } });
+  assert.equal(await archived(fresh), 'withdrawn');
+  await db.post.delete({ where: { id: draft.id } });
+  assert.equal(await archived(third), 'rejected');
+  assert.equal(await archived(fresh), 'withdrawn');
+  assert.deepEqual(await db.$queryRaw`SELECT column_name FROM information_schema.columns
+    WHERE table_schema='postral' AND table_name='delivery_archive'
+      AND column_name IN ('content','body_hash','account','credential','token','token_digest')`, []);
+  console.log('PASS known-unsent recovery · grant revocation, late and restored holds, draft edits, fresh review and consent, deletion-safe audit');
+  console.log('PASS opt-in Mastodon delivery · current owner and grants, future-only consent, concurrent claims, withdrawal, receipt binding, no automatic retry');
+
+  if (finalize) {
+    // Remove the first synthetic receipt so the worker reads its own metrics.
+    await db.$executeRaw`DELETE FROM postral.delivery WHERE org=${org.id} AND job=${first}::uuid`;
+    for (const lost of [true,false]) {
+      const at = await next(2400);
+      const fixture = await hold('Offline worker transport check', primary, at);
+      process.env.POSTRAL_MASTODON_DELIVERY='mastodon.social';
+      const body={expectedOrg:org.id,postId:fixture.id,revision:fixture.revision};
+      try {
+        const row=(await routes.calendar(org,owner)).items.find(i=>i.id===fixture.id);
+        assert.equal(row.canPublish,true);
+        await assert.rejects(routes.consent(org,member,'consent',body),e=>e.getStatus()===403);
+        await assert.rejects(routes.consent(org,owner,'consent',{...body,revision:'old'}),e=>e.getStatus()===409);
+        assert.deepEqual(await routes.consent(org,owner,'consent',body),{accepted:true});
+      } finally {
+        delete process.env.POSTRAL_MASTODON_DELIVERY;
+      }
+      const job = await consent(fixture);
+      await due(at);
+      await finalize(account, token, fixture.content, fixture.id, job, lost);
+    }
+  }
+
+  // Remove only this run's synthetic records in the verified disposable database.
+  for (const id of channels) {
+    await db.$executeRaw`DELETE FROM postral.audit a USING "Post" p
+      WHERE a.org=${org.id} AND p.id=a.target AND p."integrationId"=${id}`;
+    await db.$executeRaw`DELETE FROM postral.delivery d USING "Post" p
+      WHERE d.org=${org.id} AND p.id=d.post AND p."integrationId"=${id}`;
+  }
+  await db.post.deleteMany({ where: { organizationId: org.id, integrationId: { in: channels } } });
+  await db.integration.deleteMany({ where: { organizationId: org.id, id: { in: channels } } });
+};

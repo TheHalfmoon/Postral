@@ -17,7 +17,7 @@ import {
 export class IntegrationRepository {
   private storage = UploadFactory.createStorage();
   constructor(
-    private _integration: PrismaRepository<'integration'>,
+    private _integration: PrismaRepository<'integration' | '$transaction'>,
     private _posts: PrismaRepository<'post'>,
     private _plugs: PrismaRepository<'plugs'>,
     private _exisingPlugData: PrismaRepository<'exisingPlugData'>,
@@ -483,8 +483,12 @@ export class IntegrationRepository {
     timezone?: number,
     customInstanceDetails?: string,
     rootInternalId?: string,
-    expectedRootInternalId?: string | null
+    expectedRootInternalId?: string | null,
+    mastodonOAuth?: { origin: string; scopes?: string[] }
   ) {
+    const oauth = process.env.POSTRAL_CLOUD_PREVIEW === '1' && provider === 'mastodon'
+      ? mastodonOAuth : undefined;
+    const tokenHash = oauth ? createHash('sha256').update(token, 'utf8').digest() : undefined;
     token = await this._encryptionService.encrypt(token);
     refreshToken = await this._encryptionService.encrypt(refreshToken);
     const postTimes = timezone
@@ -611,7 +615,10 @@ export class IntegrationRepository {
       );
     }
 
-    const upsert = await this._integration.model.integration.upsert({
+    const permissions = oauth
+      ? { scopes: Array.isArray(oauth.scopes) ? JSON.stringify(oauth.scopes) : null }
+      : {};
+    const save = {
       where: {
         organizationId_internalId: {
           internalId,
@@ -641,9 +648,32 @@ export class IntegrationRepository {
         additionalSettings: additionalSettings
           ? JSON.stringify(additionalSettings)
           : '[]',
+        ...permissions,
       },
-      update,
-    });
+      update: { ...update, ...permissions },
+    } satisfies Prisma.IntegrationUpsertArgs;
+
+    // The upsert holds the channel lock until its grant is written. A second
+    // reconnect can never attach one response's permissions to another token.
+    const upsert = oauth
+      ? await this._integration.model.$transaction(async (tx) => {
+          const saved = await tx.integration.upsert(save);
+          if (oauth.origin === 'https://mastodon.social' && tokenHash) {
+            await tx.$executeRaw`
+              INSERT INTO postral.mastodon_grant
+                (org,channel,account,origin,scopes,token_hash,stored_hash)
+              SELECT i."organizationId",i.id,i."internalId",${oauth.origin},i.scopes,
+                     ${tokenHash}::bytea,sha256(convert_to(i.token,'UTF8'))
+              FROM public."Integration" i
+              WHERE (i."organizationId",i.id,i."internalId")=(${org},${saved.id},${internalId})
+                AND i.type='social' AND i."providerIdentifier"='mastodon'
+                AND i."customInstanceDetails" IS NULL AND i."deletedAt" IS NULL
+                AND i."internalId" ~ '^[1-9][0-9]{0,19}$' AND i.token<>''
+                AND postral.mastodon_granted(i.scopes)`;
+          }
+          return saved;
+        })
+      : await this._integration.model.integration.upsert(save);
 
     if (oneTimeToken) {
       // the root of the row just written: reading it back in a second query

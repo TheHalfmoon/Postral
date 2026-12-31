@@ -22,6 +22,8 @@ function load(file) {
   assert.deepEqual(diagnostics, []);
   const out = {};
   compileFunction(outputText, ['exports', 'require'], { filename: fileName })(out, name => {
+    if (name === '@postral/helpers/commercial/delivery') return load('libraries/helpers/src/commercial/delivery.ts');
+    if (name === '../../../packages/provider-delivery/mastodon') return load('packages/provider-delivery/mastodon.ts');
     if (name === '@postral/helpers/commercial/catalog.json') {
       return require('../../libraries/helpers/src/commercial/catalog.json');
     }
@@ -38,9 +40,13 @@ function load(file) {
 async function run() {
   const { CommercialRoutes } = load('apps/backend/src/api/routes/commercial.routes.ts');
   const { CommercialMediaRoutes } = load('apps/backend/src/api/routes/commercial-media.routes.ts');
+  const { deliverNext, refreshSnapshot } = load('apps/orchestrator/src/cloud-delivery.ts');
+  const { mastodonEnabled } = load('libraries/helpers/src/commercial/delivery.ts');
   const pg = await database();
   try {
     process.env.POSTRAL_CLOUD_PREVIEW = '1';
+    for (const key of ['POSTRAL_MASTODON_DELIVERY','MASTODON_URL','EXCLUDE_QUEUE']) delete process.env[key];
+    assert.equal(mastodonEnabled(),false);
     const { db } = pg;
     const routes = new CommercialRoutes(db);
     const images = new CommercialMediaRoutes(db);
@@ -62,6 +68,14 @@ async function run() {
     await pg.restart();
     await verify();
     await require('../db/schedule-test.cjs')(db, routes, org, owner, member, spaceId);
+    // The only injected transport consumes Request objects in memory.
+    // Force any accidental fallback to a network request to fail the run.
+    let unexpected = 0;
+    global.fetch = async () => { unexpected++; throw Error('No provider network'); };
+    const mock = require('../db/worker-test.cjs');
+    await require('../db/delivery-test.cjs')(db, routes, org, owner, member, spaceId,
+      mock({db,routes,org,owner,member,deliverNext,refreshSnapshot,mastodonEnabled,pg}));
+    assert.equal(unexpected,0);
   } finally {
     await pg.stop();
   }
@@ -69,7 +83,7 @@ async function run() {
 
 run().catch(error => {
   const locations = error.stack?.split('\n')
-    .filter(line => /(?:storage|media-test|schedule-test|database)\.cjs:\d+:\d+/.test(line))
+    .filter(line => /(?:storage|media-test|schedule-test|delivery-test|worker-test|database)\.cjs:\d+:\d+/.test(line))
     .map(line => line.match(/[\w-]+\.cjs:\d+:\d+/)?.[0]);
   console.error(error.name, error.code || error.errorCode || error.getStatus?.(), error.meta?.code, locations);
   process.exitCode = 1;

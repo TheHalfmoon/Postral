@@ -124,6 +124,7 @@ test('synthetic workflow over loopback HTTP matches inherited Mastodon text and 
   const metrics = await inherited.dynamicPostAnalytics(origin, status.id);
   assert.deepEqual(receipt, { ...completed, attempt: 1 });
   assert.deepEqual(snapshot.metrics, JSON.parse(JSON.stringify(metrics)));
+  assert(snapshot.metrics.every(metric => !('percentageChange' in metric)));
   assert.equal(snapshot.aggregation, 'latest');
   assert.equal(snapshot.observedAt, '2026-01-03T12:00:00.000Z');
   assert.equal(baseline.length, 2);
@@ -570,7 +571,8 @@ test('public analytics binds account and status, preserves zeros, never invents 
     Response.json({ ...status, favourites_count: -1 }),
     Response.redirect('https://elsewhere.invalid', 301),
     new Response(null, { status: 429, headers: { 'Retry-After': '10' } }),
-    Response.json({ ...status, quotes_count: undefined, favourites_count: undefined }),
+    Response.json({ ...status, quotes_count: undefined, favourites_count: null }),
+    Response.json({ id: status.id, account: status.account, visibility: status.visibility }),
   ];
   const config = options(t, withProfile(async request => {
     if (request.method === 'POST') return Response.json(status);
@@ -581,9 +583,14 @@ test('public analytics binds account and status, preserves zeros, never invents 
   assert.equal((await client.publish(post)).status, 'completed');
   for (let i = 0; i < 5; i++) assert.deepEqual(await client.analytics(ref), { status: 'unavailable' });
   assert.deepEqual(await client.analytics(ref), { status: 'rate-limited', retryAt: epoch + 10_000 });
-  const result = await client.analytics(ref);
-  assert.equal(result.status, 'completed');
-  assert.deepEqual(result.metrics.map(m => [m.label, m.data[0].total]), [['Boosts', '0'], ['Replies', '3']]);
-  assert.equal(reads.length, 7);
+  assert.deepEqual(await client.analytics(ref), {
+    status: 'completed', postId: status.id, observedAt: '2026-01-03T12:00:00.000Z', aggregation: 'latest',
+    metrics: [
+      { label: 'Boosts', data: [{ total: '0', date: '2026-01-03' }] },
+      { label: 'Replies', data: [{ total: '3', date: '2026-01-03' }] },
+    ],
+  });
+  assert.deepEqual(await client.analytics(ref), { status: 'unavailable' });
+  assert.equal(reads.length, 8);
   assert(reads.every(req => !req.headers.has('authorization') && req.redirect === 'manual'));
 });

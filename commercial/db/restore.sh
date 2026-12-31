@@ -30,6 +30,8 @@ createdb -T template0 rehearsal
 pg_restore --exit-on-error --single-transaction -d rehearsal "$lab/backup.dump"
 inventory rehearsal > "$lab/after"
 cmp "$lab/before" "$lab/after"
+[[ $(sql -d postgres -c "SELECT postral.instance_id()") != "$(sql -d rehearsal -c "SELECT postral.instance_id()")" ]]
+echo "PASS restored job authority differs from source database"
 sql -d rehearsal <<'SQL'
 DO $$
 BEGIN

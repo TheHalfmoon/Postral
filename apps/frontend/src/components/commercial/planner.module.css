@@ -115,7 +115,8 @@
   unicode-bidi: plaintext;
 }
 
-.tag {
+.tag,
+.confirmed {
   display: inline-block;
   background: #fff0d1;
   color: #70430c;
@@ -124,6 +125,61 @@
   padding: 3px 12px;
   margin-top: 6px;
   border-radius: 16px;
+}
+
+.confirmed {
+  background: #eaf8de;
+  color: #215434;
+}
+
+.planner button.allow {
+  margin-top: 14px;
+  border: 1px solid #9e622e;
+  background: white;
+  color: #74330a;
+}
+
+.warning,
+.observations {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.warning {
+  background: #fff2db;
+  color: #683108;
+  border-inline-start: 4px solid #a75018;
+}
+
+.actions,
+.observations dl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 14px;
+  gap: 10px 20px;
+}
+
+.warning button.confirm {
+  background: #88370d;
+  color: white;
+}
+
+.observations {
+  background: #f2f7f1;
+  font-size: 0.94rem;
+}
+
+.observations dd {
+  margin: 0;
+  font-weight: 650;
+  font-size: 1.25rem;
+}
+
+.queue a {
+  display: inline-block;
+  margin-block: 12px 4px;
 }
 
 @container (max-width: 42rem) {

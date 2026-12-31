@@ -598,6 +598,7 @@ function mountPlanner({
   write,
   reviewRows = [],
   queue = [],
+  deliveries,
   destinations = [target],
   resultOrg = enrolled.orgId,
   overview = enrolled,
@@ -619,7 +620,13 @@ function mountPlanner({
       '/commercial/reviews': reviewRows,
       '/commercial/calendar': queue,
     }[url];
-    return ok({ orgId: resultOrg, items: items?.slice() });
+    return ok({
+      orgId: resultOrg,
+      items: items?.slice(),
+      ...(url === '/commercial/calendar' && deliveries !== undefined
+        ? { deliveries: deliveries.slice() }
+        : {}),
+    });
   };
   const shared = {
     '@postral/helpers/utils/custom.fetch': { useFetch: () => request },
@@ -837,6 +844,178 @@ const asset = {
   height: 17,
   createdAt: '2030-06-01T10:15:45.123Z',
 };
+
+const publishable = { ...held, provider: 'mastodon', canPublish: true };
+const release = {
+  id: held.id,
+  channel: held.channel,
+  content: held.content,
+  publishDate: held.publishDate,
+  status: 'consented',
+  releaseURL: null,
+  metrics: null,
+};
+
+test('no consent action, delivery panel or additional request without an eligible future Mastodon text hold', async () => {
+  const queue = [
+    { ...publishable, id: 'missing', canPublish: undefined },
+    { ...publishable, id: 'off', canPublish: false },
+    { ...publishable, id: 'untyped', canPublish: 'true' },
+    { ...publishable, id: 'other', provider: 'threads' },
+    { ...publishable, id: 'past', publishDate: '2000-01-01T00:00:00Z' },
+    { ...publishable, id: 'long', content: 'x'.repeat(501) },
+  ];
+  const { reads, writes } = mountPlanner({ queue });
+  await screen.findByTestId('planner-held');
+  assert.equal(screen.getAllByTestId('planner-held-item').length, queue.length);
+  assert.equal(screen.queryByTestId('delivery-allow'), null);
+  assert.equal(screen.queryByTestId('delivery-list'), null);
+  assert.equal(reads.filter((url) => url === '/commercial/calendar').length, 1);
+  assert.equal(reads.length, 4);
+  assert.equal(writes.length, 0);
+});
+
+test('Mastodon consent is explicit, bound to one revision, and refreshes the queue without claiming delivery', async () => {
+  const queue = [publishable];
+  const deliveries = [];
+  let finish;
+  const pending = new Promise((resolve) => {
+    finish = resolve;
+  });
+  const { reads, writes } = mountPlanner({
+    queue,
+    deliveries,
+    write: () => pending,
+  });
+  await screen.findByTestId('delivery-allow');
+  clickId('delivery-allow');
+  assert.match(
+    document.body.textContent,
+    /public delivery on mastodon\.social/
+  );
+  assert.match(document.body.textContent, /cannot be undone/);
+  clickId('delivery-cancel');
+  assert.equal(writes.length, 0);
+  clickId('delivery-allow');
+  fireEvent.click(button('Refresh queue'));
+  await screen.findByTestId('delivery-allow');
+  assert.equal(screen.queryByTestId('delivery-confirm'), null);
+  fireEvent.click(button('العربية'));
+  clickId('delivery-allow');
+  assert.match(document.body.textContent, /لا يمكن التراجع/);
+  assert.equal(writes.length, 0);
+  clickId('delivery-confirm');
+  assert.equal(byId('delivery-allow').disabled, true);
+  assert.equal(screen.queryByTestId('delivery-confirm'), null);
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].url, '/commercial/consent');
+  assert.deepEqual(writes[0].headers, {
+    'x-postral-action': 'consent',
+    'Content-Type': 'application/json',
+  });
+  assert.deepEqual(writes[0].body, {
+    expectedOrg: enrolled.orgId,
+    postId: held.id,
+    revision: held.revision,
+  });
+  queue.pop();
+  deliveries.push(release);
+  await act(async () => finish(created({ accepted: true })));
+  const row = await screen.findByTestId('delivery-item');
+  assert.match(row.textContent, /تم السماح بالنشر العام/);
+  assert.equal(screen.queryByTestId('planner-held-item'), null);
+  assert.equal(screen.queryByTestId('delivery-link'), null);
+  assert.equal(reads.filter((url) => url === '/commercial/calendar').length, 3);
+  assert.equal(writes.length, 1);
+});
+
+test('ambiguous and stale consent outcomes require manual refresh with no implicit retry', async () => {
+  for (const result of [
+    error(409),
+    error(403),
+    error(500),
+    ok({}),
+    created({ accepted: false }),
+  ]) {
+    const { writes, reads } = mountPlanner({
+      queue: [publishable],
+      write: () => result,
+    });
+    await screen.findByTestId('delivery-allow');
+    clickId('delivery-allow');
+    clickId('delivery-confirm');
+    await screen.findByTestId('delivery-error');
+    assert.equal(writes.length, 1);
+    assert.equal(screen.queryByTestId('delivery-allow'), null);
+    assert.equal(screen.queryByTestId('delivery-confirm'), null);
+    assert.equal(
+      reads.filter((url) => url === '/commercial/calendar').length,
+      1
+    );
+    fireEvent.click(button('Refresh queue'));
+    await screen.findByTestId('delivery-allow');
+    assert.equal(screen.queryByTestId('delivery-confirm'), null);
+    assert.equal(writes.length, 1);
+    cleanup();
+  }
+});
+
+test('only confirmed numeric Mastodon receipts link out and measured zeros stay distinct from missing counts', async () => {
+  const url = 'https://mastodon.social/statuses/12345678901234567890';
+  const metrics = {
+    observedAt: '2090-10-17T12:45:00.000Z',
+    counts: {
+      Favorites: 0,
+      Boosts: 3,
+      Replies: -1,
+      Quotes: null,
+      private: 'HIDDEN',
+    },
+  };
+  const delivered = {
+    ...release,
+    status: 'confirmed',
+    releaseURL: url,
+    metrics,
+  };
+  const deliveries = [
+    delivered,
+    ...['sending', 'consented', 'uncertain', 'rejected', 'blocked'].map(
+      (status) => ({ ...delivered, id: status, status })
+    ),
+    ...[
+      'http://mastodon.social/statuses/1',
+      'https://mastodon.social.example/statuses/123',
+      'https://mastodon.social/statuses/a',
+      'https://mastodon.social/statuses/0',
+      url + '1',
+      url + '?q=1',
+      url + '#x',
+      url + '/',
+    ].map((releaseURL, i) => ({
+      ...delivered,
+      id: 'bad-' + i,
+      releaseURL,
+      metrics: null,
+    })),
+  ];
+  const { writes } = mountPlanner({ deliveries });
+  await screen.findByTestId('delivery-list');
+  assert.equal(
+    screen.getAllByTestId('delivery-item').length,
+    deliveries.length
+  );
+  assert.equal(byId('delivery-link').getAttribute('href'), url);
+  const counts = byId('delivery-metrics');
+  assert.equal(counts.querySelector('time').dateTime, metrics.observedAt);
+  assert.deepEqual(
+    [...counts.querySelectorAll('dd')].map((n) => n.textContent),
+    ['0', '3']
+  );
+  assert.doesNotMatch(counts.textContent, /HIDDEN|Replies|Quotes/);
+  assert.equal(screen.queryByTestId('delivery-allow'), null);
+  assert.equal(writes.length, 0);
+});
 const secondSpace = {
   id: 'studio-B',
   role: 'owner',

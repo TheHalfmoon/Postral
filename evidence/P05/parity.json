@@ -7,7 +7,7 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "478fc57efe740cb1b9602bcb110af0f2b4bb993286f7d10cf067810084d4e1bf",
+  "inventorySha256": "ad323531f9dd868bfa00082e70de50c59a8c14b58d589d043afd95994b8cae83",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
@@ -7226,7 +7226,7 @@
     "apps/backend/src/api/routes/no.auth.integrations.controller.ts": {
       "result": "changed",
       "reference": "e240863d475b0c95c2e88460875818409c79117442476778217e64ce7f22d235",
-      "current": "6ed6d31cd15333e4caf91e52299dab20c2ebb0329572463f8f3e0a593736c8f0"
+      "current": "f412b531f1c4eb3b2b697dfc2e810d46ca521b3c008f954d89deb855332af74a"
     },
     "apps/backend/src/api/routes/notifications.controller.ts": {
       "result": "namespaceOnly",
@@ -8604,7 +8604,7 @@
     "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts": {
       "result": "changed",
       "reference": "469f3e32edc5e2a42bf89bd0f5b00f78944a98392e5612a1317966be0cc7eae7",
-      "current": "2d05d6772ff06ecf94f76e35453b40e4c4b7558821ab1983ad1ab6f61b056da2"
+      "current": "747dfd0121a4e789e37968d649540a52b46699deacb9dbb51cdf1f6d0710d7f6"
     },
     "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts": {
       "result": "namespaceOnly",

@@ -1,4 +1,4 @@
-import type { Outcome, TemporaryFailure } from './ledger.ts';
+import type { Outcome, TemporaryFailure } from './outcome.ts';
 
 export const origins = Object.freeze({ live: 'https://mastodon.social', mock: 'https://mastodon.invalid' });
 export type Transport = (request: Request) => Promise<Response>;
@@ -12,7 +12,7 @@ const labels = {
 
 export interface Metric {
   label: (typeof labels)[keyof typeof labels];
-  percentageChange: 0;
+  percentageChange?: number;
   data: [{ total: string; date: string }];
 }
 
@@ -133,11 +133,12 @@ export function mastodonApi(mode: keyof typeof origins, account: string, send: T
       const metrics: Metric[] = [];
       for (const key of Object.keys(labels) as (keyof typeof labels)[]) {
         const count = response.data[key];
-        if (count === undefined) continue;
+        if (count === undefined || count === null) continue;
         if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) {
           return { status: 'unavailable' };
         }
-        metrics.push({ label: labels[key], percentageChange: 0, data: [{ total: String(count), date }] });
+        // A single status snapshot has no prior observation to compare against.
+        metrics.push({ label: labels[key], data: [{ total: String(count), date }] });
       }
       if (!metrics.length) return { status: 'unavailable' };
       return { status: 'completed', postId, observedAt, aggregation: 'latest', metrics };

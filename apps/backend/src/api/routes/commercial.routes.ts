@@ -3,6 +3,7 @@ import {
   Get, Header, Headers, NotFoundException, Post,
 } from '@nestjs/common';
 import { z } from 'zod';
+import { mastodonEnabled } from '@postral/helpers/commercial/delivery';
 import type { Organization, User } from '@prisma/client';
 import { GetOrgFromRequest } from '@postral/nestjs-libraries/user/org.from.request';
 import { GetUserFromRequest } from '@postral/nestjs-libraries/user/user.from.request';
@@ -239,6 +240,33 @@ export class CommercialRoutes {
     }
   }
 
+
+  @Post('/consent')
+  @Header('Cache-Control', 'no-store')
+  async consent(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,
+                @Headers('x-postral-action') action: string, @Body() input: unknown) {
+    this.enabled();
+    if (!mastodonEnabled()) throw new NotFoundException();
+    if (action !== 'consent') throw new ForbiddenException();
+    const parsed = draftIdentity.pick({ expectedOrg:true, postId:true, revision:true }).strict().safeParse(input);
+    if (!parsed.success) throw new BadRequestException('Missing publication identity');
+    const {expectedOrg,postId,revision}=parsed.data;
+    if (expectedOrg!==org.id) throw new ConflictException('Organization changed');
+    try {
+      const [row] = await this.db.$queryRaw<{job:string}[]>`
+        SELECT postral.consent_text(${org.id},${user.id},${postId},${revision}) AS job`;
+      if (!row?.job) throw new ConflictException('Refresh the current schedule');
+      return { accepted:true };
+    } catch(error) {
+      const code=(error as {meta?:{code?:string}}).meta?.code;
+      if(code==='42501') throw new ForbiddenException();
+      if(code && ['23505','23514','P0001','22007'].includes(code)) {
+        throw new ConflictException('Check approval, date, content and Mastodon permissions');
+      }
+      throw error;
+    }
+  }
+
   @Get('/calendar')
   @Header('Cache-Control', 'no-store')
   async calendar(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal) {
@@ -250,17 +278,37 @@ export class CommercialRoutes {
           'publishDate',to_char(p."publishDate",'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
           'channelId',d.channel,'channel',c.channel_name,'provider',c.provider,
           'spaceId',d.space,'space',c.space_name,'brandId',d.brand,'brand',c.brand_name,
-          'content',p.content,'state',p.state,'dispatch',d.status)
+          'content',p.content,'state',p.state,'dispatch',d.status) ||
+          CASE WHEN ${mastodonEnabled()} AND c.provider='mastodon' AND c.available
+                AND d.publish_at>clock_timestamp() AND EXISTS (
+                  SELECT FROM postral.checked_text(d.org,${user.id},d.post,
+                    to_char(d.revision,'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')) eligible
+                  WHERE eligible.instant>clock_timestamp())
+            THEN '{"canPublish":true}'::jsonb ELSE '{}'::jsonb END
           ORDER BY d.publish_at,d.post)
         FROM postral.dispatch d JOIN postral.owner_channel c
           ON (c.org,c.space,c.brand,c.channel)=(d.org,d.space,d.brand,d.channel)
         JOIN "Post" p ON (p."organizationId",p."integrationId",p.id,p."updatedAt")=
           (d.org,d.channel,d.post,d.revision)
         WHERE d.org=${org.id} AND c.actor=${user.id} AND d.status='held'
+          AND NOT EXISTS (SELECT FROM postral.delivery a WHERE a.post=d.post)
           AND p.state='QUEUE' AND p."deletedAt" IS NULL AND p."publishedAt" IS NULL
           AND p."releaseId" IS NULL AND p."releaseURL" IS NULL
           AND p."publishDate"=d.publish_at AT TIME ZONE 'UTC'
-      ),'[]'::jsonb)) AS result
+      ),'[]'::jsonb)) || coalesce((
+        SELECT jsonb_build_object('deliveries',jsonb_agg(jsonb_build_object(
+          'id',d.post,'channel',c.channel_name,'content',p.content,'status',a.status,
+          'publishDate',to_char(d.publish_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+          'releaseURL',CASE WHEN a.status='confirmed' THEN 'https://mastodon.social/statuses/'||a.remote_id END,
+          'metrics',CASE WHEN a.status='confirmed' AND s.job IS NOT NULL THEN jsonb_build_object(
+            'observedAt',s.observed_at,'counts',s.counts) END) ORDER BY a.consented_at DESC))
+        FROM postral.delivery a JOIN postral.dispatch d USING(org,post,revision)
+        JOIN postral.owner_channel c ON (c.org,c.space,c.brand,c.channel)=(d.org,d.space,d.brand,d.channel)
+        JOIN "Post" p ON (p."organizationId",p.id,p."integrationId")=(d.org,d.post,d.channel)
+        LEFT JOIN postral.delivery_snapshot s ON s.job=a.job
+        WHERE d.org=${org.id} AND c.actor=${user.id} AND p."deletedAt" IS NULL
+        HAVING count(*)>0
+      ),'{}'::jsonb) AS result
       WHERE postral.member_role(${org.id},${user.id})='SUPERADMIN'`;
     if (!row) throw new ForbiddenException();
     return row.result;

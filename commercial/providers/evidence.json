@@ -6,7 +6,7 @@
     "libraries/nestjs-libraries/src/integrations/social.abstract.ts": "1b145d1084c2619042fa3a81daae038b3af899d05d11ccba26b15ae87423e623",
     "libraries/helpers/src/utils/has.extension.ts": "48b641be37f81f8cea3d0c5e0cc727a6dcafe283bedaa4c5831806f3dae42e04",
     "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts": "2db093bee49289ed8e70ddff588182a9ca0ced81b9aa83f74fe6ad8da522f597",
-    "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts": "2d05d6772ff06ecf94f76e35453b40e4c4b7558821ab1983ad1ab6f61b056da2",
+    "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts": "747dfd0121a4e789e37968d649540a52b46699deacb9dbb51cdf1f6d0710d7f6",
     "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts": "0982f550471a822a8ee353e9acc0e9c95fc726ad4df16958ba8a50f5d6c4dc3c",
     "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts": "613b2f9db31c2e33867ee69b3e2d69febc93978d161c03a83ee24031d54e94e3",
     "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts": "88c995f0287be47a344dc71e813599177791ca4b05b3d8d9201efda4a6bd3959",

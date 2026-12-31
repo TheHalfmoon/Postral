@@ -121,7 +121,8 @@ export class IntegrationService {
     timezone?: number,
     customInstanceDetails?: string,
     rootInternalId?: string,
-    expectedRootInternalId?: string | null
+    expectedRootInternalId?: string | null,
+    mastodonOAuth?: { origin: string; scopes?: string[] }
   ) {
     const uploadedPicture = picture
       ? picture?.indexOf('imagedelivery.net') > -1
@@ -150,7 +151,8 @@ export class IntegrationService {
       timezone,
       customInstanceDetails,
       rootInternalId,
-      expectedRootInternalId
+      expectedRootInternalId,
+      mastodonOAuth
     );
   }
 

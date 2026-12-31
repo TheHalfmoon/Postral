@@ -34,6 +34,7 @@ function controllerClass(name='commercial', transport) {
   const decorator = () => () => {};
   const modules = new Map([
     ['zod', require('zod')],
+    ['@postral/helpers/commercial/delivery', { mastodonEnabled: () => false }],
     ['@nestjs/common', {
       ...require('@nestjs/common/exceptions/http.exception'),
       ...require('@nestjs/common/exceptions/service-unavailable.exception'),
@@ -191,6 +192,7 @@ async function run(db) {
   console.log('PASS billing controller + Prisma · owner trial summary, quota and member denial');
   await require('./review-test.cjs')(db,routes,org,owner,member,created.spaceId);
   await require('./schedule-test.cjs')(db,routes,org,owner,member,created.spaceId);
+  await require('./delivery-test.cjs')(db,routes,org,owner,member,created.spaceId);
   assert.equal(overview.orgId, org.id);
   assert.equal(overview.role, 'SUPERADMIN');
   assert.equal(overview.contract.plan, catalog.trialPlan);
@@ -217,6 +219,12 @@ async function run(db) {
   await rejected(403, start);
   await rejected(403, () => routes.overview(org, owner));
   await db.user.update({ where: owner, data: { activated: true } });
+  await db.userOrganization.updateMany({where:{organizationId:org.id,userId:owner.id},data:{disabled:true}});
+  await rejected(403, start);
+  await rejected(403, () => billing.subscription(org, owner));
+  await db.userOrganization.updateMany({where:{organizationId:org.id,userId:owner.id},data:{disabled:false}});
+  await rejected(403, () => routes.trial(org,{id:'outside-user'},'trial',title,org.id));
+  assert.deepEqual(await start(),created);
   const scoped = await routes.overview(org, member);
   assert.equal(scoped.role, 'USER');
   assert.deepEqual(scoped.spaces, []);

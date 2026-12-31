@@ -21,6 +21,25 @@ type Held = Target & {
   publishDate: string;
   state: 'QUEUE';
   dispatch: 'held';
+  canPublish?: boolean;
+};
+const phases = [
+  'consented',
+  'sending',
+  'confirmed',
+  'uncertain',
+  'rejected',
+  'blocked',
+] as const;
+const metricNames = ['Favorites', 'Boosts', 'Replies', 'Quotes'] as const;
+type Delivery = {
+  id: string;
+  channel: string;
+  content: string;
+  publishDate: string;
+  status: (typeof phases)[number];
+  releaseURL: string | null;
+  metrics: { observedAt: string; counts: Record<string, number> } | null;
 };
 type Props = { orgId: string; ar: boolean; onChange: () => void };
 
@@ -54,13 +73,37 @@ function heldKey(item: Held) {
   return item.id;
 }
 
+function eligible(item: Held) {
+  return (
+    item.canPublish === true &&
+    item.provider === 'mastodon' &&
+    !/[<>]/.test(item.content) &&
+    Array.from(item.content).length <= 500 &&
+    Date.parse(item.publishDate) > Date.now()
+  );
+}
+
+function deliveryKey(item: Delivery) {
+  if (
+    !item ||
+    ![item.id, item.channel, item.content, item.publishDate].every(present) ||
+    !Number.isFinite(Date.parse(item.publishDate)) ||
+    !phases.includes(item.status)
+  )
+    throw Error();
+  return item.id;
+}
+
 function useRows<Row>(orgId: string, url: string, key: (item: Row) => string) {
   const request = useFetch();
   const [version, setVersion] = useState(0);
-  const [items, setItems] = useState<Row[] | null>();
+  const [snapshot, setSnapshot] = useState<{
+    items: Row[];
+    deliveries?: Delivery[];
+  } | null>();
   useEffect(() => {
     const read = new AbortController();
-    setItems(undefined);
+    setSnapshot(undefined);
     (async () => {
       const response = await request(url, {
         cache: 'no-store',
@@ -69,20 +112,156 @@ function useRows<Row>(orgId: string, url: string, key: (item: Row) => string) {
       if (!response.ok) throw Error();
       const data = await response.json();
       if (read.signal.aborted) return;
-      if (
-        !orgId.trim() ||
-        data?.orgId !== orgId ||
-        !Array.isArray(data.items) ||
-        new Set(data.items.map(key)).size !== data.items.length
-      )
+      if (!orgId.trim() || data?.orgId !== orgId || !Array.isArray(data.items))
         throw Error();
-      setItems(data.items);
+      const keys = new Set(data.items.map(key));
+      if (keys.size !== data.items.length) throw Error();
+      const deliveries =
+        url === '/commercial/calendar' ? data.deliveries : undefined;
+      if (deliveries !== undefined) {
+        if (!Array.isArray(deliveries)) throw Error();
+        for (const row of deliveries) {
+          const id = deliveryKey(row);
+          if (keys.has(id)) throw Error();
+          keys.add(id);
+        }
+      }
+      setSnapshot({ items: data.items, deliveries });
     })().catch(() => {
-      if (!read.signal.aborted) setItems(null);
+      if (!read.signal.aborted) setSnapshot(null);
     });
     return () => read.abort();
   }, [orgId, url, key, request, version]);
-  return { items, refresh: () => setVersion((n) => n + 1) };
+  return {
+    items: snapshot === null ? null : snapshot?.items,
+    deliveries: snapshot?.deliveries,
+    refresh: () => setVersion((n) => n + 1),
+  };
+}
+
+function DeliveryHistory({ rows, ar }: { rows: Delivery[]; ar: boolean }) {
+  const t = (en: string, arabic: string) => (ar ? arabic : en);
+  const labels = {
+    consented: t('Public delivery authorized', 'تم السماح بالنشر العام'),
+    sending: t('Sending', 'جارٍ الإرسال'),
+    confirmed: t('Confirmed by Mastodon', 'أكّد ماستودون النشر'),
+    uncertain: t('Delivery uncertain', 'النشر غير مؤكّد'),
+    rejected: t('Rejected', 'مرفوض'),
+    blocked: t('Blocked', 'محظور'),
+    Favorites: t('Favorites', 'الإعجابات'),
+    Boosts: t('Boosts', 'إعادات النشر'),
+    Replies: t('Replies', 'الردود'),
+    Quotes: t('Quotes', 'الاقتباسات'),
+  };
+  const date = (value: string) => (
+    <time dateTime={value} dir="ltr">
+      {new Date(value)
+        .toISOString()
+        .replace('T', ' ')
+        .replace(/(?:\.000)?Z$/, ' UTC')}
+    </time>
+  );
+  return (
+    <section>
+      <h2>{t('Recent deliveries', 'عمليات النشر الأخيرة')}</h2>
+      {!rows.length && (
+        <p>{t('No recent delivery activity.', 'لا توجد عمليات نشر حديثة.')}</p>
+      )}
+      <ol className={styles.queue} data-testid="delivery-list">
+        {rows.map((row) => {
+          const confirmed = row.status === 'confirmed';
+          const link =
+            confirmed &&
+            typeof row.releaseURL === 'string' &&
+            /^https:\/\/mastodon\.social\/statuses\/[1-9][0-9]{0,19}$/.test(
+              row.releaseURL
+            )
+              ? row.releaseURL
+              : null;
+          const metrics = confirmed ? row.metrics : null;
+          const counts =
+            metrics &&
+            typeof metrics.observedAt === 'string' &&
+            Number.isFinite(Date.parse(metrics.observedAt))
+              ? metrics.counts
+              : null;
+          const available =
+            counts &&
+            metricNames.filter(
+              (name) => Number.isSafeInteger(counts[name]) && counts[name] >= 0
+            );
+          return (
+            <li key={row.id} data-testid="delivery-item" data-post-id={row.id}>
+              <div>
+                <span>{t('Scheduled time', 'الموعد المحدد')}</span>
+                {date(row.publishDate)}
+                <span
+                  className={confirmed ? styles.confirmed : styles.tag}
+                  data-testid="delivery-status"
+                  data-status={row.status}
+                >
+                  {labels[row.status]}
+                </span>
+              </div>
+              <div>
+                <strong>
+                  <bdi>{row.channel}</bdi>
+                </strong>
+                <p dir="auto">{row.content}</p>
+                {row.status === 'uncertain' && (
+                  <p>
+                    {t(
+                      'Check the public account before taking any further action.',
+                      'تحقّق من الحساب العام قبل اتخاذ أي إجراء آخر.'
+                    )}
+                  </p>
+                )}
+                {link && (
+                  <a
+                    href={link}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                    data-testid="delivery-link"
+                  >
+                    {t(
+                      'View on mastodon.social',
+                      'عرض المنشور على mastodon.social'
+                    )}
+                  </a>
+                )}
+                {confirmed &&
+                  (metrics && counts && available?.length ? (
+                    <div
+                      className={styles.observations}
+                      data-testid="delivery-metrics"
+                    >
+                      <span>
+                        {t('Latest counts observed', 'آخر إحصاءات مرصودة')}
+                      </span>
+                      {date(metrics.observedAt)}
+                      <dl>
+                        {available.map((name) => (
+                          <div key={name}>
+                            <dt>{labels[name]}</dt>
+                            <dd>
+                              {counts[name].toLocaleString(ar ? 'ar' : 'en')}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  ) : (
+                    <p>
+                      {t('No measurements available.', 'لا تتوفر إحصاءات.')}
+                    </p>
+                  ))}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
 }
 
 export function Planner(props: Props) {
@@ -102,6 +281,10 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
   const [notice, setNotice] = useState<'saved' | 'held'>();
   const [problem, setProblem] = useState<'access' | 'unknown' | 'invalid'>();
   const pending = useRef<AbortController | null>(null);
+  const [intent, setIntent] = useState<Held>();
+  const [allowing, setAllowing] = useState(false);
+  const [consentIssue, setConsentIssue] = useState(false);
+  const consentPending = useRef<AbortController | null>(null);
   const retry = useRef<{ payload: string; id: string } | null>(null);
   const target = targets.items?.find((item) => item.channelId === channel);
   const plain =
@@ -110,7 +293,65 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
   const instant = Date.parse(time + 'Z');
   const future = Number.isFinite(instant) && instant > Date.now();
   const ready = target && plain && content.trim() && future && !saving;
-  useEffect(() => () => pending.current?.abort(), []);
+  useEffect(
+    () => () => {
+      pending.current?.abort();
+      consentPending.current?.abort();
+    },
+    []
+  );
+
+  function refreshQueue() {
+    setIntent(undefined);
+    setConsentIssue(false);
+    calendar.refresh();
+  }
+
+  async function allowDelivery(item: Held) {
+    // Confirmation belongs to this exact server snapshot, even after a refresh.
+    if (
+      consentPending.current ||
+      item !== intent ||
+      !calendar.items?.includes(item)
+    )
+      return;
+    setIntent(undefined);
+    if (!eligible(item)) {
+      setConsentIssue(true);
+      return;
+    }
+    const operation = new AbortController();
+    consentPending.current = operation;
+    setAllowing(true);
+    setNotice(undefined);
+    try {
+      const response = await request('/commercial/consent', {
+        method: 'POST',
+        cache: 'no-store',
+        signal: operation.signal,
+        headers: {
+          'x-postral-action': 'consent',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          expectedOrg: orgId,
+          postId: item.id,
+          revision: item.revision,
+        }),
+      });
+      if (operation.signal.aborted) return;
+      if (response.status !== 201 || (await response.json())?.accepted !== true)
+        throw Error();
+      if (operation.signal.aborted) return;
+      // Only the subsequent calendar read supplies a delivery status.
+      refreshQueue();
+    } catch {
+      if (!operation.signal.aborted) setConsentIssue(true);
+    } finally {
+      consentPending.current = null;
+      if (!operation.signal.aborted) setAllowing(false);
+    }
+  }
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
@@ -342,7 +583,7 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
         onScheduled={() => {
           setSaved(undefined);
           setNotice('held');
-          calendar.refresh();
+          refreshQueue();
           onChange();
         }}
       />
@@ -351,18 +592,23 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
           <h2>{t('Held queue', 'قائمة الانتظار')}</h2>
           <button
             type="button"
-            disabled={calendar.items === undefined}
+            disabled={calendar.items === undefined || allowing}
             className={styles.secondary}
-            onClick={calendar.refresh}
+            onClick={refreshQueue}
           >
             {t('Refresh queue', 'تحديث القائمة')}
           </button>
         </div>
         <p>
-          {t(
-            'These times are reserved. Automatic publishing is off.',
-            'هذه المواعيد محجوزة. النشر التلقائي متوقف.'
-          )}
+          {calendar.deliveries?.length || calendar.items?.some(eligible)
+            ? t(
+                'These posts stay on hold until you authorize public delivery.',
+                'تبقى هذه المنشورات معلّقة حتى تسمح بنشرها للعامة.'
+              )
+            : t(
+                'These times are reserved. Automatic publishing is off.',
+                'هذه المواعيد محجوزة. النشر التلقائي متوقف.'
+              )}
         </p>
         {notice === 'held' && (
           <p role="status" className={styles.success}>
@@ -375,6 +621,19 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
         {calendar.items === undefined && (
           <p role="status">{t('Loading queue…', 'جارٍ تحميل القائمة…')}</p>
         )}
+        {allowing && (
+          <p role="status">
+            {t('Recording authorization…', 'جارٍ تسجيل الإذن…')}
+          </p>
+        )}
+        {consentIssue && (
+          <p role="alert" data-testid="delivery-error">
+            {t(
+              'Could not confirm authorization. Refresh the queue and check the delivery status before taking further action.',
+              'تعذّر تأكيد الإذن. حدّث قائمة الانتظار وتحقّق من حالة النشر قبل اتخاذ أي إجراء آخر.'
+            )}
+          </p>
+        )}
         {calendar.items === null && (
           <p role="alert">
             {t(
@@ -386,7 +645,7 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
         {calendar.items?.length === 0 && (
           <p>{t('No held posts.', 'لا توجد منشورات معلّقة.')}</p>
         )}
-        {calendar.items && (
+        {calendar.items && !consentIssue && (
           <ol data-testid="planner-held" className={styles.queue}>
             {calendar.items.map((item) => (
               <li
@@ -408,12 +667,60 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
                     <bdi>{item.channel}</bdi> · <bdi>{item.provider}</bdi>
                   </strong>
                   <p dir="auto">{item.content}</p>
+                  {eligible(item) &&
+                    (intent === item ? (
+                      <div className={styles.warning}>
+                        <strong>
+                          {t(
+                            'Authorize public delivery on mastodon.social?',
+                            'هل تسمح بالنشر العام على mastodon.social؟'
+                          )}
+                        </strong>
+                        <p>
+                          {t(
+                            'The worker may publish this exact text publicly on the channel above at the scheduled time. This authorization cannot be undone.',
+                            'قد ينشر خادم النشر هذا النص كما هو للعامة على القناة أعلاه في الموعد المحدد. لا يمكن التراجع عن هذا الإذن.'
+                          )}
+                        </p>
+                        <div className={styles.actions}>
+                          <button
+                            type="button"
+                            className={styles.secondary}
+                            data-testid="delivery-cancel"
+                            onClick={() => setIntent(undefined)}
+                          >
+                            {t('Cancel', 'إلغاء')}
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.confirm}
+                            data-testid="delivery-confirm"
+                            onClick={() => allowDelivery(item)}
+                          >
+                            {t('Confirm public delivery', 'تأكيد النشر العام')}
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        data-testid="delivery-allow"
+                        className={styles.allow}
+                        disabled={allowing}
+                        onClick={() => setIntent(item)}
+                      >
+                        {t('Allow public delivery', 'السماح بالنشر العام')}
+                      </button>
+                    ))}
                 </div>
               </li>
             ))}
           </ol>
         )}
       </section>
+      {calendar.deliveries && !consentIssue && (
+        <DeliveryHistory rows={calendar.deliveries} ar={ar} />
+      )}
     </div>
   );
 }

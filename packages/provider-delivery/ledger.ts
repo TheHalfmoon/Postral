@@ -1,16 +1,8 @@
 import { DatabaseSync } from 'node:sqlite';
 
-export type TemporaryFailure =
-  | { status: 'reconnect' }
-  | { status: 'rate-limited'; retryAt: number }
-  | { status: 'unavailable' };
+import type { Final, Outcome, TemporaryFailure } from './outcome.ts';
+export type { Outcome, TemporaryFailure } from './outcome.ts';
 
-type Final =
-  | { status: 'completed'; postId: string; releaseURL: string }
-  | { status: 'rejected'; code: number }
-  | { status: 'unknown' };
-
-export type Outcome = TemporaryFailure | Final;
 type Stored = Final
   | { status: TemporaryFailure['status']; retryAt: number }
   | { status: 'exhausted'; reason: TemporaryFailure['status'] };

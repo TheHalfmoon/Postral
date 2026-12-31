@@ -22,6 +22,9 @@ PASS billing controller + Prisma · owner trial summary, quota and member denial
 PASS review controller + Prisma · scoped latest 30, owner revocation, duplicate race, stale edit, return and no queue or receipts
 PASS draft controller + Prisma · race, replay, deleted key, tenant, actor, workspace, content and date
 PASS schedule controller + Prisma · owner targets, reviewed UTC instant, stale and revoked denial, concurrent single hold and no receipt
+PASS known-unsent recovery · grant revocation, late and restored holds, draft edits, fresh review and consent, deletion-safe audit
+PASS opt-in Mastodon delivery · current owner and grants, future-only consent, concurrent claims, withdrawal, receipt binding, no automatic retry
 PASS Cloud controller + Prisma · concurrent trial replay, owner workspace and history, member revocation
 PASS Cloud controller + Prisma · counts, redaction, operator grant, single audit record and revocation
-PASS logical backup and clean database restore · 104 tables, rows, sequences, triggers, constraints, Cloud functions, role, audit and quota
+PASS restored job authority differs from source database
+PASS logical backup and clean database restore · 108 tables, rows, sequences, triggers, constraints, Cloud functions, role, audit and quota

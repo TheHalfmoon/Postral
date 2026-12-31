@@ -1,0 +1,122 @@
+import { createHash } from 'node:crypto';
+import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
+import { PrismaService } from '@postral/nestjs-libraries/database/prisma/prisma.service';
+import { EncryptionService } from '@postral/nestjs-libraries/services/encryption.service';
+import { mastodonEnabled } from '@postral/helpers/commercial/delivery';
+import { mastodonApi, remoteId, Transport } from '../../../packages/provider-delivery/mastodon';
+
+type Claim = { job: string; account: string; token: string; token_digest: string; content: string };
+
+// One committed claim before any network attempt. A kill, timeout or missing
+// acknowledgement cannot turn into another POST on the next worker tick.
+export async function deliverNext(
+  db: PrismaService, unlock: (value: string) => Promise<string>, send: Transport
+): Promise<boolean> {
+  if (!mastodonEnabled()) return false;
+  const [claim] = await db.$queryRaw<Claim[]>`SELECT * FROM postral.take_text()`;
+  if (!claim) return false;
+  const { job, account, content } = claim;
+  const client = mastodonApi('live', account, send, Date.now);
+  let result = 'rejected';
+  let remote: string | null = null;
+  if (remoteId(account) && content.trim() && Array.from(content).length <= 500) {
+    const token = await unlock(claim.token).catch(() => '');
+    if (token && createHash('sha256').update(token).digest('hex') === claim.token_digest && !/[\s\x00-\x1f]/.test(token) && mastodonEnabled()) {
+      result = 'uncertain';
+      try {
+        const attempt = await client.publish(token, content, job);
+        if (attempt.status === 'completed') {
+          result = 'confirmed';
+          remote = attempt.postId;
+        } else if (attempt.status !== 'unknown') {
+          // A rejected attempt is terminal. A new delivery requires new consent.
+          result = 'rejected';
+        }
+      } catch {
+        // Never log headers, bodies, errors from the provider, or user content.
+      }
+    }
+  }
+  const [write] = await db.$queryRaw<{ saved: boolean }[]>`
+    SELECT postral.finish_text(${job}::uuid,${result},${remote}::text) AS saved`;
+  if (!write?.saved) throw new Error('Delivery must be reconciled before further action');
+  return true;
+}
+
+// Fetch a public snapshot separately. A metrics error cannot undo a receipt.
+// Select the oldest observation and wait at least an hour before refreshing.
+export async function refreshSnapshot(db: PrismaService, send: Transport): Promise<boolean> {
+  if (!mastodonEnabled()) return false;
+  const [row] = await db.$queryRaw<{job:string; account:string; remote:string}[]>`
+    WITH candidate AS (SELECT d.job,d.account,d.remote_id AS remote FROM postral.delivery d
+    JOIN "Post" p ON (p.id,p."organizationId",p."releaseId")=(d.post,d.org,d.remote_id)
+    JOIN "Integration" i ON (i.id,i."organizationId",i."internalId")=(p."integrationId",d.org,d.account)
+    LEFT JOIN postral.delivery_snapshot s ON s.job=d.job
+    WHERE d.status='confirmed' AND p.state='PUBLISHED' AND p."deletedAt" IS NULL
+      AND i."providerIdentifier"='mastodon' AND NOT i.disabled AND i."deletedAt" IS NULL
+      AND postral.capacity(d.org,'scheduled')>0
+      AND (s.job IS NULL OR s.observed_at<now()-interval '1 hour')
+      AND (d.next_read IS NULL OR d.next_read<=clock_timestamp())
+    ORDER BY d.next_read NULLS FIRST,d.finished_at LIMIT 1 FOR UPDATE OF d SKIP LOCKED)
+    UPDATE postral.delivery d SET next_read=clock_timestamp()+interval '1 hour'
+      FROM candidate WHERE candidate.job=d.job
+      RETURNING d.job,d.account,d.remote_id AS remote`;
+  if (!row || !remoteId(row.account) || !remoteId(row.remote)) return false;
+  const data=await mastodonApi('live',row.account,send,Date.now).analytics(row.remote);
+  if (data.status==='rate-limited' && data.retryAt<=8640000000000000) {
+    await db.$executeRaw`
+      UPDATE postral.delivery SET next_read=greatest(next_read,${new Date(data.retryAt)}::timestamptz)
+      WHERE job=${row.job}::uuid`;
+  }
+  if (data.status!=='completed') return false;
+  const counts=Object.fromEntries(data.metrics.map(metric=>[metric.label,Number(metric.data[0].total)]));
+  return !!await db.$executeRaw`
+    INSERT INTO postral.delivery_snapshot(job,observed_at,counts)
+    SELECT job,${data.observedAt}::timestamptz,${JSON.stringify(counts)}::jsonb
+      FROM postral.delivery WHERE job=${row.job}::uuid AND status='confirmed' AND remote_id=${row.remote}
+    ON CONFLICT(job) DO UPDATE SET observed_at=excluded.observed_at,counts=excluded.counts
+      WHERE postral.delivery_snapshot.observed_at<excluded.observed_at`;
+}
+
+@Injectable()
+export class CloudDelivery implements OnApplicationBootstrap, OnModuleDestroy {
+  private timer?: ReturnType<typeof setTimeout>;
+  private stopping = false;
+  private running?: Promise<void>;
+  private observeAfter = 0;
+  private readonly logger = new Logger(CloudDelivery.name);
+  constructor(private readonly db: PrismaService, private readonly encryption: EncryptionService) {}
+
+  onApplicationBootstrap() {
+    if (mastodonEnabled()) this.plan();
+  }
+
+  private plan() {
+    if (this.stopping) return;
+    this.timer = setTimeout(() => {
+      this.running = this.tick().catch(() => {
+        this.logger.error('Cloud delivery check failed. Review pending operations.');
+      }).finally(() => this.plan());
+    }, 5000);
+    this.timer.unref();
+  }
+
+  private async tick() {
+    // A worker may have exited after sending. Expiry changes the UI to
+    // reconciliation required and never makes the request claimable again.
+    await this.db.$executeRaw`
+      UPDATE postral.delivery SET status='uncertain',finished_at=clock_timestamp()
+      WHERE status='sending' AND sending_at<clock_timestamp()-interval '10 minutes'`;
+    await deliverNext(this.db, token => this.encryption.decrypt(token), request => fetch(request));
+    if (!this.stopping && Date.now() >= this.observeAfter) {
+      this.observeAfter = Date.now() + 60000;
+      await refreshSnapshot(this.db, request => fetch(request));
+    }
+  }
+
+  async onModuleDestroy() {
+    this.stopping = true;
+    clearTimeout(this.timer);
+    await this.running;
+  }
+}

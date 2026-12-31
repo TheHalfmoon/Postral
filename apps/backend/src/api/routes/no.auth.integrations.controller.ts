@@ -161,6 +161,12 @@ export class NoAuthIntegrationsController {
       throw new NotEnoughScopes('Authentication failed');
     }
 
+    // Capture the same server-configured origin used by Mastodon.authenticate.
+    // Neither the callback body nor a historical Integration proves a grant.
+    const cloudMastodon =
+      process.env.POSTRAL_CLOUD_PREVIEW === '1' && integration === 'mastodon';
+    const oauthOrigin = process.env.MASTODON_URL || 'https://mastodon.social';
+
     // the login that did a reconnect, the channel's root moves to it
     let reconnectedBy: string | undefined;
 
@@ -422,7 +428,11 @@ export class NoAuthIntegrationsController {
           (integrationProvider.oneTimeToken &&
           !(refresh && integrationProvider.reConnect)
             ? String(id)
-            : undefined)
+            : undefined),
+        undefined,
+        cloudMastodon
+          ? { origin: details || stateProvider !== 'mastodon' ? '' : oauthOrigin, scopes }
+          : undefined
       );
 
     // a credential provider's state stays usable while the typed details are
@@ -432,7 +442,8 @@ export class NoAuthIntegrationsController {
     }
 
     // lets the dashboard ask for a reconnect when a feature needs more
-    if (scopes) {
+    // Cloud Mastodon saves permissions atomically with its credential.
+    if (scopes && !cloudMastodon) {
       await this._integrationService
         .saveScopes(org.id, createUpdate.id, scopes)
         .catch(() => {});

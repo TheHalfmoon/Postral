@@ -12,6 +12,8 @@ import { AutomationActivity } from '@postral/orchestrator/activities/automation.
 import { VideoModule } from '@postral/nestjs-libraries/videos/video.module';
 import { HealthController } from '@postral/orchestrator/health.controller';
 
+import { CloudDelivery } from './cloud-delivery';
+
 const activities = [
   PostActivity,
   AutopostActivity,
@@ -29,7 +31,7 @@ const activities = [
     getTemporalModule(true, require.resolve('./workflows'), activities),
   ],
   controllers: [HealthController],
-  providers: [...activities],
+  providers: [...activities, ...(process.env.POSTRAL_CLOUD_PREVIEW === '1' ? [CloudDelivery] : [])],
   get exports() {
     return [...this.providers, ...this.imports];
   },

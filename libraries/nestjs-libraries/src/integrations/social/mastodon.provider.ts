@@ -148,6 +148,10 @@ export class MastodonProvider extends SocialAbstract implements SocialProvider {
       id: personalInformation.id,
       name: personalInformation.display_name || personalInformation.acct,
       accessToken: tokenInformation.access_token,
+      // Only the scopes returned by the instance establish the actual grant.
+      scopes: typeof tokenInformation.scope === 'string'
+        ? tokenInformation.scope.trim().split(/\s+/).filter(Boolean)
+        : undefined,
       refreshToken: 'null',
       expiresIn: dayjs().add(100, 'years').unix() - dayjs().unix(),
       picture: personalInformation?.avatar || '',

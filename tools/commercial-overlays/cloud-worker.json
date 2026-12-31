@@ -1,0 +1,12 @@
+{
+  "apps/orchestrator/src/app.module.ts": [
+    {
+      "old": "const activities = [",
+      "new": "import { CloudDelivery } from './cloud-delivery';\n\nconst activities = ["
+    },
+    {
+      "old": "  providers: [...activities],",
+      "new": "  providers: [...activities, ...(process.env.POSTRAL_CLOUD_PREVIEW === '1' ? [CloudDelivery] : [])],"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "apps/backend/src/api/routes/no.auth.integrations.controller.ts": [
+    {
+      "old": "    // the login that did a reconnect, the channel's root moves to it",
+      "new": "    // Capture the same server-configured origin used by Mastodon.authenticate.\n    // Neither the callback body nor a historical Integration proves a grant.\n    const cloudMastodon =\n      process.env.POSTRAL_CLOUD_PREVIEW === '1' && integration === 'mastodon';\n    const oauthOrigin = process.env.MASTODON_URL || 'https://mastodon.social';\n\n    // the login that did a reconnect, the channel's root moves to it"
+    },
+    {
+      "old": "          !(refresh && integrationProvider.reConnect)\n            ? String(id)\n            : undefined)\n      );",
+      "new": "          !(refresh && integrationProvider.reConnect)\n            ? String(id)\n            : undefined),\n        undefined,\n        cloudMastodon\n          ? { origin: details || stateProvider !== 'mastodon' ? '' : oauthOrigin, scopes }\n          : undefined\n      );"
+    },
+    {
+      "old": "    if (scopes) {\n      await this._integrationService",
+      "new": "    // Cloud Mastodon saves permissions atomically with its credential.\n    if (scopes && !cloudMastodon) {\n      await this._integrationService"
+    }
+  ],
+  "libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.ts": [
+    {
+      "old": "    expectedRootInternalId?: string | null\n  ) {",
+      "new": "    expectedRootInternalId?: string | null,\n    mastodonOAuth?: { origin: string; scopes?: string[] }\n  ) {"
+    },
+    {
+      "old": "      rootInternalId,\n      expectedRootInternalId\n    );",
+      "new": "      rootInternalId,\n      expectedRootInternalId,\n      mastodonOAuth\n    );"
+    }
+  ],
+  "libraries/nestjs-libraries/src/database/prisma/integrations/integration.repository.ts": [
+    {
+      "old": "    private _integration: PrismaRepository<'integration'>,",
+      "new": "    private _integration: PrismaRepository<'integration' | '$transaction'>,"
+    },
+    {
+      "old": "    expectedRootInternalId?: string | null\n  ) {\n    token = await this._encryptionService.encrypt(token);",
+      "new": "    expectedRootInternalId?: string | null,\n    mastodonOAuth?: { origin: string; scopes?: string[] }\n  ) {\n    const oauth = process.env.POSTRAL_CLOUD_PREVIEW === '1' && provider === 'mastodon'\n      ? mastodonOAuth : undefined;\n    const tokenHash = oauth ? createHash('sha256').update(token, 'utf8').digest() : undefined;\n    token = await this._encryptionService.encrypt(token);"
+    },
+    {
+      "old": "    const upsert = await this._integration.model.integration.upsert({\n      where: {\n        organizationId_internalId: {",
+      "new": "    const permissions = oauth\n      ? { scopes: Array.isArray(oauth.scopes) ? JSON.stringify(oauth.scopes) : null }\n      : {};\n    const save = {\n      where: {\n        organizationId_internalId: {"
+    },
+    {
+      "old": "        additionalSettings: additionalSettings\n          ? JSON.stringify(additionalSettings)\n          : '[]',\n      },\n      update,\n    });\n\n    if (oneTimeToken) {",
+      "new": "        additionalSettings: additionalSettings\n          ? JSON.stringify(additionalSettings)\n          : '[]',\n        ...permissions,\n      },\n      update: { ...update, ...permissions },\n    } satisfies Prisma.IntegrationUpsertArgs;\n\n    // The upsert holds the channel lock until its grant is written. A second\n    // reconnect can never attach one response's permissions to another token.\n    const upsert = oauth\n      ? await this._integration.model.$transaction(async (tx) => {\n          const saved = await tx.integration.upsert(save);\n          if (oauth.origin === 'https://mastodon.social' && tokenHash) {\n            await tx.$executeRaw`\n              INSERT INTO postral.mastodon_grant\n                (org,channel,account,origin,scopes,token_hash,stored_hash)\n              SELECT i.\"organizationId\",i.id,i.\"internalId\",${oauth.origin},i.scopes,\n                     ${tokenHash}::bytea,sha256(convert_to(i.token,'UTF8'))\n              FROM public.\"Integration\" i\n              WHERE (i.\"organizationId\",i.id,i.\"internalId\")=(${org},${saved.id},${internalId})\n                AND i.type='social' AND i.\"providerIdentifier\"='mastodon'\n                AND i.\"customInstanceDetails\" IS NULL AND i.\"deletedAt\" IS NULL\n                AND i.\"internalId\" ~ '^[1-9][0-9]{0,19}$' AND i.token<>''\n                AND postral.mastodon_granted(i.scopes)`;\n          }\n          return saved;\n        })\n      : await this._integration.model.integration.upsert(save);\n\n    if (oneTimeToken) {"
+    }
+  ]
+}
