@@ -143,6 +143,10 @@ function mount(responses, operator = false) {
       '@postral/helpers/utils/custom.fetch': { useFetch: () => request },
       './team.module.css': {},
     }),
+    './clients': load('components/commercial/clients.tsx', {
+      '@postral/helpers/utils/custom.fetch': { useFetch: () => request },
+      './clients.module.css': {},
+    }),
     './console.module.css': {},
   });
   render(React.createElement(AccountConsole, { operator }));
@@ -669,6 +673,10 @@ function mountPlanner({
     './team': load('components/commercial/team.tsx', {
       ...shared,
       './team.module.css': {},
+    }),
+    './clients': load('components/commercial/clients.tsx', {
+      '@postral/helpers/utils/custom.fetch': { useFetch: () => request },
+      './clients.module.css': {},
     }),
     './console.module.css': {},
   });
@@ -1614,4 +1622,83 @@ test('ambiguous and conflicting decisions clear the stale copy and require a fre
     assert.equal(byId('contribution-brief').dataset.state, 'returned');
     cleanup();
   }
+});
+
+const agency = {...enrolled, spaces: [
+  ...enrolled.spaces,
+  { id:'workspace-B', name:'South studio', role:'owner', brands:1 },
+  { id:'workspace-C', name:'Reader studio', role:'reader', brands:1 },
+]};
+function sampleReport(spaceId='workspace-A', days=7) {
+  return {
+    orgId:agency.orgId, spaceId, days,
+    from:days===7?'2030-03-24T00:00:00Z':'2030-03-01T00:00:00Z', to:'2030-03-31T00:00:00Z',
+    totalPosts:1, totals:{Favorites:{sum:'0',observed:1},Replies:{sum:'3',observed:1}},
+    postsTruncated:false,draftsTruncated:false,
+    drafts:[{id:'draft',brand:'Brand',channel:'Threads',content:'Draft '+spaceId}],
+    posts:[{id:'post',brand:'Brand',channel:'Mastodon',publishedAt:'2030-03-28T23:45:00Z',
+      observedAt:'2030-03-30T12:00:00Z',counts:{Favorites:0,Replies:3}}],
+  };
+}
+test('client reports isolate snapshots and preserve missing counters, exact totals and partial coverage', async ()=>{
+  const rolling=sampleReport('workspace-A',30);
+  rolling.totalPosts=101;
+  rolling.totals.Replies={sum:'9007199254740993',observed:15};
+  rolling.postsTruncated=true;
+  rolling.draftsTruncated=true;
+  const calls=mount([ok(agency),ok(sampleReport()),ok(rolling)]);
+  fireEvent.click(await screen.findByTestId('client-open'));
+  assert.equal(screen.queryByText(agency.name),null);
+  assert.equal(screen.queryByText('Reader studio'),null);
+  assert.equal(calls.length,1);
+  fill('client-space','workspace-A');
+  await screen.findByTestId('client-report');
+  assert.equal(calls[1].url,'/commercial/client-report');
+  assert.equal(calls[1].options.headers['x-postral-action'],'client-report');
+  assert.equal(calls[1].options.method,'POST');
+  assert.deepEqual(JSON.parse(calls[1].options.body),{expectedOrg:agency.orgId,spaceId:'workspace-A',days:7});
+  assert.equal(byId('client-metric-Favorites').textContent,'0');
+  assert.equal(byId('client-total-Favorites').textContent,'0');
+  assert.equal(byId('client-metric-Boosts').textContent,'Unavailable');
+  assert.equal(byId('client-total-Boosts').getAttribute('data-observed'),'0');
+  fill('client-days','30');
+  await screen.findByTestId('client-report');
+  assert.equal(JSON.parse(calls[2].options.body).days,30);
+  assert.equal(byId('client-total-posts').textContent,'101');
+  assert.equal(byId('client-total-Replies').textContent,'9,007,199,254,740,993');
+  assert.equal(byId('client-total-Replies').getAttribute('data-observed'),'15');
+  assert.ok(screen.getByText(/latest 100 confirmed/));
+  assert.ok(screen.getByText(/latest 30 drafts/));
+  fireEvent.click(button('العربية'));
+  assert.equal(byId('client-metric-Boosts').textContent,'غير متاح');
+  assert.equal(calls.length,3);
+  clickId('client-back');
+  assert.ok(screen.getByText(agency.name));
+  assert.equal(screen.queryByTestId('client-report'),null);
+});
+
+test('client changes abort pending reads and reject stale or malformed snapshots',async()=>{
+  let finish;
+  const delayed=new Promise(resolve=>{finish=resolve;});
+  const south=sampleReport('workspace-B');
+  const calls=mount([ok(agency),delayed,ok(south),ok(sampleReport()),ok({...south,totals:{Favorites:{sum:'1e9',observed:1}}}),error(403)]);
+  fireEvent.click(await screen.findByTestId('client-open'));
+  fill('client-space','workspace-A');
+  fill('client-space','workspace-B');
+  assert.equal(calls[1].options.signal.aborted,true);
+  await screen.findByText('Draft workspace-B');
+  await act(async()=>finish(ok(sampleReport())));
+  assert.equal(screen.queryByText('Draft workspace-A'),null);
+  for(let i=0;i<3;i++){
+    clickId('client-refresh');
+    assert.equal(screen.queryByTestId('client-report'),null);
+    await screen.findByTestId('client-error');
+    assert.equal(screen.queryByText(/Private server detail/),null);
+  }
+});
+
+test('client report controls are unavailable to ordinary members',async()=>{
+  mount([ok({...agency,role:'USER'})]);
+  await screen.findByText(agency.name);
+  assert.equal(screen.queryByTestId('client-open'),null);
 });

@@ -675,6 +675,86 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await locale('media-workspace');
   assert.deepEqual(await reviewHistory(),snapshot);
   report('operator',lang,width);
+  mark('client-fixture');
+  const clients=await control('client-fixture',tag);
+  assert.equal(clients.A.spaceId,spaceId);
+  assert.notEqual(clients.B.spaceId,spaceId);
+  for(const [key,client] of Object.entries(clients)) {
+    const {channelId,spaceId,brandId}=client;
+    client.content='Client draft '+key+' · مسودة '+tag;
+    const created=await call('drafts',201,'draft',{expectedOrg:org,requestId:randomUUID(),
+      channelId,spaceId,brandId,content:client.content,publishDate:instant});
+    client.draft=created.id;
+    assert(client.draft);
+  }
+  await call('client-report',403,'client-report',{expectedOrg:org,spaceId:randomUUID(),days:7});
+  await call('client-report',409,'client-report',{expectedOrg:randomUUID(),spaceId,days:7});
+  await call('client-report',400,'client-report',{expectedOrg:org,spaceId,days:8});
+  await page.reload();
+  await locale('client-open');
+  await click('client-open');
+  await locale('client-space');
+  assert.equal(await test('client-report').count(),0);
+  assert.equal(await test('media-workspace').count(),0);
+  const inspectClient=async (key,days,select)=>{
+    const client=clients[key];
+    const foreign=clients[key==='A'?'B':'A'];
+    const expected=key==='B' && days===30 ? [client.recent,client.old] : [client.recent];
+    const favorites=key==='A'?0:17;
+    const response=page.waitForResponse(r=>r.url()===api+'/commercial/client-report' &&
+      r.request().method()==='POST' && r.request().postDataJSON().spaceId===client.spaceId &&
+      r.request().postDataJSON().days===days);
+    await select();
+    const received=await response;
+    status=received.status();
+    assert.equal(status,201);
+    const result=await received.json();
+    assert.equal(result.orgId,org);
+    assert.equal(result.spaceId,client.spaceId);
+    assert.equal(result.days,days);
+    assert.equal(Date.parse(result.to)-Date.parse(result.from),days*86400000);
+    assert.deepEqual(result.drafts.map(item=>item.id),[client.draft]);
+    assert.equal(result.drafts[0].content,client.content);
+    assert.deepEqual(result.posts.map(item=>item.id),expected);
+    assert.deepEqual(result.posts[0].counts,{Favorites:favorites,Boosts:2});
+    assert.equal(result.totalPosts,expected.length);
+    assert.deepEqual(result.totals,{
+      Favorites:{sum:String(favorites),observed:1},Boosts:{sum:'2',observed:1},
+    });
+    for(const marker of [foreign.content,foreign.recent,foreign.old,foreign.draft]){
+      assert(!JSON.stringify(result).includes(marker));
+    }
+    await page.locator('[data-testid="client-report"][data-space="'+client.spaceId+'"][data-days="'+days+'"]').waitFor();
+    assert.equal(await test('client-draft').getAttribute('data-id'),client.draft);
+    assert((await test('client-draft').textContent()).includes(client.content));
+    assert(!(await test('client-report').textContent()).includes(foreign.content));
+    assert.deepEqual(await test('client-post').evaluateAll(rows=>rows.map(row=>row.dataset.id)),expected);
+    const recent=test('client-post').first();
+    assert.equal(await recent.getByTestId('client-metric-Favorites').getAttribute('data-value'),String(favorites));
+    assert.equal(await recent.getByTestId('client-metric-Replies').getAttribute('data-value'),'missing');
+    assert.equal(await test('client-total-posts').getAttribute('data-value'),String(expected.length));
+    assert.equal(await test('client-total-Favorites').getAttribute('data-value'),String(favorites));
+    assert.equal(await test('client-total-Favorites').getAttribute('data-observed'),'1');
+    assert.equal(await test('client-total-Replies').getAttribute('data-value'),'missing');
+    if(expected.length===2) {
+      assert.equal(result.posts[1].counts,null);
+      assert.equal(result.posts[1].observedAt,null);
+      assert.equal(await test('client-post').last().getByTestId('client-metric-Favorites').getAttribute('data-value'),'missing');
+    }
+    await size(page);
+  };
+  mark('client-first');
+  await inspectClient('A',7,()=>test('client-space').selectOption(spaceId));
+  mark('client-switch');
+  await inspectClient('B',7,()=>test('client-space').selectOption(clients.B.spaceId));
+  mark('client-period');
+  await inspectClient('B',30,()=>test('client-days').selectOption('30'));
+  mark('client-return');
+  await inspectClient('A',30,()=>test('client-space').selectOption(spaceId));
+  await click('client-back');
+  await locale('media-workspace');
+  assert.equal(await test('client-report').count(),0);
+  report('clients',lang,width);
   mark('expiry');
   assert.equal(await control('expire',tag),true);
   assert.equal((await call('overview')).contract.state,'expired');

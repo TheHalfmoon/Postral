@@ -16,6 +16,7 @@ PROGRESS = {
     'membership': 'revoked membership, refused cross-tenant enrollment and single audit',
     'persistence': 'two separate approvals and UTC holds, media digest, cookies and restart',
     'operator': 'persisted history, redacted diagnosis, single audit, revoked access and no retry',
+    'clients': 'two workspace switches, scoped drafts, 7 and 30 day synthetic reports, zero and missing counts',
     'returning': 'returning login and trial expiry',
 }
 
@@ -186,6 +187,58 @@ def control(op, tag, messages, other, sql, restart):
             AND p."releaseId" IS NULL AND p."releaseURL" IS NULL AND p."publishedAt" IS NULL;""",
                    org=org, channel=channel, second='second-'+tag) == '2'
         return True
+    if op == 'client-fixture':
+        # Synthetic history only. No delivery is queued, and neither channel
+        # has a token or grant. Both clients belong to the same organization.
+        assert 'mastodon' in os.environ['EXCLUDE_QUEUE'].split(',')
+        prefix = str(8000 + TAGS.index(tag))
+        return json.loads(sql("""
+          BEGIN;
+          INSERT INTO postral.space(org,name) VALUES(:'org','Client B');
+          INSERT INTO postral.brand(org,space,name)
+            SELECT org,id,name FROM postral.space WHERE org=:'org' AND name='Client B';
+          INSERT INTO postral.member(org,space,actor,level)
+            SELECT s.org,s.id,u.id,'owner' FROM postral.space s CROSS JOIN "User" u
+            WHERE s.org=:'org' AND s.name='Client B' AND u.email=:'email';
+          CREATE TEMP TABLE clients ON COMMIT DROP AS
+            SELECT org,space,id AS brand,CASE WHEN name='Client B' THEN 'B' ELSE 'A' END AS label,
+              :'prefix'||CASE WHEN name='Client B' THEN '2' ELSE '1' END AS account
+            FROM postral.brand WHERE org=:'org';
+          INSERT INTO "Integration"(id,"internalId","organizationId",name,
+            "providerIdentifier",type,token,disabled,"refreshNeeded","inBetweenSteps")
+            SELECT 'scope-'||account,account,org,'Fixture '||label,'mastodon','social','',false,false,false
+            FROM clients;
+          INSERT INTO postral.channel_brand(channel,org,space,brand)
+            SELECT 'scope-'||account,org,space,brand FROM clients;
+          CREATE TEMP TABLE samples ON COMMIT DROP AS
+            SELECT c.*,m.actor,'scope-'||account AS channel,'sample-'||account||'-'||age AS post,
+              account||age AS remote,age,now()-age*interval '24 hours' AS stamp
+            FROM clients c JOIN postral.member m USING(org,space)
+            CROSS JOIN unnest(ARRAY[1,14]) AS ages(age)
+            WHERE label='B' OR age=1;
+          INSERT INTO "Post"(id,state,"publishDate","organizationId","integrationId",content,"group",
+            "updatedAt","releaseId","releaseURL","publishedAt")
+            SELECT post,'PUBLISHED',stamp,org,channel,'Synthetic history',post,stamp,remote,
+              'https://mastodon.social/statuses/'||remote,stamp FROM samples;
+          INSERT INTO postral.review(org,space,brand,post,channel,revision,reviewer,decision,at)
+            SELECT org,space,brand,post,channel,stamp-interval '1 hour',actor,true,stamp-interval '45 minutes'
+            FROM samples;
+          INSERT INTO postral.dispatch(org,space,brand,channel,post,revision,actor,publish_at,created_at)
+            SELECT org,space,brand,channel,post,stamp-interval '1 hour',actor,stamp,stamp-interval '30 minutes'
+            FROM samples;
+          INSERT INTO postral.delivery(org,post,revision,actor,account,publish_at,body_hash,
+            status,consented_at,sending_at,finished_at,remote_id)
+            SELECT org,post,stamp-interval '1 hour',actor,account,stamp,sha256('Synthetic history'::bytea),
+              'confirmed',stamp-interval '15 minutes',stamp,stamp,remote FROM samples;
+          INSERT INTO postral.delivery_snapshot(job,observed_at,counts)
+            SELECT job,stamp+interval '1 hour',
+              jsonb_build_object('Favorites',CASE WHEN label='A' THEN 0 ELSE 17 END,'Boosts',2)
+            FROM samples JOIN postral.delivery USING(org,post) WHERE age=1;
+          SELECT jsonb_object_agg(label,jsonb_build_object('channelId','scope-'||account,
+            'spaceId',space,'brandId',brand,'recent','sample-'||account||'-1','old','sample-'||account||'-14'))
+            FROM clients;
+          COMMIT;
+        """,org=org,email=email,prefix=prefix))
     assert op == 'expire'
     assert sql("""UPDATE postral.contract SET ends=starts WHERE org=:'org' AND state='trial'
         RETURNING org;""", org=org) == org

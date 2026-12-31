@@ -116,6 +116,15 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
       assert.equal(stored.releaseId,remote);
       assert.equal(stored.releaseURL,origin+'/statuses/'+remote);
       assert(stored.publishedAt instanceof Date);
+      const [{space}]=await db.$queryRaw`SELECT space FROM postral.dispatch WHERE post=${postId}`;
+      const report=(api=routes,actor=owner,options={})=>api.clientReport(org,actor,'client-report',{
+        expectedOrg:org.id,spaceId:space,days:7,...options,
+      });
+      assert.equal((await report()).posts.find(p=>p.id===postId).counts,null);
+      await assert.rejects(report(routes,member),e=>e.getStatus()===403);
+      await assert.rejects(report(routes,owner,{days:0}),e=>e.getStatus()===400);
+      await assert.rejects(report(routes,owner,{expectedOrg:'foreign'}),e=>e.getStatus()===409);
+      await assert.rejects(report(routes,owner,{spaceId:require('node:crypto').randomUUID()}),e=>e.getStatus()===403);
       assert.equal(await refreshSnapshot(db,send),true);
       await pg.restart();
       assert.equal(await tick(),false);
@@ -131,12 +140,36 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
       assert.deepEqual(published.metrics.counts,{Favorites:0,Boosts:2});
       assert(!JSON.stringify(calendar).includes(token));
       await assert.rejects(routes.calendar(org,member),e=>e.getStatus()===403);
+      const scoped=await report();
+      assert.equal(Date.parse(scoped.to)-Date.parse(scoped.from),7*86400000);
+      const entry=scoped.posts.find(p=>p.id===postId);
+      assert.deepEqual(entry.counts,{Favorites:0,Boosts:2});
+      assert.equal(entry.observedAt,published.metrics.observedAt);
+      assert.deepEqual(scoped.totals,{Favorites:{sum:'0',observed:1},Boosts:{sum:'2',observed:1}});
+      const probe=async(change,check)=>{
+        const rollback=new Error('report probe');
+        await assert.rejects(db.$transaction(async tx=>{
+          await change(tx);
+          const view=await report(controller(tx));
+          check(view.posts.find(p=>p.id===postId),view.totals);
+          throw rollback;
+        }),e=>{if(e!==rollback) throw e;return true;});
+      };
+      await probe(tx=>tx.$executeRaw`UPDATE postral.delivery_snapshot SET counts='{"unrelated":1,"Boosts":-2,"Quotes":0.5,"Replies":"3"}'::jsonb WHERE job=${job}::uuid`,
+        (p,t)=>{assert.deepEqual(p.counts,{});assert.deepEqual(t,{});});
+      const hidden=(p,t)=>{assert.equal(p.counts,null);assert.equal(p.observedAt,null);assert.deepEqual(t,{});};
+      await probe(tx=>tx.$executeRaw`UPDATE "Integration" SET "tokenExpiration"=(now() AT TIME ZONE 'UTC')-interval '1 hour' WHERE id=${stored.integrationId}`,hidden);
+      await probe(tx=>tx.$executeRaw`UPDATE postral.contract SET ends=starts WHERE org=${org.id}`,hidden);
+      assert(!JSON.stringify(scoped).includes(token));
+      assert.deepEqual(Object.keys(entry).sort(),['brand','channel','counts','id','observedAt','publishedAt']);
       await pg.capture('receipt');
       await pg.restored('receipt',async restored=>{
         const copied=controller(restored);
         assert.equal(await deliverNext(restored,unlock,send),false);
         const preserved=(await copied.calendar(org,owner)).deliveries.find(row=>row.id===postId);
         assert.deepEqual(preserved,published);
+        assert.deepEqual((await report(copied,owner,{days:30})).posts.find(p=>p.id===postId),entry);
+        console.log('PASS scoped report: owner, missing observation, measured zero, denial and restored public snapshot');
         const history=(await copied.history(org,owner)).items;
         assert.equal(history.filter(r=>r.status==='confirmed' && r.id===job).length,1);
         await verifyMedia(restored);

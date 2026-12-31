@@ -1,0 +1,38 @@
+.controls {
+  display: flex;
+  gap: .8rem;
+  flex-wrap: wrap;
+  align-items: end;
+}
+.controls label { min-width: 0; flex: 1 1 14rem; font-weight: 600; }
+.controls select {
+  display: block;
+  margin-top: .25rem;
+  width: 100%;
+  min-height: 44px;
+  padding: .5rem;
+  background: white;
+  border: 1px solid var(--ink);
+  color: inherit;
+  border-radius: 10px;
+  font: inherit;
+}
+.report > h3 { margin-top: 1.6rem; font-weight: 650; font-size: 1.15rem; }
+.report article {
+  margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+}
+.report article h3 { font-weight: 650; }
+.report article p { white-space: pre-wrap; }
+.report dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: .5rem;
+  margin-top: 1rem;
+}
+.report dl div { padding: .8rem; background: var(--paper); border-radius: 10px; }
+.report dd { font-weight: 650; font-variant-numeric: tabular-nums; }
+.report dd[data-value="missing"] { font-weight: 400; }
+.report time { font-size: .9rem; font-variant-numeric: tabular-nums; }

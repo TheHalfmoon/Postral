@@ -554,6 +554,77 @@ export class CommercialRoutes {
     return row.result;
   }
 
+  @Post('/client-report')
+  @Header('Cache-Control', 'private, no-store')
+  async clientReport(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,
+                     @Headers('x-postral-action') action: string, @Body() input: unknown) {
+    this.enabled();
+    if (action !== 'client-report') throw new ForbiddenException();
+    const parsed = z.object({
+      expectedOrg:z.string().min(1).max(128), spaceId:z.string().uuid(),
+      days:z.union([z.literal(7),z.literal(30)]),
+    }).strict().safeParse(input);
+    if (!parsed.success) throw new BadRequestException('Select a workspace and reporting period');
+    if (parsed.data.expectedOrg !== org.id) throw new ConflictException('Organization changed');
+    const {spaceId,days} = parsed.data;
+    // Resolve scope before either limit. The period selects confirmed posts,
+    // not the interval over which provider counters accumulated.
+    const [row] = await this.db.$queryRaw<{result:object}[]>`
+      WITH scope AS MATERIALIZED (
+        SELECT m.org,m.space,m.actor,statement_timestamp() AS until,
+          statement_timestamp()-${days}::int*interval '24 hours' AS since
+        FROM postral.member m
+        WHERE m.org=${org.id} AND m.actor=${user.id} AND m.space=${spaceId}::uuid
+          AND m.level='owner' AND postral.member_role(m.org,m.actor)='SUPERADMIN'
+      ), drafts AS (
+        SELECT v.post AS id,v.brand_name AS brand,v.channel_name AS channel,v.content,v.revision_time
+        FROM scope s JOIN postral.text_draft v USING(org,space)
+        JOIN postral.draft_request k ON (k.org,k.space,k.brand,k.channel,k.post)=
+          (v.org,v.space,v.brand,v.channel,v.post)
+        ORDER BY v.revision_time DESC,v.post LIMIT 31
+      ), receipts AS (
+        SELECT a.post AS id,c.brand_name AS brand,c.channel_name AS channel,
+          a.finished_at AS "publishedAt",x.observed_at AS "observedAt",
+          CASE WHEN x.job IS NOT NULL THEN coalesce((
+            SELECT jsonb_object_agg(key,value) FROM jsonb_each(x.counts)
+            WHERE key IN ('Favorites','Boosts','Replies','Quotes') AND jsonb_typeof(value)='number'
+              AND CASE WHEN jsonb_typeof(value)='number' THEN
+                value::numeric BETWEEN 0 AND 9007199254740991 AND trunc(value::numeric)=value::numeric END
+          ),'{}'::jsonb) END AS counts
+        FROM scope s JOIN postral.dispatch d USING(org,space)
+        JOIN postral.delivery a ON (a.org,a.post,a.revision)=(d.org,d.post,d.revision)
+        JOIN postral.owner_channel c ON (c.org,c.space,c.brand,c.channel,c.actor)=
+          (d.org,d.space,d.brand,d.channel,s.actor)
+        JOIN "Post" p ON (p."organizationId",p.id,p."integrationId",p."releaseId")=
+          (a.org,a.post,d.channel,a.remote_id)
+        JOIN "Integration" i ON (i."organizationId",i.id,i."internalId")=(a.org,d.channel,a.account)
+          AND i."providerIdentifier"='mastodon' AND i."deletedAt" IS NULL
+        LEFT JOIN postral.delivery_snapshot x ON x.job=a.job AND x.observed_at<=s.until
+          AND c.available AND (i."tokenExpiration" IS NULL OR i."tokenExpiration">s.until AT TIME ZONE 'UTC')
+          AND postral.capacity(s.org,'channels')>0
+        WHERE a.status='confirmed' AND a.finished_at>=s.since AND a.finished_at<s.until
+          AND p.state='PUBLISHED' AND p."publishedAt" IS NOT NULL AND p."deletedAt" IS NULL
+      ), totals AS (
+        SELECT key, trunc(sum(value::numeric))::text AS amount, count(*) AS observed
+        FROM receipts CROSS JOIN LATERAL jsonb_each(counts)
+        GROUP BY key
+      )
+      SELECT jsonb_build_object(
+        'orgId',org,'spaceId',space,'days',${days}::int,'from',since,'to',until,
+        'totalPosts',(SELECT count(*) FROM receipts),
+        'totals',coalesce((SELECT jsonb_object_agg(key,jsonb_build_object('sum',amount,'observed',observed))
+          FROM totals),'{}'::jsonb),
+        'draftsTruncated',(SELECT count(*)>30 FROM drafts),
+        'postsTruncated',(SELECT count(*)>100 FROM receipts),
+        'drafts',coalesce((SELECT jsonb_agg(to_jsonb(t)-'revision_time' ORDER BY revision_time DESC,id)
+          FROM (SELECT * FROM drafts ORDER BY revision_time DESC,id LIMIT 30) t),'[]'::jsonb),
+        'posts',coalesce((SELECT jsonb_agg(t ORDER BY "publishedAt" DESC,id)
+          FROM (SELECT * FROM receipts ORDER BY "publishedAt" DESC,id LIMIT 100) t),'[]'::jsonb)
+      ) AS result FROM scope`;
+    if (!row) throw new ForbiddenException();
+    return row.result;
+  }
+
   @Get('/history')
   @Header('Cache-Control', 'no-store')
   async history(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal) {
