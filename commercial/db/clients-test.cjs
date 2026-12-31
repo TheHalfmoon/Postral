@@ -82,6 +82,38 @@ module.exports = async function clients(db,api,images,owner) {
   assert.deepEqual(await south.audit(),[...expected(south),{
     actor:owner.id,action:'contribution.approve',target:south.reference.briefId,
   }]);
+  for (const c of clients) {
+    const other=c===north?south:north;
+    const download=(actor=owner,opts={},action='workspace-export')=>()=>api.workspaceExport(org,actor,action,
+      {expectedOrg:org.id,spaceId:c.spaceId,...opts});
+    await deny(403,download(c.guest));
+    await deny(403,download(owner,{},'wrong'));
+    await deny(409,download(owner,{expectedOrg:other.home.id}));
+    await deny(400,download(owner,{extra:'bad'}));
+    const exported=await download()();
+    assert.equal(exported.schema,1);
+    assert.equal(exported.orgId,org.id);
+    assert.equal(exported.spaceId,c.spaceId);
+    assert.deepEqual(exported.media.map(m=>m.digest),[c.reference.digest]);
+    assert.deepEqual(exported.contributions.map(r=>r.text),[c.name]);
+    assert.deepEqual(exported.invitations.map(r=>r.label),[c.name]);
+    assert.equal(exported.contributions[0].decision,c===north?null:true);
+    for(const marker of [other.name,other.reference.digest,other.spaceId,other.file.id,c.guest.id,'@example.invalid']){
+      assert(!JSON.stringify(exported).includes(marker));
+    }
+    const suspension=disabled=>db.userOrganization.updateMany({
+      where:{organizationId:org.id,userId:owner.id},data:{disabled},
+    });
+    assert.equal((await suspension(true)).count,1);
+    await deny(403,download());
+    await deny(404,()=>images.bytes(org,owner,c.file.id));
+    await deny(403,()=>api.clientReport(org,owner,'client-report',{expectedOrg:org.id,spaceId:c.spaceId,days:7}));
+    assert.equal((await suspension(false)).count,1);
+    const events=await db.$queryRaw`SELECT actor FROM postral.audit WHERE action='export-manifest'
+      AND org=${org.id} AND target=${c.spaceId}`;
+    assert.deepEqual(events,[{actor:owner.id}]);
+  }
+  console.log('PASS workspace export · private digest, editorial content, scoped audit and foreign data denial');
   assert.equal(await db.post.count({where:{organizationId:org.id}}),0);
   console.log('PASS two clients in one organization · separate brands, workspaces, media, submissions, audit and approval after independent revocation');
 };

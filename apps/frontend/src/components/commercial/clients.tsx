@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useFetch } from '@postral/helpers/utils/custom.fetch';
 import styles from './clients.module.css';
 
@@ -116,6 +116,7 @@ function Results({orgId,spaceId,days,ar,name}: Pick<Props,'ar'|'orgId'> & {
   const title = (row:Entry) => <h3><bdi>{row.brand}</bdi> · <bdi>{row.channel}</bdi></h3>;
   return <section data-testid="client-report" data-space={spaceId} data-days={days} className={styles.report}>
     <h2><bdi>{name}</bdi></h2>
+    <WorkspaceArchive ar={ar} orgId={orgId} spaceId={spaceId} />
     <h3>{t('Confirmed posts','المنشورات المؤكدة')}</h3>
     <p>{time(report.from)} – {time(report.to)}</p>
     <p>{t('The window selects posts by confirmation time. Counts show the latest public reading, including activity outside the window.',
@@ -154,4 +155,147 @@ function Results({orgId,spaceId,days,ar,name}: Pick<Props,'ar'|'orgId'> & {
       {title(d)}<p dir="auto">{d.content}</p>
     </article>)}
   </section>;
+}
+
+type ArchiveImage = { id: string; name: string; size: number; digest: string; mime:string; width:number; height:number; createdAt:string };
+type Manifest = {
+  schema: number; orgId: string; spaceId: string; workspace: string;
+  exportedAt: string; media: ArchiveImage[];
+};
+
+// Schema 1 is an explicit allowlist. Reject missing sections and unexpected
+// fields rather than writing unknown (possibly private) properties to disk.
+const columns = {
+  brands:'id name', channels:'id brand name provider',
+  posts:'id content state createdAt updatedAt publishDate publishedAt channel brand',
+  media:'id name size digest width height mime createdAt',
+  reviews:'post revision decision at brand channel',
+  deliveries:'post revision brand channel scheduledAt createdAt status finishedAt remoteId observedAt counts',
+  archivedAttempts:'post revision brand channel scheduledAt status finishedAt',
+  invitations:'id label expires accepted revoked',
+  contributions:'id invite media digest text decision assignedAt submittedAt decidedAt',
+  studioUsage:'reservedAt completedAt failedAt',
+};
+function checkManifest(data: Manifest, orgId: string, spaceId: string) {
+  if (data?.schema !== 1 || data.orgId !== orgId || data.spaceId !== spaceId ||
+      typeof data.workspace !== 'string' || !data.workspace.trim() || !instant(data.exportedAt) ||
+      !Array.isArray(data.media)) throw Error();
+  const sections = Object.keys(columns) as (keyof typeof columns)[];
+  if (Object.keys(data).length !== 5 + sections.length) throw Error();
+  for (const section of sections) {
+    const rows = (data as unknown as Record<string,unknown>)[section];
+    const keys = columns[section].split(' ');
+    if (!Array.isArray(rows) || rows.some(r=> !r || typeof r !== 'object' || Array.isArray(r) ||
+        Object.keys(r).length !== keys.length || keys.some(k=>!Object.prototype.hasOwnProperty.call(r,k)))) throw Error();
+  }
+  const ids = new Set<string>();
+  for (const file of data.media) {
+    if (typeof file?.id !== 'string' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(file.id) ||
+        ids.has(file.id.toLowerCase()) || typeof file.name !== 'string' ||
+        file.mime !== 'image/webp' || !instant(file.createdAt) ||
+        ![file.width,file.height].every(n=>Number.isInteger(n) && n>=1 && n<=3072) ||
+        !Number.isSafeInteger(file.size) || file.size < 12 || file.size > 5*1024*1024 ||
+        typeof file.digest !== 'string' || !/^[a-f0-9]{64}$/.test(file.digest)) throw Error();
+    ids.add(file.id.toLowerCase());
+  }
+}
+
+// USTAR regular files only. Paths are built from constants and validated IDs.
+// Keep the WebP blobs intact instead of copying the entire archive into memory.
+function addEntry(parts: BlobPart[], path: string, file: Blob, mtime: number) {
+  const header = new Uint8Array(512);
+  const put = (offset: number, value: string) => header.set(new TextEncoder().encode(value), offset);
+  const octal = (n: number, width: number) => {
+    const value = n.toString(8);
+    if (!Number.isSafeInteger(n) || n < 0 || value.length > width) throw Error();
+    return value.padStart(width,'0');
+  };
+  put(0,path);
+  put(100,'0000600');
+  put(108,'0000000');
+  put(116,'0000000');
+  put(124,octal(file.size,11));
+  put(136,octal(mtime,11));
+  header.fill(32,148,156);
+  put(156,'0');
+  put(257,'ustar\0'+'00');
+  put(329,'0000000');
+  put(337,'0000000');
+  const sum = header.reduce((a,b)=>a+b,0);
+  put(148,octal(sum,6)+'\0 ');
+  parts.push(header,file,new Uint8Array((512-file.size%512)%512));
+}
+
+function WorkspaceArchive({ar,orgId,spaceId}: Pick<Props,'ar'|'orgId'> & {spaceId:string}) {
+  const request = useFetch();
+  const task = useRef<AbortController | null>(null);
+  const [state,setState] = useState<'idle'|'busy'|'ready'|'error'>('idle');
+  const t = (en:string,arabic:string)=>ar?arabic:en;
+  useEffect(()=>()=>task.current?.abort(),[]);
+  async function download() {
+    if (task.current) return;
+    const controller = new AbortController();
+    task.current = controller;
+    const {signal} = controller;
+    setState('busy');
+    try {
+      const response = await request('/commercial/workspace-export',{
+        method:'POST',cache:'no-store',signal,
+        headers:{'Content-Type':'application/json','x-postral-action':'workspace-export'},
+        body:JSON.stringify({expectedOrg:orgId,spaceId}),
+      });
+      if (!response.ok) throw Error();
+      const manifest: Manifest = await response.json();
+      if (signal.aborted) return;
+      checkManifest(manifest,orgId,spaceId);
+      const timestamp = Math.floor(Date.parse(manifest.exportedAt)/1000);
+      const parts: BlobPart[] = [];
+      addEntry(parts,'workspace.json',new Blob([JSON.stringify(manifest)]),timestamp);
+      for (const image of manifest.media) {
+        const media = await request('/commercial/media/'+image.id,{method:'GET',cache:'no-store',signal});
+        if (signal.aborted) return;
+        if (!media.ok) throw Error();
+        const file = await media.blob();
+        if (file.type !== 'image/webp' || file.size !== image.size) throw Error();
+        const bytes = await file.arrayBuffer();
+        const view = new DataView(bytes);
+        if (view.getUint32(0) !== 0x52494646 || view.getUint32(8) !== 0x57454250) throw Error();
+        const hash = await crypto.subtle.digest('SHA-256',bytes);
+        if (signal.aborted) return;
+        const digest = Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+        if (digest !== image.digest) throw Error();
+        addEntry(parts,'media/'+image.id+'.webp',file,timestamp);
+      }
+      parts.push(new Uint8Array(1024));
+      const anchor = document.createElement('a');
+      anchor.download = 'postral-workspace.tar';
+      const url = URL.createObjectURL(new Blob(parts,{type:'application/x-tar'}));
+      try {
+        anchor.href = url;
+        anchor.click();
+        setState('ready');
+      } finally {
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+      }
+    } catch {
+      if (!signal.aborted) setState('error');
+      controller.abort();
+    } finally {
+      task.current = null;
+    }
+  }
+  return <div className={styles.archive}>
+    <p>{t('This private archive covers all dates for this Cloud workspace, including its images. It excludes organization billing, credentials and unassigned legacy content.',
+      'يشمل الأرشيف الخاص بيانات مساحة العمل السحابية هذه وصورها لجميع التواريخ. ويستثني فوترة المؤسسة وبيانات الدخول والمحتوى السابق غير المعيّن.')}</p>
+    <button type="button" data-testid="client-export" disabled={state==='busy'} onClick={download}>
+      {state==='busy'?t('Verifying archive…','جارٍ التحقق من الأرشيف…'):t('Download workspace archive','تنزيل أرشيف مساحة العمل')}
+    </button>
+    {state==='ready' && <p role="status" data-testid="client-export-ready">
+      {t('Archive verified. Download requested.','تم التحقق من الأرشيف وطلب تنزيله.')}
+    </p>}
+    {state==='error' && <p role="alert" data-testid="client-export-error">
+      {t('Could not verify the entire archive. No download started. Check access and retry.',
+        'تعذّر التحقق من الأرشيف بالكامل. لم يبدأ التنزيل. تحقّق من الصلاحيات وحاول مجددًا.')}
+    </p>}
+  </div>;
 }

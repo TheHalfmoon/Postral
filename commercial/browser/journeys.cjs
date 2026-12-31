@@ -25,6 +25,42 @@ async function control(command,tag) {
 }
 const size = async page => assert(await page.evaluate(() =>
   document.documentElement.scrollWidth <= innerWidth + 1));
+
+// Independent in-memory USTAR reader for the two small synthetic exports.
+// Never extract browser-provided paths into the runner's filesystem.
+function workspaceFiles(bytes) {
+  const files=new Map();
+  assert.equal(bytes.length%512,0);
+  for(let offset=0;offset<bytes.length;){
+    const block=bytes.subarray(offset,offset+512);
+    if(block.every(n=>n===0)){
+      assert(bytes.length-offset>=1024 && bytes.subarray(offset).every(n=>n===0));
+      return files;
+    }
+    const value=(start,end)=>block.toString('ascii',start,end).split('\0')[0].trim();
+    assert.equal(value(257,263),'ustar');
+    assert.equal(value(263,265),'00');
+    assert.equal(value(345,500),'');
+    assert.equal(value(156,157),'0');
+    const name=value(0,100);
+    assert.match(name,/^(workspace\.json|media\/[0-9a-f-]{36}\.webp)$/);
+    assert(!files.has(name));
+    const octal=(start,end)=>{
+      const raw=value(start,end);
+      assert.match(raw,/^[0-7]+$/);
+      return parseInt(raw,8);
+    };
+    assert.equal(octal(148,156),block.reduce((sum,n,i)=>sum+(i>=148 && i<156?32:n),0));
+    const length=octal(124,136);
+    offset+=512;
+    const end=offset+Math.ceil(length/512)*512;
+    assert(end<=bytes.length && bytes.subarray(offset+length,end).every(n=>n===0));
+    files.set(name,bytes.subarray(offset,offset+length));
+    offset=end;
+  }
+  assert.fail('Incomplete archive');
+}
+
 async function discover(page,site,lang,width) {
   mark('home');
   const path = '/' + lang + '/';
@@ -751,10 +787,76 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await inspectClient('B',30,()=>test('client-days').selectOption('30'));
   mark('client-return');
   await inspectClient('A',30,()=>test('client-space').selectOption(spaceId));
+  report('clients',lang,width);
+
+  mark('export-denial');
+  await call('workspace-export',403,'workspace-export',{expectedOrg:org,spaceId:randomUUID()});
+  await call('workspace-export',409,'workspace-export',{expectedOrg:randomUUID(),spaceId});
+  for(const key of ['A','B']){
+    const first=key==='A';
+    const client=clients[key],foreign=clients[first?'B':'A'];
+    if(!first) await inspectClient('B',30,()=>test('client-space').selectOption(client.spaceId));
+    mark(first?'export-first':'export-second');
+    const response=page.waitForResponse(r=>r.url()===api+'/commercial/workspace-export' &&
+      r.request().method()==='POST');
+    const downloaded=page.waitForEvent('download');
+    await click('client-export');
+    const exportReply=await response;
+    status=exportReply.status();
+    assert.equal(status,201);
+    const file=await downloaded;
+    let files;
+    try {
+      assert.equal(file.suggestedFilename(),'postral-workspace.tar');
+      const chunks=[];
+      for await(const chunk of await file.createReadStream()) chunks.push(chunk);
+      files=workspaceFiles(Buffer.concat(chunks));
+    } finally {await file.delete();}
+    await visible('client-export-ready');
+    await size(page);
+    const imagePath='media/'+mediaId+'.webp';
+    assert.deepEqual([...files.keys()],first?['workspace.json',imagePath]:['workspace.json']);
+    const json=files.get('workspace.json').toString('utf8');
+    const manifest=JSON.parse(json);
+    assert.equal(manifest.schema,1);
+    assert.equal(manifest.orgId,org);
+    assert.equal(manifest.spaceId,client.spaceId);
+    assert.equal(manifest.workspace,first?workspace:'Client B');
+    assert(Number.isFinite(Date.parse(manifest.exportedAt)));
+    for(const marker of [foreign.draft,foreign.content,foreign.recent,foreign.old,foreign.channelId,
+      foreign.spaceId,foreign.brandId,...(first?[]:[id,alsoId,mediaId,digest])]) assert(!json.includes(marker));
+    assert.deepEqual(manifest.posts.map(p=>p.id).sort(),
+      [client.draft,client.recent,...(first?[id,alsoId]:[client.old])].sort());
+    assert.equal(manifest.posts.find(p=>p.id===client.draft).content,client.content);
+    assert.deepEqual(manifest.deliveries.find(d=>d.post===client.recent).counts,
+      {Favorites:first?0:17,Boosts:2});
+    assert.deepEqual(manifest.brands.map(b=>b.id),[client.brandId]);
+    assert.equal(manifest.channels.length,first?3:1);
+    assert.equal(manifest.deliveries.length,first?3:2);
+    assert.equal(manifest.archivedAttempts.length,first?1:0);
+    assert.equal(manifest.contributions.length,first?1:0);
+    assert.equal(manifest.invitations.length,first?2:0);
+    assert.doesNotMatch(json,/"(?:token|refreshToken|password|apiKey|secret)"\s*:/i);
+    if(first) {
+      assert.deepEqual(manifest.deliveries.filter(d=>d.status==='held').map(d=>d.post).sort(),[id,alsoId].sort());
+      assert.equal(manifest.contributions[0].text,'For review · للمراجعة '+tag);
+      assert.equal(manifest.contributions[0].digest,digest);
+      assert.equal(manifest.contributions[0].decision,true);
+      const media=manifest.media;
+      assert.equal(media.length,1);
+      assert.equal(media[0].id,mediaId);
+      assert.equal(media[0].digest,digest);
+      assert.equal(media[0].size,files.get(imagePath).length);
+      assert.equal(createHash('sha256').update(files.get(imagePath)).digest('hex'),digest);
+    } else {
+      assert.deepEqual(manifest.media,[]);
+      assert.equal(manifest.deliveries.find(d=>d.post===client.old).counts,null);
+    }
+  }
   await click('client-back');
   await locale('media-workspace');
   assert.equal(await test('client-report').count(),0);
-  report('clients',lang,width);
+  report('export',lang,width);
   mark('expiry');
   assert.equal(await control('expire',tag),true);
   assert.equal((await call('overview')).contract.state,'expired');

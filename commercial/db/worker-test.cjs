@@ -83,6 +83,9 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
         assert.equal(uncertain.metrics,null);
         await pg.restored('snapshot',async restored=>{
           const copied=controller(restored);
+          const [scope]=await restored.$queryRaw`SELECT space FROM postral.dispatch WHERE post=${postId}`;
+          const backup=await copied.workspaceExport(org,owner,'workspace-export',{expectedOrg:org.id,spaceId:scope.space});
+          assert.equal(backup.deliveries.find(d=>d.post===postId).status,'restore_review');
           const state=async()=> (await copied.history(org,owner)).items.find(r=>r.id===job);
           assert.equal((await state()).status,'restore_review');
           const [original]=await restored.$queryRaw`SELECT
@@ -151,6 +154,8 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
         await assert.rejects(db.$transaction(async tx=>{
           await change(tx);
           const view=await report(controller(tx));
+          const exported=await controller(tx).workspaceExport(org,owner,'workspace-export',{expectedOrg:org.id,spaceId:space});
+          assert.deepEqual(exported.deliveries.find(d=>d.post===postId).counts,view.posts.find(p=>p.id===postId).counts);
           check(view.posts.find(p=>p.id===postId),view.totals);
           throw rollback;
         }),e=>{if(e!==rollback) throw e;return true;});
@@ -162,10 +167,19 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
       await probe(tx=>tx.$executeRaw`UPDATE postral.contract SET ends=starts WHERE org=${org.id}`,hidden);
       assert(!JSON.stringify(scoped).includes(token));
       assert.deepEqual(Object.keys(entry).sort(),['brand','channel','counts','id','observedAt','publishedAt']);
+      const manifest=api=>api.workspaceExport(org,owner,'workspace-export',{expectedOrg:org.id,spaceId:space});
+      const exported=await manifest(routes);
+      assert(!JSON.stringify(exported).includes(token));
+      assert.equal(exported.posts.find(p=>p.id===postId).content,content);
+      assert.deepEqual(exported.deliveries.find(d=>d.post===postId).counts,entry.counts);
       await pg.capture('receipt');
       await pg.restored('receipt',async restored=>{
         const copied=controller(restored);
         assert.equal(await deliverNext(restored,unlock,send),false);
+        const restoredExport=await manifest(copied);
+        assert.deepEqual(restoredExport.media,exported.media);
+        assert.deepEqual(restoredExport.posts,exported.posts);
+        assert.deepEqual(restoredExport.deliveries,exported.deliveries);
         const preserved=(await copied.calendar(org,owner)).deliveries.find(row=>row.id===postId);
         assert.deepEqual(preserved,published);
         assert.deepEqual((await report(copied,owner,{days:30})).posts.find(p=>p.id===postId),entry);

@@ -554,6 +554,101 @@ export class CommercialRoutes {
     return row.result;
   }
 
+  @Post('/workspace-export')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('X-Content-Type-Options', 'nosniff')
+  async workspaceExport(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,
+                        @Headers('x-postral-action') action: string, @Body() input: unknown) {
+    this.enabled();
+    if (action !== 'workspace-export') throw new ForbiddenException();
+    const parsed = z.object({
+      expectedOrg:z.string().min(1).max(128),spaceId:z.string().uuid(),
+    }).strict().safeParse(input);
+    if (!parsed.success) throw new BadRequestException('Select a workspace');
+    if (parsed.data.expectedOrg !== org.id) throw new ConflictException('Organization changed');
+
+    // One statement fixes the metadata snapshot. Never serialize entire Prisma
+    // records. Binary downloads separately recheck ownership and the manifest hash.
+    const [row] = await this.db.$queryRaw<{result:object}[]>`
+      WITH scope AS MATERIALIZED (
+        SELECT org,id AS space,name FROM postral.space
+        WHERE org=${org.id} AND id=${parsed.data.spaceId}::uuid
+          AND postral.owner_at(org,${user.id},id)
+      ), logged AS (
+        INSERT INTO postral.audit(org,actor,action,target)
+          SELECT org,${user.id},'export-manifest',space::text FROM scope RETURNING id
+      ), channels AS (
+        SELECT c.channel AS id,c.brand,i.name,i."providerIdentifier" AS provider
+        FROM scope s JOIN postral.channel_brand c USING(org,space)
+        JOIN "Integration" i ON (i.id,i."organizationId")=(c.channel,c.org)
+        WHERE i."deletedAt" IS NULL
+      ), scheduled AS (
+        SELECT d.post,d.revision,d.brand,d.channel,d.publish_at,d.created_at,
+          a.job,CASE WHEN a.status='consented' AND a.instance IS DISTINCT FROM postral.instance_id()
+            THEN 'restore_review' ELSE a.status END AS status,a.finished_at,a.remote_id,a.account
+        FROM scope s JOIN postral.dispatch d USING(org,space)
+        LEFT JOIN postral.delivery a ON (a.org,a.post,a.revision)=(d.org,d.post,d.revision)
+      ), content AS (
+        SELECT p.id,p.content,p.state,p."createdAt",p."updatedAt",p."publishDate",p."publishedAt",
+          p."integrationId" AS channel,c.brand
+        FROM scope s JOIN "Post" p ON p."organizationId"=s.org
+        JOIN channels c ON c.id=p."integrationId"
+        WHERE p."deletedAt" IS NULL AND (
+          EXISTS(SELECT FROM postral.draft_request r WHERE (r.org,r.space,r.brand,r.channel,r.post)=
+            (s.org,s.space,c.brand,c.id,p.id))
+          OR EXISTS(SELECT FROM scheduled d WHERE (d.post,d.brand,d.channel)=(p.id,c.brand,c.id)))
+      ), invites AS (
+        SELECT i.id,i.label,i.expires,i.accepted,i.revoked
+        FROM scope s JOIN postral.workspace_invite i USING(org,space)
+      )
+      SELECT jsonb_build_object(
+        'schema',1,'orgId',s.org,'spaceId',s.space,'workspace',s.name,'exportedAt',statement_timestamp(),
+        'brands',coalesce((SELECT jsonb_agg(jsonb_build_object('id',b.id,'name',b.name) ORDER BY b.id)
+          FROM postral.brand b WHERE (b.org,b.space)=(s.org,s.space)),'[]'::jsonb),
+        'channels',coalesce((SELECT jsonb_agg(c ORDER BY c.id) FROM channels c),'[]'::jsonb),
+        'posts',coalesce((SELECT jsonb_agg(p ORDER BY p.id) FROM content p),'[]'::jsonb),
+        'media',coalesce((SELECT jsonb_agg(jsonb_build_object(
+          'id',w.media,'name',w.display_name,'size',m."fileSize",'digest',encode(w.digest,'hex'),
+          'width',w.width,'height',w.height,'mime','image/webp','createdAt',m."createdAt") ORDER BY w.media)
+          FROM postral.workspace_media w JOIN "Media" m ON (m.id,m."organizationId")=(w.media,w.org)
+          WHERE (w.org,w.space)=(s.org,s.space) AND m."deletedAt" IS NULL),'[]'::jsonb),
+        'reviews',coalesce((SELECT jsonb_agg(jsonb_build_object('post',r.post,'revision',r.revision,
+          'decision',r.decision,'at',r.at,'brand',r.brand,'channel',r.channel) ORDER BY r.at,r.post)
+          FROM postral.review r WHERE (r.org,r.space)=(s.org,s.space)),'[]'::jsonb),
+        'deliveries',coalesce((SELECT jsonb_agg(jsonb_build_object('post',d.post,'revision',d.revision,
+          'brand',d.brand,'channel',d.channel,'scheduledAt',d.publish_at,'createdAt',d.created_at,
+          'status',coalesce(d.status,'held'),'finishedAt',d.finished_at,'remoteId',d.remote_id,
+          'observedAt',x.observed_at,'counts',CASE WHEN x.job IS NOT NULL THEN (
+            SELECT coalesce(jsonb_object_agg(key,value),'{}'::jsonb) FROM jsonb_each(x.counts)
+            WHERE key IN ('Favorites','Boosts','Replies','Quotes') AND jsonb_typeof(value)='number'
+            AND CASE WHEN jsonb_typeof(value)='number' THEN
+              value::numeric BETWEEN 0 AND 9007199254740991 AND trunc(value::numeric)=value::numeric END
+          ) END) ORDER BY d.publish_at,d.post)
+          FROM scheduled d
+          LEFT JOIN postral.delivery_snapshot x ON d.job=x.job AND d.status='confirmed'
+            AND x.observed_at<=statement_timestamp() AND postral.capacity(s.org,'channels')>0
+            AND EXISTS(SELECT FROM "Integration" i WHERE (i.id,i."organizationId",i."internalId")=
+              (d.channel,s.org,d.account) AND i."providerIdentifier"='mastodon' AND i.type='social'
+              AND i."deletedAt" IS NULL AND NOT i.disabled AND NOT i."refreshNeeded" AND NOT i."inBetweenSteps"
+              AND (i."tokenExpiration" IS NULL OR i."tokenExpiration">statement_timestamp() AT TIME ZONE 'UTC'))
+        ),'[]'::jsonb),
+        'archivedAttempts',coalesce((SELECT jsonb_agg(jsonb_build_object('post',h.post,'revision',h.revision,
+          'brand',h.brand,'channel',h.channel,'scheduledAt',h.publish_at,'status',h.status,
+          'finishedAt',h.finished_at) ORDER BY h.publish_at,h.job)
+          FROM postral.delivery_archive h WHERE (h.org,h.space)=(s.org,s.space)),'[]'::jsonb),
+        'invitations',coalesce((SELECT jsonb_agg(i ORDER BY i.id) FROM invites i),'[]'::jsonb),
+        'contributions',coalesce((SELECT jsonb_agg(jsonb_build_object('id',c.id,'invite',c.invite,
+          'media',c.media,'digest',encode(c.digest,'hex'),'text',c.body,'decision',c.decision,
+          'assignedAt',c.assigned_at,'submittedAt',c.submitted_at,'decidedAt',c.decided_at) ORDER BY c.id)
+          FROM postral.contribution c WHERE (c.org,c.space)=(s.org,s.space)),'[]'::jsonb),
+        'studioUsage',coalesce((SELECT jsonb_agg(jsonb_build_object('reservedAt',u.reserved_at,
+          'completedAt',u.completed_at,'failedAt',u.failed_at) ORDER BY u.reserved_at,u.request_id)
+          FROM postral.draft_attempt u WHERE (u.org,u.space)=(s.org,s.space)),'[]'::jsonb)
+      ) AS result FROM scope s CROSS JOIN logged`;
+    if (!row) throw new ForbiddenException();
+    return row.result;
+  }
+
   @Post('/client-report')
   @Header('Cache-Control', 'private, no-store')
   async clientReport(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,

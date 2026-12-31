@@ -17,6 +17,7 @@ PROGRESS = {
     'persistence': 'two separate approvals and UTC holds, media digest, cookies and restart',
     'operator': 'persisted history, redacted diagnosis, single audit, revoked access and no retry',
     'clients': 'two workspace switches, scoped drafts, 7 and 30 day synthetic reports, zero and missing counts',
+    'export': 'two downloaded workspace archives, scoped drafts and synthetic metrics, image digest and foreign data exclusion',
     'returning': 'returning login and trial expiry',
 }
 

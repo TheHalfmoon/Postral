@@ -36,3 +36,13 @@
 .report dd { font-weight: 650; font-variant-numeric: tabular-nums; }
 .report dd[data-value="missing"] { font-weight: 400; }
 .report time { font-size: .9rem; font-variant-numeric: tabular-nums; }
+.archive {
+  display: grid;
+  justify-items: start;
+  gap: .6rem;
+  margin-top: .75rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--paper);
+}
+.archive p { margin: 0; }

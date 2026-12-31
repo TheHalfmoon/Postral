@@ -1702,3 +1702,110 @@ test('client report controls are unavailable to ordinary members',async()=>{
   await screen.findByText(agency.name);
   assert.equal(screen.queryByTestId('client-open'),null);
 });
+
+async function sampleArchive() {
+  const bytes = await require('sharp')({
+    create:{width:8,height:4,channels:3,background:'#123456'},
+  }).webp().toBuffer();
+  const digest = require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+  const exportedAt = '2030-03-31T00:00:00Z';
+  const metadata = {
+    id:'5bd958cd-7f46-41f2-a441-f92d3195b287',name:'../صورة.webp',
+    size:bytes.length,digest,width:8,height:4,mime:'image/webp',createdAt:exportedAt,
+  };
+  const manifest = {
+    schema:1,orgId:agency.orgId,spaceId:'workspace-A',workspace:'North studio',exportedAt,
+    brands:[{id:'brand',name:'علامة تجارية'}],channels:[],posts:[],media:[metadata],reviews:[],
+    deliveries:[],archivedAttempts:[],invitations:[],contributions:[],studioUsage:[],
+  };
+  const media = {ok:true,blob:async()=>new Blob([bytes],{type:'image/webp'})};
+  return {manifest,bytes,metadata,media};
+}
+
+async function openArchive(responses) {
+  const calls = mount([ok(agency),ok(sampleReport()),...responses]);
+  fireEvent.click(await screen.findByTestId('client-open'));
+  fill('client-space','workspace-A');
+  await screen.findByTestId('client-export');
+  return calls;
+}
+
+test('workspace export downloads a verified USTAR with complete JSON and safe media paths', async t=>{
+  const {manifest,bytes,media,metadata} = await sampleArchive();
+  const calls=await openArchive([ok(manifest),media]);
+  let archive;
+  const click=t.mock.method(window.HTMLAnchorElement.prototype,'click',function(){
+    archive={filename:this.download,blob:require('node:buffer').resolveObjectURL(this.href)};
+  });
+  clickId('client-export');
+  await screen.findByTestId('client-export-ready');
+  assert.equal(click.mock.callCount(),1);
+  assert.equal(calls[2].url,'/commercial/workspace-export');
+  assert.deepEqual(JSON.parse(calls[2].options.body),{expectedOrg:agency.orgId,spaceId:manifest.spaceId});
+  assert.equal(calls[2].options.headers['x-postral-action'],'workspace-export');
+  assert.equal(calls[2].options.method,'POST');
+  assert.equal(calls[3].url,'/commercial/media/'+metadata.id);
+  assert.equal(calls[3].options.cache,'no-store');
+  assert.equal(archive.filename,'postral-workspace.tar');
+  assert.equal(archive.blob.type,'application/x-tar');
+  const tar=Buffer.from(await archive.blob.arrayBuffer());
+  let offset=0;
+  function next(path){
+    const header=Buffer.from(tar.subarray(offset,offset+512));
+    assert.equal(header.toString('ascii',0,100).split('\0')[0],path);
+    assert.equal(header.toString('ascii',257,265),'ustar\0'+'00');
+    const checksum=parseInt(header.toString('ascii',148,154),8);
+    header.fill(32,148,156);
+    assert.equal(header.reduce((a,b)=>a+b,0),checksum);
+    const size=parseInt(header.toString('ascii',124,135),8);
+    const content=tar.subarray(offset+512,offset+512+size);
+    offset+=512+Math.ceil(size/512)*512;
+    return content;
+  }
+  assert.deepEqual(JSON.parse(next('workspace.json').toString('utf8')),manifest);
+  assert.deepEqual(next('media/'+metadata.id+'.webp'),bytes);
+  assert.deepEqual(tar.subarray(offset),Buffer.alloc(1024));
+});
+
+test('workspace export refuses incomplete, mismatched, duplicate and unverified files without a download', async t=>{
+  const {manifest,bytes,media,metadata}=await sampleArchive();
+  const second={...metadata,id:'c1d37d04-bb13-493b-bc2f-44ffc6b1856b'};
+  const click=t.mock.method(window.HTMLAnchorElement.prototype,'click',()=>{});
+  const cases=[
+    [ok({...manifest,spaceId:'workspace-B'})],
+    [ok({...manifest,posts:undefined})],
+    [ok({...manifest,channels:[{secret:'unexpected'}]})],
+    [ok({...manifest,media:[metadata,{...metadata,id:metadata.id.toUpperCase()}]})],
+    [ok({...manifest,media:[{...metadata,id:'../other'}]})],
+    [ok({...manifest,media:[metadata,second]}),media,error(403)],
+    [ok({...manifest,media:[{...metadata,digest:'0'.repeat(64)}]}),media],
+    [ok({...manifest,media:[{...metadata,size:bytes.length+1}]}),media],
+    [ok(manifest),{ok:true,blob:async()=>new Blob([bytes],{type:'image/png'})}],
+  ];
+  const responses=cases.flat();
+  const calls=await openArchive(responses);
+  for(const row of cases){
+    const previous=calls.length;
+    clickId('client-export');
+    await screen.findByTestId('client-export-error');
+    assert.equal(calls.length,previous+row.length);
+    assert.equal(calls.at(-1).options.signal.aborted,true);
+    assert.equal(click.mock.callCount(),0);
+  }
+});
+
+test('workspace switch aborts an export in progress even if the old request completes', async t=>{
+  const {manifest,media}=await sampleArchive();
+  const click=t.mock.method(window.HTMLAnchorElement.prototype,'click',()=>{});
+  let resolve;
+  const pending=new Promise(done=>{resolve=done;});
+  const calls=await openArchive([ok(manifest),pending,ok(sampleReport('workspace-B'))]);
+  await act(async()=>clickId('client-export'));
+  assert.equal(byId('client-export').disabled,true);
+  fill('client-space','workspace-B');
+  assert.equal(calls[3].options.signal.aborted,true);
+  await act(async()=>resolve(media));
+  await screen.findByText('Draft workspace-B');
+  assert.equal(screen.queryByTestId('client-export-ready'),null);
+  assert.equal(click.mock.callCount(),0);
+});
