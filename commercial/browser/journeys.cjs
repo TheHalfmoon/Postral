@@ -48,8 +48,12 @@ async function discover(page,site,lang,width) {
     const row = page.locator('[data-plan="'+id+'"]');
     const price = new Intl.NumberFormat(lang==='ar'?'ar-EG':'en-US',
       {style:'currency',currency:catalog.currency,minimumFractionDigits:0});
-    if(plan.monthlyCents!==null) assert((await row.textContent()).includes(price.format(plan.monthlyCents/100)));
-    if(plan.limits.channels!==null) assert((await row.locator('td').allTextContents()).includes(String(plan.limits.channels)));
+    const agreement = lang==='ar'?'حسب الاتفاق':'By agreement';
+    const selfHosted = lang==='ar'?'استضافة ذاتية':'Self-hosted';
+    assert.deepEqual(await row.locator('td').allTextContents(),[
+      plan.monthlyCents===null ? (lang==='ar'?agreement:'Custom') : price.format(plan.monthlyCents/100),
+      String(plan.limits.channels ?? (id==='community'?selfHosted:agreement)),
+    ]);
   }
   mark('signup-link');
   await page.locator('footer a[href="'+path+'sign-up"]').click();
@@ -93,7 +97,11 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     return result.body;
   };
   const session = async () => {
-    const auth = (await ctx.cookies(web)).find(c=>c.name==='auth');
+    const cookies = (await ctx.cookies()).filter(c=>c.name==='auth');
+    assert.equal(cookies.length,1);
+    const [auth] = cookies;
+    assert.equal(auth.domain,loopback);
+    assert.equal(auth.path,'/');
     assert(auth?.secure && auth.httpOnly && auth.sameSite==='None');
     assert(!(await page.evaluate(()=>document.cookie.includes('auth='))));
   };
@@ -103,13 +111,19 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await visible('success');
   mark('duplicate');
   await page.reload();
-  await enroll(true);
-  await visible('alert');
+  const denied = async (create,reason) => {
+    const failed=page.waitForResponse(r=>r.url()===api+'/auth/'+(create?'register':'login') && r.request().method()==='POST');
+    await enroll(create);
+    const r=await failed;
+    assert.equal(r.status(),400);
+    assert.equal(await r.text(),reason);
+    await visible('alert');
+  };
+  await denied(true,'Email already exists');
   mark('activation-required');
   await page.goto(web+'/auth/login');
-  await enroll(false);
-  await visible('alert');
-  assert(!(await ctx.cookies(web)).some(c=>c.name==='auth'));
+  await denied(false,'User is not activated');
+  assert(!(await ctx.cookies()).some(c=>c.name==='auth'));
   mark('activate');
   const link = await control('inbox',tag);
   assert(link.startsWith(web+'/auth/activate/'));
@@ -117,6 +131,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await locale('activate');
   await click('activate');
   await visible('continue');
+  mark('secure-session');
   await session();
   mark('onboarding');
   await click('continue');
@@ -128,6 +143,9 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   const org = before.orgId;
   await call('operations',403);
   await call('trial',409,'trial',{name:workspace,expectedOrg:randomUUID()});
+  await page.reload();
+  await locale('trial-workspace');
+  assert.equal((await call('overview')).orgId,org);
   await test('trial-workspace').fill(workspace);
   await click('trial-start');
   await visible('media-workspace');
@@ -144,10 +162,23 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await page.reload();
   await locale('media-workspace');
   await checkWorkspace();
+  mark('subscription');
+  await click('subscription-toggle');
+  await visible('subscription-detail');
+  await visible('subscription-price');
+  mark('ledger');
+  const ledger=await call('subscription');
+  assert.equal(ledger.contract.state,'trial');
+  assert.equal(ledger.contract.plan,catalog.trialPlan);
+  assert.equal(ledger.reconciliation.status,'ok');
+  assert.equal(ledger.quota.channels.used,0);
+  assert.equal(ledger.contract.annualCents,catalog.plans[catalog.trialPlan].annualCents);
+  assert.deepEqual(ledger.history.map(row=>row.kind),['trial']);
   report('account',lang,width);
 
   mark('media');
   await test('media-workspace').selectOption(spaceId);
+  await test('media-list').waitFor({state:'attached'});
   await visible('media-file');
   const upload = async buffer=>{
     await test('media-file').setInputFiles({name:'studio.png',mimeType:'image/png',buffer});
@@ -156,6 +187,14 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await upload(Buffer.from('invalid image'));
   await visible('media-error');
   const image = await sharp({create:{width:73,height:39,channels:3,background:'#be5026'}}).png().toBuffer();
+  mark('media-quota');
+  assert.equal(await control('fill',tag),true);
+  const limited=page.waitForResponse(r=>r.url()===api+'/commercial/media' && r.request().method()==='POST');
+  await upload(image);
+  assert.equal((await limited).status(),429);
+  await visible('media-error');
+  assert.equal(await control('free',tag),true);
+  mark('media-upload');
   await upload(image);
   await visible('media-saved');
   await visible('media-item');
@@ -179,6 +218,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     await file.delete();
     return createHash('sha256').update(bytes).digest('hex');
   };
+  mark('media-digest');
   const digest=await checkImage();
   await upload(image);
   await visible('media-saved');
@@ -202,6 +242,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   const {id}=await call('drafts',201,'draft',draft);
   await call('drafts',409,'draft',{...draft,content:'Different'});
   await page.reload();
+  mark('recover-draft');
   await visible('review-approve');
   const drafts=(await call('reviews')).items;
   assert.equal(drafts.length,1);
@@ -236,8 +277,8 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   mark('isolation');
   const visitor=await browser.newContext(settings);
   try{
-    assert.equal((await visitor.request.get(api+'/commercial/overview')).status(),403);
-    assert.equal((await visitor.request.get(api+'/commercial/media/'+mediaId)).status(),403);
+    assert.equal((await visitor.request.get(api+'/commercial/overview')).status(),401);
+    assert.equal((await visitor.request.get(api+'/commercial/media/'+mediaId)).status(),401);
   }finally{await visitor.close();}
   mark('restart');
   await page.goto('about:blank');
@@ -251,6 +292,10 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await visible('media-item');
   assert.equal(await test('media-item').getAttribute('data-media-id'),mediaId);
   assert.equal(await checkImage(),digest);
+  const usage=await call('subscription');
+  assert.equal(usage.quota.channels.used,1);
+  assert.equal(usage.quota.scheduled.used,1);
+  assert(usage.quota.storageBytes.used>0);
   report('persistence',lang,width);
   mark('returning-login');
   await ctx.clearCookies();
@@ -264,6 +309,10 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   mark('expiry');
   assert.equal(await control('expire',tag),true);
   assert.equal((await call('overview')).contract.state,'expired');
+  const expired=await call('subscription');
+  assert.equal(expired.contract.state,'expired');
+  assert.equal(expired.quota.channels.limit,0);
+  assert.equal(expired.quota.scheduled.used,1);
   assert.deepEqual((await call('targets')).items,[]);
   await call('drafts',403,'draft',{...draft,requestId:randomUUID()});
   report('returning',lang,width);

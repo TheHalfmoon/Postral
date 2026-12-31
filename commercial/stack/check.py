@@ -172,10 +172,10 @@ def web():
     assert headers["Location"].endswith("/auth")
 
 
-def worker(messages):
-    email = {"to": "worker@example.invalid", "subject": "CW02 worker",
+def worker(messages, suffix=''):
+    email = {"to": f"worker{suffix}@example.invalid", "subject": "CW02 worker",
              "html": "Loopback only", "addTo": "top"}
-    run("worker", [TEMPORAL, "workflow", "execute", "--workflow-id", "cw02-test-mail",
+    run("worker", [TEMPORAL, "workflow", "execute", "--workflow-id", f"cw02-test-mail{suffix}",
                    "--type", "sendSingleEmailWorkflow", "--task-queue", "main",
                    "--input", json.dumps(email)], timeout=90)
     captured, = [m for m in messages if m["To"] == email["to"]]
@@ -241,6 +241,14 @@ def main():
                       lambda: trial(a, b))
                 stage("authenticated draft and tenant calendars before and after Nest and PostgreSQL restart",
                       lambda: draft(a, b, sql, restart))
+            if a and b and "orchestrator" in PROCESSES:
+                def resume():
+                    stop("orchestrator")
+                    nest("orchestrator")
+                    worker(messages, "-again")
+                    assert api("/user/self", cookie=a[0])["orgId"] == a[1]
+                    assert api("/user/self", cookie=b[0])["orgId"] == b[1]
+                stage("Temporal worker restart, fresh mail and both customer sessions", resume)
             if b and builds["frontend"]:
                 stage("Chromium customer journeys through Next, Nest and PostgreSQL",
                       lambda: exercise(messages, b, sql, restart))

@@ -4,7 +4,7 @@ import os
 import re
 import selectors
 import subprocess as sp
-from journey import WEB, request
+from journey import WEB, request, api
 
 TAGS = [f'{lang}-{width}' for lang in ('en', 'ar') for width in (1366, 375)]
 PROGRESS = {
@@ -72,6 +72,20 @@ def control(op, tag, messages, other, sql, restart):
         AND NOT uo.disabled AND uo.role='SUPERADMIN';""", email=email).splitlines()
     assert org and org != other[1]
     channel = 'offline-' + tag
+    if op == 'fill':
+        assert not api('/commercial/overview', cookie=other[0])['spaces']
+        assert sql("SELECT count(*) FROM postral.audit WHERE org=:'org' AND action='trial';", org=org) == '1'
+        # Leave exactly one byte free. The 2 GiB trial exceeds a single signed int.
+        assert sql("""INSERT INTO "Media"(id,"organizationId",name,path,"fileSize","updatedAt")
+            VALUES (:'id',:'org','quota fixture','fixture',
+              (postral.capacity(:'org','storageGiB')::bigint * 1073741824 - 1)::int,now())
+            RETURNING id;""", id=channel, org=org) == channel
+        return True
+    if op == 'free':
+        assert sql("""DELETE FROM "Media" WHERE id=:'id' AND "organizationId"=:'org'
+           AND path='fixture' RETURNING id;""", id=channel,org=org) == channel
+        assert sql("SELECT count(*) FROM postral.workspace_media WHERE org=:'org';", org=org) == '0'
+        return True
     if op == 'target':
         # A tokenless channel permits approval only. All social workers are excluded.
         assert 'threads' in os.environ['EXCLUDE_QUEUE'].split(',')
