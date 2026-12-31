@@ -18,6 +18,7 @@ PROGRESS = {
     'operator': 'persisted history, redacted diagnosis, single audit, revoked access and no retry',
     'clients': 'two workspace switches, scoped drafts, 7 and 30 day synthetic reports, zero and missing counts',
     'export': 'two downloaded workspace archives, scoped drafts and synthetic metrics, image digest and foreign data exclusion',
+    'studio': 'loopback campaign response, explicit consent, workspace checks and edited draft without scheduling',
     'returning': 'returning login and trial expiry',
 }
 
@@ -240,6 +241,18 @@ def control(op, tag, messages, other, sql, restart):
             FROM clients;
           COMMIT;
         """,org=org,email=email,prefix=prefix))
+    if op == 'studio-proof':
+        # Include rejected and replayed requests in the accounting check. Only
+        # one attempt can have been reserved, with one matching unscheduled post.
+        assert sql("""SELECT count(*) FROM postral.draft_attempt WHERE org=:'org';""",org=org)=='1'
+        assert sql("""SELECT count(*) FROM postral.draft_attempt a
+          JOIN postral.draft_request d ON (d.org,d.actor,d.space,d.request)=(a.org,a.actor,a.space,a.request_id)
+          JOIN postral.text_draft p ON (p.org,p.space,p.channel,p.post)=(d.org,d.space,d.channel,d.post)
+          WHERE a.org=:'org' AND a.completed_at IS NOT NULL AND a.failed_at IS NULL
+          AND NOT EXISTS (SELECT FROM postral.review r WHERE (r.org,r.post)=(a.org,d.post))
+          AND NOT EXISTS (SELECT FROM postral.dispatch q WHERE (q.org,q.post)=(a.org,d.post));
+        """,org=org)=='1'
+        return True
     assert op == 'expire'
     assert sql("""UPDATE postral.contract SET ends=starts WHERE org=:'org' AND state='trial'
         RETURNING org;""", org=org) == org

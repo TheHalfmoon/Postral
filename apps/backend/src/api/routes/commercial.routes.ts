@@ -273,6 +273,7 @@ export class CommercialRoutes {
     if (action !== 'draft') throw new ForbiddenException();
     const parsed = draftIdentity.omit({ postId: true, revision: true }).extend({
       requestId: z.string().uuid(),
+      studioAttempt: z.string().uuid().optional(),
       alsoChannelId: z.string().min(1).max(128).optional(),
       content: z.string().trim().min(1).max(2000).regex(/^[^<>\u0000]+$/),
       publishDate: z.string().datetime({ precision: 3 }),
@@ -302,6 +303,16 @@ export class CommercialRoutes {
         SELECT postral.owner_at(${org.id},${user.id},${data.spaceId}::uuid) AS allowed,
                postral.capacity(${org.id},'scheduled') > 0 AS active`;
       if (!scope?.allowed || !scope.active) throw new ForbiddenException();
+      // Studio uses the generation key for the editable draft. Even a lost
+      // response cannot fork a second draft or redirect it to another client.
+      const [attempt] = await tx.$queryRaw<{eligible:boolean}[]>`
+        SELECT actor=${user.id} AND space=${data.spaceId}::uuid AND completed_at IS NOT NULL
+          AND failed_at IS NULL AS eligible
+        FROM postral.draft_attempt WHERE org=${org.id} AND request_id=${data.requestId}::uuid`;
+      if ((attempt || data.studioAttempt) && (!attempt?.eligible || data.alsoChannelId ||
+          data.studioAttempt?.toLowerCase() !== data.requestId.toLowerCase())) {
+        throw new ForbiddenException();
+      }
       const [previous] = await tx.$queryRaw<{id:string,alsoId:string|null,same:boolean}[]>`
         SELECT r.post AS id,a.post AS "alsoId",
           (r.actor=${user.id} AND r.space=${data.spaceId}::uuid AND r.brand=${data.brandId}::uuid

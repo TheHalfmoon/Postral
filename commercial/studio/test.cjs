@@ -76,6 +76,7 @@ function mount({
     json: async () => ({ draft: '<b>Review</b>', remaining: 0 }),
   }),
   clipboard,
+  targets,
 } = {}) {
   const posts = [];
   const reads = [];
@@ -85,6 +86,10 @@ function mount({
       return reply(posts.length);
     }
     reads.push(url);
+    if (url === '/commercial/targets' && targets) {
+      assert.equal(options.cache, 'no-store');
+      return { ok: true, json: async () => targets(options) };
+    }
     if (url === '/commercial/overview') {
       return { ok: true, json: async () => ({ role, spaces, orgId: 'org1' }) };
     }
@@ -257,4 +262,191 @@ test('disabled model still permits a manual draft and explicit clipboard action'
   await screen.findByText('Draft copied.');
   assert.deepEqual(copied, ['مسودة تجريبية']);
   assert.equal(posts.length, 0);
+});
+
+const field = (name) => screen.getByTestId('studio-' + name);
+const click = (name) => fireEvent.click(field(name));
+const channel = {
+  spaceId: owner.id,
+  brandId: 'brand',
+  brand: 'First',
+  channelId: 'one',
+  channel: 'Selected',
+  provider: 'Mastodon',
+};
+const targets = () => ({
+  orgId: 'org1',
+  items: [
+    channel,
+    { ...channel, spaceId: 'other', channelId: 'two', brand: 'Private' },
+  ],
+});
+const generated = {
+  ok: true,
+  json: async () => ({ draft: 'Generated', remaining: 1 }),
+};
+const success = { ok: true, status: 201, json: async () => ({ id: 'saved' }) };
+
+async function prepare(config = {}) {
+  const log = mount({ targets, reply: () => generated, ...config });
+  const space = await screen.findByTestId('studio-space');
+  if (!space.value) change(space, owner.id);
+  change(field('brief'), 'Private idea');
+  click('consent');
+  click('generate');
+  await screen.findByTestId('studio-prepare');
+  assert.deepEqual(log.reads, ['/commercial/overview', '/commercial/studio']);
+  assert.equal(log.posts.length, 1);
+  click('prepare');
+  return log;
+}
+
+async function review() {
+  change(await screen.findByTestId('studio-channel'), 'one');
+  change(field('date'), '2099-01-01T10:00');
+  click('review');
+}
+
+test('save only the reviewed edit to one selected owner channel, once, using the model attempt ID', async () => {
+  const { posts } = await prepare({
+    spaces: [owner, reader],
+    reply: (n) => (n === 1 ? generated : success),
+  });
+  await review();
+  assert.equal(field('channel').options.length, 2);
+  assert.doesNotMatch(field('channel').textContent, /Private/);
+  assert.equal(field('save').disabled, false);
+  for (const invalid of ['  ', '<b>', 'a'.repeat(2001)]) {
+    change(field('output'), invalid);
+    assert.equal(field('review').checked, false);
+    assert.equal(field('review').disabled, true);
+  }
+  change(field('output'), ' Edited ');
+  click('review');
+  change(field('date'), '2020-01-01T12:00');
+  assert.equal(field('review').checked, false);
+  assert.equal(field('review').disabled, true);
+  change(field('date'), '2099-01-01T12:00');
+  assert.equal(field('save').disabled, true);
+  assert.equal(posts.length, 1);
+  click('review');
+  click('locale');
+  click('save');
+  click('save');
+  assert.match(
+    (await screen.findByTestId('studio-saved')).textContent,
+    /حُفظت/
+  );
+  assert.equal(posts.length, 2);
+  const { url, options } = posts[1];
+  assert.equal(url, '/commercial/drafts');
+  assert.equal(options.cache, 'no-store');
+  assert.equal(options.headers['x-postral-action'], 'draft');
+  assert.equal(options.headers['Content-Type'], 'application/json');
+  const { requestId } = JSON.parse(posts[0].options.body);
+  assert.deepEqual(JSON.parse(options.body), {
+    expectedOrg: 'org1',
+    spaceId: owner.id,
+    brandId: 'brand',
+    channelId: 'one',
+    requestId,
+    studioAttempt: requestId,
+    content: 'Edited',
+    publishDate: '2099-01-01T12:00:00.000Z',
+  });
+  change(field('output'), 'Second edit');
+  assert.equal(screen.queryByTestId('studio-save'), null);
+  assert.equal(win.sessionStorage.length + win.localStorage.length, 0);
+});
+
+test('reject stale organization, duplicate or absent channels without posting', async () => {
+  for (const items of [
+    { ...targets(), orgId: 'stale' },
+    { orgId: 'org1', items: [channel, channel] },
+    { orgId: 'org1', items: [] },
+  ]) {
+    const { posts } = await prepare({ targets: () => items });
+    await screen.findByText(/Could not load channels|No available channels/);
+    assert.equal(screen.queryByTestId('studio-channel'), null);
+    assert.equal(posts.length, 1);
+    cleanup();
+  }
+});
+
+test('uncertain writes lock the proposal and retry byte-for-byte until confirmed', async () => {
+  const { posts } = await prepare({
+    reply: (n) => {
+      if (n === 1) return generated;
+      if (n === 2) throw Error('lost response');
+      if (n === 3) return { ...success, json: async () => ({}) };
+      return success;
+    },
+  });
+  await review();
+  for (let n = 2; n <= 3; n++) {
+    click('save');
+    await screen.findByText('Retry save');
+    assert.equal(field('output').readOnly, true);
+    assert.equal(field('channel').disabled, true);
+    assert.equal(field('date').disabled, true);
+    assert.equal(posts.length, n);
+  }
+  click('save');
+  await screen.findByTestId('studio-saved');
+  assert.equal(posts.length, 4);
+  assert.equal(new Set(posts.slice(1).map((p) => p.options.body)).size, 1);
+});
+
+test('a rejected destination requires a new channel read and fresh review', async () => {
+  const { posts } = await prepare({
+    reply: (n) => (n === 1 ? generated : { ok: false, status: 409 }),
+  });
+  await review();
+  click('save');
+  await screen.findByRole('alert');
+  assert.equal(screen.queryByTestId('studio-channel'), null);
+  click('prepare');
+  assert.equal((await screen.findByTestId('studio-channel')).value, '');
+  assert.equal(field('review').checked, false);
+  assert.equal(posts.length, 2);
+});
+
+test('regeneration drops earlier review and aborts pending channel reads', async () => {
+  let signal;
+  const { posts } = await prepare({
+    targets: (options) => {
+      signal = options.signal;
+      return new Promise(() => {});
+    },
+  });
+  click('consent');
+  click('generate');
+  await waitFor(() => assert.equal(signal.aborted, true));
+  assert.equal(posts.length, 2);
+  assert.equal(screen.queryByTestId('studio-review'), null);
+});
+
+test('erasing both fields keeps the generation scoped until explicit clear', async () => {
+  const { posts } = await prepare({
+    spaces: [owner, { ...owner, id: 'other', name: 'Other' }],
+  });
+  await review();
+  change(field('brief'), '');
+  change(field('output'), '');
+  assert.equal(field('space').disabled, true);
+  assert.equal(field('review').checked, false);
+  const confirm = win.confirm;
+  try {
+    win.confirm = () => true;
+    fireEvent.click(button('Clear all'));
+  } finally {
+    win.confirm = confirm;
+  }
+  assert.equal(field('space').disabled, false);
+  change(field('space'), 'other');
+  change(field('output'), 'Manual edit');
+  assert.equal(screen.queryByTestId('studio-prepare'), null);
+  assert.equal(screen.queryByTestId('studio-channel'), null);
+  assert.equal(screen.queryByTestId('studio-save'), null);
+  assert.equal(posts.length, 1);
 });

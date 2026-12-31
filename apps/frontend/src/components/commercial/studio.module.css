@@ -208,3 +208,15 @@
     flex-basis: 100%;
   }
 }
+
+.transfer {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  border-block: 1px solid #ceded9;
+  padding-block: 16px;
+}
+.transfer > * {
+  min-width: 0;
+  max-width: 100%;
+}

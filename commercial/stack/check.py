@@ -1,4 +1,7 @@
 """Execute only under run.sh on the ephemeral hosted runner."""
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 import json
 import os
 from pathlib import Path
@@ -101,7 +104,7 @@ def configure():
         raise RuntimeError("Requires unprivileged namespace init")
     assert re.fullmatch(r"/tmp/postral-cloud\.[a-zA-Z0-9]{8}", str(LAB))
     assert [name for _, name in socket.if_nameindex()] == ["lo"]
-    for port in (3000, 3002, 4200, 4300, 5432, 6379, 7233, 2525):
+    for port in (3000, 3002, 4200, 4300, 5432, 6379, 7233, 2525, 11434):
         with socket.socket() as sock:
             sock.bind((HOST, port))
     (LAB / "uploads").mkdir()
@@ -156,11 +159,12 @@ def temporal():
                           timeout=5, stdout=sp.DEVNULL, stderr=sp.DEVNULL) == 0)
 
 
-def nest(name):
+def nest(name, *, studio=False):
     args = ["node", "--experimental-require-module", f"dist/apps/{name}/src/main.js"]
     ready = (lambda: api("/auth/can-register")["register"] is True) if name == "backend" else (
         lambda: api("/health/status", port=3002)["status"] == "ok")
-    start(name, args, ready, cwd=ROOT / "apps" / name)
+    env = dict(os.environ, POSTRAL_STUDIO_MODEL="postral-test", POSTRAL_STUDIO_OFFLINE="1") if studio else None
+    start(name, args, ready, cwd=ROOT / "apps" / name, env=env)
 
 
 def web():
@@ -182,11 +186,67 @@ def worker(messages, suffix=''):
     assert captured["Subject"] == email["subject"]
 
 
-def restart():
+def restart(*, studio=False):
     stop("backend")
     run("postgres-restart", ["pg_ctl", "-D", LAB / "db", "-l", LAB / "postgres-server.log",
                              "-m", "fast", "-w", "restart"])
-    nest("backend")
+    nest("backend", studio=studio)
+
+
+@contextmanager
+def studio_protocol():
+    """Check the offline Ollama request boundary. No inference or customer input logging."""
+    languages = []
+
+    class Chat(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_POST(self):
+            try:
+                self.connection.settimeout(5)
+                size = int(self.headers['Content-Length'])
+                assert 0 < size <= 65536 and self.path == '/api/chat'
+                assert self.headers.get_content_type() == 'application/json'
+                payload = json.loads(self.rfile.read(size))
+                assert payload['model'] == 'postral-test' and payload['stream'] is False
+                assert payload['options'] == {'num_predict': 768}
+                system, user = payload['messages']
+                assert system['role'] == 'system' and user['role'] == 'user'
+                assert set(json.loads(user['content'])) == {'text', 'voice', 'platform'}
+                assert 'campaign drafts' in system['content'] and 'Do not schedule' in system['content']
+                language, = [lang for lang in ('English', 'Arabic') if 'in ' + lang + '.' in system['content']]
+            except Exception:
+                languages.append('invalid')
+                self.send_error(400)
+                return
+            languages.append(language)
+            result = 'مسودة تجريبية للمراجعة' if language == 'Arabic' else 'Synthetic draft for review'
+            body = json.dumps({'done': True, 'message': {'role': 'assistant', 'content': result}}).encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    with ThreadingHTTPServer((HOST, 11434), Chat) as httpd:
+        thread = Thread(target=httpd.serve_forever, daemon=True)
+        thread.start()
+        try:
+            yield languages
+        finally:
+            httpd.shutdown()
+            thread.join()
+
+
+def browser_checks(messages, other):
+    # HTTP trial already checked default-off. Only the disposable Nest service
+    # receives test settings, including after the browser's restart drill.
+    with studio_protocol() as languages:
+        stop("backend")
+        nest("backend", studio=True)
+        exercise(messages, other, sql, lambda: restart(studio=True))
+        assert sorted(languages) == ['Arabic', 'Arabic', 'English', 'English']
 
 
 def main():
@@ -251,7 +311,7 @@ def main():
                 stage("Temporal worker restart, fresh mail and both customer sessions", resume)
             if b and builds["frontend"]:
                 stage("Chromium customer journeys through Next, Nest and PostgreSQL",
-                      lambda: exercise(messages, b, sql, restart))
+                      lambda: browser_checks(messages, b))
         for name, process in PROCESSES.items():
             if process.poll() is not None:
                 print("FAIL premature exit", name)

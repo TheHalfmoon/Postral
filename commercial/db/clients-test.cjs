@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const sharp = require('sharp');
 const { buffer } = require('node:stream/consumers');
-const { createHash } = require('node:crypto');
+const { createHash, randomUUID } = require('node:crypto');
 
 // Provision two clients within one disposable Cloud organization. Use real
 // media, teams, approval controllers and access decisions for all actions.
@@ -118,4 +118,44 @@ module.exports = async function clients(db,api,images,owner) {
   console.log('PASS workspace export · private digest, editorial content, scoped audit and foreign data denial');
   assert.equal(await db.post.count({where:{organizationId:org.id}}),0);
   console.log('PASS two clients in one organization · separate brands, workspaces, media, submissions, audit and approval after independent revocation');
+  // Two legitimate destinations belonging to the same owner. Only one
+  // matches the successful Studio reservation. There is no model transport.
+  const destinations=[];
+  for(const c of clients){
+    const channelId='studio-'+c.name;
+    await db.integration.create({data:{
+      id:channelId,internalId:channelId,organizationId:org.id,type:'social',
+      name:c.name,providerIdentifier:'threads',token:'',
+    }});
+    const [{brandId}]=await db.$queryRaw`SELECT id AS "brandId" FROM postral.brand
+      WHERE org=${org.id} AND space=${c.spaceId}::uuid`;
+    await db.$executeRaw`INSERT INTO postral.channel_brand(channel,org,space,brand)
+      VALUES(${channelId},${org.id},${c.spaceId}::uuid,${brandId}::uuid) ON CONFLICT DO NOTHING`;
+    destinations.push({channelId,brandId,spaceId:c.spaceId});
+  }
+  const requestId=randomUUID();
+  const data={...destinations[0],expectedOrg:org.id,requestId,studioAttempt:requestId,
+    publishDate:new Date(Date.now()+86400000).toISOString(),content:'Edited campaign'};
+  const save=(changes={},actor=owner)=>()=>api.createDraft(org,actor,'draft',{...data,...changes});
+  await deny(403,save());
+  await db.$queryRaw`SELECT postral.reserve_draft(${org.id},${owner.id},${spaceId}::uuid,${requestId}::uuid)`;
+  await deny(403,save());
+  await db.$queryRaw`SELECT postral.finish_draft(${org.id},${owner.id},${requestId}::uuid,'completed')`;
+  await deny(403,save(destinations[1]));
+  await deny(403,save({studioAttempt:undefined}));
+  await deny(403,save({studioAttempt:randomUUID()}));
+  await deny(403,save({},south.guest));
+  const [one,two]=await Promise.all([save()(),save()()]);
+  assert.deepEqual(one,two);
+  await deny(409,save({content:'Other version'}));
+  const [draft]=await db.post.findMany({where:{organizationId:org.id}});
+  assert.equal(draft.id,one.id);
+  assert.equal(draft.state,'DRAFT');
+  assert.equal(await db.post.count({where:{organizationId:org.id}}),1);
+  const [effects]=await db.$queryRaw`SELECT
+      (SELECT count(*)::int FROM postral.review WHERE org=${org.id}) AS reviews,
+      (SELECT count(*)::int FROM postral.dispatch WHERE org=${org.id}) AS dispatches,
+      (SELECT count(*)::int FROM postral.audit WHERE org=${org.id} AND action='draft-created') AS saves`;
+  assert.deepEqual(effects,{reviews:0,dispatches:0,saves:1});
+  console.log('PASS Studio handoff · completed attempt, single draft, tenant and client scope, no approval or dispatch');
 };

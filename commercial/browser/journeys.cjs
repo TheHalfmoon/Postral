@@ -857,6 +857,89 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await locale('media-workspace');
   assert.equal(await test('client-report').count(),0);
   report('export',lang,width);
+  // The isolated service verifies the local chat protocol. Its deterministic
+  // response exercises review and persistence, without running model inference.
+  mark('studio-consent');
+  await page.goto(web+'/studio');
+  await visible('studio-space');
+  if(await test('studio-space').locator('xpath=ancestor::main[1]').getAttribute('lang')!==lang){
+    await click('studio-locale');
+  }
+  await locale('studio-space');
+  assert.deepEqual(await call('studio'),{available:true,model:'postral-test'});
+  await test('studio-space').selectOption(spaceId);
+  await test('studio-task').selectOption('campaign');
+  await test('studio-language').selectOption(lang);
+  const brief='Private brief · موجز خاص '+tag;
+  await test('studio-brief').fill(brief);
+  assert(!await test('studio-consent').isChecked());
+  assert(await test('studio-generate').isDisabled());
+  await call('studio',400,'draft',{expectedOrg:org,spaceId,requestId:randomUUID(),task:'campaign',
+    language:lang,text:brief,voice:'',platform:'',consent:false});
+  const reviewIds=async()=> (await call('reviews')).items.map(item=>item.id).sort();
+  const beforeStudio=await reviewIds();
+  assert.deepEqual(beforeStudio,[clients.A.draft,clients.B.draft].sort());
+  mark('studio-generate');
+  await test('studio-consent').check();
+  const generation=page.waitForResponse(r=>r.url()===api+'/commercial/studio' && r.request().method()==='POST');
+  await click('studio-generate');
+  const generated=await generation;
+  status=generated.status();
+  assert.equal(status,201);
+  const prompt=generated.request().postDataJSON();
+  assert.deepEqual(prompt,{expectedOrg:org,spaceId,requestId:prompt.requestId,task:'campaign',
+    language:lang,text:brief,voice:'',platform:'',consent:true});
+  const suggestion=lang==='ar'?'مسودة تجريبية للمراجعة':'Synthetic draft for review';
+  assert.equal((await generated.json()).draft,suggestion);
+  await page.waitForFunction(text=>document.querySelector('[data-testid="studio-output"]')?.value===text,suggestion);
+  assert(!await test('studio-consent').isChecked());
+  await call('studio',409,'draft',prompt);
+  assert.deepEqual(await reviewIds(),beforeStudio);
+  mark('studio-transfer');
+  const edited=suggestion+' · '+tag;
+  await click('studio-prepare');
+  await test('studio-channel').selectOption(clients.A.channelId);
+  assert(!await test('studio-channel').evaluate((el,id)=>Array.from(el.options).some(o=>o.value===id),
+    clients.B.channelId));
+  await test('studio-date').fill(instant.slice(0,16));
+  assert(!await test('studio-review').isChecked());
+  await test('studio-review').check();
+  assert(await test('studio-save').isEnabled());
+  await test('studio-output').fill(edited);
+  assert(!await test('studio-review').isChecked());
+  assert(await test('studio-save').isDisabled());
+  const transfer=({spaceId,brandId,channelId},requestId)=>({expectedOrg:org,spaceId,brandId,channelId,
+    content:edited,publishDate:instant,requestId,studioAttempt:requestId});
+  await call('drafts',403,'draft',transfer(clients.B,prompt.requestId));
+  await call('drafts',403,'draft',transfer(clients.A,randomUUID()));
+  const payload=transfer(clients.A,prompt.requestId);
+  await call('drafts',403,'draft',{...payload,studioAttempt:undefined});
+  await call('drafts',403,'draft',{...payload,alsoChannelId:channel});
+  assert.deepEqual(await reviewIds(),beforeStudio);
+  await test('studio-review').check();
+  const saving=page.waitForResponse(r=>r.url()===api+'/commercial/drafts' && r.request().method()==='POST');
+  await click('studio-save');
+  const saved=await saving;
+  status=saved.status();
+  assert.equal(status,201);
+  assert.deepEqual(saved.request().postDataJSON(),payload);
+  const studioId=(await saved.json()).id;
+  assert(studioId);
+  await visible('studio-saved');
+  await size(page);
+  mark('studio-persistence');
+  assert.equal((await call('drafts',201,'draft',payload)).id,studioId);
+  await call('drafts',409,'draft',{...payload,content:suggestion});
+  const pending=(await call('reviews')).items;
+  assert.deepEqual(pending.map(item=>item.id).sort(),[...beforeStudio,studioId].sort());
+  const persisted=pending.find(item=>item.id===studioId);
+  assert.equal(persisted.spaceId,spaceId);
+  assert.equal(persisted.channelId,clients.A.channelId);
+  assert.equal(persisted.publishDate,instant);
+  assert.equal(persisted.content,edited);
+  assert.equal(persisted.decision,null);
+  assert.equal(await control('studio-proof',tag),true);
+  report('studio',lang,width);
   mark('expiry');
   assert.equal(await control('expire',tag),true);
   assert.equal((await call('overview')).contract.state,'expired');

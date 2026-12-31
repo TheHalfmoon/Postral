@@ -76,7 +76,11 @@ export function WritingStudio() {
           <span>Postral / {t('Cloud preview', 'معاينة سحابية')}</span>
           <h1>{t('AI writing studio', 'استوديو الكتابة بالذكاء الاصطناعي')}</h1>
         </div>
-        <button type="button" onClick={() => setAr((value) => !value)}>
+        <button
+          type="button"
+          data-testid="studio-locale"
+          onClick={() => setAr((value) => !value)}
+        >
           {ar ? 'English' : 'العربية'}
         </button>
       </header>
@@ -127,6 +131,11 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
   const [platform, setPlatform] = useState('');
   const [consent, setConsent] = useState(false);
   const [draft, setDraft] = useState('');
+  const [attempt, setAttempt] = useState<string>();
+  const [transfer, setTransfer] = useState<Transfer>('idle');
+  const [reviewed, setReviewed] = useState(false);
+  const saving = transfer === 'saving';
+  const frozen = saving || transfer === 'retry';
   const [remaining, setRemaining] = useState<number>();
   const [issue, setIssue] = useState<number>();
   const [copy, setCopy] = useState<'done' | 'manual'>();
@@ -139,13 +148,14 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
       model &&
       consent &&
       !busy &&
+      !frozen &&
       text.trim() &&
       text.length <= 4000 &&
       voice.length <= 160 &&
       platform.length <= 60 &&
       remaining !== 0
   );
-  const hasWork = !!(text || draft || voice || platform);
+  const hasWork = !!(attempt || text || draft || voice || platform);
 
   useEffect(() => () => pending.current?.abort(), []);
 
@@ -160,6 +170,7 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
     setCopy(undefined);
     setRemaining(undefined);
     try {
+      const requestId = crypto.randomUUID();
       const response = await request('/commercial/studio', {
         method: 'POST',
         cache: 'no-store',
@@ -171,7 +182,7 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
         body: JSON.stringify({
           expectedOrg: account.orgId,
           spaceId: space.id,
-          requestId: crypto.randomUUID(),
+          requestId,
           task,
           language,
           text: text.trim(),
@@ -194,6 +205,9 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
         throw Error();
       if (!controller.signal.aborted) {
         setDraft(result.draft);
+        setAttempt(requestId);
+        setTransfer('idle');
+        setReviewed(false);
         setRemaining(result.remaining);
       }
     } catch {
@@ -220,6 +234,7 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
   function clear() {
     if (
       busy ||
+      saving ||
       !window.confirm(
         t(
           'Clear the brief and draft from this tab?',
@@ -232,6 +247,9 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
     setVoice('');
     setPlatform('');
     setDraft('');
+    setAttempt(undefined);
+    setTransfer('idle');
+    setReviewed(false);
     setConsent(false);
     setIssue(undefined);
     setCopy(undefined);
@@ -263,6 +281,7 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
         <label>
           {t('Workspace', 'مساحة العمل')}
           <select
+            data-testid="studio-space"
             value={spaceId}
             disabled={busy || hasWork}
             onChange={(e) => {
@@ -295,6 +314,7 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
                 <label>
                   {t('Task', 'المهمة')}
                   <select
+                    data-testid="studio-task"
                     value={task}
                     onChange={(e) => setTask(e.target.value)}
                   >
@@ -308,6 +328,7 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
                 <label>
                   {t('Output language', 'لغة المسودة')}
                   <select
+                    data-testid="studio-language"
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
                   >
@@ -322,6 +343,7 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
                   dir="auto"
                   required
                   rows={6}
+                  data-testid="studio-brief"
                   maxLength={4000}
                   spellCheck={false}
                   value={text}
@@ -365,6 +387,7 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
               <input
                 type="checkbox"
                 required
+                data-testid="studio-consent"
                 checked={consent}
                 disabled={busy || !model || !text.trim() || remaining === 0}
                 onChange={(e) => setConsent(e.target.checked)}
@@ -384,7 +407,11 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
                 )}
               </p>
             )}
-            <button type="submit" disabled={!canSend}>
+            <button
+              data-testid="studio-generate"
+              type="submit"
+              disabled={!canSend}
+            >
               {busy
                 ? t('Writing…', 'جارٍ الكتابة…')
                 : t('Generate draft', 'إنشاء مسودة')}
@@ -414,7 +441,7 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
               <button
                 type="button"
                 className={styles.clear}
-                disabled={busy || !hasWork}
+                disabled={busy || saving || !hasWork}
                 onClick={clear}
               >
                 {t('Clear all', 'مسح الكل')}
@@ -429,6 +456,7 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
               )}
             </p>
             <textarea
+              data-testid="studio-output"
               ref={output}
               dir="auto"
               rows={12}
@@ -436,9 +464,10 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
               spellCheck={false}
               aria-label={t('Editable draft', 'مسودة قابلة للتحرير')}
               value={draft}
-              readOnly={busy}
+              readOnly={busy || frozen}
               onChange={(e) => {
                 setDraft(e.target.value);
+                setReviewed(false);
                 setConsent(false);
                 setCopy(undefined);
               }}
@@ -447,12 +476,21 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
                 'اكتب هنا أو راجع مسودة مولّدة.'
               )}
             />
-            <p>
-              {t(
-                'Review facts and tone. Copy the draft, open the calendar in a new tab, then paste into a new post. Confirm the workspace and channels there.',
-                'راجع المعلومات والأسلوب. انسخ المسودة وافتح التقويم في علامة تبويب جديدة ثم الصق النص في منشور جديد. تأكد هناك من مساحة العمل والقنوات.'
-              )}
-            </p>
+            {attempt && (
+              <WorkspaceDraft
+                key={attempt}
+                orgId={account.orgId}
+                space={space}
+                draft={draft}
+                t={t}
+                attempt={attempt}
+                transfer={transfer}
+                setTransfer={setTransfer}
+                reviewed={reviewed}
+                setReviewed={setReviewed}
+                busy={busy}
+              />
+            )}
             <div className={styles.bar}>
               <button
                 type="button"
@@ -477,13 +515,331 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
             </p>
             <p>
               {t(
-                'This tab does not save, schedule or publish drafts. Copy any work you want to keep before leaving or switching workspaces.',
-                'لا تحفظ علامة التبويب هذه المسودات ولا تجدولها أو تنشرها. انسخ ما تريد الاحتفاظ به قبل المغادرة أو تبديل مساحة العمل.'
+                'Review facts and tone before saving. Copy any unsaved work before leaving this tab.',
+                'راجع المعلومات والأسلوب قبل الحفظ. انسخ أي عمل لم تحفظه قبل مغادرة علامة التبويب هذه.'
               )}
             </p>
           </section>
         </div>
       )}
     </>
+  );
+}
+
+type Transfer = 'idle' | 'saving' | 'retry' | 'saved';
+type Channel = {
+  spaceId: string;
+  brandId: string;
+  brand: string;
+  channelId: string;
+  channel: string;
+  provider: string;
+};
+
+function WorkspaceDraft({
+  orgId,
+  space,
+  attempt,
+  draft,
+  t,
+  transfer,
+  setTransfer,
+  reviewed,
+  setReviewed,
+  busy,
+}: {
+  orgId: string;
+  space: Workspace;
+  attempt: string;
+  draft: string;
+  t: (en: string, arabic: string) => string;
+  transfer: Transfer;
+  setTransfer: (value: Transfer) => void;
+  reviewed: boolean;
+  setReviewed: (value: boolean) => void;
+  busy: boolean;
+}) {
+  const request = useFetch();
+  const [channels, setChannels] = useState<Channel[]>();
+  const [channelId, setChannelId] = useState('');
+  const [date, setDate] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<'load' | 'access' | 'invalid'>();
+  const pending = useRef<AbortController | null>(null);
+  const retryBody = useRef<string | null>(null);
+  const locked = busy || transfer !== 'idle';
+  const selected = channels?.find((item) => item.channelId === channelId);
+  const content = draft.trim();
+  const plain =
+    !!content && content.length <= 2000 && !/[<>\u0000]/.test(content);
+  const time = Date.parse(date + 'Z');
+  const future = time > Date.now();
+  useEffect(() => () => pending.current?.abort(), []);
+
+  async function loadChannels() {
+    if (pending.current || locked) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    setLoading(true);
+    setError(undefined);
+    try {
+      const response = await request('/commercial/targets', {
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      if (!response.ok) throw Error();
+      const result = await response.json();
+      if (result?.orgId !== orgId || !Array.isArray(result.items))
+        throw Error();
+      const items = result.items.filter(
+        (item: Channel) => item.spaceId === space.id
+      );
+      const seen = new Set<string>();
+      for (const item of items) {
+        if (
+          ![
+            item.channelId,
+            item.brandId,
+            item.brand,
+            item.channel,
+            item.provider,
+          ].every((field) => typeof field === 'string' && field.trim()) ||
+          seen.has(item.channelId)
+        )
+          throw Error();
+        seen.add(item.channelId);
+      }
+      if (!controller.signal.aborted) setChannels(items);
+    } catch {
+      if (!controller.signal.aborted) setError('load');
+    } finally {
+      pending.current = null;
+      if (!controller.signal.aborted) setLoading(false);
+    }
+  }
+
+  async function save() {
+    if (busy || pending.current || !selected || !reviewed || !plain) return;
+    if (transfer === 'idle') {
+      if (time <= Date.now() || !Number.isFinite(time)) {
+        setError('invalid');
+        return;
+      }
+      retryBody.current = JSON.stringify({
+        expectedOrg: orgId,
+        spaceId: space.id,
+        brandId: selected.brandId,
+        channelId,
+        content,
+        publishDate: new Date(time).toISOString(),
+        requestId: attempt,
+        studioAttempt: attempt,
+      });
+    } else if (transfer !== 'retry' || !retryBody.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    setError(undefined);
+    setTransfer('saving');
+    try {
+      const response = await request('/commercial/drafts', {
+        method: 'POST',
+        cache: 'no-store',
+        signal: controller.signal,
+        headers: {
+          'x-postral-action': 'draft',
+          'Content-Type': 'application/json',
+        },
+        body: retryBody.current,
+      });
+      if (controller.signal.aborted) return;
+      if ([400, 403, 409].includes(response.status)) {
+        retryBody.current = null;
+        setTransfer('idle');
+        setReviewed(false);
+        if (response.status === 400) setError('invalid');
+        else {
+          setChannels(undefined);
+          setChannelId('');
+          setError('access');
+        }
+        return;
+      }
+      if (response.status !== 201) throw Error();
+      const result = await response.json();
+      if (
+        typeof result?.id !== 'string' ||
+        !result.id.trim() ||
+        result.alsoId !== undefined
+      )
+        throw Error();
+      if (!controller.signal.aborted) {
+        retryBody.current = null;
+        setTransfer('saved');
+      }
+    } catch {
+      // An interrupted response can follow a committed write. Replay exactly, even after the proposed time.
+      if (!controller.signal.aborted) setTransfer('retry');
+    } finally {
+      pending.current = null;
+    }
+  }
+
+  if (transfer === 'saved')
+    return (
+      <p role="status" data-testid="studio-saved">
+        {t('Draft saved for review in', 'حُفظت المسودة للمراجعة في')}{' '}
+        <bdi>
+          {space.name} / {selected?.brand} / {selected?.channel}
+        </bdi>
+        .{' '}
+        {t(
+          'Nothing was scheduled or published. Further edits stay in this tab.',
+          'لم تتم الجدولة أو النشر. تبقى التعديلات اللاحقة في علامة التبويب هذه.'
+        )}
+      </p>
+    );
+
+  return (
+    <div className={styles.transfer}>
+      {error && (
+        <p role="alert" className={styles.warning}>
+          {error === 'load'
+            ? t(
+                'Could not load channels. Check your organization and retry.',
+                'تعذّر تحميل القنوات. تحقّق من المؤسسة وأعد المحاولة.'
+              )
+            : error === 'access'
+            ? t(
+                'Check your access and existing drafts before retrying.',
+                'تحقّق من صلاحياتك والمسودات الحالية قبل إعادة المحاولة.'
+              )
+            : t(
+                'Check the text and select a future UTC time.',
+                'راجع النص واختر وقتًا مستقبليًا بالتوقيت العالمي.'
+              )}
+        </p>
+      )}
+      {!channels?.length ? (
+        <>
+          {channels && (
+            <p role="status">
+              {t(
+                'No available channels in this workspace.',
+                'لا توجد قنوات متاحة في مساحة العمل هذه.'
+              )}
+            </p>
+          )}
+          <button
+            type="button"
+            data-testid="studio-prepare"
+            disabled={locked || loading}
+            onClick={loadChannels}
+          >
+            {loading
+              ? t('Loading channels…', 'جارٍ تحميل القنوات…')
+              : t('Review for workspace', 'مراجعة للحفظ في مساحة العمل')}
+          </button>
+        </>
+      ) : (
+        <>
+          <p>
+            {t(
+              'Save one text draft per generation. The proposed time does not reserve a slot or approve publication.',
+              'يمكن حفظ مسودة نصية واحدة لكل عملية توليد. لا يحجز الوقت المقترح موعدًا ولا يمنح موافقة على النشر.'
+            )}
+          </p>
+          {!plain && (
+            <p className={styles.warning} role="alert">
+              {t(
+                'Use 1–2,000 plain text characters without angle brackets.',
+                'استخدم نصًا عاديًا من حرف واحد إلى ٢٠٠٠ حرف دون أقواس زاوية.'
+              )}
+            </p>
+          )}
+          <label>
+            {t('Brand and channel', 'العلامة التجارية والقناة')}
+            <select
+              data-testid="studio-channel"
+              disabled={locked}
+              value={channelId}
+              onChange={(event) => {
+                setChannelId(event.target.value);
+                setReviewed(false);
+              }}
+            >
+              <option value="" disabled>
+                {t('Choose a destination', 'اختر وجهة')}
+              </option>
+              {channels.map((item) => (
+                <option key={item.channelId} value={item.channelId}>
+                  {item.brand} / {item.channel} · {item.provider}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t('Proposed time (UTC)', 'الوقت المقترح بالتوقيت العالمي (UTC)')}
+            <input
+              type="datetime-local"
+              dir="ltr"
+              data-testid="studio-date"
+              disabled={locked}
+              value={date}
+              onChange={(event) => {
+                setDate(event.target.value);
+                setError(undefined);
+                setReviewed(false);
+              }}
+            />
+          </label>
+          {date && !future && !locked && (
+            <p role="status">
+              {t('Choose a future time.', 'اختر وقتًا مستقبليًا.')}
+            </p>
+          )}
+          <label className={styles.consent}>
+            <input
+              type="checkbox"
+              data-testid="studio-review"
+              checked={reviewed}
+              disabled={locked || !selected || !plain || !future}
+              onChange={(event) => setReviewed(event.target.checked)}
+            />
+            <span>
+              {t(
+                'I reviewed the text, channel and proposed time for',
+                'راجعت النص والقناة والوقت المقترح لمساحة العمل'
+              )}{' '}
+              <bdi>{space.name}</bdi>.
+            </span>
+          </label>
+          {transfer === 'retry' && (
+            <p role="alert" className={styles.warning}>
+              {t(
+                'Save unconfirmed. Retry the same draft or check the workspace before clearing.',
+                'تعذّر تأكيد الحفظ. أعد محاولة حفظ المسودة نفسها أو تحقّق من مساحة العمل قبل المسح.'
+              )}
+            </p>
+          )}
+          <button
+            type="button"
+            data-testid="studio-save"
+            disabled={
+              busy ||
+              transfer === 'saving' ||
+              !reviewed ||
+              (transfer !== 'retry' && (!selected || !plain || !future))
+            }
+            onClick={save}
+          >
+            {transfer === 'saving'
+              ? t('Saving…', 'جارٍ الحفظ…')
+              : transfer === 'retry'
+              ? t('Retry save', 'إعادة محاولة الحفظ')
+              : t('Save workspace draft', 'حفظ مسودة في مساحة العمل')}
+          </button>
+        </>
+      )}
+    </div>
   );
 }
