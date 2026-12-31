@@ -3,6 +3,11 @@ name: Postral engineering checks
 on:
   workflow_dispatch:
     inputs:
+      application_only:
+        description: Run application, comparison and PostgreSQL checks without rebuilding native kits
+        required: false
+        type: boolean
+        default: false
       macos_runner:
         description: Standard GitHub-hosted macOS runner for this rehearsal
         required: true
@@ -40,6 +45,12 @@ jobs:
           node node_modules/prisma/build/index.js generate --schema libraries/nestjs-libraries/src/database/prisma/schema.prisma
       - name: Type check the backend on a hosted runner
         run: node --max-old-space-size=6144 node_modules/typescript/bin/tsc --noEmit -p apps/backend/tsconfig.build.json
+      - name: Verify Cloud controllers, mounted screens and provider contracts offline
+        if: success() || failure()
+        run: |
+          node node_modules/typescript/bin/tsc -p commercial/tsconfig.json
+          node --experimental-strip-types --test --test-concurrency=1 commercial/analytics/report.test.mjs commercial/studio/test.cjs commercial/console/test.cjs commercial/reviews/test.cjs commercial/history/test.cjs
+          node commercial/providers/check.cjs --check
       - name: Compare drafts, calendar, race and rollback on two disposable databases
         if: success() || failure()
         run: |
@@ -59,7 +70,7 @@ jobs:
         run: bash commercial/db/test.sh
 
   rehearsal:
-    if: github.repository == 'TheHalfmoon/Postral' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    if: inputs.application_only != true && github.repository == 'TheHalfmoon/Postral' && github.ref == 'refs/heads/main' && !github.event.repository.private
     strategy:
       fail-fast: false
       matrix:

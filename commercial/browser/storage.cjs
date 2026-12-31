@@ -96,6 +96,7 @@ async function run() {
       mock({CloudDelivery,db,routes,org,owner,member,deliverNext,refreshSnapshot,mastodonEnabled,pg,
         verifyMedia:restored=>verify(new CommercialMediaRoutes(restored)),
         controller:restored=>new CommercialRoutes(restored)}));
+    await require('../db/clients-test.cjs')(db,routes,images,owner);
     assert.equal(unexpected,0);
   } finally {
     await pg.stop();
@@ -104,7 +105,7 @@ async function run() {
 
 run().catch(error => {
   const locations = error.stack?.split('\n')
-    .filter(line => /(?:storage|media-test|contribution-test|legacy-media|schedule-test|delivery-test|trace-test|worker-test|database)\.cjs:\d+:\d+/.test(line))
+    .filter(line => /(?:storage|media-test|contribution-test|clients-test|legacy-media|schedule-test|delivery-test|trace-test|worker-test|database)\.cjs:\d+:\d+/.test(line))
     .map(line => line.match(/[\w-]+\.cjs:\d+:\d+/)?.[0]);
   console.error(error.name, error.code || error.errorCode || error.getStatus?.(), error.meta?.code, locations);
   process.exitCode = 1;

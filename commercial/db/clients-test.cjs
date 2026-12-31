@@ -1,0 +1,87 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const sharp = require('sharp');
+const { buffer } = require('node:stream/consumers');
+const { createHash } = require('node:crypto');
+
+// Provision two clients within one disposable Cloud organization. Use real
+// media, teams, approval controllers and access decisions for all actions.
+module.exports = async function clients(db,api,images,owner) {
+  const org={id:'lab-agency'};
+  const clients=['North','South'].map(name=>({
+    name, guest:{id:'guest-'+name},home:{id:'home-'+name},
+  }));
+  const deny=(status,call)=>assert.rejects(call,error=>error.getStatus?.()===status);
+  await db.organization.create({data:{...org,name:'Agency'}});
+  await db.userOrganization.create({data:{organizationId:org.id,userId:owner.id,role:'SUPERADMIN'}});
+  const {spaceId}=await api.trial(org,owner,'trial',clients[0].name,org.id);
+  clients[0].spaceId=spaceId;
+  await db.$executeRaw`UPDATE postral.contract SET plan='agency' WHERE org=${org.id}`;
+  const [second]=await db.$queryRaw`INSERT INTO postral.space(org,name) VALUES(${org.id},${clients[1].name}) RETURNING id`;
+  clients[1].spaceId=second.id;
+  await db.$executeRaw`INSERT INTO postral.brand(org,space,name) VALUES(${org.id},${second.id}::uuid,${clients[1].name})`;
+  await db.$executeRaw`INSERT INTO postral.member VALUES(${org.id},${second.id}::uuid,${owner.id},'owner')`;
+
+  for (const c of clients) {
+    const {home,guest,spaceId,name}=c;
+    await db.organization.create({data:{...home,name}});
+    await db.user.create({data:{...guest,email:guest.id+'@example.invalid',providerName:'LOCAL',timezone:0}});
+    await db.userOrganization.create({data:{organizationId:home.id,userId:guest.id,role:'SUPERADMIN'}});
+    const {address}=await api.team(home,guest);
+    const {id}=await api.changeTeam(org,owner,'team',{expectedOrg:org.id,action:'invite',spaceId,address,label:name});
+    c.id=id;
+    c.audit=async()=>db.$queryRaw`SELECT actor,action,target FROM postral.audit
+      WHERE org=${org.id} AND target IN (${c.id},${c.reference.briefId}) ORDER BY id`;
+    await api.changeTeam(home,guest,'team',{expectedOrg:home.id,action:'accept',id});
+    const png=await sharp({create:{width:32,height:16,channels:3,background:c===clients[0]?'#1248ac':'#ab2338'}}).png().toBuffer();
+    c.file=await images.upload(org,owner,'media',{expectedOrg:org.id,spaceId},{
+      buffer:png,mimetype:'image/png',size:png.length,originalname:name+'.png',
+    });
+    c.owner=(action,opts={})=>()=>api.contribution(org,owner,'contribution',{expectedOrg:org.id,inviteId:id,action,...opts});
+    c.send=(action,opts={})=>()=>api.contribution(home,guest,'contribution',{expectedOrg:home.id,inviteId:id,action,...opts});
+    c.inbox=async()=>(await api.team(home,guest)).inbox;
+    c.revoke=()=>api.changeTeam(org,owner,'team',{expectedOrg:org.id,action:'revoke',id});
+  }
+  for (const c of clients) {
+    const other=clients.find(v=>v!==c);
+    assert.deepEqual(await c.inbox(),[{id:c.id,space:c.name,state:'accepted',brands:[c.name]}]);
+    assert.deepEqual((await c.owner('view')()).images,[{id:c.file.id,name:c.file.name}]);
+    await deny(409,c.owner('assign',{mediaId:other.file.id}));
+    await deny(403,c.send('view',{inviteId:other.id}));
+    await deny(404,()=>images.bytes(c.home,c.guest,other.file.id));
+    await c.owner('assign',{mediaId:c.file.id})();
+    const {brief}=await c.send('view')();
+    c.reference={briefId:brief.id,digest:brief.digest};
+    const bytes=await buffer((await c.send('preview',c.reference)()).getStream());
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),brief.digest);
+    await c.send('submit',{...c.reference,text:c.name})();
+  }
+  const [north,south]=clients;
+  assert.notEqual(north.reference.digest,south.reference.digest);
+  await deny(403,north.send('preview',{inviteId:south.id,...south.reference}));
+  const before=await south.send('view')();
+  const expected=c=>[
+    {actor:owner.id,action:'team.invite',target:c.id},
+    {actor:c.guest.id,action:'team.accept',target:c.id},
+    {actor:owner.id,action:'contribution.assign',target:c.reference.briefId},
+    {actor:c.guest.id,action:'contribution.submit',target:c.reference.briefId},
+  ];
+  for (const c of clients) assert.deepEqual(await c.audit(),expected(c));
+  await north.revoke();
+  assert.deepEqual(await north.inbox(),[]);
+  await deny(403,north.send('preview',north.reference));
+  assert.deepEqual(await south.send('view')(),before);
+  assert.deepEqual(await south.audit(),expected(south));
+  const revoked=[...expected(north),{actor:owner.id,action:'team.revoke',target:north.id}];
+  assert.deepEqual(await north.audit(),revoked);
+  await south.owner('approve',{...south.reference,expectedText:south.name})();
+  const after=await south.send('view')();
+  assert.deepEqual(after.brief,{...before.brief,state:'approved'});
+  assert.deepEqual(await north.audit(),revoked);
+  assert.deepEqual(await south.audit(),[...expected(south),{
+    actor:owner.id,action:'contribution.approve',target:south.reference.briefId,
+  }]);
+  assert.equal(await db.post.count({where:{organizationId:org.id}}),0);
+  console.log('PASS two clients in one organization · separate brands, workspaces, media, submissions, audit and approval after independent revocation');
+};
