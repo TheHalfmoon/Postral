@@ -6,7 +6,9 @@ SELECT x.job,x.observed_at,coalesce((
   SELECT jsonb_object_agg(key,value) FROM jsonb_each(x.counts)
   WHERE key IN ('Favorites','Boosts','Replies','Quotes')
     AND CASE WHEN jsonb_typeof(value)='number' THEN
-      value::numeric BETWEEN 0 AND 9007199254740991 AND trunc(value::numeric)=value::numeric END
+      -- Explicit bounds keep the boolean tree stable across pg_dump and restore.
+      value::numeric>=0 AND value::numeric<=9007199254740991
+      AND trunc(value::numeric)=value::numeric END
 ),'{}'::jsonb) AS counts
 FROM postral.delivery_snapshot x
 JOIN postral.delivery a USING(job)
