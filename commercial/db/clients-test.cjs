@@ -158,4 +158,22 @@ module.exports = async function clients(db,api,images,owner) {
       (SELECT count(*)::int FROM postral.audit WHERE org=${org.id} AND action='draft-created') AS saves`;
   assert.deepEqual(effects,{reviews:0,dispatches:0,saves:1});
   console.log('PASS Studio handoff · completed attempt, single draft, tenant and client scope, no approval or dispatch');
+  const approved=(await api.reviews(org,owner)).items.find(r=>r.id===draft.id);
+  const identity={expectedOrg:org.id,...destinations[0],postId:draft.id,revision:approved.revision};
+  await api.review(org,owner,'review',{...identity,approve:true});
+  const hold=change=>()=>api.schedule(org,owner,'schedule',{...identity,publishDate:data.publishDate,...change});
+  const foreign=destinations[1];
+  for(const mismatch of [{spaceId:foreign.spaceId},{brandId:foreign.brandId},
+    {channelId:foreign.channelId},foreign]){
+    await deny(409,hold(mismatch));
+  }
+  assert.equal((await api.calendar(org,owner)).items.length,0);
+  assert.equal((await db.post.findUniqueOrThrow({where:{id:draft.id}})).state,'DRAFT');
+  const accepted=await hold({})();
+  assert.equal(accepted.id,draft.id);
+  assert.equal(accepted.spaceId,spaceId);
+  assert.equal(accepted.channelId,destinations[0].channelId);
+  assert.equal((await api.calendar(org,owner)).items.length,1);
+  assert.deepEqual(await db.$queryRaw`SELECT job FROM postral.delivery WHERE org=${org.id}`,[]);
+  console.log('PASS approved Studio draft refused for second client and admitted only to its reviewed hold');
 };

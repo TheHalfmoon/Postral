@@ -273,10 +273,19 @@ module.exports = async function deliveryChecks(db, routes, org, owner, member, s
       const at = await next(2400);
       const fixture = await hold('Offline worker transport check', primary, at);
       process.env.POSTRAL_MASTODON_DELIVERY='mastodon.social';
-      const body={expectedOrg:org.id,postId:fixture.id,revision:fixture.revision};
+      const body={expectedOrg:org.id,postId:fixture.id,revision:fixture.revision,spaceId,brandId,
+        channelId:primary,accountId:account,publishDate:at,content:'Offline worker transport check'};
       try {
         const row=(await routes.calendar(org,owner)).items.find(i=>i.id===fixture.id);
         assert.equal(row.canPublish,true);
+        assert.equal(row.accountId,account);
+        for(const changed of [{spaceId:randomUUID()},{brandId:randomUUID()},{channelId:revoked},
+          {content:'other client'},{accountId:'104000000000000004'},{publishDate:new Date(Date.parse(at)+1).toISOString()}]){
+          await assert.rejects(routes.consent(org,owner,'consent',{...body,...changed}),e=>e.getStatus()===409);
+        }
+        assert.deepEqual(await db.$queryRaw`SELECT job FROM postral.delivery WHERE post=${fixture.id}`,[]);
+        assert.deepEqual(await db.$queryRaw`SELECT actor FROM postral.audit
+          WHERE action='publication-consented' AND target=${fixture.id}`,[]);
         await assert.rejects(routes.consent(org,member,'consent',body),e=>e.getStatus()===403);
         await assert.rejects(routes.consent(org,owner,'consent',{...body,revision:'old'}),e=>e.getStatus()===409);
         assert.deepEqual(await routes.consent(org,owner,'consent',body),{accepted:true});

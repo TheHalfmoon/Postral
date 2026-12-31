@@ -1009,7 +1009,7 @@ const asset = {
   createdAt: '2030-06-01T10:15:45.123Z',
 };
 
-const publishable = { ...held, provider: 'mastodon', canPublish: true };
+const publishable = { ...held, provider: 'mastodon', canPublish: true, accountId: '104000000000000003' };
 const release = {
   id: held.id,
   channel: held.channel,
@@ -1022,6 +1022,8 @@ const release = {
 
 test('no consent action, delivery panel or additional request without an eligible future Mastodon text hold', async () => {
   const queue = [
+    { ...publishable, id: 'no-account', accountId: undefined },
+    { ...publishable, id: 'wrong-account', accountId: 42 },
     { ...publishable, id: 'missing', canPublish: undefined },
     { ...publishable, id: 'off', canPublish: false },
     { ...publishable, id: 'untyped', canPublish: 'true' },
@@ -1081,6 +1083,12 @@ test('Mastodon consent is explicit, bound to one revision, and refreshes the que
     expectedOrg: enrolled.orgId,
     postId: held.id,
     revision: held.revision,
+    spaceId: held.spaceId,
+    brandId: held.brandId,
+    channelId: held.channelId,
+    accountId: publishable.accountId,
+    publishDate: held.publishDate,
+    content: held.content,
   });
   queue.pop();
   deliveries.push(release);

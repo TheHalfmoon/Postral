@@ -624,15 +624,33 @@ export class CommercialRoutes {
     this.enabled();
     if (!mastodonEnabled()) throw new NotFoundException();
     if (action !== 'consent') throw new ForbiddenException();
-    const parsed = draftIdentity.pick({ expectedOrg:true, postId:true, revision:true }).strict().safeParse(input);
+    const parsed = scheduleRequest.extend({
+      accountId:z.string().regex(/^[1-9][0-9]{0,19}$/),
+      content:z.string().min(1).max(1000),
+    }).strict().safeParse(input);
     if (!parsed.success) throw new BadRequestException('Missing publication identity');
     const {expectedOrg,postId,revision}=parsed.data;
     if (expectedOrg!==org.id) throw new ConflictException('Organization changed');
     try {
-      const [row] = await this.db.$queryRaw<{job:string}[]>`
-        SELECT postral.consent_text(${org.id},${user.id},${postId},${revision}) AS job`;
-      if (!row?.job) throw new ConflictException('Refresh the current schedule');
-      return { accepted:true };
+      const {spaceId,brandId,channelId,accountId,content,publishDate}=parsed.data;
+      return await this.db.$transaction(async tx=>{
+        // consent_text locks the post, review, dispatch and current credentials.
+        // Validate the resulting job against the exact confirmation shown to
+        // the owner before a worker can see it. A mismatch rolls back its audit.
+        const [row]=await tx.$queryRaw<{job:string}[]>`
+          SELECT postral.consent_text(${org.id},${user.id},${postId},${revision}) AS job`;
+        if (!row?.job) throw new ConflictException('Refresh the current schedule');
+        const [matched]=await tx.$queryRaw<{ok:boolean}[]>`
+          SELECT true AS ok FROM postral.delivery a
+          JOIN postral.dispatch d USING(org,post,revision)
+          JOIN "Post" p ON (p."organizationId",p.id)=(a.org,a.post)
+          WHERE a.job=${row.job}::uuid AND a.org=${org.id} AND a.post=${postId}
+            AND (d.space,d.brand,d.channel)=(${spaceId}::uuid,${brandId}::uuid,${channelId})
+            AND a.publish_at=${publishDate}::timestamptz AND a.account=${accountId}
+            AND p.content=${content}`;
+        if (!matched?.ok) throw new ConflictException('Refresh the current schedule');
+        return {accepted:true};
+      });
     } catch(error) {
       const code=(error as {meta?:{code?:string}}).meta?.code;
       if(code==='42501') throw new ForbiddenException();
@@ -660,7 +678,10 @@ export class CommercialRoutes {
                   SELECT FROM postral.checked_text(d.org,${user.id},d.post,
                     to_char(d.revision,'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')) eligible
                   WHERE eligible.instant>clock_timestamp())
-            THEN '{"canPublish":true}'::jsonb ELSE '{}'::jsonb END
+            THEN jsonb_build_object('canPublish',true,'accountId',(
+              SELECT i."internalId" FROM "Integration" i
+              WHERE i.id=d.channel AND i."organizationId"=d.org))
+            ELSE '{}'::jsonb END
           ORDER BY d.publish_at,d.post)
         FROM postral.dispatch d JOIN postral.owner_channel c
           ON (c.org,c.space,c.brand,c.channel)=(d.org,d.space,d.brand,d.channel)

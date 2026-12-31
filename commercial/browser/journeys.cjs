@@ -837,6 +837,22 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     client.draft=created.id;
     assert(client.draft);
   }
+  mark('client-destination');
+  const clientRows=(await call('reviews')).items;
+  for(const [client,foreign] of [[clients.A,clients.B],[clients.B,clients.A]]){
+    const current=clientRows.find(r=>r.id===client.draft);
+    const identity={expectedOrg:org,postId:current.id,revision:current.revision,
+      spaceId:current.spaceId,brandId:current.brandId,channelId:current.channelId};
+    for(const mismatch of [{spaceId:foreign.spaceId},{brandId:foreign.brandId},
+      {channelId:foreign.channelId},{spaceId:foreign.spaceId,brandId:foreign.brandId,channelId:foreign.channelId}]){
+      await call('reviews',409,'review',{...identity,...mismatch,approve:true});
+      await call('schedule',409,'schedule',{...identity,...mismatch,publishDate:current.publishDate});
+    }
+    await call('drafts',403,'draft',{expectedOrg:org,requestId:randomUUID(),content:current.content,
+      publishDate:current.publishDate,spaceId:current.spaceId,brandId:current.brandId,channelId:foreign.channelId});
+  }
+  assert.deepEqual((await call('reviews')).items,clientRows);
+  await checkHold();
   await call('client-report',403,'client-report',{expectedOrg:org,spaceId:randomUUID(),days:7});
   await call('client-report',409,'client-report',{expectedOrg:randomUUID(),spaceId,days:7});
   await call('client-report',400,'client-report',{expectedOrg:org,spaceId,days:8});

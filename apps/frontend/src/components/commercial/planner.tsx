@@ -22,6 +22,7 @@ type Held = Target & {
   state: 'QUEUE';
   dispatch: 'held';
   canPublish?: boolean;
+  accountId?: string;
 };
 const phases = [
   'consented',
@@ -77,6 +78,8 @@ function heldKey(item: Held) {
 function eligible(item: Held) {
   return (
     item.canPublish === true &&
+    typeof item.accountId === 'string' &&
+    /^[1-9][0-9]{0,19}$/.test(item.accountId) &&
     item.provider === 'mastodon' &&
     !/[<>]/.test(item.content) &&
     Array.from(item.content).length <= 500 &&
@@ -345,6 +348,12 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
           expectedOrg: orgId,
           postId: item.id,
           revision: item.revision,
+          spaceId: item.spaceId,
+          brandId: item.brandId,
+          channelId: item.channelId,
+          accountId: item.accountId,
+          content: item.content,
+          publishDate: item.publishDate,
         }),
       });
       if (operation.signal.aborted) return;
@@ -722,6 +731,7 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
                   {eligible(item) &&
                     (intent === item ? (
                       <div className={styles.warning}>
+                        <p>{t('Mastodon account', 'حساب ماستودون')} · <bdi dir="ltr">{item.accountId}</bdi></p>
                         <strong>
                           {t(
                             'Authorize public delivery on mastodon.social?',

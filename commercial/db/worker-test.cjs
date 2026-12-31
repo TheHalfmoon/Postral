@@ -83,7 +83,7 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
         assert.equal(uncertain.metrics,null);
         await pg.restored('snapshot',async restored=>{
           const copied=controller(restored);
-          const [scope]=await restored.$queryRaw`SELECT space FROM postral.dispatch WHERE post=${postId}`;
+          const [scope]=await restored.$queryRaw`SELECT space,brand,channel,publish_at FROM postral.dispatch WHERE post=${postId}`;
           const backup=await copied.workspaceExport(org,owner,'workspace-export',{expectedOrg:org.id,spaceId:scope.space});
           assert.equal(backup.deliveries.find(d=>d.post===postId).status,'restore_review');
           const state=async()=> (await copied.history(org,owner)).items.find(r=>r.id===job);
@@ -91,7 +91,8 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
           const [original]=await restored.$queryRaw`SELECT
             to_char(revision,'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS revision FROM postral.delivery WHERE job=${job}::uuid`;
           const consent=()=>copied.consent(org,owner,'consent',{
-            expectedOrg:org.id,postId,revision:original.revision,
+            expectedOrg:org.id,postId,revision:original.revision,content,accountId:account,
+            spaceId:scope.space,brandId:scope.brand,channelId:scope.channel,publishDate:scope.publish_at.toISOString(),
           });
           await assert.rejects(consent,e=>e.getStatus?.()===409);
           // Both pre-poll withdrawal and post-poll reclaim must fail.
