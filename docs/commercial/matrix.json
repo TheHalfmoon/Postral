@@ -1344,15 +1344,26 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Data export.",
+      "implementation": "Scoped Cloud workspace archive with private images, content, activity and receipt metadata. Owner access, revoked contributor, disabled membership, outsiders and manifest audit checked.",
+      "gap": "Current Cloud workspace scope only. Excludes organization billing and historical posts without a matching channel assignment.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Data export — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/clients.tsx",
+        "commercial/db/018.sql",
+        "commercial/db/clients-test.cjs",
+        "commercial/db/worker-test.cjs",
+        "commercial/stack/browser.py"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-08-17",
@@ -4887,16 +4898,27 @@
         "apps/frontend/src/components/analytics",
         "apps/backend/src/api/routes/analytics.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Engagement.",
+      "implementation": "Owner switches between two clients and 7 or 30 days of confirmed posts. Exact engagement totals, measured coverage and unavailable observations survive restore.",
+      "gap": "Latest public counters for the confirmation cohort. No vendor period reconciliation or authorized live receipt.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "Engagement — Compare totals for a fixed period with provider records, true zero, missing metrics and expired access.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/clients.tsx",
+        "commercial/db/018.sql",
+        "commercial/db/clients-test.cjs",
+        "commercial/db/worker-test.cjs",
+        "commercial/stack/browser.py"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-16-04",
@@ -4967,16 +4989,27 @@
         "apps/frontend/src/components/analytics",
         "apps/backend/src/api/routes/analytics.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Content performance.",
+      "implementation": "Owner switches between two clients and 7 or 30 days of confirmed posts. Exact engagement totals, measured coverage and unavailable observations survive restore.",
+      "gap": "Latest public counters for the confirmation cohort. No vendor period reconciliation or authorized live receipt.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "Content performance — Compare totals for a fixed period with provider records, true zero, missing metrics and expired access.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/clients.tsx",
+        "commercial/db/018.sql",
+        "commercial/db/clients-test.cjs",
+        "commercial/db/worker-test.cjs",
+        "commercial/stack/browser.py"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-16-08",
@@ -5153,16 +5186,27 @@
         "apps/frontend/src/components/analytics",
         "apps/backend/src/api/routes/analytics.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Client reports.",
+      "implementation": "Owner switches between two clients and 7 or 30 days of confirmed posts. Exact engagement totals, measured coverage and unavailable observations survive restore.",
+      "gap": "Latest public counters for the confirmation cohort. No vendor period reconciliation or authorized live receipt.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "Client reports — Compare totals for a fixed period with provider records, true zero, missing metrics and expired access.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/clients.tsx",
+        "commercial/db/018.sql",
+        "commercial/db/clients-test.cjs",
+        "commercial/db/worker-test.cjs",
+        "commercial/stack/browser.py"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-16-17",
@@ -5547,15 +5591,26 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Custom reporting.",
+      "implementation": "Owner switches between two clients and 7 or 30 days of confirmed posts. Exact engagement totals, measured coverage and unavailable observations survive restore.",
+      "gap": "Client and window selection tested. Custom columns and saved report configurations remain open.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Custom reporting — Use two clients in one organization. Revoke one member and prove the other client is unaffected.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/clients.tsx",
+        "commercial/db/018.sql",
+        "commercial/db/clients-test.cjs",
+        "commercial/db/worker-test.cjs",
+        "commercial/stack/browser.py"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-17-14",
@@ -6335,15 +6390,26 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Customer data export.",
+      "implementation": "Scoped Cloud workspace archive with private images, content, activity and receipt metadata. Owner access, revoked contributor, disabled membership, outsiders and manifest audit checked.",
+      "gap": "Same-host restore checked. Cross-host export recovery with a closed browser remains open.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW10",
       "acceptance": "Customer data export — Fail a service during a job. Recover on another host with the browser closed and reconcile effects.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/clients.tsx",
+        "commercial/db/018.sql",
+        "commercial/db/clients-test.cjs",
+        "commercial/db/worker-test.cjs",
+        "commercial/stack/browser.py"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-19-18",
@@ -7069,8 +7135,8 @@
         "apps/frontend/src/components/analytics",
         "apps/backend/src/api/routes/analytics.controller.ts"
       ],
-      "implementation": "Channel data export and printable report from the existing analytics response. Numeric zero and missing values kept distinct.",
-      "gap": "Complete end-to-end verification and close differences for Preserve missing observations separately from zero.",
+      "implementation": "Owner switches between two clients and 7 or 30 days of confirmed posts. Exact engagement totals, measured coverage and unavailable observations survive restore.",
+      "gap": "Latest public counters for the confirmation cohort. No vendor period reconciliation or authorized live receipt.",
       "dependencies": [
         "CW04",
         "CW07"
@@ -7078,8 +7144,16 @@
       "order": "CW08",
       "acceptance": "Preserve missing observations separately from zero — Compare totals for a fixed period with provider records, true zero, missing metrics and expired access.",
       "evidence": [
-        "commercial/analytics/README.md",
-        "commercial/analytics/report.test.mjs"
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/clients.tsx",
+        "commercial/db/018.sql",
+        "commercial/db/clients-test.cjs",
+        "commercial/db/worker-test.cjs",
+        "commercial/stack/browser.py"
       ],
       "readiness": "PARTIAL"
     },
@@ -10832,8 +10906,12 @@
     {
       "id": "CG16",
       "name": "Analytics",
-      "status": "OPEN",
-      "proof": "Reconcile totals and unavailable metrics"
+      "status": "VERIFIED",
+      "proof": "Reconcile totals and unavailable metrics · Reconciled the confirmed-post cohort with seeded receipts and isolated worker observations. No vendor period attestation. See the linked run records in verification.md.",
+      "acceptance": "Reconcile totals and unavailable metrics",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CG17",
@@ -11128,8 +11206,12 @@
     {
       "id": "CJ21",
       "name": "Customer exports their data",
-      "status": "OPEN",
-      "proof": "Validate complete scoped export and media"
+      "status": "VERIFIED",
+      "proof": "Validate complete scoped export and media · Downloaded both Cloud workspace archives and verified scoped records, image bytes and access denials. See the linked run records in verification.md.",
+      "acceptance": "Validate complete scoped export and media",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CJ22",
@@ -11140,8 +11222,12 @@
     {
       "id": "CJ23",
       "name": "Agency manages multiple clients",
-      "status": "OPEN",
-      "proof": "Switch clients and prove no draft or metric crosses scope"
+      "status": "VERIFIED",
+      "proof": "Switch clients and prove no draft or metric crosses scope · Switched between two clients in one organization, including separate drafts and measured, missing and zero counts. See the linked run records in verification.md.",
+      "acceptance": "Switch clients and prove no draft or metric crosses scope",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CJ24",

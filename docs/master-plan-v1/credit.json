@@ -979,6 +979,10 @@
     "evidence": "docs/commercial/verification.md",
     "scope": "Hosted Cloud owner and second-tenant checks, held UTC queue and isolated PostgreSQL restore. Full server upgrade and cross-client recovery still require qualification."
   },
+  "PR-UX-2412": {
+    "evidence": "docs/commercial/verification.md",
+    "scope": "Client engagement reports at desktop and mobile widths in both locales. Keyboard, contrast and system theme remain open."
+  },
   "PR-UX-2413": {
     "evidence": "docs/commercial/verification.md",
     "scope": "Browser approval of the current text revision on desktop and phone widths. Delegated roles, attachments and full keyboard, contrast and theme coverage remain open."

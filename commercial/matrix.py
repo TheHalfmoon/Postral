@@ -321,6 +321,20 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
             implementation='Public runners checked the commit, recovered a fresh SQLite backup, verified archive member hashes and produced three expiring unsigned kits. Two separate PostgreSQL restores recovered private images and preserved receipt safety.'
             evidence=['tools/ci-kit.py','.github/workflows/engineering.yml','commercial/db/worker-test.cjs',proof]
             gap='One-day expiration recorded in the GitHub API. No signed install, physical clone test, or claim of observed deletion.'
+        if key in ('CP-16-03','CP-16-07','CP-16-16','CP-16-X01','CP-17-13','CP-08-16','CP-19-17'):
+            evidence=hosted+[routes+'commercial.routes.ts',ui+'commercial/clients.tsx','commercial/db/018.sql',
+                'commercial/db/clients-test.cjs','commercial/db/worker-test.cjs','commercial/stack/browser.py']
+            status='PARTIAL'
+            implementation='Owner switches between two clients and 7 or 30 days of confirmed posts. Exact engagement totals, measured coverage and unavailable observations survive restore.'
+            gap='Latest public counters for the confirmation cohort. No vendor period reconciliation or authorized live receipt.'
+            if key=='CP-17-13':
+                gap='Client and window selection tested. Custom columns and saved report configurations remain open.'
+            if key in ('CP-08-16','CP-19-17'):
+                implementation='Scoped Cloud workspace archive with private images, content, activity and receipt metadata. Owner access, revoked contributor, disabled membership, outsiders and manifest audit checked.'
+                gap='Same-host restore checked. Cross-host export recovery with a closed browser remains open.'
+            if key=='CP-08-16':
+                status='VERIFIED'
+                gap='Current Cloud workspace scope only. Excludes organization billing and historical posts without a matching channel assignment.'
         if key=='CP-19-X01':
             status='BLOCKED_EXTERNAL';gap='Authorized persistent execution host required for an actual offline-client run.'
         if key.startswith('CP-05-X04'):
@@ -359,6 +373,9 @@ gate_proofs=['Verify provenance and redistribution rights for every imported com
 journey_proofs=['Follow a working public link in both languages','Compare plan prices and limits with server catalog','Activate a new account and reject a duplicate','Claim exactly one trial and verify expiry','Reload and isolate the new workspace','Verify callback, selection, revocation and refresh','Recover a saved bilingual draft','Confirm upload, processing and retained bytes','Inspect the persisted instant and channel','Observe the worker with the browser offline','Compare actual delivery ID and operation identity','Verify durable status and no duplicated attempt','Compare provider period and totals including missing values','Accept once and reject a revoked invitation','Freeze the submitted revision and its attachments','Reject stale approval after an edit','Reconcile a sandbox receipt with the owner contract','Change tier and observe effective limits','Compare invoice amount, currency and ownership','Check access before and after cancellation','Validate complete scoped export and media','Verify removal, retention exceptions and session revocation','Switch clients and prove no draft or metric crosses scope','Audit redacted diagnosis without a second send','Reject unauthorized transfer and prevent publication before approval']
 # Independent dispositions apply only to the registered test and the cited revision.
 accepted={
+ 'CJ21':'Downloaded both Cloud workspace archives and verified scoped records, image bytes and access denials.',
+ 'CJ23':'Switched between two clients in one organization, including separate drafts and measured, missing and zero counts.',
+ 'CG16':'Reconciled the confirmed-post cohort with seeded receipts and isolated worker observations. No vendor period attestation.',
  'CG03':'All three builds and services started on a clean hosted runner.',
  'CG04':'Two verified owners, single-use activation and duplicate registration denial.',
  'CG05':'Reload before enrollment, replay, returning login and one durable workspace.',

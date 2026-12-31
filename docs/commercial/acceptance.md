@@ -2,6 +2,10 @@
 
 **Hold public launch and payment collection.** This source review covers the public website, the retained Cloud workflow and payment controls in the working tree based on `b32a87e3`. It uses existing evidence. No build, hosted run or external request was performed for this review. Later corrections require a fresh check on their exact revision.
 
+## Client isolation and data access
+
+Independent review required a disabled owner test, an unchanged audit count on denials, matching metric visibility after access expiry and a separate state for consent restored to another database. The implementation now checks each condition. The [hosted results and limits](verification.md#client-reports-and-workspace-archives) support CJ21, CJ23, CG16 and CP-08-16 for current Cloud workspace data. Cross-client publication, account erasure, historical migration and vendor reconciliation stay open. Mobile-width browser coverage contributes partial evidence to PR-UX-2412. It does not establish native phone behavior or full accessibility.
+
 ## EGM execution review at 59463c23
 
 Two independent reviews traced the acquired services and assessed readiness against the existing journey definitions. Both found that the HTTP exercise in `commercial/stack/journey.py` passes cookies explicitly and tests a disconnected channel. That covers denial, leaving the browser session and successful scheduling untested. The redirect in `layout.context.tsx` can also bypass trial setup. Verify enrollment from each website locale through activation and returning login with browser-managed cookies.

@@ -8528,7 +8528,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/verification.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8540,7 +8540,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Client engagement reports at desktop and mobile widths in both locales. Keyboard, contrast and system theme remain open.",
       "scenario": "P13"
     },
     {

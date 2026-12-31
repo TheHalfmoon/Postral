@@ -2,6 +2,10 @@
 
 Run [Postral Cloud application check](../../.github/workflows/cloud.yml) manually on the public `TheHalfmoon/Postral` main branch. The job is limited to GitHub-hosted Ubuntu 24.04. Use the run URL, checked-out SHA, individual PASS or FAIL lines and final conclusion as evidence. A queued run and the presence of this workflow provide no qualification.
 
+## Client reports and export
+
+On `/billing`, open Client reports and select the workspace. Choose seven or thirty days. The period applies to confirmations. Counts show the latest available measurement for each confirmed post. Coverage gives the number measured, including zero. The display shows at most 30 drafts and 100 confirmed posts. The archive covers the selected workspace independently of this period and these display limits. Keep the downloaded archive private. It contains customer text and media.
+
 ## Entry points inside the disposable stack
 
 Use the workflow above to start the isolated qualification environment from a clean checkout. The lab owns the loopback addresses and is destroyed after testing. There is no public deployment. The marketing server uses port 4300, Next uses 4200, Nest uses 3000 and the worker health endpoint uses 3002. The site starts at `/en/` or `/ar/`. Choose pricing, register at `/auth` and activate through the lab inbox. Sign-in is at `/auth/login`. In Cloud preview, `/billing` opens the organization console with the trial, subscription, workspace, drafts, review decisions, schedule, publishing history, private image library and workspace invitations. The acquired calendar is at `/launches`. The operator needs a separate platform grant at `/admin/operations`. Studio at `/studio` is disabled without an approved local model.
