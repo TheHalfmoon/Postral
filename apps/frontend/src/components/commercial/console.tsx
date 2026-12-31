@@ -155,6 +155,7 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
         <PublishingHistory key={'history-' + data.orgId} orgId={data.orgId} ar={ar} activity={activity} />
         <WorkspaceMedia key={'media-' + data.orgId} orgId={data.orgId} ar={ar} spaces={data.spaces.filter(s => s.role === 'owner')} />
       </>}
+      {owner && <CloseAccount key={'close-' + owner.orgId} orgId={owner.orgId} name={owner.name} ar={ar} />}
     </>}
     {data && 'recentFailures' in data && <>
       <div className={styles.grid} data-testid="operations-report">
@@ -246,4 +247,119 @@ function Diagnosis({ar}:{ar:boolean}) {
       {guidance[result.status]} <time dateTime={result.date} dir="ltr">{result.date.slice(0,16).replace('T',' ')} UTC</time>
     </p>}
   </section>;
+}
+
+function CloseAccount({ orgId, name, ar }: { orgId: string; name: string; ar: boolean }) {
+  const request = useFetch();
+  const [expanded, setExpanded] = useState(false);
+  const [hasPassword, setHasPassword] = useState(false);
+  const [confirmation, setConfirmation] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<number>();
+  const password = useRef<HTMLInputElement>(null);
+  const pending = useRef<AbortController | null>(null);
+  const t = (en: string, arabic: string) => ar ? arabic : en;
+  const ready = hasPassword && confirmation === 'DELETE' && !busy;
+
+  useEffect(() => () => pending.current?.abort(), []);
+
+  function clearFields() {
+    if (password.current) password.current.value = '';
+    setHasPassword(false);
+    setConfirmation('');
+  }
+
+  async function close(event: React.FormEvent) {
+    event.preventDefault();
+    if (!expanded || !ready || !password.current?.value || pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    setBusy(true);
+    setError(undefined);
+    const body = JSON.stringify({ expectedOrg: orgId, password: password.current.value, confirmation });
+    clearFields();
+    try {
+      const response = await request('/commercial/close-account', {
+        method: 'POST',
+        headers: { 'x-postral-action': 'close-account', 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        redirect: 'error',
+        signal: controller.signal,
+        body,
+      });
+      if (controller.signal.aborted) return;
+      if (response.status !== 201) {
+        setError(response.status);
+      } else {
+        const result = await response.json();
+        if (controller.signal.aborted) return;
+        if (result?.deleted !== true) throw Error();
+        location.replace('/auth/login');
+        return;
+      }
+    } catch {
+      if (controller.signal.aborted) return;
+      setError(0);
+    }
+    pending.current = null;
+    setBusy(false);
+  }
+
+  return (
+    <section className={styles.closure}>
+      <div className={styles.row}>
+        <h2>{t('Delete my account', 'حذف حسابي')}</h2>
+        <button
+          type="button"
+          data-testid={expanded ? 'close-account-cancel' : 'close-account-open'}
+          aria-expanded={expanded}
+          disabled={busy}
+          onClick={() => {
+            clearFields();
+            setError(undefined);
+            setExpanded(!expanded);
+          }}
+        >
+          {expanded ? t('Cancel', 'إلغاء') : t('Review account deletion', 'مراجعة حذف الحساب')}
+        </button>
+      </div>
+      {expanded && <>
+        <p>
+          {t('This permanently deletes your personal trial account on this Postral server and all trial workspace data for',
+            'سيُحذف حسابك التجريبي الشخصي نهائيًا من خادم بوسترال هذا مع جميع بيانات مساحات العمل التجريبية التابعة لـ')}{' '}
+          <bdi>{name}</bdi>. <strong>{t('You cannot undo this.', 'لا يمكن التراجع عن الحذف.')}</strong>
+        </p>
+        <p>{t('Postral retains a minimal audit record and a record of the deleted identity. Your accounts and posts on social networks are unaffected.',
+          'يحتفظ بوسترال بسجل تدقيق مختصر وسجل للهوية المحذوفة. تظل حساباتك ومنشوراتك على شبكات التواصل دون تغيير.')}</p>
+        <p>{t('Deletion is unavailable for paid, shared, linked or unsupported accounts and accounts with scheduled or published posts.',
+          'لا يتاح الحذف للحسابات المدفوعة أو المشتركة أو المرتبطة أو غير المدعومة، أو للحسابات التي لديها منشورات مجدولة أو منشورة.')}</p>
+        <form onSubmit={close} aria-busy={busy} autoComplete="off">
+          <label>
+            {t('Current password', 'كلمة المرور الحالية')}
+            <input type="password" data-testid="close-account-password" ref={password}
+              autoComplete="current-password" required disabled={busy}
+              onChange={event => setHasPassword(!!event.target.value)} />
+          </label>
+          <label>
+            {t('Type', 'اكتب')} <bdi dir="ltr">DELETE</bdi> {t('to confirm', 'للتأكيد')}
+            <input data-testid="close-account-confirmation" value={confirmation} required
+              disabled={busy} autoComplete="off" spellCheck={false} dir="ltr"
+              onChange={event => setConfirmation(event.target.value)} />
+          </label>
+          <button type="submit" data-testid="close-account-submit" disabled={!ready}>
+            {busy ? t('Deleting…', 'جارٍ الحذف…') : t('Permanently delete my account', 'حذف حسابي نهائيًا')}
+          </button>
+        </form>
+        {error !== undefined && <p role="alert" data-testid="close-account-error">
+          {[400, 401, 403].includes(error)
+            ? t('Check your current password and owner access.', 'تحقّق من كلمة المرور الحالية وصلاحيات المالك.')
+            : error === 409
+            ? t('Check the selected organization and the deletion restrictions above.', 'تحقّق من المؤسسة المختارة وقيود الحذف المذكورة أعلاه.')
+            : error === 429
+            ? t('Too many attempts. Try again later.', 'محاولات كثيرة. حاول لاحقًا.')
+            : t('Deletion could not be confirmed. Check your account before trying again.', 'تعذّر تأكيد الحذف. تحقّق من حسابك قبل إعادة المحاولة.')}
+        </p>}
+      </>}
+    </section>
+  );
 }

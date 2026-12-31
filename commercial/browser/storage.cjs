@@ -23,6 +23,7 @@ function load(file) {
   assert.deepEqual(diagnostics, []);
   const out = {};
   compileFunction(outputText, ['exports', 'require'], { filename: fileName })(out, name => {
+    if (name === '@postral/helpers/subdomain/subdomain.management') return {getCookieUrlFromDomain:()=> 'localhost'};
     if (name === './commercial-session') return sessionModule;
     if (name === '@postral/helpers/commercial/delivery') return load('libraries/helpers/src/commercial/delivery.ts');
     if (name === '../../../packages/provider-delivery/mastodon') return load('packages/provider-delivery/mastodon.ts');
@@ -33,7 +34,7 @@ function load(file) {
         name === '@postral/nestjs-libraries/user/user.from.request') {
       return load(name.replace('@postral/nestjs-libraries/', 'libraries/nestjs-libraries/src/') + '.ts');
     }
-    assert.ok(['@nestjs/common', '@nestjs/platform-express', 'node:crypto', 'multer', 'sharp', 'zod'].includes(name));
+    assert.ok(['bcrypt', '@nestjs/common', '@nestjs/platform-express', 'node:crypto', 'multer', 'sharp', 'zod'].includes(name));
     return require(name);
   });
   return out;
@@ -96,6 +97,7 @@ async function run() {
       mock({CloudDelivery,db,routes,org,owner,member,deliverNext,refreshSnapshot,mastodonEnabled,pg,
         verifyMedia:restored=>verify(new CommercialMediaRoutes(restored)),
         controller:restored=>new CommercialRoutes(restored)}));
+    await require('../db/closure-test.cjs')(db,routes,images,pg);
     await require('../db/clients-test.cjs')(db,routes,images,owner);
     assert.equal(unexpected,0);
   } finally {
@@ -105,7 +107,7 @@ async function run() {
 
 run().catch(error => {
   const locations = error.stack?.split('\n')
-    .filter(line => /(?:storage|media-test|contribution-test|clients-test|legacy-media|schedule-test|delivery-test|trace-test|worker-test|database)\.cjs:\d+:\d+/.test(line))
+    .filter(line => /(?:storage|media-test|contribution-test|closure-test|clients-test|legacy-media|schedule-test|delivery-test|trace-test|worker-test|database)\.cjs:\d+:\d+/.test(line))
     .map(line => line.match(/[\w-]+\.cjs:\d+:\d+/)?.[0]);
   console.error(error.name, error.code || error.errorCode || error.getStatus?.(), error.meta?.code, locations);
   process.exitCode = 1;

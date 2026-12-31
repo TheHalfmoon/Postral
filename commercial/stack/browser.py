@@ -14,6 +14,7 @@ PROGRESS = {
     'team': 'two accounts, seat refusal, single acceptance, removal and revoked invitation denial',
     'revision': 'paired channels, two tabs, isolated edit and stale approval denial',
     'membership': 'revoked membership, refused cross-tenant enrollment and single audit',
+    'closure': 'personal trial deletion, content removal, shared account refusal and stale session denied after restart',
     'persistence': 'two separate approvals and UTC holds, media digest, cookies and restart',
     'operator': 'persisted history, redacted diagnosis, single audit, revoked access and no retry',
     'clients': 'two workspace switches, scoped drafts, 7 and 30 day synthetic reports, zero and missing counts',
@@ -28,6 +29,7 @@ def exercise(messages, other, sql, restart):
     env = {key: os.environ[key] for key in ('PATH', 'LANG', 'HOME', 'TMPDIR', 'TZ')}
     expected = [(key, tag) for tag in TAGS for key in PROGRESS]
     observed = []
+    personal = {}
     with sp.Popen(['node', 'commercial/browser/journeys.cjs', '--isolated'],
                   stdout=sp.PIPE, stdin=sp.PIPE, bufsize=0, stderr=sp.DEVNULL, env=env) as child:
         try:
@@ -58,7 +60,7 @@ def exercise(messages, other, sql, restart):
                         continue
                     tag, = fields
                     assert tag in TAGS
-                    result = control(op, tag, messages, other, sql, restart)
+                    result = control(op, tag, messages, other, sql, restart, personal)
                     child.stdin.write((json.dumps(result) + '\n').encode())
                     child.stdin.flush()
             assert child.wait(timeout=25) == 0
@@ -68,11 +70,13 @@ def exercise(messages, other, sql, restart):
                 child.kill()
 
 
-def control(op, tag, messages, other, sql, restart):
+def control(op, tag, messages, other, sql, restart, personal):
     email = f'browser-{tag}@example.invalid'
     if op == 'guest-inbox':
         email = f'guest-{tag}@example.invalid'
-    if op in ('inbox', 'guest-inbox'):
+    if op in ('personal-inbox', 'personal-target', 'personal-content'):
+        email = f'personal-{tag}@example.invalid'
+    if op in ('inbox', 'guest-inbox', 'personal-inbox'):
         message, = [m for m in messages if m['To'] == email and m['Subject'] == 'Activate your account']
         html = message.get_body(preferencelist=('html',)).get_content()
         link, = re.findall(re.escape(WEB) + r'/auth/activate/[^"]+', html)
@@ -145,7 +149,9 @@ def control(op, tag, messages, other, sql, restart):
            AND path='fixture' RETURNING id;""", id=channel,org=org) == channel
         assert sql("SELECT count(*) FROM postral.workspace_media WHERE org=:'org';", org=org) == '0'
         return True
-    if op == 'target':
+    if op in ('target', 'personal-target'):
+        if op == 'personal-target':
+            channel = 'personal-' + tag
         # A tokenless channel permits approval only. All social workers are excluded.
         assert 'threads' in os.environ['EXCLUDE_QUEUE'].split(',')
         assert sql("""SELECT count(*) FROM postral.space s JOIN postral.contract c USING(org)
@@ -157,14 +163,48 @@ def control(op, tag, messages, other, sql, restart):
                "providerIdentifier",type,token,disabled,"refreshNeeded","inBetweenSteps")
                VALUES (:'channel',:'channel',:'org','Offline channel','threads','social','',false,false,false);""",
             channel=channel, org=org)
+        if op == 'personal-target':
+            return channel
         second = 'second-' + tag
         sql("""INSERT INTO "Integration"(id,"internalId","organizationId",name,
                "providerIdentifier",type,token,disabled,"refreshNeeded","inBetweenSteps")
                VALUES (:'second',:'second',:'org','Second channel','mastodon','social','',false,false,false);""",
             second=second, org=org)
         return [channel,second]
+    if op == 'personal-content':
+        # Save only the fixture identifiers across the restart. Check the
+        # rejected attempts left all private data intact before allowing close.
+        assert tag not in personal
+        owner, = sql("""SELECT u.id FROM "User" u JOIN "UserOrganization" m ON u.id=m."userId"
+          WHERE u.email=:'email' AND m."organizationId"=:'org' AND u."deletedAt" IS NULL;""",
+          email=email,org=org).splitlines()
+        assert sql("""SELECT count(*) FROM postral.workspace_media w
+          JOIN "Media" m ON (w.org,w.media)=(m."organizationId",m.id)
+          JOIN postral.text_draft d ON (w.org,w.space)=(d.org,d.space)
+          WHERE w.org=:'org' AND w.digest=sha256(w.payload) AND d.content=:'text';""",
+          org=org,text='Private draft '+tag)=='1'
+        personal[tag]=(owner,org)
+        return True
     if op == 'restart':
         restart()
+        owner,closed = personal.pop(tag)
+        assert closed != org
+        assert sql("""SELECT count(*) FROM "User" u, "Organization" o
+          WHERE u.id=:'owner' AND o.id=:'org' AND u."deletedAt" IS NOT NULL
+          AND o."deletedAt" IS NOT NULL AND o.name='Deleted workspace'
+          AND NOT u.activated AND u.password IS NULL AND u.email ~ '^deleted-[0-9a-f-]{36}@example[.]invalid$'
+          AND NOT EXISTS (SELECT FROM "UserOrganization" WHERE "userId"=u.id OR "organizationId"=o.id)
+          AND NOT EXISTS (SELECT FROM "Media" WHERE "organizationId"=o.id)
+          AND NOT EXISTS (SELECT FROM "Post" WHERE "organizationId"=o.id)
+          AND NOT EXISTS (SELECT FROM "Integration" WHERE "organizationId"=o.id)
+          AND NOT EXISTS (SELECT FROM postral.contract WHERE org=o.id)
+          AND NOT EXISTS (SELECT FROM postral.space WHERE org=o.id)
+          AND NOT EXISTS (SELECT FROM postral.draft_request WHERE org=o.id)
+          AND NOT EXISTS (SELECT FROM postral.workspace_media WHERE org=o.id);""",
+          owner=owner,org=closed)=='1'
+        assert sql("""SELECT action, actor=:'owner', target IS NULL FROM postral.audit
+          WHERE org=:'org';""",org=closed,owner=owner)=='account-closed|t|t'
+        assert api('/user/self',cookie=other[0])['orgId']==other[1]
         # The first invitation was accepted once and then removed. The second
         # was revoked before acceptance. Neither may become active after restart.
         assert sql("""SELECT count(*),count(accepted),count(revoked),postral.seats(:'org')

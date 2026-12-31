@@ -34,7 +34,7 @@ afterEach(() => {
 });
 after(() => window.close());
 
-function load(relative, mocked, env = {}) {
+function load(relative, mocked, env = {}, location = window.location) {
   const filename = resolve(__dirname, '../../apps/frontend/src', relative);
   const compiled = ts.transpileModule(readFileSync(filename, 'utf8'), {
     fileName: filename,
@@ -56,9 +56,9 @@ function load(relative, mocked, env = {}) {
     );
     return require(name);
   }
-  compileFunction(compiled.outputText, ['exports', 'require', 'process'], {
+  compileFunction(compiled.outputText, ['exports', 'require', 'process', 'location'], {
     filename,
-  })(exports, dependency, { env });
+  })(exports, dependency, { env }, location);
   return exports;
 }
 
@@ -120,7 +120,7 @@ const typeName = (value) =>
 const metric = (label) =>
   screen.getByText(label).parentElement.querySelector('strong').textContent;
 
-function mount(responses, operator = false) {
+function mount(responses, operator = false, location) {
   const calls = [];
   const request = async (url, options) => {
     const step = responses[calls.length];
@@ -148,7 +148,7 @@ function mount(responses, operator = false) {
       './clients.module.css': {},
     }),
     './console.module.css': {},
-  });
+  }, {}, location);
   render(React.createElement(AccountConsole, { operator }));
   return calls;
 }
@@ -248,6 +248,7 @@ test('ordinary organization members and admins see empty state and no trial cont
     assert.equal(document.querySelector('form'), null);
     assert.equal(screen.queryByText('Subscription history'), null);
     assert.equal(screen.queryByTestId('subscription-toggle'), null);
+    assert.equal(screen.queryByTestId('close-account-open'), null);
     for (const title of ['Channels', 'Scheduled', 'Drafts', 'Published'])
       assert.equal(metric(title), '0');
     assert.deepEqual(calls, [getAccount]);
@@ -1808,4 +1809,124 @@ test('workspace switch aborts an export in progress even if the old request comp
   await screen.findByText('Draft workspace-B');
   assert.equal(screen.queryByTestId('client-export-ready'),null);
   assert.equal(click.mock.callCount(),0);
+});
+
+const deletionResponse = { ...ok({ deleted: true }), status: 201 };
+
+async function openDeletion() {
+  fireEvent.click(await screen.findByTestId('close-account-open'));
+  fill('close-account-password', ' synthetic only ');
+  fill('close-account-confirmation', 'DELETE');
+}
+
+test('deletion requires exact review and confirmed receipt, posts once and replaces history', async () => {
+  const redirects = [];
+  let finish;
+  const pending = new Promise(resolve => { finish = resolve; });
+  const calls = mount([ok(enrolled), pending], false, { replace: url => redirects.push(url) });
+  await screen.findByTestId('close-account-open');
+  assert.equal(screen.queryByTestId('close-account-password'), null);
+  clickId('close-account-open');
+  assert.match(document.body.textContent, /cannot undo/);
+  assert.match(document.body.textContent, /minimal audit/);
+  assert.match(document.body.textContent, /social networks/);
+  const password = byId('close-account-password');
+  const submit = byId('close-account-submit');
+  assert.equal(password.type, 'password');
+  assert.equal(password.autocomplete, 'current-password');
+  fill('close-account-confirmation', 'DELETE');
+  assert.equal(submit.disabled, true);
+  fireEvent.submit(password.form);
+  fill('close-account-password', ' synthetic only ');
+  for (const text of ['delete', 'DELETE ', 'DELET', '']) {
+    fill('close-account-confirmation', text);
+    assert.equal(submit.disabled, true);
+    fireEvent.submit(password.form);
+  }
+  assert.deepEqual(calls, [getAccount]);
+  fill('close-account-confirmation', 'DELETE');
+  assert.equal(submit.disabled, false);
+  fireEvent.click(submit);
+  fireEvent.submit(password.form);
+  assert.equal(submit.disabled, true);
+  assert.equal(password.value, '');
+  assert.equal(byId('close-account-confirmation').value, '');
+  assert.equal(byId('close-account-cancel').disabled, true);
+  assert.equal(calls.length, 2);
+  const { url, options } = calls[1];
+  assert.equal(url, '/commercial/close-account');
+  assert.equal(options.method, 'POST');
+  assert.deepEqual(options.headers, {
+    'x-postral-action': 'close-account',
+    'Content-Type': 'application/json',
+  });
+  assert.deepEqual(JSON.parse(options.body), {
+    expectedOrg: account.orgId, password: ' synthetic only ', confirmation: 'DELETE',
+  });
+  assert.equal(options.cache, 'no-store');
+  assert.equal(options.redirect, 'error');
+  assert.deepEqual(redirects, []);
+  await act(async () => finish(deletionResponse));
+  assert.deepEqual(redirects, ['/auth/login']);
+  assert.equal(calls.length, 2);
+});
+
+test('deletion never redirects or replays on ambiguous, blocked or malformed responses', async () => {
+  for (const result of [
+    error(403), error(409), error(429), new Error('Private details'),
+    ok({ deleted: true }), { ...ok({ deleted: 'true' }), status: 201 },
+  ]) {
+    const redirects = [];
+    const calls = mount([ok(account), result], false, { replace: url => redirects.push(url) });
+    await openDeletion();
+    clickId('close-account-submit');
+    await screen.findByTestId('close-account-error');
+    assert.doesNotMatch(document.body.textContent, /Private|synthetic only/);
+    assert.equal(byId('close-account-password').value, '');
+    assert.equal(byId('close-account-confirmation').value, '');
+    assert.equal(byId('close-account-submit').disabled, true);
+    assert.deepEqual(redirects, []);
+    assert.equal(calls.length, 2);
+    cleanup();
+  }
+});
+
+test('Arabic cancellation and organization change discard deletion authority', async () => {
+  const next = { ...account, name: 'Next organization', orgId: 'other' };
+  const calls = mount([ok(account), ok({ spaceId: 'new' }), ok(next)]);
+  await openDeletion();
+  fireEvent.click(button('العربية'));
+  assert.match(document.body.textContent, /لا يمكن التراجع/);
+  clickId('close-account-cancel');
+  clickId('close-account-open');
+  assert.equal(byId('close-account-password').value, '');
+  assert.equal(byId('close-account-confirmation').value, '');
+  fireEvent.click(button('English'));
+  fill('close-account-password', ' synthetic only ');
+  fill('close-account-confirmation', 'DELETE');
+  fill('trial-workspace', 'Example');
+  fireEvent.click(button(/^Start trial/));
+  await screen.findByText(next.name);
+  assert.equal(screen.queryByTestId('close-account-submit'), null);
+  clickId('close-account-open');
+  assert.equal(byId('close-account-password').value, '');
+  assert.equal(byId('close-account-submit').disabled, true);
+  assert.equal(calls.length, 3);
+  assert.ok(calls.every(call => call.url !== '/commercial/close-account'));
+});
+
+test('unmounted deletion ignores late results and operators never see the form', async () => {
+  const redirects = [];
+  let finish;
+  const pending = new Promise(resolve => { finish = resolve; });
+  const calls = mount([ok(account), pending], false, { replace: url => redirects.push(url) });
+  await openDeletion();
+  clickId('close-account-submit');
+  cleanup();
+  assert.equal(calls[1].options.signal.aborted, true);
+  await act(async () => finish(deletionResponse));
+  assert.deepEqual(redirects, []);
+  mount([ok(totals)], true);
+  await screen.findByText('No recent failures recorded.');
+  assert.equal(screen.queryByTestId('close-account-open'), null);
 });

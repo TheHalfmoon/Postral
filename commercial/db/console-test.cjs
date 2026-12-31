@@ -41,6 +41,8 @@ function controllerClass(name='commercial', transport) {
   const decorator = () => () => {};
   const modules = new Map([
     ['./commercial-session', sessionModule],
+    ['@postral/helpers/subdomain/subdomain.management', {getCookieUrlFromDomain:()=> 'localhost'}],
+    ['bcrypt', require('bcrypt')],
     ['zod', require('zod')],
     ['node:crypto', require('node:crypto')],
     ['@postral/helpers/commercial/delivery', { mastodonEnabled: () => false }],
@@ -52,7 +54,7 @@ function controllerClass(name='commercial', transport) {
       ...require('@nestjs/common/exceptions/forbidden.exception'),
       ...require('@nestjs/common/exceptions/not-found.exception'),
       Body: decorator, Controller: decorator, Get: decorator,
-      Header: decorator, Headers: decorator, Post: decorator, UseGuards: decorator,
+      Header: decorator, Headers: decorator, Post: decorator, Res: decorator, UseGuards: decorator,
     }],
     ['@postral/nestjs-libraries/user/org.from.request', { GetOrgFromRequest: decorator }],
     ['@postral/nestjs-libraries/user/user.from.request', { GetUserFromRequest: decorator }],

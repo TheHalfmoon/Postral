@@ -1,7 +1,10 @@
 import {
   BadRequestException, Body, ConflictException, Controller, ForbiddenException,
-  Get, Header, Headers, NotFoundException, Post, StreamableFile, UseGuards,
+  Get, Header, Headers, NotFoundException, Post, Res, StreamableFile, UseGuards,
 } from '@nestjs/common';
+import type { Response } from 'express';
+import { getCookieUrlFromDomain } from '@postral/helpers/subdomain/subdomain.management';
+import { compare } from 'bcrypt';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { mastodonEnabled } from '@postral/helpers/commercial/delivery';
@@ -33,6 +36,44 @@ export class CommercialRoutes {
 
   private enabled() {
     if (process.env.POSTRAL_CLOUD_PREVIEW !== '1') throw new NotFoundException();
+  }
+
+  @Post('/close-account')
+  @Header('Cache-Control', 'private, no-store')
+  async closeAccount(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,
+                     @Headers('x-postral-action') action: string, @Body() input: unknown,
+                     @Res({passthrough:true}) response: Response) {
+    this.enabled();
+    if (action !== 'close-account') throw new ForbiddenException();
+    const parsed = z.object({
+      expectedOrg: z.string().min(1).max(128), confirmation: z.literal('DELETE'),
+      password: z.string().min(1).max(1024),
+    }).strict().safeParse(input);
+    if (!parsed.success) throw new BadRequestException('Confirm account deletion');
+    if (parsed.data.expectedOrg !== org.id) throw new ConflictException('Organization changed');
+    const [actor] = await this.db.$queryRaw<{password:string}[]>`
+      SELECT password FROM "User" WHERE id=${user.id} AND password IS NOT NULL
+      AND "providerName"='LOCAL' AND postral.member_role(${org.id},id)='SUPERADMIN'`;
+    if (!actor || !await compare(parsed.data.password,actor.password)) throw new ForbiddenException();
+    // Hash comparison runs outside database locks. Recheck the exact stored
+    // credential after locking, so an intervening reset invalidates consent.
+    const domain = getCookieUrlFromDomain(process.env.FRONTEND_URL!);
+    await this.db.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM "Organization" WHERE id=${org.id} FOR UPDATE`;
+      const [current] = await tx.$queryRaw<{password:string|null}[]>`
+        SELECT password FROM "User" WHERE id=${user.id} FOR UPDATE`;
+      if (current?.password !== actor.password) throw new ForbiddenException();
+      const [result] = await tx.$queryRaw<{closed:boolean}[]>`
+        SELECT postral.close_trial(${org.id},${user.id}) AS closed`;
+      if (!result?.closed) throw new ConflictException('This account requires assisted closure');
+    });
+    // The console redirects after reading the result. The generic logout
+    // header would navigate away before it can confirm the transaction.
+    for (const name of ['auth','showorg','impersonate','connect']) {
+      response.clearCookie(name, {domain, path:'/', ...(!process.env.NOT_SECURED ?
+        {secure:true, httpOnly:true, sameSite:'none' as const} : {})});
+    }
+    return {deleted:true};
   }
 
   @Get('/overview')

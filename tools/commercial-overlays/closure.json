@@ -1,0 +1,20 @@
+{
+  "apps/backend/src/services/auth/auth.service.ts": [
+    {
+      "old": "  async sendDeletionLink(user: User) {",
+      "new": "  async sendDeletionLink(user: User) {\n    if (process.env.POSTRAL_CLOUD_PREVIEW === '1') {\n      throw new HttpException('Use account settings in the Cloud console', 409);\n    }"
+    },
+    {
+      "old": "  async getDeletionLink(token: string) {",
+      "new": "  async getDeletionLink(token: string) {\n    if (process.env.POSTRAL_CLOUD_PREVIEW === '1') return { deleted: false, valid: false };"
+    },
+    {
+      "old": "  async cancelBillingAndDeleteAccount(userId: string) {",
+      "new": "  async cancelBillingAndDeleteAccount(userId: string) {\n    if (process.env.POSTRAL_CLOUD_PREVIEW === '1') {\n      throw new HttpException('Use account settings in the Cloud console', 409);\n    }"
+    },
+    {
+      "old": "if (!getUserAgain || getUserAgain.activated)",
+      "new": "if (!getUserAgain || getUserAgain.id !== user.id || getUserAgain.activated)"
+    }
+  ]
+}

@@ -45,3 +45,10 @@
 .row { padding-block: .8rem; border-bottom: 1px solid var(--border); }
 .row:last-child { border: none; }
 .console footer { font-size: .925rem; }
+
+.console .closure { border: 1px solid #c88f83; }
+.closure h2 { color: #8c2d21; }
+.closure .row button { background: #f9eae6; color: #722115; }
+.closure label { flex: 1 1 14rem; min-width: 0; }
+.closure input { margin-top: 4px; border: 1px solid #738988; }
+.closure button[type='submit'] { background: #942d1f; color: white; }

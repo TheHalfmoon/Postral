@@ -622,6 +622,9 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     }
   } finally {await ctx.clearCookies({name:'impersonate'});}
   assert.equal((await call('overview')).orgId,org);
+  mark('close-shared-denial');
+  await call('close-account',409,'close-account',{expectedOrg:org,password,confirmation:'DELETE'});
+  await checkWorkspace();
   mark('revocation');
   const prior=await browser.newContext({...settings,storageState:await ctx.storageState()});
   await page.goto('about:blank');
@@ -644,8 +647,113 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     assert.equal(await control('reactivate',tag),true);
   }finally{await prior.close();}
   report('membership',lang,width);
+  // Create an independent personal account. Its cookie snapshot stays in
+  // Chromium memory only and must be unusable after the service restart.
+  mark('close-register');
+  const personal=await browser.newContext(settings);
+  let formerSession;
+  const replaySession=context=>context.request.get(api+'/commercial/overview',
+    {headers:{Cookie:formerSession},maxRedirects:0});
+  try {
+    personal.setDefaultTimeout(15000);
+    await personal.route('**/*',r=>[web,api].includes(new URL(r.request().url()).origin)?
+      r.continue():r.abort());
+    const tab=await personal.newPage();
+    const field=id=>tab.getByTestId(id);
+    const pass=randomBytes(18).toString('hex');
+    await tab.goto(web+'/auth?postralLocale='+lang);
+    await field('company').fill('Personal '+tag);
+    await field('email').fill('personal-'+tag+'@example.invalid');
+    await field('password').fill(pass);
+    await field('submit').click();
+    await field('success').waitFor();
+    const activation=await control('personal-inbox',tag);
+    assert(activation.startsWith(web+'/auth/activate/'));
+    await tab.goto(activation);
+    await field('activate').click();
+    await field('continue').click();
+    await field('trial-workspace').fill('Private '+tag);
+    await field('trial-start').click();
+    await field('media-workspace').waitFor();
+    const account=await call('overview',200,null,null,tab);
+    assert.notEqual(account.orgId,org);
+    assert.equal(account.contract.state,'trial');
+    assert.equal(account.spaces.length,1);
+    const ownSpace=account.spaces[0].id;
+    mark('close-content');
+    await field('media-workspace').selectOption(ownSpace);
+    await field('media-list').waitFor({state:'attached'});
+    await field('media-file').setInputFiles({name:'private.png',mimeType:'image/png',buffer:image});
+    await field('media-upload').click();
+    await field('media-item').waitFor();
+    const privateId=await field('media-item').getAttribute('data-media-id');
+    assert(privateId && privateId!==mediaId);
+    // Chromium sends Secure cookies on HTTP loopback. Playwright's separate
+    // request transport omits them on numeric loopback unless supplied here.
+    const sessionHeader=async()=>{
+      const cookies=await personal.cookies();
+      assert(cookies.some(cookie=>cookie.name==='auth' && cookie.value));
+      return cookies.map(cookie=>cookie.name+'='+cookie.value).join('; ');
+    };
+    const privateFile=await personal.request.get(api+'/commercial/media/'+privateId,
+      {headers:{Cookie:await sessionHeader()},maxRedirects:0});
+    assert.equal(privateFile.status(),200);
+    assert.equal((await sharp(await privateFile.body()).metadata()).format,'webp');
+    const target=await control('personal-target',tag);
+    const destinations=(await call('targets',200,null,null,tab)).items;
+    assert.equal(destinations.length,1);
+    assert.equal(destinations[0].channelId,target);
+    assert.equal(destinations[0].spaceId,ownSpace);
+    const created=await call('drafts',201,'draft',{expectedOrg:account.orgId,requestId:randomUUID(),
+      spaceId:ownSpace,brandId:destinations[0].brandId,channelId:target,
+      content:'Private draft '+tag,publishDate:instant},tab);
+    assert(created.id);
+    mark('close-denials');
+    const close={expectedOrg:account.orgId,password:pass,confirmation:'DELETE'};
+    await call('close-account',400,'close-account',{...close,confirmation:'KEEP'},tab);
+    await call('close-account',409,'close-account',{...close,expectedOrg:org},tab);
+    await field('close-account-open').click();
+    await field('close-account-password').fill(randomBytes(18).toString('hex'));
+    await field('close-account-confirmation').fill('DELETE');
+    const submitClose=async expected=>{
+      const result=tab.waitForResponse(r=>r.url()===api+'/commercial/close-account' &&
+        r.request().method()==='POST');
+      await field('close-account-submit').click();
+      const response=await result;
+      status=response.status();
+      assert.equal(status,expected);
+      return response;
+    };
+    await submitClose(403);
+    await field('close-account-error').waitFor();
+    assert.equal(await field('close-account-error').locator('xpath=ancestor::main[1]').getAttribute('lang'),lang);
+    await size(tab);
+    assert.equal(await field('close-account-password').inputValue(),'');
+    assert.equal(await field('close-account-confirmation').inputValue(),'');
+    assert.deepEqual((await call('reviews',200,null,null,tab)).items.map(row=>row.id),[created.id]);
+    assert.equal(await control('personal-content',tag),true);
+    mark('close-confirm');
+    formerSession=await sessionHeader();
+    const current=await replaySession(personal);
+    assert.equal(current.status(),200);
+    assert.equal((await current.json()).orgId,account.orgId);
+    await field('close-account-password').fill(pass);
+    await field('close-account-confirmation').fill('DELETE');
+    const response=await submitClose(201);
+    assert.deepEqual(await response.json(),{deleted:true});
+    await tab.waitForURL(url=>url.origin===web && url.pathname==='/auth/login');
+    await field('email').waitFor();
+    assert(!(await personal.cookies()).some(cookie=>cookie.name==='auth' && cookie.value));
+  } finally {await personal.close();}
   mark('restart');
   assert.equal(await control('restart',tag),true);
+  mark('close-replay');
+  const former=await browser.newContext(settings);
+  try {
+    const denied=await replaySession(former);
+    assert.equal(denied.status(),401);
+  } finally {await former.close();}
+  report('closure',lang,width);
   await page.goto(web+'/billing');
   await locale('media-workspace');
   await session();

@@ -348,6 +348,9 @@ export class AuthService {
   }
 
   async sendDeletionLink(user: User) {
+    if (process.env.POSTRAL_CLOUD_PREVIEW === '1') {
+      throw new HttpException('Use account settings in the Cloud console', 409);
+    }
     const expires = dayjs().add(24, 'hours');
     const token = AuthChecker.signJWT(
       {
@@ -386,6 +389,7 @@ export class AuthService {
 
   // Opened without signing in: the link itself is the proof, like a reset link
   async getDeletionLink(token: string) {
+    if (process.env.POSTRAL_CLOUD_PREVIEW === '1') return { deleted: false, valid: false };
     let payload: { id?: string; type?: string; expires?: string };
     try {
       // still answered after the link expired
@@ -437,6 +441,9 @@ export class AuthService {
   }
 
   async cancelBillingAndDeleteAccount(userId: string) {
+    if (process.env.POSTRAL_CLOUD_PREVIEW === '1') {
+      throw new HttpException('Use account settings in the Cloud console', 409);
+    }
     // Cancel billing before scrubbing the account — once the account is
     // deleted there is no way to retry a failed cancellation
     const ownedOrgs = await this._userService.getOrgsToDeleteForAccount(userId);
@@ -503,7 +510,7 @@ export class AuthService {
       !user.activated
     ) {
       const getUserAgain = await this._userService.getUserByEmail(user.email);
-      if (!getUserAgain || getUserAgain.activated) {
+      if (!getUserAgain || getUserAgain.id !== user.id || getUserAgain.activated) {
         return false;
       }
       await this._userService.activateUser(user.id);
