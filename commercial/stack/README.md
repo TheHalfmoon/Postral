@@ -4,11 +4,15 @@ Run [Postral Cloud application check](../../.github/workflows/cloud.yml) manuall
 
 ## Entry points inside the disposable stack
 
-Use the workflow above to start the isolated qualification environment from a clean checkout. The lab owns the loopback addresses and is destroyed after testing. There is no public deployment. The marketing server uses port 4300, Next uses 4200, Nest uses 3000 and the worker health endpoint uses 3002. The site starts at `/en/` or `/ar/`. Choose pricing, register at `/auth` and activate through the lab inbox. Sign-in is at `/auth/login`. In Cloud preview, `/billing` opens the organization console with the trial, subscription, workspace, drafts, review decisions, schedule, publishing history private image library and workspace invitations. The acquired calendar is at `/launches`. The operator needs a separate platform grant at `/admin/operations`. Studio at `/studio` is disabled without an approved local model.
+Use the workflow above to start the isolated qualification environment from a clean checkout. The lab owns the loopback addresses and is destroyed after testing. There is no public deployment. The marketing server uses port 4300, Next uses 4200, Nest uses 3000 and the worker health endpoint uses 3002. The site starts at `/en/` or `/ar/`. Choose pricing, register at `/auth` and activate through the lab inbox. Sign-in is at `/auth/login`. In Cloud preview, `/billing` opens the organization console with the trial, subscription, workspace, drafts, review decisions, schedule, publishing history, private image library and workspace invitations. The acquired calendar is at `/launches`. The operator needs a separate platform grant at `/admin/operations`. Studio at `/studio` is disabled without an approved local model.
 
 ### Invite a contributor
 
 Open **Manage invitations** under the organization account. Both people need activated Postral accounts. The recipient shares their invitation address privately. The owner chooses the workspace, enters the address and a private label, and sends the invitation. Refresh the recipient inbox to accept. Pending invitations reserve one seat for seven days. Revocation removes a pending invitation or ends accepted access. Contributors see the workspace’s brands without an organization role. They have no access to the owner’s drafts or billing. The Creator trial includes only the owner seat.
+
+### Review a contribution
+
+After acceptance, the workspace owner can open the assignment and share one private image from the workspace. Only the selected file and its name become available to that contributor. The contributor opens the assignment to inspect the image and submit text. The owner refreshes the assignment and approves or returns the exact text and image. Both parties verify the image bytes in the browser. Each invitation supports one submission and one final editorial decision. The immutable submission stays in the database after access is revoked. Editorial approval does not schedule or publish a post.
 
 ## Execution
 

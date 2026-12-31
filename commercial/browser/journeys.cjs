@@ -176,6 +176,73 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   assert.deepEqual(ledger.history.map(row=>row.kind),['trial']);
   report('account',lang,width);
 
+  mark('media');
+  await test('media-workspace').selectOption(spaceId);
+  await test('media-list').waitFor({state:'attached'});
+  await visible('media-file');
+  const upload = async buffer=>{
+    await test('media-file').setInputFiles({name:'studio.png',mimeType:'image/png',buffer});
+    await click('media-upload');
+  };
+  await upload(Buffer.from('invalid image'));
+  await visible('media-error');
+  const pixels=Buffer.alloc(4096*2048*3);
+  for(let i=0; i<pixels.length; i+=3){
+    pixels[i]=(i/3%4096)>>>4;
+    pixels[i+1]=(i/3)>>>15;
+    pixels[i+2]=64;
+  }
+  const image=await sharp(pixels,{raw:{width:4096,height:2048,channels:3}}).png({compressionLevel:2}).toBuffer();
+  assert(image.length<5*1024*1024);
+  mark('media-conversion');
+  const broken=Buffer.from(image);
+  broken[broken.indexOf('IDAT')+6]^=255;
+  assert.equal((await sharp(broken).metadata()).format,'png');
+  await assert.rejects(sharp(broken).webp().toBuffer());
+  const corrupt=page.waitForResponse(r=>r.url()===api+'/commercial/media' && r.request().method()==='POST');
+  await upload(broken);
+  assert.equal((await corrupt).status(),400);
+  await visible('media-error');
+  assert.deepEqual((await call('media?spaceId='+spaceId)).items,[]);
+  mark('media-quota');
+  assert.equal(await control('fill',tag),true);
+  const limited=page.waitForResponse(r=>r.url()===api+'/commercial/media' && r.request().method()==='POST');
+  await upload(image);
+  assert.equal((await limited).status(),429);
+  await visible('media-error');
+  assert.equal(await control('free',tag),true);
+  mark('media-upload');
+  await upload(image);
+  await visible('media-saved');
+  await visible('media-item');
+  const mediaId=await test('media-item').getAttribute('data-media-id');
+  assert(mediaId);
+  const checkImage = async () => {
+    await click('media-preview');
+    await visible('media-image');
+    const data=await test('media-image').evaluate(async el=>{
+      await el.decode();
+      return [el.naturalWidth,el.naturalHeight];
+    });
+    assert.deepEqual(data,[3072,1536]);
+    const download=page.waitForEvent('download');
+    await click('media-download');
+    const file=await download;
+    const chunks=[];
+    for await (const chunk of await file.createReadStream()) chunks.push(chunk);
+    const bytes=Buffer.concat(chunks);
+    assert.equal((await sharp(bytes).metadata()).format,'webp');
+    assert(bytes.length<image.length);
+    await file.delete();
+    return createHash('sha256').update(bytes).digest('hex');
+  };
+  mark('media-digest');
+  const digest=await checkImage();
+  await upload(image);
+  await visible('media-saved');
+  assert.equal((await call('media?spaceId='+spaceId)).items.length,1);
+  await size(page);
+
   let guestAddress;
   mark('guest-registration');
   const guestCtx=await browser.newContext(settings);
@@ -270,8 +337,87 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     assert.equal(await incoming('accepted').getAttribute('data-id'),accepted);
 
     assert.equal(await guestTest('team-brand').textContent(),workspace);
+    mark('contribution-assign');
+    const ownerRequest={expectedOrg:org,inviteId:accepted};
+    const guestRequest={expectedOrg:guestBefore.orgId,inviteId:accepted};
+    const contribute=(tab,data,expected=201)=>call('contribution',expected,'contribution',
+      {...(tab===page?ownerRequest:guestRequest),...data},tab);
+    const view=tab=>contribute(tab,{action:'view'});
+    const stage=(tab,state)=>tab.locator('[data-testid="contribution-brief"][data-state="'+state+'"]');
+    const assertStage=async(tab,state,briefId)=>{
+      const row=stage(tab,state);
+      await row.waitFor();
+      assert.equal(await row.getAttribute('data-id'),briefId);
+      assert.equal(await row.getAttribute('data-digest'),digest);
+      await size(tab);
+    };
+    const initial=await view(guest);
+    assert.equal(initial.owner,false);
+    assert.equal(initial.brief,null);
+    assert.deepEqual(initial.images,[]);
+    await call('media/'+mediaId,404,null,null,guest);
+    await contribute(guest,{action:'assign',mediaId},403);
+    await click('contribution-toggle');
+    await test('contribution-image-select').selectOption(mediaId);
+    await click('contribution-assign');
+    await stage(page,'assigned').waitFor();
+    const briefId=await stage(page,'assigned').getAttribute('data-id');
+    assert(briefId);
+    await assertStage(page,'assigned',briefId);
+    const preview=guest.waitForResponse(r=>r.url()===api+'/commercial/contribution' &&
+      r.request().method()==='POST' && r.request().postDataJSON().action==='preview');
+    await guestTest('contribution-toggle').click();
+    await assertStage(guest,'assigned',briefId);
+    const shared=await preview;
+    assert.equal(shared.status(),201);
+    assert.equal(createHash('sha256').update(await shared.body()).digest('hex'),digest);
+    const dimensions=await guestTest('contribution-image').evaluate(async image=>{
+      await image.decode();
+      return [image.naturalWidth,image.naturalHeight];
+    });
+    assert.deepEqual(dimensions,[3072,1536]);
+
+    mark('contribution-submit');
+    const copy='For review · للمراجعة '+tag;
+    await guestTest('contribution-text').fill(copy);
+    await guestTest('contribution-submit').click();
+    await assertStage(guest,'submitted',briefId);
+    assert.equal(await guestTest('contribution-copy').textContent(),copy);
+    const revision={briefId,digest};
+    await contribute(guest,{...revision,action:'submit',text:copy+' changed'},409);
+    await contribute(guest,{...revision,expectedText:copy,action:'approve'},403);
+    const submitted=await view(page);
+    assert.equal(submitted.owner,true);
+    assert.deepEqual(submitted.images,[]);
+    assert.equal(submitted.brief.id,briefId);
+    assert.equal(submitted.brief.digest,digest);
+    assert.equal(submitted.brief.text,copy);
+    assert.equal(submitted.brief.state,'submitted');
+
+    mark('contribution-approve');
+    await click('contribution-refresh');
+    await assertStage(page,'submitted',briefId);
+    assert.equal(await test('contribution-copy').textContent(),copy);
+    const altered=(digest[0]==='0'?'1':'0')+digest.slice(1);
+    await contribute(page,{...revision,expectedText:copy,action:'approve',digest:altered},409);
+    await contribute(page,{...revision,action:'approve'},400);
+    await contribute(page,{...revision,expectedText:copy+' changed',action:'approve'},409);
+    await click('contribution-approve');
+    await assertStage(page,'approved',briefId);
+    await guestTest('contribution-refresh').click();
+    await assertStage(guest,'approved',briefId);
+    assert.equal(await guestTest('contribution-copy').textContent(),copy);
+    const approved={...submitted.brief,state:'approved'};
+    assert.deepEqual((await view(guest)).brief,approved);
+    await contribute(guest,{...revision,action:'submit',text:copy+' changed'},409);
+    await contribute(page,{...revision,expectedText:copy,action:'return'},409);
+    assert.deepEqual((await view(page)).brief,approved);
+    report('contribution',lang,width);
+
     mark('team-remove');
     await remove(accepted);
+    await contribute(guest,{action:'view'},403);
+    await contribute(guest,{...revision,action:'preview'},403);
     await guestTest('team-refresh').click();
     await guestTest('team-inbox-empty').waitFor();
     assert.deepEqual(await inbox(),[]);
@@ -293,73 +439,6 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await locale('media-workspace');
   await checkWorkspace();
   report('team',lang,width);
-
-  mark('media');
-  await test('media-workspace').selectOption(spaceId);
-  await test('media-list').waitFor({state:'attached'});
-  await visible('media-file');
-  const upload = async buffer=>{
-    await test('media-file').setInputFiles({name:'studio.png',mimeType:'image/png',buffer});
-    await click('media-upload');
-  };
-  await upload(Buffer.from('invalid image'));
-  await visible('media-error');
-  const pixels=Buffer.alloc(4096*2048*3);
-  for(let i=0; i<pixels.length; i+=3){
-    pixels[i]=(i/3%4096)>>>4;
-    pixels[i+1]=(i/3)>>>15;
-    pixels[i+2]=64;
-  }
-  const image=await sharp(pixels,{raw:{width:4096,height:2048,channels:3}}).png({compressionLevel:2}).toBuffer();
-  assert(image.length<5*1024*1024);
-  mark('media-conversion');
-  const broken=Buffer.from(image);
-  broken[broken.indexOf('IDAT')+6]^=255;
-  assert.equal((await sharp(broken).metadata()).format,'png');
-  await assert.rejects(sharp(broken).webp().toBuffer());
-  const corrupt=page.waitForResponse(r=>r.url()===api+'/commercial/media' && r.request().method()==='POST');
-  await upload(broken);
-  assert.equal((await corrupt).status(),400);
-  await visible('media-error');
-  assert.deepEqual((await call('media?spaceId='+spaceId)).items,[]);
-  mark('media-quota');
-  assert.equal(await control('fill',tag),true);
-  const limited=page.waitForResponse(r=>r.url()===api+'/commercial/media' && r.request().method()==='POST');
-  await upload(image);
-  assert.equal((await limited).status(),429);
-  await visible('media-error');
-  assert.equal(await control('free',tag),true);
-  mark('media-upload');
-  await upload(image);
-  await visible('media-saved');
-  await visible('media-item');
-  const mediaId=await test('media-item').getAttribute('data-media-id');
-  assert(mediaId);
-  const checkImage = async () => {
-    await click('media-preview');
-    await visible('media-image');
-    const data=await test('media-image').evaluate(async el=>{
-      await el.decode();
-      return [el.naturalWidth,el.naturalHeight];
-    });
-    assert.deepEqual(data,[3072,1536]);
-    const download=page.waitForEvent('download');
-    await click('media-download');
-    const file=await download;
-    const chunks=[];
-    for await (const chunk of await file.createReadStream()) chunks.push(chunk);
-    const bytes=Buffer.concat(chunks);
-    assert.equal((await sharp(bytes).metadata()).format,'webp');
-    assert(bytes.length<image.length);
-    await file.delete();
-    return createHash('sha256').update(bytes).digest('hex');
-  };
-  mark('media-digest');
-  const digest=await checkImage();
-  await upload(image);
-  await visible('media-saved');
-  assert.equal((await call('media?spaceId='+spaceId)).items.length,1);
-  await size(page);
 
   mark('target');
   assert.deepEqual((await call('targets')).items,[]);

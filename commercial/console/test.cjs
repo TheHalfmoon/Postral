@@ -1489,3 +1489,129 @@ test('team panel aborts closed requests and discards mismatched or malformed wor
   assert.equal(screen.queryByTestId('team-address'), null);
   assert.doesNotMatch(document.body.textContent, /Shared project/);
 });
+
+const attachment = 'a private attachment fixture';
+const contributionId = 'aa7fc5a3-8fe8-4ec2-ac00-89d50cb4dce6';
+const fingerprint = require('node:crypto').createHash('sha256').update(attachment).digest('hex');
+const proof = { briefId: contributionId, digest: fingerprint };
+const shareImage = (value = attachment) =>
+  new Response(value, { status: 201, headers: { 'Content-Type': 'image/webp' } });
+const copyForReview = 'Review this\nصورة للمراجعة';
+const assignedImage = { id: '1910fe42-4984-47bb-a74d-18d0cddc22d7', name: 'private.webp' };
+const contributionView = (owner, state) => ok({
+  owner, inviteId: invitationId, images: !state && owner ? [assignedImage] : [],
+  brief: state ? {
+    id: contributionId, imageName: assignedImage.name, digest: fingerprint,
+    state, text: state === 'assigned' ? null : copyForReview,
+  } : null,
+});
+async function assignmentPanel(owner, results) {
+  const space = { ...ownerSpace, used: 2, invites: [
+    { id: invitationId, label: 'Reviewer', state: 'accepted' },
+  ] };
+  const info = owner ? { ...team, spaces: [space] } : {
+    ...team, inbox: [{ ...shared, state: 'accepted', brands: ['Invited workspace'] }],
+  };
+  const calls = await teamPanel([ok(info), ...results], owner ? enrolled : account);
+  clickId('contribution-toggle');
+  return calls;
+}
+function checkContribution(call, body) {
+  assert.equal(call.url, '/commercial/contribution');
+  assert.equal(call.options.method, 'POST');
+  assert.equal(call.options.cache, 'no-store');
+  assert.equal(call.options.headers['x-postral-action'], 'contribution');
+  assert.deepEqual(JSON.parse(call.options.body), {
+    expectedOrg: team.orgId, inviteId: invitationId, ...body,
+  });
+}
+
+test('owner explicitly shares one image and the panel releases its private preview on close', async () => {
+  const calls = await assignmentPanel(true, [contributionView(true, null),
+    created({id: contributionId}), contributionView(true, 'assigned'), shareImage()]);
+  await screen.findByTestId('contribution-image-select');
+  assert.ok(byId('contribution-assign').disabled);
+  fill('contribution-image-select', assignedImage.id);
+  clickId('contribution-assign');
+  const image = await screen.findByTestId('contribution-image');
+  const { resolveObjectURL } = require('node:buffer');
+  assert.equal(await resolveObjectURL(image.src).text(), attachment);
+  assert.equal(screen.queryByTestId('contribution-assign'), null);
+  assert.equal(screen.queryByTestId('contribution-text'), null);
+  checkContribution(calls[2], {action:'view'});
+  checkContribution(calls[3], {action:'assign', mediaId:assignedImage.id});
+  checkContribution(calls[4], {action:'view'});
+  checkContribution(calls[5], {action:'preview', ...proof});
+  clickId('contribution-toggle');
+  assert.equal(resolveObjectURL(image.src), undefined);
+});
+
+test('guest submits multilingual plain text once after the matching image loads', async () => {
+  document.documentElement.lang = 'ar';
+  const calls = await assignmentPanel(false, [contributionView(false, 'assigned'), shareImage(),
+    created({id: contributionId}), contributionView(false, 'submitted'), shareImage()]);
+  const image = await screen.findByTestId('contribution-image');
+  fill('contribution-text', copyForReview);
+  assert.ok(byId('contribution-submit').disabled);
+  fireEvent.load(image);
+  fill('contribution-text', '<markup>');
+  assert.ok(byId('contribution-submit').disabled);
+  fill('contribution-text', copyForReview);
+  assert.equal(byId('contribution-submit').textContent, 'إرسال للموافقة');
+  clickId('contribution-submit');
+  assert.equal((await screen.findByTestId('contribution-copy')).textContent, copyForReview);
+  assert.equal(byId('contribution-brief').dataset.state, 'submitted');
+  assert.equal(screen.queryByTestId('contribution-text'), null);
+  assert.equal(screen.queryByTestId('contribution-approve'), null);
+  checkContribution(calls[4], {action:'submit', text:copyForReview, ...proof});
+  assert.equal(calls.length, 7);
+});
+
+test('owner approval and return use the reviewed digest and leave no second decision', async () => {
+  for (const [action,state] of [['approve','approved'], ['return','returned']]) {
+    const calls = await assignmentPanel(true, [contributionView(true, 'submitted'), shareImage(),
+      created({id: contributionId}), contributionView(true, state), shareImage()]);
+    const image = await screen.findByTestId('contribution-image');
+    assert.ok(byId('contribution-' + action).disabled);
+    fireEvent.load(image);
+    clickId('contribution-' + action);
+    await screen.findByTestId('contribution-copy');
+    assert.equal(byId('contribution-brief').dataset.state, state);
+    assert.equal(screen.queryByTestId('contribution-approve'), null);
+    assert.equal(screen.queryByTestId('contribution-return'), null);
+    checkContribution(calls[4], {action, expectedText:copyForReview, ...proof});
+    assert.equal(calls.length, 7);
+    cleanup();
+  }
+});
+
+test('wrong account roles, altered bytes and declined previews expose no assignment', async () => {
+  for (const replies of [
+    [contributionView(true, 'submitted')],
+    [contributionView(false, 'submitted'), shareImage('different')],
+    [contributionView(false, 'submitted'), error(403)],
+  ]) {
+    await assignmentPanel(false, replies);
+    await screen.findByTestId('contribution-error');
+    assert.equal(screen.queryByTestId('contribution-brief'),null);
+    assert.doesNotMatch(document.body.textContent,/Review this|private.webp|Private server/);
+    cleanup();
+  }
+});
+
+test('ambiguous and conflicting decisions clear the stale copy and require a fresh read', async () => {
+  for (const refusal of [error(409), Error('Private network detail')]) {
+    const calls = await assignmentPanel(true, [contributionView(true, 'submitted'), shareImage(),
+      refusal, contributionView(true, 'returned'), shareImage()]);
+    fireEvent.load(await screen.findByTestId('contribution-image'));
+    clickId('contribution-approve');
+    await screen.findByTestId('contribution-error');
+    assert.equal(screen.queryByTestId('contribution-brief'), null);
+    assert.equal(calls.length, 5);
+    clickId('contribution-refresh');
+    await screen.findByTestId('contribution-copy');
+    checkContribution(calls[5], {action:'view'});
+    assert.equal(byId('contribution-brief').dataset.state, 'returned');
+    cleanup();
+  }
+});

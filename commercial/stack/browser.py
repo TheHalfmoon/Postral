@@ -10,6 +10,7 @@ TAGS = [f'{lang}-{width}' for lang in ('en', 'ar') for width in (1366, 375)]
 PROGRESS = {
     'discovery': 'public links, prices, trial and limits',
     'account': 'registration, duplicate refusal, SMTP activation, trial replay and workspace reload',
+    'contribution': 'private image assignment, matching WebP digest, frozen text and owner approval',
     'team': 'two accounts, seat refusal, single acceptance, removal and revoked invitation denial',
     'revision': 'paired channels, two tabs, isolated edit and stale approval denial',
     'membership': 'revoked membership, refused cross-tenant enrollment and single audit',
@@ -167,6 +168,16 @@ def control(op, tag, messages, other, sql, restart):
           FROM postral.workspace_invite WHERE org=:'org';""", org=org) == '2|1|2|1'
         assert sql("""SELECT count(*) FROM postral.audit WHERE org=:'org'
           AND action='team.accept';""", org=org) == '1'
+        assert sql("""SELECT count(*) FROM postral.contribution c
+          JOIN postral.workspace_invite i ON i.id=c.invite
+          JOIN postral.workspace_media w ON (w.org,w.space,w.media)=(i.org,i.space,c.media)
+          WHERE i.org=:'org' AND i.accepted IS NOT NULL AND i.revoked IS NOT NULL
+            AND c.body=:'body' AND c.digest=w.digest AND w.digest=sha256(w.payload) AND c.decision;""",
+            org=org, body='For review · للمراجعة '+tag) == '1'
+        assert sql("""SELECT string_agg(a.action,',' ORDER BY a.id) FROM postral.audit a
+          JOIN postral.contribution c ON a.target=c.id::text AND a.org=c.org
+          WHERE a.org=:'org' AND a.action LIKE 'contribution.%';""",
+            org=org) == 'contribution.assign,contribution.submit,contribution.approve'
         assert sql("""SELECT count(*) FROM postral.dispatch d
           JOIN "Post" p ON p.id=d.post AND p."organizationId"=d.org AND p."integrationId"=d.channel
           JOIN postral.review r USING(org,space,brand,channel,post,revision)

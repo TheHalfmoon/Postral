@@ -83,6 +83,7 @@ async function run() {
     ] });
     const { spaceId } = await routes.trial(org, owner, 'trial', 'Storage lab', org.id);
     const verify = await require('../db/media-test.cjs')(db, images, org, owner, member, spaceId);
+    await require('../db/contribution-test.cjs')(db,routes,org,other,owner,member,spaceId);
     await pg.restart();
     await verify();
     await require('../db/schedule-test.cjs')(db, routes, org, owner, member, spaceId);
@@ -103,7 +104,7 @@ async function run() {
 
 run().catch(error => {
   const locations = error.stack?.split('\n')
-    .filter(line => /(?:storage|media-test|legacy-media|schedule-test|delivery-test|trace-test|worker-test|database)\.cjs:\d+:\d+/.test(line))
+    .filter(line => /(?:storage|media-test|contribution-test|legacy-media|schedule-test|delivery-test|trace-test|worker-test|database)\.cjs:\d+:\d+/.test(line))
     .map(line => line.match(/[\w-]+\.cjs:\d+:\d+/)?.[0]);
   console.error(error.name, error.code || error.errorCode || error.getStatus?.(), error.meta?.code, locations);
   process.exitCode = 1;

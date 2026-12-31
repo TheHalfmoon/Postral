@@ -1,6 +1,6 @@
 import {
   BadRequestException, Body, ConflictException, Controller, ForbiddenException,
-  Get, Header, Headers, NotFoundException, Post, UseGuards,
+  Get, Header, Headers, NotFoundException, Post, StreamableFile, UseGuards,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -158,6 +158,93 @@ export class CommercialRoutes {
       }
       throw error;
     }
+  }
+
+  @Post('/contribution')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('X-Content-Type-Options', 'nosniff')
+  @Header('Content-Security-Policy', "default-src 'none'; sandbox")
+  async contribution(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,
+                     @Headers('x-postral-action') action: string, @Body() input: unknown) {
+    this.enabled();
+    if (action !== 'contribution') throw new ForbiddenException();
+    const id = z.string().uuid();
+    const base = {expectedOrg:z.string().min(1).max(128),inviteId:id};
+    const reference = {...base,briefId:id,digest:z.string().regex(/^[a-f0-9]{64}$/)};
+    const parsed = z.union([
+      z.object({...base,action:z.literal('view')}).strict(),
+      z.object({...base,action:z.literal('assign'),mediaId:id}).strict(),
+      z.object({...reference,action:z.literal('submit'),text:z.string().trim().min(1).max(2000).regex(/^[^<>\x00]+$/)}).strict(),
+      z.object({...reference,action:z.literal('preview')}).strict(),
+      z.object({...reference,action:z.enum(['approve','return']),expectedText:z.string().min(1).max(2000).regex(/^[^<>\x00]+$/)}).strict(),
+    ]).safeParse(input);
+    if (!parsed.success) throw new BadRequestException('Check the submission');
+    const data = parsed.data;
+    if (data.expectedOrg !== org.id) throw new ConflictException('Organization changed');
+
+    return this.db.$transaction(async tx => {
+      // A contributor stays signed in to their own organization. Resolve the
+      // destination through the accepted invitation. Serialize with revocation.
+      const access = await tx.$queryRaw<{org:string}[]>`
+        SELECT o.id AS org FROM postral.workspace_invite i JOIN "Organization" o ON o.id=i.org
+        WHERE i.id=${data.inviteId}::uuid AND i.accepted IS NOT NULL AND i.revoked IS NULL
+          AND ((i.issuer=${user.id} AND i.org=${org.id}) OR i.recipient=${user.id})
+        FOR NO KEY UPDATE OF o`;
+      if (!access.length) throw new ForbiddenException();
+      const [grant] = await tx.$queryRaw<{org:string,space:string,owner:boolean}[]>`
+        SELECT i.org,i.space,i.issuer=${user.id} AS owner
+        FROM postral.visible_invite i
+        WHERE i.id=${data.inviteId}::uuid AND i.accepted IS NOT NULL
+          AND ((i.issuer=${user.id} AND i.org=${org.id}) OR i.recipient=${user.id})
+          AND postral.member_role(${org.id},${user.id}) IS NOT NULL
+          AND postral.owner_at(i.org,i.issuer,i.space)`;
+      if (!grant) throw new ForbiddenException();
+      if (data.action==='view') {
+        const [brief] = await tx.$queryRaw<{id:string,imageName:string,digest:string,state:string,text:string|null}[]>`
+          SELECT c.id,w.display_name AS "imageName",encode(c.digest,'hex') AS digest,c.body AS text,
+            CASE WHEN c.decision THEN 'approved' WHEN NOT c.decision THEN 'returned'
+              WHEN c.body IS NULL THEN 'assigned' ELSE 'submitted' END AS state
+          FROM postral.contribution c JOIN postral.workspace_media w ON c.media=w.media
+          WHERE c.invite=${data.inviteId}::uuid`;
+        const images = grant.owner && !brief ? await tx.$queryRaw<{id:string,name:string}[]>`
+          SELECT id,name FROM postral.media_listing
+          WHERE org=${grant.org} AND "spaceId"=${grant.space}::uuid
+          ORDER BY "createdAt" DESC,id LIMIT 50` : [];
+        return {inviteId:data.inviteId,owner:grant.owner,images,brief:brief ?? null};
+      }
+      if (data.action==='preview') {
+        const [row] = await tx.$queryRaw<{payload:Uint8Array}[]>`
+          SELECT w.payload FROM postral.contribution c JOIN postral.workspace_media w ON w.media=c.media
+          WHERE c.invite=${data.inviteId}::uuid AND c.id=${data.briefId}::uuid
+            AND c.digest=decode(${data.digest},'hex') AND sha256(w.payload)=c.digest`;
+        if (!row) throw new ConflictException('Review the assigned image');
+        return new StreamableFile(Buffer.from(row.payload), {type:'image/webp'});
+      }
+      if (grant.owner === (data.action==='submit')) throw new ForbiddenException();
+      let result: {id:string}[];
+      if (data.action==='assign') {
+        result = await tx.$queryRaw<{id:string}[]>`
+          INSERT INTO postral.contribution(org,space,invite,media,digest)
+          SELECT w.org,w.space,${data.inviteId}::uuid,w.media,w.digest
+          FROM postral.workspace_media w JOIN postral.media_listing l ON l.id=w.media
+          WHERE w.org=${grant.org} AND w.space=${grant.space}::uuid AND w.media=${data.mediaId}
+          ON CONFLICT (invite) DO NOTHING RETURNING id`;
+      } else if (data.action==='submit') {
+        result = await tx.$queryRaw<{id:string}[]>`
+          UPDATE postral.contribution SET body=${data.text},submitted_at=clock_timestamp()
+          WHERE invite=${data.inviteId}::uuid AND id=${data.briefId}::uuid
+            AND digest=decode(${data.digest},'hex') AND body IS NULL RETURNING id`;
+      } else {
+        result = await tx.$queryRaw<{id:string}[]>`
+          UPDATE postral.contribution SET decision=${data.action==='approve'},decided_at=clock_timestamp()
+          WHERE invite=${data.inviteId}::uuid AND id=${data.briefId}::uuid
+            AND digest=decode(${data.digest},'hex') AND body=${data.expectedText} AND decision IS NULL RETURNING id`;
+      }
+      if (!result.length) throw new ConflictException('Review the current submission');
+      await tx.$executeRaw`INSERT INTO postral.audit(org,actor,action,target)
+        VALUES(${grant.org},${user.id},${'contribution.'+data.action},${result[0].id})`;
+      return result[0];
+    });
   }
 
   @Get('/targets')
