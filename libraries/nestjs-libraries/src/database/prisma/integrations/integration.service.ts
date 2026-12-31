@@ -992,7 +992,7 @@ export class IntegrationService {
     }
 
     const getIntegrationData = await ioRedis.get(
-      `integration:${org.id}:${integration}:${days}`
+      `integration:period-v2:${org.id}:${integration}:${days}`
     );
     if (getIntegrationData) {
       return JSON.parse(getIntegrationData);
@@ -1030,7 +1030,7 @@ export class IntegrationService {
         );
 
         await ioRedis.set(
-          `integration:${org.id}:${integration}:${days}`,
+          `integration:period-v2:${org.id}:${integration}:${days}`,
           JSON.stringify(analytics),
           'EX',
           !process.env.NODE_ENV || process.env.NODE_ENV === 'development'
@@ -1071,6 +1071,13 @@ export class IntegrationService {
           : earlier;
 
       const before = days ? this.periodTotal(comparable) : undefined;
+      // A delayed daily report may cover fewer days than the request. Show
+      // the actual range used for the comparison, including both endpoints.
+      const dates = !comparable?.notDaily && comparable?.data?.length > 1
+        ? comparable.data.map(point => point.date).sort() : [];
+      const dated = dates.length > 0 && dates.every(date =>
+        /^\d{4}-\d{2}-\d{2}$/.test(date) && dayjs(date).format('YYYY-MM-DD') === date);
+      const end = dayjs().subtract(days, 'day');
 
       return {
         ...metric,
@@ -1079,10 +1086,8 @@ export class IntegrationService {
           ? {
               previous: {
                 total: before,
-                from: dayjs()
-                  .subtract(days * 2, 'day')
-                  .format('YYYY-MM-DD'),
-                to: dayjs().subtract(days, 'day').format('YYYY-MM-DD'),
+                from: dated ? dates[0] : end.subtract(days - 1, 'day').format('YYYY-MM-DD'),
+                to: dated ? dates[dates.length - 1] : end.format('YYYY-MM-DD'),
               },
             }
           : {}),
@@ -1091,24 +1096,24 @@ export class IntegrationService {
   }
 
   private periodTotal(metric?: AnalyticsData): string | undefined {
-    const values = (metric?.data || [])
-      .map((point) => Number(point.total))
-      .filter((point) => Number.isFinite(point));
-
-    if (!metric || !values.length) {
-      return undefined;
-    }
-
+    const samples = (metric?.data || []).map(point => {
+      const value: unknown = point?.total;
+      if (typeof value === 'number') return value;
+      if (typeof value !== 'string' ||
+          !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim())) return NaN;
+      return Number(value);
+    });
+    if (!metric || !samples.length) return undefined;
     if (metric.aggregation === 'latest') {
-      return String(values[values.length - 1]);
+      const latest = samples[samples.length - 1];
+      return Number.isFinite(latest) ? String(latest) : undefined;
     }
-
+    const values = samples.filter(Number.isFinite);
+    if (!values.length) return undefined;
     const sum = values.reduce((all, point) => all + point, 0);
-    if (metric.average || metric.aggregation === 'average') {
-      return String(Math.round((sum / values.length) * 100) / 100);
-    }
-
-    return String(sum);
+    const result = metric.average || metric.aggregation === 'average'
+      ? Math.round((sum / values.length) * 100) / 100 : sum;
+    return Number.isFinite(result) ? String(result) : undefined;
   }
 
   customers(orgId: string) {

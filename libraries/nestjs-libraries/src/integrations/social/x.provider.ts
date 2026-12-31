@@ -660,6 +660,19 @@ export class XProvider extends SocialAbstract implements SocialProvider {
   // unproven here.
   private static readonly X_UPLOAD_CHUNK_SIZE = 1024 * 1024;
 
+  private xMediaId(id: unknown, expected?: string): string {
+    if (typeof id !== 'string' || !/^[1-9][0-9]{0,19}$/.test(id) ||
+        (expected !== undefined && expected !== id)) {
+      throw new BadBody(
+        this.identifier,
+        '{}',
+        Buffer.from('{}'),
+        'X did not confirm the requested media upload. No post was submitted.'
+      );
+    }
+    return id;
+  }
+
   private async uploadVideoInChunks(client: TwitterApi, path: string) {
     const totalBytes = await this.mediaSize(path, this.identifier);
     const mediaType = String(lookup(path) || 'video/mp4');
@@ -676,7 +689,7 @@ export class XProvider extends SocialAbstract implements SocialProvider {
         media_category: 'tweet_video',
       }
     );
-    const mediaId = init.data.id;
+    const mediaId = this.xMediaId(init?.data?.id);
 
     const chunkSize = XProvider.X_UPLOAD_CHUNK_SIZE;
     const totalChunkCount = Math.ceil(totalBytes / chunkSize);
@@ -704,9 +717,10 @@ export class XProvider extends SocialAbstract implements SocialProvider {
       };
     }>(`media/upload/${mediaId}/finalize`);
 
+    this.xMediaId(finalize?.data?.id, mediaId);
     const processing = finalize.data.processing_info;
 
-    // An explicit rejection right at finalize: the video will never process.
+    // An explicit rejection right at finalize: transcoding cannot succeed.
     if (processing?.state === 'failed') {
       throw new BadBody(
         this.identifier,
@@ -858,15 +872,13 @@ export class XProvider extends SocialAbstract implements SocialProvider {
           true
         );
 
-        if (!uploaded?.mediaId) {
-          continue;
-        }
-
+        // Missing receipts must not silently turn attachments into text-only posts.
+        const mediaId = this.xMediaId(uploaded?.mediaId);
         media[p.id] = media[p.id] || [];
-        media[p.id].push(uploaded.mediaId);
+        media[p.id].push(mediaId);
 
         if (uploaded.processing) {
-          processingIds.push(uploaded.mediaId);
+          processingIds.push(mediaId);
         }
       }
     }
@@ -1260,6 +1272,42 @@ export class XProvider extends SocialAbstract implements SocialProvider {
     return { blocks, entities };
   }
 
+  // X does not deduplicate creates. An ambiguous response must stop old
+  // blocking workflows and replies too, not just the witnessed post flow.
+  private async xReceipt(
+    request: Promise<Response>,
+    kind: 'tweet' | 'draft' | 'publish'
+  ): Promise<string> {
+    try {
+      const result = await (await request).json();
+      const id = result?.data?.[kind === 'publish' ? 'post_id' : 'id'];
+      if (
+        !result?.error &&
+        (result?.errors === undefined ||
+          (Array.isArray(result.errors) && !result.errors.length)) &&
+        typeof id === 'string' &&
+        /^[1-9][0-9]{0,19}$/.test(id)
+      ) {
+        return id;
+      }
+    } catch (error) {
+      // Once an article draft exists a refresh and replay could duplicate it.
+      if (error instanceof BadBody ||
+          (error instanceof RefreshToken && kind !== 'publish')) {
+        throw error;
+      }
+    }
+
+    throw new BadBody(
+      this.identifier,
+      '{}',
+      Buffer.from('{}'),
+      kind === 'tweet'
+        ? 'X did not confirm a tweet receipt. Check your account before posting again.'
+        : 'X did not confirm an article receipt. Check your articles and drafts before trying again.'
+    );
+  }
+
   private async finalizeArticle(
     accessToken: string,
     pendingData: XPendingData,
@@ -1272,7 +1320,7 @@ export class XProvider extends SocialAbstract implements SocialProvider {
     const embeddedMediaIds = (pendingData.mediaIds || []).filter((f) => f);
 
     const draftUrl = 'https://api.x.com/2/articles/draft';
-    const draftResponse = await this.fetch(draftUrl, {
+    const draftId = await this.xReceipt(this.fetch(draftUrl, {
       method: 'POST',
       headers: {
         Authorization: this.authorization('POST', draftUrl, accessToken),
@@ -1295,82 +1343,29 @@ export class XProvider extends SocialAbstract implements SocialProvider {
             }
           : {}),
       }),
-    });
-    const draftJson = (await draftResponse.json()) as {
-      data?: { id: string };
-      errors?: any[];
-    };
-
-    // The articles endpoints can return 2xx with an errors array (e.g. a
-    // rejected cover) - don't swallow it.
-    if (draftJson?.errors?.length) {
-      console.log(
-        'X article draft returned errors:',
-        JSON.stringify(draftJson.errors)
-      );
-    }
-
-    if (!draftJson?.data?.id) {
-      throw new BadBody(
-        this.identifier,
-        JSON.stringify(draftJson),
-        Buffer.from('{}'),
-        'X could not create the article draft'
-      );
-    }
+    }), 'draft');
 
     if (settings.article_status !== 'published') {
       return {
         status: 'completed',
-        postId: draftJson.data.id,
+        postId: draftId,
         releaseURL: `https://x.com/i/articles`,
       };
     }
 
-    const publishUrl = `https://api.x.com/2/articles/${draftJson.data.id}/publish`;
-    const publishResponse = await this.fetch(publishUrl, {
+    const publishUrl = `https://api.x.com/2/articles/${draftId}/publish`;
+    const postId = await this.xReceipt(this.fetch(publishUrl, {
       method: 'POST',
       headers: {
         Authorization: this.authorization('POST', publishUrl, accessToken),
         'Content-Type': 'application/json',
       },
-    }).catch((err) => {
-      // the draft exists, repeating after a token refresh would create another
-      if (err instanceof RefreshToken && this.refreshRepeat) {
-        throw new BadBody(
-          this.identifier,
-          '{}',
-          Buffer.from('{}'),
-          'X created the article draft but could not publish it, check your drafts on X'
-        );
-      }
-      throw err;
-    });
-    const publishJson = (await publishResponse.json()) as {
-      data?: { post_id: string };
-      errors?: any[];
-    };
-
-    if (publishJson?.errors?.length) {
-      console.log(
-        'X article publish returned errors:',
-        JSON.stringify(publishJson.errors)
-      );
-    }
-
-    if (!publishJson?.data?.post_id) {
-      throw new BadBody(
-        this.identifier,
-        JSON.stringify(publishJson),
-        Buffer.from('{}'),
-        'X created the article draft but could not publish it, check your drafts on X'
-      );
-    }
+    }), 'publish');
 
     return {
       status: 'completed',
-      postId: publishJson.data.post_id,
-      releaseURL: `https://twitter.com/${integration.profile}/status/${publishJson.data.post_id}`,
+      postId,
+      releaseURL: `https://twitter.com/${integration.profile}/status/${postId}`,
     };
   }
 
@@ -1420,22 +1415,19 @@ export class XProvider extends SocialAbstract implements SocialProvider {
       paid_partnership: this.assetBoolean(settings.paid_partnership),
     };
 
-    const tweetResponse = await this.fetch(tweetUrl, {
+    const tweetId = await this.xReceipt(this.fetch(tweetUrl, {
       method: 'POST',
       headers: {
         Authorization: this.authorization('POST', tweetUrl, accessToken),
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(tweetBody),
-    });
-    const { data } = (await tweetResponse.json()) as {
-      data: { id: string };
-    };
+    }), 'tweet');
 
     return {
       status: 'completed',
-      postId: data.id,
-      releaseURL: `https://twitter.com/${integration.profile}/status/${data.id}`,
+      postId: tweetId,
+      releaseURL: `https://twitter.com/${integration.profile}/status/${tweetId}`,
     };
   }
 
@@ -1556,36 +1548,33 @@ export class XProvider extends SocialAbstract implements SocialProvider {
       ),
     };
 
-    const tweetResponse = await this.fetch(tweetUrl, {
+    const tweetId = await this.xReceipt(this.fetch(tweetUrl, {
       method: 'POST',
       headers: {
         Authorization: this.authorization('POST', tweetUrl, accessToken),
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(tweetBody),
-    });
-    const { data } = (await tweetResponse.json()) as {
-      data: { id: string };
-    };
+    }), 'tweet');
 
     return [
       {
-        postId: data.id,
+        postId: tweetId,
         id: commentPost.id,
-        releaseURL: `https://twitter.com/${integration.profile}/status/${data.id}`,
+        releaseURL: `https://twitter.com/${integration.profile}/status/${tweetId}`,
         status: 'posted',
       },
     ];
   }
 
-  private loadAllTweets = async (
+  private async loadAllTweets(
     client: TwitterApi,
     id: string,
     until: string,
     since: string,
     token = '',
     page = 0
-  ): Promise<TweetV2[]> => {
+  ): Promise<TweetV2[]> {
     const tweets = await client.v2.userTimeline(id, {
       'tweet.fields': ['public_metrics'],
       'user.fields': [],
@@ -1599,14 +1588,23 @@ export class XProvider extends SocialAbstract implements SocialProvider {
       ...(token ? { pagination_token: token } : {}),
     });
 
-    const list = tweets.data.data || [];
+    // Do not present a partial or malformed page as a complete window.
+    if (tweets.data.errors?.length) throw Error('Incomplete X timeline');
+    const list = tweets.data.data ?? [];
+    if ((tweets.meta.result_count !== undefined && tweets.meta.result_count !== list.length) ||
+        (tweets.meta.next_token && page + 1 >= 32)) {
+      throw Error('Incomplete X timeline');
+    }
+    if (!Array.isArray(list) || list.some((tweet) =>
+      typeof tweet?.id !== 'string' || !/^[1-9][0-9]{0,19}$/.test(tweet.id)
+    )) throw Error('Invalid X timeline');
 
     // A page can hold fewer than 100 posts while more follow (replies and
     // reposts are filtered out of it), so page until there is no next_token.
     // X keeps the latest 3,200 posts of a timeline: 32 pages at most.
     return [
       ...list,
-      ...(tweets.meta.next_token && page < 32
+      ...(tweets.meta.next_token
         ? await this.loadAllTweets(
             client,
             id,
@@ -1617,10 +1615,18 @@ export class XProvider extends SocialAbstract implements SocialProvider {
           )
         : []),
     ];
-  };
+  }
+
+  private analyticsDisabled() {
+    return !!process.env.DISABLE_X_ANALYTICS;
+  }
+
+  private xCount(value: unknown): value is number {
+    return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+  }
 
   analyticsDays() {
-    return process.env.DISABLE_X_ANALYTICS ? [] : [7, 30, 90];
+    return this.analyticsDisabled() ? [] : [7, 30, 90];
   }
 
   async analytics(
@@ -1629,16 +1635,15 @@ export class XProvider extends SocialAbstract implements SocialProvider {
     date: number,
     offset = 0
   ): Promise<AnalyticsData[]> {
-    if (process.env.DISABLE_X_ANALYTICS) {
+    if (this.analyticsDisabled()) {
       return [];
     }
 
     // offset moves the window back (offset = date is the previous period).
     // analyticsPreviousPeriod stays off: X bills every request, so loading
     // the previous period would double the cost of each analytics view
-    const end = dayjs().subtract(offset, 'day');
-    const until = offset ? end : end.endOf('day');
-    const since = end.subtract(date > 100 ? 100 : date, 'day');
+    const until = dayjs().subtract(offset, 'day');
+    const since = until.subtract(date > 100 ? 100 : date, 'day');
 
     const client = await this.getClient(accessToken);
 
@@ -1659,53 +1664,40 @@ export class XProvider extends SocialAbstract implements SocialProvider {
 
       // the timeline returns each post's metrics, no lookup by ids (which
       // takes 100 ids at most) is needed
-      const metrics = tweets.reduce(
-        (all, current) => {
-          const counts = current.public_metrics;
-          all.impression_count =
-            (all.impression_count || 0) + +(counts?.impression_count || 0);
-          all.bookmark_count =
-            (all.bookmark_count || 0) + +(counts?.bookmark_count || 0);
-          all.like_count = (all.like_count || 0) + +(counts?.like_count || 0);
-          all.quote_count =
-            (all.quote_count || 0) + +(counts?.quote_count || 0);
-          all.reply_count =
-            (all.reply_count || 0) + +(counts?.reply_count || 0);
-          all.retweet_count =
-            (all.retweet_count || 0) + +(counts?.retweet_count || 0);
-
-          return all;
-        },
-        {
-          impression_count: 0,
-          bookmark_count: 0,
-          like_count: 0,
-          quote_count: 0,
-          reply_count: 0,
-          retweet_count: 0,
+      const keys = [
+        'impression_count', 'bookmark_count', 'like_count',
+        'quote_count', 'reply_count', 'retweet_count',
+      ] as const;
+      const totals: AnalyticsData[] = [];
+      for (const key of keys) {
+        // Only claim a period total when every unique tweet reported that
+        // counter. An absent observation is different from a measured zero.
+        let total = 0;
+        let complete = true;
+        for (const tweet of tweets) {
+          const count = tweet.public_metrics?.[key];
+          if (!this.xCount(count) || !Number.isSafeInteger(total + count)) {
+            complete = false;
+            break;
+          }
+          total += count;
         }
-      );
-
-      return Object.entries(metrics).map(([key, value]) => ({
-        label: key.replace('_count', '').replace('_', ' ').toUpperCase(),
-        percentageChange: 5,
-        // a start and an end value, the window's total: not a daily series
-        notDaily: true,
-        data: [
-          {
-            total: String(0),
-            date: since.format('YYYY-MM-DD'),
-          },
-          {
-            total: String(value),
-            date: until.format('YYYY-MM-DD'),
-          },
-        ],
-      }));
-    } catch (err) {
-      console.log(err);
+        if (complete) {
+          totals.push({
+            label: key.replace('_count', '').toUpperCase(),
+            percentageChange: 0,
+            notDaily: true,
+            data: [
+              { total: '0', date: since.format('YYYY-MM-DD') },
+              { total: String(total), date: until.format('YYYY-MM-DD') },
+            ],
+          });
+        }
+      }
+      return totals;
+    } catch {
+      return [];
     }
-    return [];
   }
 
   async postAnalytics(
@@ -1714,7 +1706,7 @@ export class XProvider extends SocialAbstract implements SocialProvider {
     postId: string,
     date: number
   ): Promise<AnalyticsData[]> {
-    if (process.env.DISABLE_X_ANALYTICS) {
+    if (this.analyticsDisabled()) {
       return [];
     }
 
@@ -1728,7 +1720,7 @@ export class XProvider extends SocialAbstract implements SocialProvider {
         'tweet.fields': ['public_metrics', 'created_at'],
       });
 
-      if (!tweet?.data?.public_metrics) {
+      if (tweet?.errors?.length || tweet?.data?.id !== postId || !tweet.data.public_metrics) {
         return [];
       }
 
@@ -1736,7 +1728,7 @@ export class XProvider extends SocialAbstract implements SocialProvider {
 
       const result: AnalyticsData[] = [];
 
-      if (metrics.impression_count !== undefined) {
+      if (this.xCount(metrics.impression_count)) {
         result.push({
           label: 'Impressions',
           percentageChange: 0,
@@ -1744,7 +1736,7 @@ export class XProvider extends SocialAbstract implements SocialProvider {
         });
       }
 
-      if (metrics.like_count !== undefined) {
+      if (this.xCount(metrics.like_count)) {
         result.push({
           label: 'Likes',
           percentageChange: 0,
@@ -1752,7 +1744,7 @@ export class XProvider extends SocialAbstract implements SocialProvider {
         });
       }
 
-      if (metrics.retweet_count !== undefined) {
+      if (this.xCount(metrics.retweet_count)) {
         result.push({
           label: 'Retweets',
           percentageChange: 0,
@@ -1760,7 +1752,7 @@ export class XProvider extends SocialAbstract implements SocialProvider {
         });
       }
 
-      if (metrics.reply_count !== undefined) {
+      if (this.xCount(metrics.reply_count)) {
         result.push({
           label: 'Replies',
           percentageChange: 0,
@@ -1768,7 +1760,7 @@ export class XProvider extends SocialAbstract implements SocialProvider {
         });
       }
 
-      if (metrics.quote_count !== undefined) {
+      if (this.xCount(metrics.quote_count)) {
         result.push({
           label: 'Quotes',
           percentageChange: 0,
@@ -1776,7 +1768,7 @@ export class XProvider extends SocialAbstract implements SocialProvider {
         });
       }
 
-      if (metrics.bookmark_count !== undefined) {
+      if (this.xCount(metrics.bookmark_count)) {
         result.push({
           label: 'Bookmarks',
           percentageChange: 0,
@@ -1785,11 +1777,9 @@ export class XProvider extends SocialAbstract implements SocialProvider {
       }
 
       return result;
-    } catch (err) {
-      console.log('Error fetching X post analytics:', err);
+    } catch {
+      return [];
     }
-
-    return [];
   }
 
   override async mention(token: string, d: { query: string }) {

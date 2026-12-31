@@ -6657,8 +6657,10 @@
           "id": "CHANNEL-x-text",
           "operation": "text",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.x",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered developer app and test user with write access for the selected OAuth version. Check media, analytics and no-cost API availability independently.",
@@ -6668,8 +6670,10 @@
           "id": "CHANNEL-x-image",
           "operation": "image",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.x",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered developer app and test user with write access for the selected OAuth version. Check media, analytics and no-cost API availability independently.",
@@ -6679,8 +6683,10 @@
           "id": "CHANNEL-x-video",
           "operation": "video",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.x",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered developer app and test user with write access for the selected OAuth version. Check media, analytics and no-cost API availability independently.",
@@ -6701,8 +6707,10 @@
           "id": "CHANNEL-x-thread",
           "operation": "thread",
           "implementation": "NEEDS_REVIEW",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.x",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered developer app and test user with write access for the selected OAuth version. Check media, analytics and no-cost API availability independently.",
@@ -6723,8 +6731,10 @@
           "id": "CHANNEL-x-analytics",
           "operation": "analytics",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.x",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered developer app and test user with write access for the selected OAuth version. Check media, analytics and no-cost API availability independently.",
@@ -6734,8 +6744,10 @@
           "id": "CHANNEL-x-errors",
           "operation": "errors",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.x",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered developer app and test user with write access for the selected OAuth version. Check media, analytics and no-cost API availability independently.",
@@ -6745,8 +6757,10 @@
           "id": "CHANNEL-x-limits",
           "operation": "limits",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.x",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered developer app and test user with write access for the selected OAuth version. Check media, analytics and no-cost API availability independently.",
@@ -6756,8 +6770,10 @@
           "id": "CHANNEL-x-reconcile",
           "operation": "reconcile",
           "implementation": "NEEDS_REVIEW",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.x",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered developer app and test user with write access for the selected OAuth version. Check media, analytics and no-cost API availability independently.",
@@ -6869,9 +6885,10 @@
           "operation": "video",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
           "offline": [
-            "evidence/P05/parity.json"
+            "evidence/P05/parity.json",
+            "commercial/providers/evidence.json"
           ],
-          "offlineScope": "TypeScript filename validator only. No media transfer.",
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.youtube",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Google OAuth project with Data API enabled, owned test channel and upload scope. Confirm processing quota and separate Analytics API access.",
@@ -6914,8 +6931,10 @@
           "id": "CHANNEL-youtube-analytics",
           "operation": "analytics",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.youtube",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Google OAuth project with Data API enabled, owned test channel and upload scope. Confirm processing quota and separate Analytics API access.",
@@ -6925,8 +6944,10 @@
           "id": "CHANNEL-youtube-errors",
           "operation": "errors",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.youtube",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Google OAuth project with Data API enabled, owned test channel and upload scope. Confirm processing quota and separate Analytics API access.",
@@ -6936,8 +6957,10 @@
           "id": "CHANNEL-youtube-limits",
           "operation": "limits",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.youtube",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Google OAuth project with Data API enabled, owned test channel and upload scope. Confirm processing quota and separate Analytics API access.",
@@ -6947,8 +6970,10 @@
           "id": "CHANNEL-youtube-reconcile",
           "operation": "reconcile",
           "implementation": "NEEDS_REVIEW",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.youtube",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Google OAuth project with Data API enabled, owned test channel and upload scope. Confirm processing quota and separate Analytics API access.",

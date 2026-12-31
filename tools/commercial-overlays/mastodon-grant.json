@@ -21,6 +21,26 @@
     {
       "old": "      rootInternalId,\n      expectedRootInternalId\n    );",
       "new": "      rootInternalId,\n      expectedRootInternalId,\n      mastodonOAuth\n    );"
+    },
+    {
+      "old": "      const before = days ? this.periodTotal(comparable) : undefined;\n",
+      "new": "      const before = days ? this.periodTotal(comparable) : undefined;\n      // A delayed daily report may cover fewer days than the request. Show\n      // the actual range used for the comparison, including both endpoints.\n      const dates = !comparable?.notDaily && comparable?.data?.length > 1\n        ? comparable.data.map(point => point.date).sort() : [];\n      const dated = dates.length > 0 && dates.every(date =>\n        /^\\d{4}-\\d{2}-\\d{2}$/.test(date) && dayjs(date).format('YYYY-MM-DD') === date);\n      const end = dayjs().subtract(days, 'day');\n"
+    },
+    {
+      "old": "                from: dayjs()\n                  .subtract(days * 2, 'day')\n                  .format('YYYY-MM-DD'),\n                to: dayjs().subtract(days, 'day').format('YYYY-MM-DD'),",
+      "new": "                from: dated ? dates[0] : end.subtract(days - 1, 'day').format('YYYY-MM-DD'),\n                to: dated ? dates[dates.length - 1] : end.format('YYYY-MM-DD'),"
+    },
+    {
+      "old": "    const values = (metric?.data || [])\n      .map((point) => Number(point.total))\n      .filter((point) => Number.isFinite(point));\n\n    if (!metric || !values.length) {\n      return undefined;\n    }\n\n    if (metric.aggregation === 'latest') {\n      return String(values[values.length - 1]);\n    }\n\n    const sum = values.reduce((all, point) => all + point, 0);\n    if (metric.average || metric.aggregation === 'average') {\n      return String(Math.round((sum / values.length) * 100) / 100);\n    }\n\n    return String(sum);\n  }\n\n",
+      "new": "    const samples = (metric?.data || []).map(point => {\n      const value: unknown = point?.total;\n      if (typeof value === 'number') return value;\n      if (typeof value !== 'string' ||\n          !/^[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?$/i.test(value.trim())) return NaN;\n      return Number(value);\n    });\n    if (!metric || !samples.length) return undefined;\n    if (metric.aggregation === 'latest') {\n      const latest = samples[samples.length - 1];\n      return Number.isFinite(latest) ? String(latest) : undefined;\n    }\n    const values = samples.filter(Number.isFinite);\n    if (!values.length) return undefined;\n    const sum = values.reduce((all, point) => all + point, 0);\n    const result = metric.average || metric.aggregation === 'average'\n      ? Math.round((sum / values.length) * 100) / 100 : sum;\n    return Number.isFinite(result) ? String(result) : undefined;\n  }\n\n"
+    },
+    {
+      "old": "\n      `integration:${org.id}:${integration}:${days}`",
+      "new": "\n      `integration:period-v2:${org.id}:${integration}:${days}`"
+    },
+    {
+      "old": "\n          `integration:${org.id}:${integration}:${days}`",
+      "new": "\n          `integration:period-v2:${org.id}:${integration}:${days}`"
     }
   ],
   "libraries/nestjs-libraries/src/database/prisma/integrations/integration.repository.ts": [

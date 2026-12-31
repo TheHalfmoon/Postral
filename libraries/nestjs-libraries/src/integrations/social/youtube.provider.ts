@@ -23,6 +23,7 @@ import {
 } from '@postral/nestjs-libraries/integrations/social.abstract';
 import * as process from 'node:process';
 import dayjs from 'dayjs';
+import { timer } from '@postral/helpers/utils/timer';
 import { createReadStream, statSync } from 'fs';
 import { getSsrfSafeDispatcher } from '@postral/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
 import { setHeartbeatDetails } from '@postral/nestjs-libraries/temporal/temporal.heartbeat';
@@ -491,8 +492,7 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
   // workflow calls finalizePost again for the remaining bytes.
   private static readonly YOUTUBE_UPLOAD_BATCH_MS = 4 * 60 * 1000;
   // YouTube only applies a custom thumbnail to a Short once the video finished
-  // processing. Past this wait the thumbnail is set anyway, like before, so a
-  // slow (long) video never holds its post back for more.
+  // processing. Bound the wait before handing an uncertain outcome to the owner.
   private static readonly YOUTUBE_PROCESSING_WAIT_MS = 10 * 60 * 1000;
 
   // Resolves the total byte size of the media without loading it into memory:
@@ -564,6 +564,54 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
     });
   }
 
+  // Validate both the original Location and sessions restored from history.
+  // Never forward a bearer or media bytes to a redirect target.
+  private youtubeSession(location: string | null): string {
+    if (location) {
+      try {
+        const url = new URL(location);
+        if (
+          ['https://www.googleapis.com', 'https://youtube.googleapis.com'].includes(url.origin) &&
+          !url.username && !url.password && !url.hash &&
+          url.pathname === '/upload/youtube/v3/videos' &&
+          url.searchParams.get('upload_id')
+        ) return location;
+      } catch {
+        // Redact session URLs from workflow failures.
+      }
+    }
+    throw new BadBody(this.identifier, '{}', '{}', 'Invalid YouTube upload session');
+  }
+
+  private youtubeReceipt(video: {
+    id?: unknown;
+    error?: unknown;
+    status?: { uploadStatus?: string };
+  } | null): string {
+    if (
+      typeof video?.id !== 'string' ||
+      !/^[A-Za-z0-9_-]{11}$/.test(video.id) ||
+      video.error ||
+      ['failed', 'rejected', 'deleted'].includes(video.status?.uploadStatus || '')
+    ) {
+      throw new BadBody(
+        this.identifier, '{}', '{}',
+        'Invalid YouTube video receipt. Check the channel before uploading again.'
+      );
+    }
+    return video.id;
+  }
+
+  // Only a contiguous acknowledged prefix defines a safe resume offset.
+  private youtubeOffset(range: string, limit: number): number {
+    const match = /^bytes=0-(\d+)$/i.exec(range);
+    const offset = match ? Number(match[1]) + 1 : NaN;
+    if (!Number.isSafeInteger(offset) || offset > limit) {
+      throw new BadBody(this.identifier, '{}', '{}', 'Invalid YouTube upload range');
+    }
+    return offset;
+  }
+
   // Asks the upload session for the truth: the created video when the upload
   // completed, or the exact byte offset to resume from. We use the global fetch
   // because the probe answers with 308 (Resume Incomplete), which this.fetch
@@ -574,7 +622,8 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
     videoSize: number
   ): Promise<{ videoId: string } | { uploadedBytes: number }> {
     setHeartbeatDetails('youtube: probe resumable session');
-    const probe = await fetch(uploadUri, {
+    const probe = await fetch(this.youtubeSession(uploadUri), {
+      redirect: 'manual',
       method: 'PUT',
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -583,14 +632,14 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
     });
 
     if (probe.status === 200 || probe.status === 201) {
-      const { id } = await probe.json();
-      return { videoId: String(id) };
+      const video = await probe.json().catch(() => null);
+      return { videoId: this.youtubeReceipt(video) };
     }
 
     if (probe.status === 308) {
       const range = probe.headers.get('range');
       return {
-        uploadedBytes: range ? Number(range.split('-')[1]) + 1 : 0,
+        uploadedBytes: range ? this.youtubeOffset(range, videoSize) : 0,
       };
     }
 
@@ -618,7 +667,7 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
       text,
       '{}',
       probe.status === 404 || probe.status === 410
-        ? 'The upload session expired before the video was uploaded, please post again'
+        ? 'YouTube session expired. Check the channel before uploading again.'
         : handleError?.value || 'Failed to check the video upload status'
     );
   }
@@ -642,9 +691,14 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
       Date.now() - next.processingSince >=
       YoutubeProvider.YOUTUBE_PROCESSING_WAIT_MS
     ) {
-      return { status: 'ready', pendingData: next };
+      throw new BadBody(
+        this.identifier, '{}', '{}',
+        'YouTube processing was not confirmed for video ' + next.videoId +
+          '. Check the channel before uploading again.'
+      );
     }
 
+    let processing: string | undefined;
     try {
       const { items } = await (
         await this.fetch(
@@ -660,10 +714,8 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
         return { status: 'pending', pendingData: next };
       }
 
-      // succeeded, failed or terminated: waiting more changes nothing
-      if (items[0].processingDetails?.processingStatus !== 'processing') {
-        return { status: 'ready', pendingData: next };
-      }
+      const video = items.find((item: { id: string }) => item.id === next.videoId);
+      processing = video?.processingDetails?.processingStatus;
     } catch (err) {
       if (err instanceof RefreshToken) {
         throw err;
@@ -673,7 +725,13 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
       // again later, the wait above bounds it
     }
 
-    return { status: 'pending', pendingData: next };
+    if (processing === 'failed' || processing === 'terminated') {
+      throw new BadBody(
+        this.identifier, '{}', '{}',
+        'YouTube could not process video ' + next.videoId + '. Check the channel before uploading again.'
+      );
+    }
+    return { status: processing === 'succeeded' ? 'ready' : 'pending', pendingData: next };
   }
 
   async postPending(
@@ -687,6 +745,9 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
     const { settings }: { settings: YoutubeSettingsDto } = firstPost;
     const path = firstPost?.media?.[0]?.path!;
     const videoSize = await this.youtubeMediaSize(path);
+    if (!Number.isSafeInteger(videoSize) || videoSize <= 0) {
+      throw new BadBody(this.identifier, '{}', '{}', 'Invalid YouTube video size');
+    }
 
     // Start a resumable upload session: nothing exists on the channel until
     // the final byte is received, so nothing here is irreversible yet - the
@@ -695,6 +756,7 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
       'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=id,snippet,status&notifySubscribers=true',
       {
         method: 'POST',
+        redirect: 'error',
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json; charset=UTF-8',
@@ -720,15 +782,7 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
       }
     );
 
-    const uploadUri = session.headers.get('location');
-    if (!uploadUri) {
-      throw new BadBody(
-        this.identifier,
-        '{}',
-        '{}',
-        'Could not start the video upload, please try again'
-      );
-    }
+    const uploadUri = this.youtubeSession(session.headers.get('location'));
 
     return [
       {
@@ -767,6 +821,7 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
   ): Promise<PendingCheckResponse> {
     // the upload is done, only the thumbnail is waiting for processing
     if (pendingData.videoId) {
+      this.youtubeReceipt({ id: pendingData.videoId });
       return this.youtubeProcessingStatus(accessToken, pendingData);
     }
 
@@ -824,6 +879,7 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
     integration: Integration
   ): Promise<PendingCheckResponse> {
     let videoId = pendingData.videoId;
+    if (videoId) this.youtubeReceipt({ id: videoId });
 
     if (!videoId) {
       // ask the session for the truth before sending anything - a previous
@@ -860,7 +916,8 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
           );
 
           setHeartbeatDetails('youtube: upload chunk to google');
-          const upload = await fetch(pendingData.uploadUri, {
+          const upload = await fetch(this.youtubeSession(pendingData.uploadUri), {
+            redirect: 'manual',
             method: 'PUT',
             headers: {
               Authorization: `Bearer ${accessToken}`,
@@ -884,14 +941,22 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
                 pendingData: { ...pendingData, uploadedBytes: uploaded },
               };
             }
-            uploaded = Number(range.split('-')[1]) + 1;
+            const next = this.youtubeOffset(range, end + 1);
+            if (next <= uploaded) {
+              // Do not spin or resend a chunk on a stale acknowledgement.
+              return {
+                status: 'pending',
+                pendingData: { ...pendingData, uploadedBytes: uploaded },
+              };
+            }
+            uploaded = next;
             continue;
           }
 
           // final chunk received: the video now exists on the channel
           if (upload.status === 200 || upload.status === 201) {
-            const { id } = await upload.json();
-            videoId = String(id);
+            const video = await upload.json().catch(() => null);
+            videoId = this.youtubeReceipt(video);
             break;
           }
 
@@ -1028,8 +1093,7 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
       // Cap below the 10-minute activity timeout of the old workflows using
       // this method, leaving room for one more full upload batch: failing here
       // is safe (no video exists until the upload completes and the abandoned
-      // session just expires), timing the activity out is not. Once the video
-      // exists only the quick thumbnail call is left, never fail it here.
+      // session just expires), timing the activity out is not.
       if (
         !pendingData.videoId &&
         Date.now() - started >
@@ -1043,11 +1107,39 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
         );
       }
 
-      const finalize = await this.finalizePost(
-        accessToken,
-        pendingData,
-        integration
-      );
+      // Old workflows cannot persist the session between activity attempts.
+      // A lost final PUT may have committed. Probe this session once, never
+      // let an ambiguous result restart the activity with a new session.
+      let finalize: PendingCheckResponse;
+      try {
+        if (pendingData.videoId && pendingData.thumbnail) {
+          if (Date.now() - started >= 8 * 60 * 1000) {
+            throw new BadBody(
+              this.identifier, '{}', '{}',
+              'Check YouTube video ' + pendingData.videoId + ' before uploading again.'
+            );
+          }
+          const check = await this.checkPostStatus(accessToken, pendingData, integration);
+          if (check.status === 'pending') {
+            pendingData = check.pendingData;
+            await timer(5000);
+            continue;
+          }
+        }
+        finalize = await this.finalizePost(accessToken, pendingData, integration);
+      } catch (err) {
+        if (err instanceof BadBody || err instanceof PublishedWithError) throw err;
+        if (!pendingData.videoId && err instanceof RefreshToken) throw err;
+        const confirmed = !pendingData.videoId &&
+          await this.checkPostStatus(accessToken, pendingData, integration).catch(() => null);
+        if (!confirmed || confirmed.status !== 'completed') {
+          throw new BadBody(
+            this.identifier, '{}', '{}',
+            'YouTube upload outcome is unknown. Check your channel before uploading again.'
+          );
+        }
+        finalize = confirmed;
+      }
 
       if (finalize.status === 'completed') {
         return [
@@ -1077,9 +1169,9 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
     try {
       // offset moves the window back, its length stays `date` days. Both
       // dates are inclusive, so an earlier window ends the day before.
-      const end = dayjs().subtract(offset ? offset + 1 : 0, 'day');
+      const end = dayjs().subtract(offset, 'day');
       const endDate = end.format('YYYY-MM-DD');
-      const startDate = end.subtract(date, 'day').format('YYYY-MM-DD');
+      const startDate = end.subtract(date - 1, 'day').format('YYYY-MM-DD');
 
       const { client, youtubeAnalytics } = clientAndYoutube();
       client.setCredentials({ access_token: accessToken });
@@ -1095,71 +1187,45 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
         sort: 'day',
       });
 
-      const columns = data?.columnHeaders?.map((p) => p.name)!;
-      const mappedData = data?.rows?.map((p) => {
-        return columns.reduce((acc, curr, index) => {
-          acc[curr!] = p[index];
-          return acc;
-        }, {} as any);
-      });
+      const columns = data?.columnHeaders?.map((column) => column.name) || [];
+      const dayIndex = columns.indexOf('day');
+      if (dayIndex < 0 || !data?.rows?.length) return [];
 
-      const acc = [] as any[];
-      acc.push({
-        label: 'Estimated Minutes Watched',
-        aggregation: 'sum',
-        data: mappedData?.map((p: any) => ({
-          total: p.estimatedMinutesWatched,
-          date: p.day,
-        })),
-      });
-
-      acc.push({
-        label: 'Average View Duration',
-        average: true,
-        data: mappedData?.map((p: any) => ({
-          total: p.averageViewDuration,
-          date: p.day,
-        })),
-      });
-
-      acc.push({
-        label: 'Average View Percentage',
-        average: true,
-        data: mappedData?.map((p: any) => ({
-          total: p.averageViewPercentage,
-          date: p.day,
-        })),
-      });
-
-      acc.push({
-        label: 'Subscribers Gained',
-        aggregation: 'sum',
-        data: mappedData?.map((p: any) => ({
-          total: p.subscribersGained,
-          date: p.day,
-        })),
-      });
-
-      acc.push({
-        label: 'Subscribers Lost',
-        aggregation: 'sum',
-        data: mappedData?.map((p: any) => ({
-          total: p.subscribersLost,
-          date: p.day,
-        })),
-      });
-
-      acc.push({
-        label: 'Likes',
-        aggregation: 'sum',
-        data: mappedData?.map((p: any) => ({
-          total: p.likes,
-          date: p.day,
-        })),
-      });
-
-      return acc;
-    } catch (err) {
+      const result: AnalyticsData[] = [];
+      for (const [key, label] of [
+        ['views', 'Views'],
+        ['estimatedMinutesWatched', 'Estimated Minutes Watched'],
+        ['averageViewDuration', 'Average View Duration'],
+        ['averageViewPercentage', 'Average View Percentage'],
+        ['subscribersGained', 'Subscribers Gained'],
+        ['subscribersLost', 'Subscribers Lost'],
+        ['likes', 'Likes'],
+      ]) {
+        const index = columns.indexOf(key);
+        if (index < 0) continue;
+        const points: AnalyticsData['data'] = [];
+        for (const row of data.rows) {
+          const day = row[dayIndex];
+          const value = row[index];
+          if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
+              day < startDate || day > endDate) continue;
+          if (typeof value === 'string' ? !/^\d+(?:\.\d+)?$/.test(value) :
+              typeof value !== 'number' || !Number.isFinite(value) || value < 0) continue;
+          points.push({ total: String(value), date: day });
+        }
+        if (!points.length) continue;
+        result.push({
+          label,
+          aggregation: key.startsWith('average') ? 'average' : 'sum',
+          ...(key === 'averageViewPercentage' ? { average: true } : {}),
+          data: points,
+        });
+      }
+      return result;
+    } catch (err: any) {
+      if (err?.response?.status === 401) {
+        throw new RefreshToken(this.identifier, '{}', '{}');
+      }
       return [];
     }
   }
@@ -1185,43 +1251,21 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
 
       const video = response.data.items?.[0];
 
-      if (!video || !video.statistics) {
-        return [];
-      }
+      if (video?.id !== postId || video.snippet?.channelId !== integrationId ||
+          !video.statistics) return [];
 
       const stats = video.statistics;
       const result: AnalyticsData[] = [];
-
-      if (stats.viewCount !== undefined) {
-        result.push({
-          label: 'Views',
-          percentageChange: 0,
-          data: [{ total: String(stats.viewCount), date: today }],
-        });
-      }
-
-      if (stats.likeCount !== undefined) {
-        result.push({
-          label: 'Likes',
-          percentageChange: 0,
-          data: [{ total: String(stats.likeCount), date: today }],
-        });
-      }
-
-      if (stats.commentCount !== undefined) {
-        result.push({
-          label: 'Comments',
-          percentageChange: 0,
-          data: [{ total: String(stats.commentCount), date: today }],
-        });
-      }
-
-      if (stats.favoriteCount !== undefined) {
-        result.push({
-          label: 'Favorites',
-          percentageChange: 0,
-          data: [{ total: String(stats.favoriteCount), date: today }],
-        });
+      for (const [label, count] of [
+        ['Views', stats.viewCount],
+        ['Likes', stats.likeCount],
+        ['Comments', stats.commentCount],
+        ['Favorites', stats.favoriteCount],
+      ] as const) {
+        // YouTube exposes unsigned decimal strings, including counts too
+        // large for an exact numeric conversion. Preserve observed zero.
+        if (typeof count !== 'string' || !/^\d+$/.test(count)) continue;
+        result.push({ label, data: [{ total: count, date: today }] });
       }
 
       return result;

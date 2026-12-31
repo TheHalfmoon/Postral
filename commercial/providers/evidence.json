@@ -15,7 +15,9 @@
     "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts": "88c995f0287be47a344dc71e813599177791ca4b05b3d8d9201efda4a6bd3959",
     "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts": "5baad83e33df5b45cb8d5ff9a269e6a3e1dc0882582a8965e0f1356dfa3e982d",
     "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts": "44c2bde9a9e71d3f3851fbab857c2e2c01f98f9b7c7972940aa6e7505f662200",
-    "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts": "aec8e4831aa0cbce824c37d56a404299e4058fdf87d744180c6db65dfa15ee9b"
+    "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts": "aec8e4831aa0cbce824c37d56a404299e4058fdf87d744180c6db65dfa15ee9b",
+    "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts": "2908f93c890b94342a3c7471f0fbba0f7e33f71f3dd5aef0f23d2d30bec51a75",
+    "libraries/nestjs-libraries/src/integrations/social/x.provider.ts": "c5d5e9bd73b4419497c9e020781b83a9929f57b22dca1977a1c7e0d187cd8e78"
   },
   "members": {
     "SocialAbstract": [
@@ -132,10 +134,50 @@
       "setTitle",
       "breakdownValues",
       "postAnalytics"
+    ],
+    "YoutubeProvider": [
+      "identifier",
+      "YOUTUBE_CHUNK_SIZE",
+      "YOUTUBE_UPLOAD_BATCH_MS",
+      "YOUTUBE_PROCESSING_WAIT_MS",
+      "checkValidity",
+      "handleErrors",
+      "youtubeReceipt",
+      "youtubeOffset",
+      "probeUploadSession",
+      "youtubeProcessingStatus",
+      "postPending",
+      "checkPostStatus",
+      "finalizePost",
+      "analyticsDays",
+      "analytics",
+      "postAnalytics",
+      "post",
+      "youtubeSession"
+    ],
+    "XProvider": [
+      "identifier",
+      "handleErrors",
+      "authorization",
+      "mediaProcessingStatus",
+      "postPending",
+      "checkPostStatus",
+      "xReceipt",
+      "finalizeArticle",
+      "finalizePost",
+      "post",
+      "comment",
+      "postAnalytics",
+      "loadAllTweets",
+      "analytics",
+      "xCount",
+      "uploadVideoInChunks",
+      "xMediaId",
+      "X_UPLOAD_CHUNK_SIZE"
     ]
   },
-  "providerCount": 10,
-  "scenarioCount": 158,
+  "providerCount": 12,
+  "scenarioCount": 227,
   "providers": {
     "threads": {
       "scope": "isolated adapter methods",
@@ -836,6 +878,296 @@
         {
           "scenario": "story insights fall back to supported metrics and merge navigation breakdown",
           "inMemoryFetchCalls": 5
+        }
+      ]
+    },
+    "youtube": {
+      "scope": "isolated adapter methods",
+      "sandboxVerified": false,
+      "liveVerified": false,
+      "checks": [
+        {
+          "scenario": "accept exactly one MP4 and ignore query suffixes",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "resumable initiation preserves privacy, disclosure, title, tags and thumbnail priority",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "invalid media length refuses session creation",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "missing session location refuses upload",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "off-origin location rejected before sending any video bytes",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "restored sessions require an HTTPS YouTube upload endpoint",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "probe redirect never forwards bearer",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "resume uses the new server offset, including a second probe before reading",
+          "inMemoryFetchCalls": 3
+        },
+        {
+          "scenario": "large upload advances in 8 MiB chunks without reading files",
+          "inMemoryFetchCalls": 3
+        },
+        {
+          "scenario": "lost final acknowledgement recovers by probe without sending more bytes",
+          "inMemoryFetchCalls": 3
+        },
+        {
+          "scenario": "stale chunk acknowledgement stops the batch without replay",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "probe refuses missing receipt",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "probe refuses malformed receipt",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "probe refuses failed resource with ID",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "probe refuses noncontiguous prefix",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "probe refuses beyond source",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "probe refuses expired session",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "probe refuses expired access",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "missing final chunk receipt cannot complete",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "server outage retains resumable state",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "thumbnail waits for matching completed processing",
+          "inMemoryFetchCalls": 4
+        },
+        {
+          "scenario": "failed processing never authorizes thumbnail completion",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "processing timeout cannot enable an unverified thumbnail",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "legacy upload recovers the lost receipt within the same session",
+          "inMemoryFetchCalls": 4
+        },
+        {
+          "scenario": "legacy ambiguous outcome fails without another session",
+          "inMemoryFetchCalls": 4
+        },
+        {
+          "scenario": "legacy thumbnail waits for processing and stops on provider failure",
+          "inMemoryFetchCalls": 5
+        },
+        {
+          "scenario": "video counts preserve exact integers, zero and missing values",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "ignore unrelated video statistics",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "ignore unrelated channel statistics",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "current seven inclusive days preserve observed channel metrics",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "previous seven inclusive days preserve observed channel metrics",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "empty report has no invented series",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "video access expiry requests refresh",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "report access expiry requests refresh",
+          "inMemoryFetchCalls": 0
+        }
+      ]
+    },
+    "x": {
+      "scope": "isolated adapter methods",
+      "sandboxVerified": false,
+      "liveVerified": false,
+      "checks": [
+        {
+          "scenario": "arm and witness before one OAuth2 create with reply policy and disclosure fields",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "blocking compatibility workflow retains the posted status",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "interrupted witnessed attempt stops before a second create",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "poll only unfinished video IDs then retain attachment order",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "denied video check prompts reconnection",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "failed video processing prevents publication",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "transient video status failure preserves polling state",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "reply to original tweet",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "reply to prior comment",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "absent tweet receipt requires manual review",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "blank tweet receipt requires manual review",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "zero tweet receipt requires manual review",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "unsafe number tweet receipt requires manual review",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "conflicting errors tweet receipt requires manual review",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "lost reply response never retries",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "malformed reply receipt never returns posted",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "duplicate content rejected without replay",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "initial authentication rejection remains refreshable",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "draft article stays a draft with cover and inline content mapping",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "published article uses post receipt instead of draft ID",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "draft errors with apparent ID block article publish",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "partial article publish cannot claim a post receipt",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "expired token after draft must not replay creation",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "single tweet counters include observed zeros",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "absent or malformed counters do not become measurements",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "wrong tweet cannot supply observations",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "disabled analytics never acquires a client",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "short timeline pages deduplicate and omit incomplete totals without inventing growth",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "timeline never requests a 33rd billable page",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "timeline with incomplete results cannot report complete totals",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "missing timeline rows with positive result count suppress totals",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "current window ends at query time and covers seven full days",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "chunk ranges cover video exactly and finalize waits for transcoding",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "absent initialization ID prevents appending any bytes",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "another upload ID at finalize cannot be attached",
+          "inMemoryFetchCalls": 0
         }
       ]
     }

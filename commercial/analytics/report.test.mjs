@@ -277,3 +277,31 @@ test('print document is RTL, uses real text nodes, handles blocked window and su
   doc.querySelector('button').click();
   assert.equal(prints, 2);
 });
+
+// Exercise the retained aggregation methods without loading Nest or Redis.
+test('service totals preserve missing values, measured zeros and exact comparison dates', () => {
+  const ts = require('typescript');
+  const path = 'libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.ts';
+  const file = ts.createSourceFile(path, readFileSync(resolve(path), 'utf8'), ts.ScriptTarget.Latest, true);
+  const service = file.statements.find(item => ts.isClassDeclaration(item) && item.name.text === 'IntegrationService');
+  const methods = service.members.filter(m => ['withPeriodTotals', 'periodTotal'].includes(m.name?.getText()));
+  assert.equal(methods.length, 2);
+  const {outputText} = ts.transpileModule('class Totals {\n'+methods.map(m => m.getText()).join('\n')+'\n}', {
+    compilerOptions: {target:ts.ScriptTarget.ES2022},
+  });
+  const dayjs = require('dayjs');
+  const api = new Function('dayjs', outputText+';return new Totals()')(date => dayjs(date ?? '2026-01-05'));
+  const metric = (values,extra={}) => ({label:'Views',data:points(...values),...extra});
+  const [daily,average,zero,absent,latest,overflow] = api.withPeriodTotals([
+    metric(['0','4']),metric(['4',null,' ',false],{aggregation:'average'}),
+    metric([0]),metric([null,undefined,'','0x10']),metric([4,''],{aggregation:'latest'}),
+    metric([1e308,1e308]),
+  ], [metric([5,6,999])], 7);
+  assert.equal(daily.total,'4');
+  assert.deepEqual(daily.previous,{total:'11',from:'2026-12-10',to:'2026-12-11'});
+  assert.equal(average.total,'4');
+  assert.equal(zero.total,'0');
+  for (const m of [absent,latest,overflow]) assert.equal(m.total,undefined);
+  const [aggregate]=api.withPeriodTotals([metric([1])],[metric([0],{notDaily:true})],7);
+  assert.deepEqual(aggregate.previous,{total:'0',from:'2025-12-23',to:'2025-12-29'});
+});

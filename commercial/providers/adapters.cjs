@@ -37,7 +37,7 @@ function extract(file, name, methods, parent = '') {
   members[name] = methods.split(' ');
   const body = members[name].map(key => {
     const node = source.members.find(item => item.name?.getText() === key &&
-      (ts.isMethodDeclaration(item) || (['identifier','scopes'].includes(key) && ts.isPropertyDeclaration(item))));
+      (ts.isMethodDeclaration(item) || (['identifier','scopes','X_UPLOAD_CHUNK_SIZE','YOUTUBE_CHUNK_SIZE','YOUTUBE_UPLOAD_BATCH_MS','YOUTUBE_PROCESSING_WAIT_MS'].includes(key) && ts.isPropertyDeclaration(item))));
     assert.ok(node, 'Missing member ' + name + '.' + key);
     assert.equal(ts.getDecorators(node)?.length || 0, 0);
     return node.getText();
@@ -58,7 +58,8 @@ function register(id, methods, parent = 'SocialAbstract') {
   assert.equal(providers.length, 1, 'Expected one provider class in ' + filename);
   const name = providers[0].name.text;
   const prefix = id === 'linkedin-page' ? sources.linkedin :
-    common + (id === 'instagram' ? declaration(read(base + 'social/facebook.provider.ts'), 'META_GRAPH_API_VERSION') :
+    common + (id === 'x' ? declaration(file, 'OAUTH2_TOKEN_PREFIX') :
+      id === 'instagram' ? declaration(read(base + 'social/facebook.provider.ts'), 'META_GRAPH_API_VERSION') :
       id === 'linkedin' ? declaration(file, 'LINKEDIN_API_VERSION') :
       id === 'facebook' ? declaration(file, 'META_GRAPH_API_VERSION') +
         declaration(read('libraries/nestjs-libraries/src/dtos/posts/providers-settings/facebook.dto.ts'),
@@ -86,6 +87,12 @@ register('reddit',
   'handleErrors checkValidity findSubmittedPost completedResponse postPending checkPostStatus finalizePost post comment postAnalytics');
 register('instagram',
   'handleErrors stripHandle igReceipt igContainerStatus igPublishedFailedMediaCreate igPermalink postPending checkPostStatus finalizePost post setTitle breakdownValues postAnalytics');
+
+register('youtube',
+  'YOUTUBE_CHUNK_SIZE YOUTUBE_UPLOAD_BATCH_MS YOUTUBE_PROCESSING_WAIT_MS checkValidity handleErrors youtubeReceipt youtubeOffset probeUploadSession youtubeProcessingStatus postPending checkPostStatus finalizePost analyticsDays analytics postAnalytics post youtubeSession');
+
+register('x',
+  'handleErrors authorization mediaProcessingStatus postPending checkPostStatus xReceipt finalizeArticle finalizePost post comment postAnalytics loadAllTweets analytics xCount uploadVideoInChunks xMediaId X_UPLOAD_CHUNK_SIZE');
 
 const scripts = {};
 for (const [id, source] of Object.entries(sources)) {
@@ -128,19 +135,28 @@ function fixture(id, replies = [], options = {}) {
   };
   const context = vm.createContext(Object.assign(Object.create(null), {
     URL, URLSearchParams, FormData: options.formData || FormData, Headers, Blob, Date: FixedDate, capitalize, upperFirst, lowerCase, striptags,
+    lookup: path=>mime.getType(path),
     mime: {getType: path => mime.getType(path), lookup: path => mime.getType(path)}, Buffer: {from: value => String(value)},
     mediaStorage: 'fixture', frontendURL: 'https://preview.invalid',
     dayjs: value => dayjs.utc(value ?? instant),
-    makeId: () => 'id' + ++syntheticId, BadBody, RefreshToken, Disconnect, RichText, NotEnoughScopes: class extends Error {},
+    makeId: () => 'id' + ++syntheticId, BadBody, RefreshToken, Disconnect, RichText, NotEnoughScopes: class extends Error {}, PublishedWithError: class extends Error {},
     console: {log() {}, error() {}, warn() {}}, fetch: transport,
     getSsrfSafeDispatcher: () => ({}), timer: async ms => { delays.push(ms); },
     setHeartbeatDetails: value => { beats.push(value); },
+    uniqBy: require('lodash/uniqBy'),
+    clientAndYoutube: options.clientAndYoutube,
     telegramBot: options.telegramBot, getVideoJobStatus: options.getVideoJobStatus,
     startVideoUpload: options.startVideoUpload,
   }), {codeGeneration: {strings: false, wasm: false}});
   assert.equal(vm.runInContext('[typeof require,typeof process,typeof module,typeof WebSocket].join()', context),
     'undefined,undefined,undefined,undefined');
   const adapter = scripts[id].runInContext(context, {timeout: 1500});
+  if (id==='x') Object.assign(adapter,{
+    mediaSize:options.mediaSize,mediaChunk:options.mediaChunk,
+    getClient:options.getClient, uploadMediaEntries:options.uploadMediaEntries,
+    uploadMedia:options.uploadMedia, toTweetText:text=>text, stripLinks:()=>false,
+    articleContentState:options.articleContentState, analyticsDisabled:()=>!!options.analyticsDisabled, refreshRepeat:true,
+  });
   if (options.getAgent) adapter.getAgent = options.getAgent;
   assert.equal(adapter.identifier, id);
   return {adapter, calls, beats, delays, done() {

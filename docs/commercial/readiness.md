@@ -16,7 +16,7 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 14 | 0 | 4 | 14 |
 | Customer journeys | 25 | 16 | 0 | 6 | 3 |
-| Capabilities | 516 | 68 | 129 | 2 | 317 |
+| Capabilities | 516 | 68 | 131 | 2 | 315 |
 
 ## Preserved V1 records
 
@@ -99,7 +99,7 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | CW04 · Subscriptions and limits | 53 | 1 | 32 | 0 | 20 |
 | CW05 · Public pages, onboarding and consoles | 51 | 34 | 1 | 0 | 16 |
 | CW06 · Content, media and approvals | 66 | 14 | 2 | 0 | 50 |
-| CW07 · Channels and publishing | 66 | 0 | 23 | 0 | 43 |
+| CW07 · Channels and publishing | 66 | 0 | 25 | 0 | 41 |
 | CW08 · Analytics, AI and developer tools | 124 | 1 | 17 | 0 | 106 |
 | CW09 · Community and native clients | 15 | 0 | 0 | 1 | 14 |
 | CW10 · Operations, costs and privacy | 77 | 2 | 36 | 1 | 38 |
@@ -398,9 +398,9 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-12-03 | Facebook | PARTIAL | Complete end-to-end verification and close differences for Facebook. |
 | CP-12-04 | Instagram | PARTIAL | Complete end-to-end verification and close differences for Instagram. |
 | CP-12-05 | Threads | PARTIAL | Complete end-to-end verification and close differences for Threads. |
-| CP-12-06 | X | OPEN | Complete end-to-end verification and close differences for X. |
+| CP-12-06 | X | PARTIAL | Complete end-to-end verification and close differences for X. |
 | CP-12-07 | TikTok | OPEN | Complete end-to-end verification and close differences for TikTok. |
-| CP-12-08 | YouTube | OPEN | Complete end-to-end verification and close differences for YouTube. |
+| CP-12-08 | YouTube | PARTIAL | Complete end-to-end verification and close differences for YouTube. |
 | CP-12-09 | Pinterest | OPEN | Complete end-to-end verification and close differences for Pinterest. |
 | CP-12-10 | Reddit | PARTIAL | Complete end-to-end verification and close differences for Reddit. |
 | CP-12-11 | Bluesky | PARTIAL | Complete end-to-end verification and close differences for Bluesky. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `ea78586ef68b`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `e67be511bf73`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
