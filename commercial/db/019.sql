@@ -7,7 +7,8 @@ BEGIN
    AND "paymentId" IS NULL FOR UPDATE;
  IF NOT FOUND THEN RETURN false; END IF;
  PERFORM 1 FROM public."User" WHERE id=person AND activated AND "deletedAt" IS NULL
-   AND "providerName"='LOCAL' AND password IS NOT NULL AND NOT "isSuperAdmin" FOR UPDATE;
+   AND "providerName"='LOCAL' AND password IS NOT NULL AND NOT "isSuperAdmin"
+   AND account IS NULL AND NOT "connectedAccount" FOR UPDATE;
  IF NOT FOUND THEN RETURN false; END IF;
  PERFORM 1 FROM public."UserOrganization" WHERE "organizationId"=tenant OR "userId"=person FOR UPDATE;
  IF postral.member_role(tenant,person) IS DISTINCT FROM 'SUPERADMIN' OR
@@ -36,12 +37,20 @@ BEGIN
          SELECT FROM postral.draft_request r WHERE (r.org,r.post,r.actor,r.channel)=(tenant,p.id,person,p."integrationId"))))
     OR EXISTS(SELECT FROM public."Media" m WHERE m."organizationId"=tenant AND NOT EXISTS(
       SELECT FROM postral.workspace_media w WHERE (w.org,w.media,w.actor)=(tenant,m.id,person)))
-    OR EXISTS(SELECT FROM public.mastra_threads WHERE "resourceId" IN (tenant,person))
-    OR EXISTS(SELECT FROM public.mastra_resources WHERE id IN (tenant,person))
+    OR EXISTS(SELECT FROM public.mastra_ai_spans WHERE "resourceId" IN (tenant,person) OR "organizationId" IN (tenant,person) OR "userId" IN (tenant,person))
     OR EXISTS(SELECT FROM public.mastra_messages WHERE "resourceId" IN (tenant,person))
-    OR EXISTS(SELECT FROM public.mastra_ai_spans WHERE "resourceId" IN (tenant,person))
-    OR EXISTS(SELECT FROM public.mastra_scorers WHERE "resourceId" IN (tenant,person))
+    OR EXISTS(SELECT FROM public.mastra_resources WHERE id IN (tenant,person))
+    OR EXISTS(SELECT FROM public.mastra_scorers WHERE "resourceId" IN (tenant,person) OR "organizationId" IN (tenant,person))
+    OR EXISTS(SELECT FROM public.mastra_threads WHERE "resourceId" IN (tenant,person))
     OR EXISTS(SELECT FROM public.mastra_workflow_snapshot WHERE "resourceId" IN (tenant,person))
+    OR EXISTS(SELECT FROM public.mastra_dataset_items WHERE "organizationId" IN (tenant,person))
+    OR EXISTS(SELECT FROM public.mastra_datasets WHERE "organizationId" IN (tenant,person))
+    OR EXISTS(SELECT FROM public.mastra_experiment_results WHERE "organizationId" IN (tenant,person))
+    OR EXISTS(SELECT FROM public.mastra_experiments WHERE "organizationId" IN (tenant,person))
+    OR EXISTS(SELECT FROM public.mastra_favorites WHERE "userId" IN (tenant,person))
+    OR EXISTS(SELECT FROM public.mastra_notifications WHERE "resourceId" IN (tenant,person))
+    OR EXISTS(SELECT FROM public.mastra_observational_memory WHERE "resourceId" IN (tenant,person))
+    OR EXISTS(SELECT FROM public.mastra_scorer_definitions WHERE "organizationId" IN (tenant,person))
     -- Refuse retained application relationships outside the supported trial.
     OR EXISTS(SELECT FROM public."Tags" WHERE "orgId"=tenant)
     OR EXISTS(SELECT FROM public."TagsPosts" WHERE "postId" IN (SELECT id FROM public."Post" WHERE "organizationId"=tenant))
@@ -108,6 +117,8 @@ BEGIN
  INSERT INTO postral.audit(org,actor,action) VALUES(tenant,person,'account-closed');
  RETURN true;
 END $$;
+REVOKE ALL ON FUNCTION postral.close_trial(text,text) FROM PUBLIC;
+
 -- Protect against old activation links, delayed profile updates and signed
 -- team invitations trying to recreate a closed account after the commit.
 CREATE FUNCTION postral.protect_closed_identity() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -133,4 +144,25 @@ BEGIN
 END $$;
 CREATE TRIGGER live_membership BEFORE INSERT OR UPDATE ON public."UserOrganization"
  FOR EACH ROW EXECUTE FUNCTION postral.require_live_membership();
+-- A foreign key alone accepts a deleted parent. Synchronize queued
+-- credential and content writes with the closure lock. The checks run
+-- before insertion, so no live child can attach to a closed trial.
+CREATE FUNCTION postral.require_live_tenant() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+ PERFORM 1 FROM public."Organization" WHERE id=NEW."organizationId" AND "deletedAt" IS NULL FOR KEY SHARE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'organization unavailable' USING ERRCODE='23514'; END IF;
+ RETURN NEW;
+END $$;
+CREATE TRIGGER live_authorization BEFORE INSERT OR UPDATE ON public."OAuthAuthorization"
+ FOR EACH ROW EXECUTE FUNCTION postral.require_live_membership();
+DO $$
+DECLARE relation_name text;
+BEGIN
+ FOREACH relation_name IN ARRAY ARRAY['Subscription','Post','Integration','Media','OAuthApp','ThirdParty',
+    'GitHub','Automation','AutomationRun','Webhooks','AutoPost','Notifications','Comments','Errors']
+ LOOP
+   EXECUTE format('CREATE TRIGGER live_tenant BEFORE INSERT OR UPDATE ON public.%I
+     FOR EACH ROW EXECUTE FUNCTION postral.require_live_tenant()',relation_name);
+ END LOOP;
+END $$;
 COMMIT;

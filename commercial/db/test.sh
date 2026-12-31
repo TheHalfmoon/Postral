@@ -69,8 +69,26 @@ last_slot(){
  wait "$a" || { cat "$lab/east"; exit 1; }
  if wait "$b"; then echo 'Second writer exceeded quota' >&2; exit 1; fi
  grep -Fq "$reason" "$lab/west" || { cat "$lab/west"; exit 1; }
- echo "PASS concurrent final $kind · observed lock wait, one commit and one capacity denial"
+ if [[ $kind == closure ]]; then
+   echo 'PASS trial closure · observed queued media write rejected after tombstone commit'
+ else
+   echo "PASS concurrent final $kind · observed lock wait, one commit and one capacity denial"
+ fi
 }
+# Queue a late media insert behind an uncommitted account closure. A stale
+# foreign key check alone would accept the retained organization tombstone.
+sql <<'SQL'
+INSERT INTO "Organization"(id,name,"updatedAt") VALUES('closing','Temporary',now());
+INSERT INTO "User"(id,email,"providerName",timezone,"updatedAt",password)
+ VALUES('closing-owner','closing@example.invalid','LOCAL',0,now(),'fixture');
+INSERT INTO "UserOrganization"(id,"userId","organizationId","updatedAt",role)
+ VALUES('closing-member','closing-owner','closing',now(),'SUPERADMIN');
+DO $$ BEGIN PERFORM postral.start_trial('closing','closing-owner','cloud-experiment-2','Private'); END $$;
+SQL
+last_slot closure "SELECT postral.close_trial('closing','closing-owner')" \
+  "INSERT INTO \"Media\"(id,name,path,\"organizationId\",\"updatedAt\") VALUES('late','late','late','closing',now())" \
+  'organization unavailable'
+[[ $(sql -c "SELECT count(*) FROM postral.audit WHERE org='closing' AND action='account-closed'") == 1 ]]
 insert='INSERT INTO "Integration"(id,"internalId","organizationId",name,"providerIdentifier",type,token)'
 last_slot channel "$insert VALUES ('east','east','a','east','demo','social','fixture')" \
   "$insert VALUES ('west','west','a','west','demo','social','fixture')" 'channel limit reached'

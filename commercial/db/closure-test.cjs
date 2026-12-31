@@ -45,6 +45,11 @@ module.exports=async function closure(db,api,images,pg){
   const second=await db.userOrganization.create({data:{organizationId:org.id,userId:other.id,role:'USER',disabled:true}});
   await denied(409);
   await db.userOrganization.delete({where:{id:second.id}});
+  for (const data of [{account:'fixture-payout'},{account:null,connectedAccount:true}]) {
+    await db.user.update({where:{id:owner.id},data});
+    await denied(409);
+  }
+  await db.user.update({where:{id:owner.id},data:{connectedAccount:false}});
   const credential=token=>db.integration.update({where:{id:channelId},data:{token}});
   await credential('synthetic');
   await denied(409);
@@ -76,6 +81,11 @@ module.exports=async function closure(db,api,images,pg){
   assert.deepEqual(await db.$queryRaw`SELECT action,target FROM postral.audit WHERE org=${org.id}`,
     [{action:'account-closed',target:null}]);
   await assert.rejects(db.userOrganization.create({data:membership}));
+  await assert.rejects(db.media.create({data:{name:'Late',path:'late',organizationId:org.id}}),
+    e=>String(e.message).includes('organization unavailable'));
+  await assert.rejects(db.integration.create({data:{id:channelId,internalId:channelId,name:'Late',
+    organizationId:org.id,providerIdentifier:'threads',type:'social',token:''}}),
+    e=>String(e.message).includes('organization unavailable'));
   await assert.rejects(db.user.update({where:{id:owner.id},data:{activated:true}}));
   await assert.rejects(db.organization.update({where:{id:org.id},data:{apiKey:randomUUID()}}));
   assert.equal((await db.user.findUniqueOrThrow({where:{id:other.id}})).email,other.id+'@example.invalid');
