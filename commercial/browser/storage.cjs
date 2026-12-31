@@ -87,7 +87,7 @@ async function run() {
 
 run().catch(error => {
   const locations = error.stack?.split('\n')
-    .filter(line => /(?:storage|media-test|schedule-test|delivery-test|trace-test|worker-test|database)\.cjs:\d+:\d+/.test(line))
+    .filter(line => /(?:storage|media-test|legacy-media|schedule-test|delivery-test|trace-test|worker-test|database)\.cjs:\d+:\d+/.test(line))
     .map(line => line.match(/[\w-]+\.cjs:\d+:\d+/)?.[0]);
   console.error(error.name, error.code || error.errorCode || error.getStatus?.(), error.meta?.code, locations);
   process.exitCode = 1;

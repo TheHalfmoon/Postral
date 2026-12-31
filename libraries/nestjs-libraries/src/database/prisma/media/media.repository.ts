@@ -1,12 +1,30 @@
 import { PrismaRepository } from '@postral/nestjs-libraries/database/prisma/prisma.service';
-import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { SaveMediaInformationDto } from '@postral/nestjs-libraries/dtos/media/save.media.information.dto';
+
+// The Cloud workspace library serves these paths after checking membership.
+// Apply the same restriction to lookups, writes, pagination and counts.
+const privatePrefix = '/commercial/media/';
+
+function sharedMedia() {
+  return process.env.POSTRAL_CLOUD_PREVIEW === '1'
+    ? { NOT: { path: { startsWith: privatePrefix } } }
+    : {};
+}
+
+function checkSharedPath(path?: string) {
+  if (process.env.POSTRAL_CLOUD_PREVIEW === '1' && path?.startsWith(privatePrefix)) {
+    throw new BadRequestException('Reserved media path');
+  }
+}
 
 @Injectable()
 export class MediaRepository {
   constructor(private _media: PrismaRepository<'media'>) {}
 
   saveFile(org: string, fileName: string, filePath: string, originalName?: string) {
+    checkSharedPath(filePath);
     return this._media.model.media.create({
       data: {
         organization: {
@@ -32,7 +50,7 @@ export class MediaRepository {
 
   startProcessing(org: string, id: string) {
     return this._media.model.media.update({
-      where: { id, organizationId: org },
+      where: { id, organizationId: org, ...sharedMedia() },
       data: { status: 'processing', processingError: null },
       select: { id: true, status: true },
     });
@@ -43,8 +61,9 @@ export class MediaRepository {
     id: string,
     data: { name?: string; path?: string; fileSize?: number; error?: string }
   ) {
+    checkSharedPath(data.path);
     return this._media.model.media.update({
-      where: { id, organizationId: org },
+      where: { id, organizationId: org, ...sharedMedia() },
       data: {
         ...(data.name ? { name: data.name } : {}),
         ...(data.path ? { path: data.path } : {}),
@@ -59,6 +78,7 @@ export class MediaRepository {
   getMediaStatus(org: string, id: string) {
     return this._media.model.media.findFirst({
       where: {
+        ...sharedMedia(),
         id,
         organizationId: org,
         deletedAt: null,
@@ -79,6 +99,7 @@ export class MediaRepository {
   getMediaByPath(org: string, path: string) {
     return this._media.model.media.findFirst({
       where: {
+        ...sharedMedia(),
         organizationId: org,
         path,
         deletedAt: null,
@@ -97,6 +118,7 @@ export class MediaRepository {
   getMediaById(id: string) {
     return this._media.model.media.findUnique({
       where: {
+        ...sharedMedia(),
         id,
       },
     });
@@ -105,6 +127,7 @@ export class MediaRepository {
   deleteMedia(org: string, id: string) {
     return this._media.model.media.update({
       where: {
+        ...sharedMedia(),
         id,
         organizationId: org,
       },
@@ -117,6 +140,7 @@ export class MediaRepository {
   saveMediaInformation(org: string, data: SaveMediaInformationDto) {
     return this._media.model.media.update({
       where: {
+        ...sharedMedia(),
         id: data.id,
         organizationId: org,
       },
@@ -148,8 +172,9 @@ export class MediaRepository {
           },
         }
       : {};
-    const query = {
+    const query: { where: Prisma.MediaWhereInput } = {
       where: {
+        ...sharedMedia(),
         organization: {
           id: org,
         },
@@ -161,6 +186,7 @@ export class MediaRepository {
     const pages = Math.ceil((await this._media.model.media.count(query)) / 18);
     const results = await this._media.model.media.findMany({
       where: {
+        ...sharedMedia(),
         organizationId: org,
         deletedAt: null,
         // still being normalized: it shows up once the workflow releases it

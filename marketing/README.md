@@ -12,7 +12,7 @@ Run `node marketing/site.mjs` from the repository with Node 22 or later. Open [E
 | `POSTRAL_APP_URL` | `FRONTEND_URL` or `http://localhost:4200` | Web app origin for registration, sign-in and recovery. An optional public query string is preserved. |
 | `POSTRAL_SOURCE_SHA` | unset | Full lowercase deployment commit for the source link. An unset value links the repository root. |
 
-For isolated deployment, set both origins explicitly and bind the process inside the test environment. Route the public site and the existing app to separate origins with HTTPS. The app handles `/auth`, `/auth/login` and `/auth/forgot`. The preview does not collect credentials. The app must run separately for account flows. Keep registration and redirects in the test environment. `GET /en/` and `HEAD /ar/` are useful readiness probes. Restart after configuration, copy or catalog changes.
+For isolated deployment, set both origins explicitly and bind the process inside the test environment. The site requires separate origins and HTTPS outside loopback. When the site origin is public, a missing or loopback app destination stops startup. Use a root URL without credentials, a path or a fragment. Only the app URL can include query parameters. The app handles `/auth`, `/auth/login` and `/auth/forgot`. The preview does not collect credentials. The app must run separately for account flows. Keep registration and redirects in the test environment. `GET /en/` and `HEAD /ar/` are useful readiness probes. Restart after configuration, copy or catalog changes.
 
 ## Language handoff
 
@@ -26,7 +26,7 @@ Include this directory, [the shared catalog](../libraries/helpers/src/commercial
 
 Run `node --test marketing/test.mjs` with the repository dependencies available. The proxy test uses the installed TypeScript, Next.js and accept-language packages. For the dependency-free route checks alone, use `node --test --test-name-pattern "Every required" marketing/test.mjs`.
 
-To also run the rendered checks set `POSTRAL_PLAYWRIGHT` to a locally resolvable Playwright module name or its module directory, with Microsoft Edge installed. The browser suite is explicitly skipped without that variable. It runs headlessly against a temporary loopback server and blocks any page request to another origin. Set `POSTRAL_CAPTURE` to a scratch filename prefix for optional home and pricing screenshots. Use a writable scratch area for `TEMP` and `TMP`. No screenshots or generated HTML need committing.
+For the rendered checks, set `POSTRAL_PLAYWRIGHT` to a locally resolvable Playwright module name or its module directory. The suite uses Microsoft Edge on Windows and Chrome elsewhere. It skips browser checks when the variable is absent. It runs headlessly against a temporary loopback server and blocks any page request to another origin. Set `POSTRAL_CAPTURE` to a scratch filename prefix for optional home and pricing screenshots. Use a writable scratch area for `TEMP` and `TMP`. No screenshots or generated HTML need committing.
 
 ## Release boundary
 

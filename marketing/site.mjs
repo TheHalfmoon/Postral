@@ -37,17 +37,23 @@ const groups = [
 const source = 'https://github.com/TheHalfmoon/Postral';
 const pathFor = (locale, key) =>
   '/' + locale + '/' + (key === 'home' ? '' : key);
+function loopback(url) {
+  const host = url.hostname.replace(/\.$/, '');
+  return host === 'localhost' || host.endsWith('.localhost') ||
+    host === '[::1]' || /^127(?:\.\d+){3}$/.test(host);
+}
 function webAddress(value, allowQuery = false) {
   const url = new URL(value);
   if (
-    !['https:', 'http:'].includes(url.protocol) ||
+    !(url.protocol === 'https:' || (url.protocol === 'http:' && loopback(url))) ||
+    url.hostname === '0.0.0.0' || url.hostname === '[::]' ||
     url.username ||
     url.password ||
     url.pathname !== '/' ||
     (!allowQuery && url.search) ||
     url.hash
   )
-    throw Error('Expected an HTTP(S) origin');
+    throw Error('Expected an HTTPS origin or loopback HTTP address');
   return url;
 }
 function render(key, lang, site, app, revision) {
@@ -206,7 +212,7 @@ function render(key, lang, site, app, revision) {
     'sign-in'
   )}${link('sign-up')}</div></details></div>
     </div></header>
-    <main id="main" class="wrap">
+    <main id="main" class="wrap" tabindex="-1">
     <section class="hero ${home ? 'cover' : ''}">
       <div><a class="edition" href="${route('status')}">${t(
     'Engineering preview',
@@ -297,13 +303,16 @@ function render(key, lang, site, app, revision) {
 }
 
 export function createSite(env = process.env) {
-  const site = webAddress(
+  const siteUrl = webAddress(
     env.POSTRAL_SITE_URL || 'http://localhost:4300'
-  ).origin;
+  );
+  const site = siteUrl.origin;
   const app = webAddress(
     env.POSTRAL_APP_URL || env.FRONTEND_URL || 'http://localhost:4200',
     true
   );
+  if (site === app.origin || (!loopback(siteUrl) && loopback(app)))
+    throw Error('Configure a separate application origin reachable by visitors');
   const revision = env.POSTRAL_SOURCE_SHA;
   if (revision && !/^[a-f0-9]{40}$/.test(revision))
     throw Error('Expected a full source commit');

@@ -30,7 +30,7 @@ a:hover {
 }
 a:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #e67739;
+  outline: 3px solid #cb5e29;
   outline-offset: 4px;
 }
 .wrap {

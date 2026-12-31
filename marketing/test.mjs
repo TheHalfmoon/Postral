@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { compileFunction } from 'node:vm';
 import { createSite } from './site.mjs';
+import pages from './pages.mjs';
 
 const config = {
   POSTRAL_SITE_URL: 'https://site.example',
@@ -38,6 +39,7 @@ async function start(t, overrides = {}) {
 }
 
 test('Every required route, bilingual switch, referenced asset and account handoff', async (t) => {
+  assert.deepEqual(Object.keys(pages).sort(), [...routes].sort());
   assert.equal(paths.length, 58);
   const origin = await start(t);
   const assets = new Set();
@@ -62,8 +64,12 @@ test('Every required route, bilingual switch, referenced asset and account hando
         'href="' + path.replace(/^\/(en|ar)\//, ar ? '/en/' : '/ar/') + '"'
       )
     );
-    assert.ok(html.includes('href="' + config.POSTRAL_SITE_URL + path + '"'));
-    assert.ok(html.includes('/tree/' + config.POSTRAL_SOURCE_SHA));
+    const canonical = config.POSTRAL_SITE_URL + path;
+    assert.ok(html.includes(`<link rel="canonical" href="${canonical}">`));
+    for (const lang of ['en', 'ar']) {
+      const alternate = config.POSTRAL_SITE_URL + '/' + lang + path.slice(3);
+      assert.ok(html.includes(`<link rel="alternate" hreflang="${lang}" href="${alternate}">`));
+    }
     assert.doesNotMatch(html, /<script|<iframe|<form|undefined|NaN/);
     titles.add(html.match(/<title>(.+?)<\/title>/)[1]);
     const links = [...html.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map(
@@ -75,22 +81,21 @@ test('Every required route, bilingual switch, referenced asset and account hando
     ))
       assert.ok(links.includes(expected), expected);
     const localeQuery = '?postralLocale=' + (ar ? 'ar' : 'en');
+    const repository = 'https://github.com/TheHalfmoon/Postral';
+    const destinations = [repository + '/tree/' + config.POSTRAL_SOURCE_SHA];
+    if (path.endsWith('/contact')) destinations.push(repository + '/issues');
     if (path.endsWith('/sign-in')) {
-      assert.ok(
-        html.includes(
-          'href="https://app.example/auth/login' + localeQuery + '"'
-        )
-      );
-      assert.ok(
-        html.includes(
-          'href="https://app.example/auth/forgot' + localeQuery + '"'
-        )
+      destinations.push(
+        config.POSTRAL_APP_URL + '/auth/login' + localeQuery,
+        config.POSTRAL_APP_URL + '/auth/forgot' + localeQuery
       );
     }
     if (path.endsWith('/sign-up'))
-      assert.ok(
-        html.includes('href="https://app.example/auth' + localeQuery + '"')
-      );
+      destinations.push(config.POSTRAL_APP_URL + '/auth' + localeQuery);
+    const outbound = [...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)]
+      .map((match) => match[1])
+      .filter((href) => !/^\/(?!\/)/.test(href) && href !== '#main');
+    assert.deepEqual(outbound.sort(), destinations.sort(), path);
     if (path.endsWith('/pricing')) {
       assert.ok(html.includes('<bdi>' + catalog.trialDays + '</bdi>'));
       for (const [id, plan] of Object.entries(catalog.plans)) {
@@ -118,19 +123,37 @@ test('Every required route, bilingual switch, referenced asset and account hando
   assert.equal((await fetch(origin + '/ar/', { method: 'POST' })).status, 405);
   assert.equal((await fetch(origin + '/')).url, origin + '/en/');
   assert.equal((await fetch(origin + '/ar')).url, origin + '/ar/');
-  assert.throws(() => createSite({ POSTRAL_APP_URL: 'file:///' }));
-  assert.throws(() =>
-    createSite({ POSTRAL_SITE_URL: 'https://site.example/path' })
-  );
-  assert.throws(() =>
-    createSite({ POSTRAL_APP_URL: 'https://user@app.example/' })
-  );
-  assert.throws(() =>
-    createSite({ POSTRAL_APP_URL: 'https://app.example/path' })
-  );
-  assert.throws(() =>
-    createSite({ POSTRAL_APP_URL: 'https://app.example/#fragment' })
-  );
+});
+
+test('Public origins require a distinct HTTPS app and valid source configuration', async (t) => {
+  for (const invalid of [
+    { POSTRAL_SITE_URL: 'https://site.example/path' },
+    { POSTRAL_SITE_URL: 'https://site.example/?tracking=yes' },
+    { POSTRAL_SITE_URL: 'http://site.example' },
+    { POSTRAL_APP_URL: 'file:///' },
+    { POSTRAL_APP_URL: 'https://user@app.example/' },
+    { POSTRAL_APP_URL: 'https://app.example/path' },
+    { POSTRAL_APP_URL: 'https://app.example/#fragment' },
+    { POSTRAL_APP_URL: 'http://app.example' },
+    { POSTRAL_APP_URL: 'https://SITE.example:443/?source=public' },
+    { POSTRAL_APP_URL: 'https://127.0.0.1:4200' },
+    { POSTRAL_APP_URL: undefined },
+    { POSTRAL_SOURCE_SHA: 'main' },
+  ]) {
+    assert.throws(() => createSite({ ...config, ...invalid }), JSON.stringify(invalid));
+  }
+  const fallback = await start(t, {
+    POSTRAL_APP_URL: undefined,
+    FRONTEND_URL: 'https://frontend.example:8443',
+  });
+  const signup = await (await fetch(fallback + '/ar/sign-up')).text();
+  assert.ok(signup.includes('href="https://frontend.example:8443/auth?postralLocale=ar"'));
+  const local = await start(t, {
+    POSTRAL_SITE_URL: 'http://127.0.0.1:4300',
+    POSTRAL_APP_URL: 'http://127.0.0.1:4200',
+  });
+  const login = await (await fetch(local + '/en/sign-in')).text();
+  assert.ok(login.includes('href="http://127.0.0.1:4200/auth/login?postralLocale=en"'));
 });
 
 function loadAppProxy() {
@@ -277,6 +300,16 @@ test('the actual app proxy honors a one-time language choice across all account 
   assert.ok(!local.cookies.get(cookieName).secure);
 });
 
+// axe runs before keyboard interaction. Check focus contrast separately on
+// the paper, dark footer and review capture surfaces used by focusable links.
+function luminance(rgb) {
+  const [r, g, b] = rgb.match(/\d+/g).map((channel) => {
+    const c = Number(channel) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
 test(
   'Chromium checks both languages, navigation, accessibility and missing routes on desktop and phone',
   { skip: !process.env.POSTRAL_PLAYWRIGHT },
@@ -289,7 +322,11 @@ test(
       host: '127.0.0.1',
       channel: process.platform === 'win32' ? 'msedge' : 'chrome',
       headless: true,
-      args: ['--disk-cache-size=1048576', '--disable-background-networking'],
+      args: [
+        '--disk-cache-size=1048576',
+        '--disable-background-networking',
+        '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
+      ],
     });
     // Request shutdown only for the test-owned browser and its temporary profile.
     t.after(async () => {
@@ -362,6 +399,27 @@ test(
               '.png',
           });
         }
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => document.activeElement.matches('a.skip')), true);
+        const focus = await page.evaluate(() => {
+          const link = document.activeElement;
+          const style = getComputedStyle(link);
+          return {
+            visible: link.getBoundingClientRect().top >= 0 && parseFloat(style.outlineWidth) > 0,
+            outline: style.outlineColor,
+            backgrounds: [...document.querySelectorAll('body, footer, .capture')]
+              .map((element) => getComputedStyle(element).backgroundColor),
+          };
+        });
+        assert.ok(focus.visible, path);
+        for (const surface of focus.backgrounds) {
+          const a = luminance(surface) + 0.05;
+          const b = luminance(focus.outline) + 0.05;
+          assert.ok(Math.max(a, b) / Math.min(a, b) >= 3, path + ' focus on ' + surface);
+        }
+        await page.keyboard.press('Enter');
+        await page.waitForURL(origin + path + '#main');
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'main');
         const alternate = path.replace(/^\/(en|ar)\//, path.startsWith('/en/') ? '/ar/' : '/en/');
         const language = page.locator('.lang');
         await language.focus();

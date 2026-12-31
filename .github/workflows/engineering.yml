@@ -2,6 +2,15 @@ name: Postral engineering checks
 
 on:
   workflow_dispatch:
+    inputs:
+      macos_runner:
+        description: Standard GitHub-hosted macOS runner for this rehearsal
+        required: true
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-15-intel
 
 permissions:
   contents: read
@@ -54,7 +63,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025, macos-15]
+        os:
+          - ubuntu-24.04
+          - windows-2025
+          - ${{ inputs.macos_runner == 'macos-15-intel' && 'macos-15-intel' || 'macos-15' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     env:

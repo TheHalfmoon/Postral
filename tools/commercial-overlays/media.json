@@ -1,0 +1,60 @@
+{
+  "libraries/nestjs-libraries/src/database/prisma/media/media.repository.ts": [
+    {
+      "old": "import { Injectable }",
+      "new": "import type { Prisma } from '@prisma/client';\nimport { BadRequestException, Injectable }"
+    },
+    {
+      "old": "@Injectable()",
+      "new": "// The Cloud workspace library serves these paths after checking membership.\n// Apply the same restriction to lookups, writes, pagination and counts.\nconst privatePrefix = '/commercial/media/';\n\nfunction sharedMedia() {\n  return process.env.POSTRAL_CLOUD_PREVIEW === '1'\n    ? { NOT: { path: { startsWith: privatePrefix } } }\n    : {};\n}\n\nfunction checkSharedPath(path?: string) {\n  if (process.env.POSTRAL_CLOUD_PREVIEW === '1' && path?.startsWith(privatePrefix)) {\n    throw new BadRequestException('Reserved media path');\n  }\n}\n\n@Injectable()"
+    },
+    {
+      "old": "    return this._media.model.media.create({",
+      "new": "    checkSharedPath(filePath);\n    return this._media.model.media.create({"
+    },
+    {
+      "old": "    data: { name?: string; path?: string; fileSize?: number; error?: string }\n  ) {",
+      "new": "    data: { name?: string; path?: string; fileSize?: number; error?: string }\n  ) {\n    checkSharedPath(data.path);"
+    },
+    {
+      "old": "      where: { id, organizationId: org },\n      data: { status:",
+      "new": "      where: { id, organizationId: org, ...sharedMedia() },\n      data: { status:"
+    },
+    {
+      "old": "      where: { id, organizationId: org },\n      data: {\n",
+      "new": "      where: { id, organizationId: org, ...sharedMedia() },\n      data: {\n"
+    },
+    {
+      "old": "      where: {\n        id,\n        organizationId: org,\n        deletedAt: null,",
+      "new": "      where: {\n        ...sharedMedia(),\n        id,\n        organizationId: org,\n        deletedAt: null,"
+    },
+    {
+      "old": "      where: {\n        organizationId: org,\n        path,",
+      "new": "      where: {\n        ...sharedMedia(),\n        organizationId: org,\n        path,"
+    },
+    {
+      "old": "      where: {\n        id,\n      },",
+      "new": "      where: {\n        ...sharedMedia(),\n        id,\n      },"
+    },
+    {
+      "old": "      where: {\n        id,\n        organizationId: org,\n      },",
+      "new": "      where: {\n        ...sharedMedia(),\n        id,\n        organizationId: org,\n      },"
+    },
+    {
+      "old": "      where: {\n        id: data.id,",
+      "new": "      where: {\n        ...sharedMedia(),\n        id: data.id,"
+    },
+    {
+      "old": "      where: {\n        organization: {\n          id: org,",
+      "new": "      where: {\n        ...sharedMedia(),\n        organization: {\n          id: org,"
+    },
+    {
+      "old": "      where: {\n        organizationId: org,\n        deletedAt: null,\n        // still",
+      "new": "      where: {\n        ...sharedMedia(),\n        organizationId: org,\n        deletedAt: null,\n        // still"
+    },
+    {
+      "old": "    const query = {",
+      "new": "    const query: { where: Prisma.MediaWhereInput } = {"
+    }
+  ]
+}

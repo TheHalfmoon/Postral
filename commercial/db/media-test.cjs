@@ -106,6 +106,7 @@ module.exports = async function mediaChecks(db, api, org, owner, member, spaceId
   assert.equal(row.name, item.id + '.webp');
   assert.equal(row.path, '/commercial/media/' + item.id);
   assert.equal(row.fileSize, item.size);
+  await require('./legacy-media.cjs')(db,org,item.id);
   const file = await api.bytes(org, owner, item.id);
   assert.equal(file.getHeaders().type, 'image/webp');
   const bytes = await buffer(file.getStream());
