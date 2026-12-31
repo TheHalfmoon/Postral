@@ -17,7 +17,7 @@ PROGRESS = {
     'closure': 'personal trial deletion, content removal, shared account refusal and stale session denied after restart',
     'persistence': 'two separate approvals and UTC holds, media digest, cookies and restart',
     'operator': 'persisted history, redacted diagnosis, single audit, revoked access and no retry',
-    'clients': 'two workspace switches, scoped drafts, 7 and 30 day synthetic reports, zero and missing counts',
+    'clients': 'two workspace switches, scoped drafts, 7 and 30 day reports from isolated Mastodon reads, zero and missing counts',
     'export': 'two downloaded workspace archives, scoped drafts and synthetic metrics, image digest and foreign data exclusion',
     'studio': 'loopback campaign response, explicit consent, workspace checks and edited draft without scheduling',
     'campaign': 'three reviewed proposals saved together, approval isolation, edit invalidation and zero dispatch',
@@ -240,7 +240,7 @@ def control(op, tag, messages, other, sql, restart, personal):
         # has a token or grant. Both clients belong to the same organization.
         assert 'mastodon' in os.environ['EXCLUDE_QUEUE'].split(',')
         prefix = str(8000 + TAGS.index(tag))
-        return json.loads(sql("""
+        clients = json.loads(sql("""
           BEGIN;
           INSERT INTO postral.space(org,name) VALUES(:'org','Client B');
           INSERT INTO postral.brand(org,space,name)
@@ -278,15 +278,18 @@ def control(op, tag, messages, other, sql, restart, personal):
             status,consented_at,sending_at,finished_at,remote_id)
             SELECT org,post,stamp-interval '1 hour',actor,account,stamp,sha256('Synthetic history'::bytea),
               'confirmed',stamp-interval '15 minutes',stamp,stamp,remote FROM samples;
-          INSERT INTO postral.delivery_snapshot(job,observed_at,counts)
-            SELECT job,stamp+interval '1 hour',
-              jsonb_build_object('Favorites',CASE WHEN label='A' THEN 0 ELSE 17 END,'Boosts',2)
-            FROM samples JOIN postral.delivery USING(org,post) WHERE age=1;
           SELECT jsonb_object_agg(label,jsonb_build_object('channelId','scope-'||account,
             'spaceId',space,'brandId',brand,'recent','sample-'||account||'-1','old','sample-'||account||'-14'))
             FROM clients;
           COMMIT;
         """,org=org,email=email,prefix=prefix))
+        # Keep the app and scheduler queues disabled. Exercise the production
+        # receipt reader in a separate process with a read-only fake transport.
+        env = {k: os.environ[k] for k in ('PATH','HOME','TZ','TMPDIR','LANG',
+                                         'DATABASE_URL','POSTRAL_CLOUD_PREVIEW')}
+        sp.run(['node','commercial/browser/storage.cjs','--isolated-snapshots',prefix],
+               env=env, stdout=sp.DEVNULL, stderr=sp.DEVNULL, check=True, timeout=35)
+        return clients
     if op == 'studio-proof':
         # Include rejected and replayed requests in the accounting check. Only
         # one attempt can have been reserved, with one matching unscheduled post.

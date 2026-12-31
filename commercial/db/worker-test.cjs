@@ -128,6 +128,26 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
       await assert.rejects(report(routes,owner,{days:0}),e=>e.getStatus()===400);
       await assert.rejects(report(routes,owner,{expectedOrg:'foreign'}),e=>e.getStatus()===409);
       await assert.rejects(report(routes,owner,{spaceId:require('node:crypto').randomUUID()}),e=>e.getStatus()===403);
+      // Lose access before the read or while the GET is in flight. In both
+      // cases the original receipt survives and no observation is written.
+      for(const during of [false,true]){
+        const rollback=new Error('discard grant change');
+        await assert.rejects(db.$transaction(async tx=>{
+          const revoke=()=>tx.$executeRaw`UPDATE "Integration" SET "refreshNeeded"=true WHERE id=${stored.integrationId}`;
+          if (!during) await revoke();
+          let reads=0;
+          const observed=await refreshSnapshot(tx,async req=>{
+            reads++;
+            assert.equal(req.method,'GET');
+            await revoke();
+            return Response.json({id:remote,account:{id:account},visibility:'public',favourites_count:8});
+          });
+          assert.equal(reads,Number(during));
+          assert.equal(observed,false);
+          assert.deepEqual(await tx.$queryRaw`SELECT job FROM postral.delivery_snapshot WHERE job=${job}::uuid`,[]);
+          throw rollback;
+        }),error=>error===rollback);
+      }
       assert.equal(await refreshSnapshot(db,send),true);
       await pg.restart();
       assert.equal(await tick(),false);

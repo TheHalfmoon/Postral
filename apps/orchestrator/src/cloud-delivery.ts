@@ -49,12 +49,9 @@ export async function refreshSnapshot(db: PrismaService, send: Transport): Promi
   if (!mastodonEnabled()) return false;
   const [row] = await db.$queryRaw<{job:string; account:string; remote:string}[]>`
     WITH candidate AS (SELECT d.job,d.account,d.remote_id AS remote FROM postral.delivery d
-    JOIN "Post" p ON (p.id,p."organizationId",p."releaseId")=(d.post,d.org,d.remote_id)
-    JOIN "Integration" i ON (i.id,i."organizationId",i."internalId")=(p."integrationId",d.org,d.account)
+    JOIN postral.readable_delivery r USING(job)
     LEFT JOIN postral.delivery_snapshot s ON s.job=d.job
-    WHERE d.status='confirmed' AND p.state='PUBLISHED' AND p."deletedAt" IS NULL
-      AND i."providerIdentifier"='mastodon' AND NOT i.disabled AND i."deletedAt" IS NULL
-      AND postral.capacity(d.org,'scheduled')>0
+    WHERE postral.capacity(d.org,'scheduled')>0
       AND (s.job IS NULL OR s.observed_at<now()-interval '1 hour')
       AND (d.next_read IS NULL OR d.next_read<=clock_timestamp())
     ORDER BY d.next_read NULLS FIRST,d.finished_at LIMIT 1 FOR UPDATE OF d SKIP LOCKED)
@@ -73,7 +70,8 @@ export async function refreshSnapshot(db: PrismaService, send: Transport): Promi
   return !!await db.$executeRaw`
     INSERT INTO postral.delivery_snapshot(job,observed_at,counts)
     SELECT job,${data.observedAt}::timestamptz,${JSON.stringify(counts)}::jsonb
-      FROM postral.delivery WHERE job=${row.job}::uuid AND status='confirmed' AND remote_id=${row.remote}
+      FROM postral.readable_delivery WHERE job=${row.job}::uuid
+        AND account=${row.account} AND remote_id=${row.remote}
     ON CONFLICT(job) DO UPDATE SET observed_at=excluded.observed_at,counts=excluded.counts
       WHERE postral.delivery_snapshot.observed_at<excluded.observed_at`;
 }

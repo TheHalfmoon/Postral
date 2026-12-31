@@ -106,7 +106,42 @@ async function run() {
   }
 }
 
-run().catch(error => {
+// Invoked only by the isolated Chromium supervisor. The browser has no
+// transport override. Only this short-lived reader sees the fixture sender.
+async function collect(prefix) {
+  assert.equal(process.ppid,1);
+  assert.equal(process.geteuid(),process.getuid());
+  assert.notEqual(process.getuid(),0);
+  assert.deepEqual(Object.keys(require('node:os').networkInterfaces()),['lo']);
+  assert.match(prefix,/^800[0-3]$/);
+  assert.equal(process.env.DATABASE_URL,'postgresql://cw02@127.0.0.1:5432/postral');
+  assert.equal(process.env.POSTRAL_CLOUD_PREVIEW,'1');
+  assert.equal(process.env.EXCLUDE_QUEUE,undefined);
+  process.env.POSTRAL_MASTODON_DELIVERY='mastodon.social';
+  const {refreshSnapshot}=load('apps/orchestrator/src/cloud-delivery.ts');
+  const {PrismaClient}=require('@prisma/client');
+  const db=new PrismaClient();
+  const expected=new Map([[prefix+'11',0],[prefix+'21',17],[prefix+'214',null]]);
+  const reads=[];
+  const send=async request=>{
+    const id=new URL(request.url).pathname.split('/').pop();
+    reads.push([request.method,request.url,request.redirect,request.headers.has('authorization')]);
+    const favorites=expected.get(id);
+    assert.notEqual(favorites,undefined);
+    if (favorites===null) return new Response(null,{status:404});
+    return Response.json({id,account:{id:id.slice(0,5)},visibility:'public',
+      favourites_count:favorites,reblogs_count:2,replies_count:null});
+  };
+  try {
+    const results=[];
+    for(let i=0;i<4;i++) results.push(await refreshSnapshot(db,send));
+    assert.deepEqual(results.sort(),[false,false,true,true]);
+    assert.deepEqual(reads.sort(),[...expected.keys()].map(id=>
+      ['GET','https://mastodon.social/api/v1/statuses/'+id,'manual',false]).sort());
+  } finally {await db.$disconnect();}
+}
+
+(process.argv[2]==='--isolated-snapshots' ? collect(process.argv[3]) : run()).catch(error => {
   const locations = error.stack?.split('\n')
     .filter(line => /(?:storage|media-test|contribution-test|receipt-test|closure-test|clients-test|legacy-media|schedule-test|delivery-test|trace-test|worker-test|database)\.cjs:\d+:\d+/.test(line))
     .map(line => line.match(/[\w-]+\.cjs:\d+:\d+/)?.[0]);
