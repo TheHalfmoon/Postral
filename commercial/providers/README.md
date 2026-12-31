@@ -1,6 +1,6 @@
 # Offline provider contracts
 
-These 96 scenarios execute selected TypeScript methods from eight provider adapters. All response bodies, status codes, identifiers, timestamps and SDK exchanges are synthetic. No publishing account is connected. The results establish local behavior only. They do not qualify a provider, a production workflow, a sandbox or a live delivery.
+These 105 scenarios execute selected TypeScript methods from eight provider adapters. All response bodies, status codes, identifiers, timestamps and SDK exchanges are synthetic. No publishing account is connected. The results establish local behavior only. They do not qualify a provider, a production workflow, a sandbox or a live delivery.
 
 ## Qualification prerequisites
 
@@ -22,7 +22,7 @@ After an intentional source change, inspect the affected scenarios and refresh t
 
 | Provider | Scenarios | Operations exercised |
 | --- | ---: | --- |
-| `dribbble` | 8 | Reconnect, form exchange, no redirects, required scopes, identity validation and shot receipt parsing |
+| `dribbble` | 17 | Reconnect, form exchange, no redirects, required scopes, identity validation, shot receipt parsing and asynchronous confirmation |
 | `facebook` | 20 | Feed, album, video and story receipts, lost acknowledgements, preset rejection, rate limits and measured counts |
 | `threads` | 13 | Text and mixed carousel requests, disclosure, readiness, publication, ambiguous recovery, expired containers and grants, unavailable links, account and post insights |
 | `linkedin` | 8 | Personal author, prepare and confirm state transitions, Rest.li headers and payload, single-create behavior, rejected and missing receipts, media polling |
@@ -41,7 +41,7 @@ The harness skips provider constructors, application imports, decorators and SDK
 
 ## Regression expectations
 
-- [Dribbble](../../tools/commercial-overlays/dribbble.json) returns no refresh token. A reconnect request must make zero outbound calls. The token request uses a form body. Neither request can follow redirects. A failed request must omit the authorization data from the error. Only synthetic OAuth exchanges and receipt parsing are covered.
+- [Dribbble](../../tools/commercial-overlays/dribbble.json) returns no refresh token. A reconnect request must make zero outbound calls. The token request uses a form body. Neither request can follow redirects. A failed request must omit the authorization data from the error. A 202 response requires a matching published shot and author. The multipart filename excludes source grants. The upload and confirmation tests use an in-memory HTTP client.
 - [Facebook](../../tools/commercial-overlays/facebook.json) requires a receipt tied to the requested page for feed posts. The preset fallback needs an explicit field rejection. Missing acknowledgements and invalid receipts require reconciliation before another write.
 - A single unkeyed LinkedIn create must not issue repeated POSTs on an ambiguous failure. The original shared transport made four identical requests after repeated HTTP 500 replies. Read retries and Mastodon’s keyed status retries remain covered. This does not establish exactly-once delivery across worker restarts.
 - LinkedIn, Mastodon and Threads require an identifier before reporting a completed create. A published Threads container with no post receipt requires account reconciliation. Its container ID cannot be used as the post ID.

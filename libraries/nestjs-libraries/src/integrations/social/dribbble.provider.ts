@@ -153,19 +153,26 @@ export class DribbbleProvider extends SocialAbstract implements SocialProvider {
     accessToken: string,
     postDetails: PostDetails<DribbbleDto>[]
   ): Promise<PostResponse[]> {
-    const { data, status } = await this.getSsrfSafeAxios().get(
-      postDetails?.[0]?.media?.[0]?.path!,
-      {
-        responseType: 'stream',
-      }
-    );
-
-    const slash = postDetails?.[0]?.media?.[0]?.path.split('/').at(-1);
+    const source = postDetails?.[0]?.media?.[0]?.path;
+    if (!source) throw new BadBody(this.identifier, '{}', '{}', 'Choose a shot image.');
+    const response = await this.getSsrfSafeAxios().get(source, { responseType: 'stream' }).catch(() => {
+      throw new BadBody(this.identifier, '{}', '{}', 'Unable to read the shot image.');
+    });
+    const data = response.data;
+    // A source path may include an expiring grant. Never forward it as a filename.
+    const suffix = /\.(jpe?g|png|gif|webp)$/i.exec(source.split(/[?#]/, 1)[0]);
+    const format = /^image\/(jpeg|png|gif|webp)(?:;|$)/i.exec(String(response.headers?.['content-type'] || ''));
+    const extension = (format?.[1] || suffix?.[1])?.toLowerCase();
+    if (!extension) {
+      data?.destroy?.();
+      throw new BadBody(this.identifier, '{}', '{}', 'Choose a supported shot image.');
+    }
+    const filename = 'shot.' + extension;
 
     const formData = new FormData();
     formData.append('image', data, {
-      filename: slash,
-      contentType: mime.lookup(slash!) || '',
+      filename,
+      contentType: mime.lookup(filename) || 'application/octet-stream',
     });
 
     formData.append('title', postDetails[0].settings.title);
@@ -177,6 +184,7 @@ export class DribbbleProvider extends SocialAbstract implements SocialProvider {
         'https://api.dribbble.com/v2/shots',
         formData,
         {
+          maxRedirects: 0,
           headers: {
             ...formData.getHeaders(),
             Authorization: `Bearer ${accessToken}`,
@@ -197,6 +205,33 @@ export class DribbbleProvider extends SocialAbstract implements SocialProvider {
     }
 
     const newId = this.shotId(data2?.headers?.location);
+    const uncertain = () => new BadBody(
+      this.identifier, '{}', '{}', 'Shot unconfirmed. Check the Dribbble account before retrying.'
+    );
+    if (data2.status === 202) {
+      // Acceptance may precede processing. Never replay an unkeyed create.
+      // Confirm only a published object bound to this account and receipt.
+      try {
+        const response = await this.getSsrfSafeAxios().get(
+          `https://api.dribbble.com/v2/shots/${newId}`,
+          { maxRedirects: 0, headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+        const shot = response.data;
+        const published = typeof shot?.published_at === 'string' ? Date.parse(shot.published_at) : NaN;
+        const identifier = (value: unknown) => {
+          if (typeof value === 'number' && Number.isSafeInteger(value) && value > 0) return String(value);
+          return typeof value === 'string' && /^[1-9][0-9]{0,39}$/.test(value) ? value : null;
+        };
+        if (response.status !== 200 || identifier(shot?.id) !== newId || !identifier(id) ||
+            identifier(shot?.user?.id) !== identifier(id) || !Number.isFinite(published) || published > Date.now()) {
+          throw uncertain();
+        }
+      } catch {
+        throw uncertain();
+      }
+    } else if (data2.status !== 201) {
+      throw uncertain();
+    }
 
     return [
       {

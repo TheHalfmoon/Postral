@@ -104,7 +104,7 @@ assert set(prerequisites)==set(adapters)
 provider_test='commercial/providers/evidence.json'
 tested=read(provider_test)
 isolated={
-    'dribbble':'authorize renew errors reconcile',
+    'dribbble':'authorize renew image errors reconcile',
     'facebook':'text image video carousel errors limits analytics reconcile',
     'threads':'text carousel errors analytics reconcile',
     'linkedin':'text errors',
@@ -113,7 +113,7 @@ isolated={
     'bluesky':'text thread errors analytics reconcile',
     'telegram':'text image video carousel errors',
 }
-assert tested['scenarioCount']==sum(len(x['checks']) for x in tested['providers'].values())==96
+assert tested['scenarioCount']==sum(len(x['checks']) for x in tested['providers'].values())==105
 assert set(isolated)==set(tested['providers'])
 provider_rows=[]
 for p in providers:

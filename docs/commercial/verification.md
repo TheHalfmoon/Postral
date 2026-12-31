@@ -47,7 +47,9 @@ The starting point for this sprint was [59463c23](https://github.com/TheHalfmoon
 
 The independent decisions cover CJ10, CJ12, CJ16 and CJ24, and CG11, CG13, CG20, CG21, CG25 and CG32. They also cover CP-08-11, CP-13-01/02/03/08/09/15/22/23/26, CP-14-01/02/06/12/16, CP-18-03/04/10/12/15 and CP-21-X01/X02. A workspace owner acted as the approving manager. The tests used tokenless destinations, a synthetic failure for support, and a separate worker with controlled HTTP responses. Those earlier cases do not establish contributor submission, live delivery, provider analytics totals, a working physical-clone fence or disaster recovery on another host.
 
-The [offline contracts](../../commercial/providers/README.md) exercise 96 scenarios across eight adapters. Eight checks cover Dribbble reconnection without credential transfer, a form-based exchange, redirects, required scopes, identity and receipt validation. The 20 Facebook scenarios include lost acknowledgements, explicit preset rejection, rate limits, page-bound feed receipts and missing metrics. No provider returned a live receipt.
+[Dribbble credential handling](https://github.com/TheHalfmoon/Postral/commit/08e41e75c7e0e9cd0e3a68d1de83030846a47c0b) passed [the initial application run](https://github.com/TheHalfmoon/Postral/actions/runs/52878524274). Review then found that an accepted upload could be mistaken for a completed shot. The adapter now requires a created shot with a valid location or a matching published shot and author after asynchronous acceptance. It sends a generated filename and never repeats the create in that check.
+
+The [offline contracts](../../commercial/providers/README.md) exercise 105 scenarios across eight adapters. Seventeen checks cover Dribbble reconnection without credential transfer, a form-based exchange, redirects, required scopes, identity, upload metadata and receipt validation. The 20 Facebook scenarios include lost acknowledgements, explicit preset rejection, rate limits, page-bound feed receipts and missing metrics. No provider returned a live receipt.
 
 ### Workspace access and editorial decisions
 

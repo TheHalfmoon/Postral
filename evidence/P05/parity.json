@@ -7,7 +7,7 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "4e2b8f5051f6cf16438ea46cb4ea3b2be177bd535cedf9a04a8d88676d41ccc8",
+  "inventorySha256": "0e017510f52df3e589f497c3b45f09fd7023d4ab70c75934ee6efd58a59a5d4e",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
@@ -8539,7 +8539,7 @@
     "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts": {
       "result": "changed",
       "reference": "d017a3cfd54efa9d057d1468e774f75ff540c3143a1f423f6de4ea159627415f",
-      "current": "6ff3b381df2a7ac6c15b2f5f52ee458328d102ec2c9da85e49d2238326e1a1e2"
+      "current": "49bff26872b7cb1b9179caf295c8b7a61922f78e826f30a55a4b5a7c238c2f67"
     },
     "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts": {
       "result": "changed",

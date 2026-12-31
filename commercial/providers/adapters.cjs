@@ -63,7 +63,7 @@ function register(id, methods, parent = 'SocialAbstract') {
   sources[id] = prefix + extract(file, name, 'identifier ' + methods, parent);
   constructorNames[id] = name;
 }
-register('dribbble','scopes refreshToken exchangeAuthorization shotId');
+register('dribbble','scopes refreshToken exchangeAuthorization shotId post');
 register('facebook',
   'handleErrors checkValidity postPending postNonStory checkPostStatus finalizePost analytics postAnalytics videoPostAnalytics');
 register('threads',
@@ -119,8 +119,8 @@ function fixture(id, replies = [], options = {}) {
     return new Response(JSON.stringify(next.body ?? {}), {status: next.status || 200, headers: next.headers});
   };
   const context = vm.createContext(Object.assign(Object.create(null), {
-    URL, URLSearchParams, FormData, Headers, Blob, Date: FixedDate, capitalize, striptags,
-    mime: {getType: path => mime.getType(path)}, Buffer: {from: value => String(value)},
+    URL, URLSearchParams, FormData: options.formData || FormData, Headers, Blob, Date: FixedDate, capitalize, striptags,
+    mime: {getType: path => mime.getType(path), lookup: path => mime.getType(path)}, Buffer: {from: value => String(value)},
     mediaStorage: 'fixture', frontendURL: 'https://preview.invalid',
     dayjs: value => dayjs.utc(value ?? instant),
     makeId: () => 'id' + ++syntheticId, BadBody, RefreshToken, Disconnect, RichText, NotEnoughScopes: class extends Error {},

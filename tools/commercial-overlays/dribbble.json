@@ -23,6 +23,22 @@
     {
       "old": "      throw err;\n    }\n\n    const newId",
       "new": "      throw new BadBody(this.identifier, '{}', '{}', 'Dribbble outcome unknown. Check the account before retrying.');\n    }\n\n    const newId"
+    },
+    {
+      "old": "    const { data, status } = await this.getSsrfSafeAxios().get(\n      postDetails?.[0]?.media?.[0]?.path!,\n      {\n        responseType: 'stream',\n      }\n    );\n\n    const slash = postDetails?.[0]?.media?.[0]?.path.split('/').at(-1);\n\n",
+      "new": "    const source = postDetails?.[0]?.media?.[0]?.path;\n    if (!source) throw new BadBody(this.identifier, '{}', '{}', 'Choose a shot image.');\n    const response = await this.getSsrfSafeAxios().get(source, { responseType: 'stream' }).catch(() => {\n      throw new BadBody(this.identifier, '{}', '{}', 'Unable to read the shot image.');\n    });\n    const data = response.data;\n    // A source path may include an expiring grant. Never forward it as a filename.\n    const suffix = /\\.(jpe?g|png|gif|webp)$/i.exec(source.split(/[?#]/, 1)[0]);\n    const format = /^image\\/(jpeg|png|gif|webp)(?:;|$)/i.exec(String(response.headers?.['content-type'] || ''));\n    const extension = (format?.[1] || suffix?.[1])?.toLowerCase();\n    if (!extension) {\n      data?.destroy?.();\n      throw new BadBody(this.identifier, '{}', '{}', 'Choose a supported shot image.');\n    }\n    const filename = 'shot.' + extension;\n\n"
+    },
+    {
+      "old": "      filename: slash,\n      contentType: mime.lookup(slash!) || '',",
+      "new": "      filename,\n      contentType: mime.lookup(filename) || 'application/octet-stream',"
+    },
+    {
+      "old": "          headers: {\n            ...formData.getHeaders(),",
+      "new": "          maxRedirects: 0,\n          headers: {\n            ...formData.getHeaders(),"
+    },
+    {
+      "old": "    const newId = this.shotId(data2?.headers?.location);",
+      "new": "    const newId = this.shotId(data2?.headers?.location);\n    const uncertain = () => new BadBody(\n      this.identifier, '{}', '{}', 'Shot unconfirmed. Check the Dribbble account before retrying.'\n    );\n    if (data2.status === 202) {\n      // Acceptance may precede processing. Never replay an unkeyed create.\n      // Confirm only a published object bound to this account and receipt.\n      try {\n        const response = await this.getSsrfSafeAxios().get(\n          `https://api.dribbble.com/v2/shots/${newId}`,\n          { maxRedirects: 0, headers: { Authorization: `Bearer ${accessToken}` } }\n        );\n        const shot = response.data;\n        const published = typeof shot?.published_at === 'string' ? Date.parse(shot.published_at) : NaN;\n        const identifier = (value: unknown) => {\n          if (typeof value === 'number' && Number.isSafeInteger(value) && value > 0) return String(value);\n          return typeof value === 'string' && /^[1-9][0-9]{0,39}$/.test(value) ? value : null;\n        };\n        if (response.status !== 200 || identifier(shot?.id) !== newId || !identifier(id) ||\n            identifier(shot?.user?.id) !== identifier(id) || !Number.isFinite(published) || published > Date.now()) {\n          throw uncertain();\n        }\n      } catch {\n        throw uncertain();\n      }\n    } else if (data2.status !== 201) {\n      throw uncertain();\n    }"
     }
   ]
 }

@@ -585,7 +585,7 @@ async function telegram() {
 }
 
 async function dribbble() {
-  const verify=(name,queue,run)=>check('dribbble',name,queue,run);
+  const verify=(name,queue,run,opts)=>check('dribbble',name,queue,run,opts);
   const callback='https://preview.invalid/integrations/social/dribbble';
   const exchange=p=>p.exchangeAuthorization('code +&','fixture id',fake,callback);
   const grant=reply({access_token:fake,scope:'public upload'});
@@ -615,6 +615,53 @@ async function dribbble() {
     await assert.rejects(exchange(p),error=>error instanceof Error &&
       !JSON.stringify(error).includes(fake) && !error.message.includes(fake));
   });
+  const published={id:127,user:{id:37},published_at:'2030-04-01T12:00:00Z'};
+  for (const [name,status,object,confirmed] of [
+    ['created shot',201,null,true],
+    ['accepted then published',202,published,true],
+    ['accepted only',202,null,false],
+    ['non-scalar shot receipt',202,{...published,id:[127]},false],
+    ['non-scalar account',202,{...published,user:{id:['37']}},false],
+    ['different account',202,{...published,user:{id:38}},false],
+    ['different receipt',202,{...published,id:128},false],
+    ['processing',202,{...published,published_at:null},false],
+    ['lost write acknowledgement',0,null,false],
+  ]) {
+    const uploads=[],reads=[],fields=[];
+    class Multipart {
+      append(key,value,attrs) {fields.push({key,value,attrs});}
+      getHeaders(){return {};}
+    }
+    await verify(name,[],async p=>{
+      const source='https://media.invalid/private/photo.PNG?grant=private-test-value';
+      const shots='https://api.dribbble.com/v2/shots';
+      p.getSsrfSafeAxios=()=>({
+        get:async(url,options)=>{
+          if(url===source) return {data:'image bytes'};
+          reads.push({url,options});
+          return {status:200,data:object};
+        },
+        post:async(url,body,options)=>{
+          uploads.push({url,options});
+          if(!status) throw new Error('lost');
+          return {status,headers:{location:shots+'/127'}};
+        },
+      });
+      const result=p.post('37',fake,item({media:[{path:source}],settings:{title:'test'}}));
+      if(confirmed) assert.equal((await result)[0].postId,'127');
+      else await assert.rejects(result,BadBody);
+      eq(fields[0].attrs,{filename:'shot.png',contentType:'image/png'});
+      assert(!JSON.stringify(fields).includes('private-test-value'));
+      assert.equal(uploads.length,1);
+      assert.equal(uploads[0].url,shots);
+      assert.equal(uploads[0].options.maxRedirects,0);
+      assert.equal(reads.length,status===202?1:0);
+      if(reads.length){
+        assert.equal(reads[0].url,shots+'/127');
+        assert.equal(reads[0].options.maxRedirects,0);
+      }
+    },{formData:Multipart});
+  }
   await verify('shot destination and numeric receipt',[],async p=>{
     assert.equal(p.shotId('https://api.dribbble.com/v2/shots/127'),'127');
     assert.equal(p.shotId('https://dribbble.com/shots/127'),'127');

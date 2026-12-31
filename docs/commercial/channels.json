@@ -680,8 +680,10 @@
           "id": "CHANNEL-dribbble-image",
           "operation": "image",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.dribbble",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Approved OAuth upload client and test designer with shot upload rights. Verify the credentials used on the authorization and exchange paths agree.",
