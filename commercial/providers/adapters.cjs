@@ -56,10 +56,15 @@ function register(id, methods, parent = 'SocialAbstract') {
   assert.equal(providers.length, 1, 'Expected one provider class in ' + filename);
   const name = providers[0].name.text;
   const prefix = id === 'linkedin-page' ? sources.linkedin :
-    common + (id === 'linkedin' ? declaration(file, 'LINKEDIN_API_VERSION') : '');
+    common + (id === 'linkedin' ? declaration(file, 'LINKEDIN_API_VERSION') :
+      id === 'facebook' ? declaration(file, 'META_GRAPH_API_VERSION') +
+        declaration(read('libraries/nestjs-libraries/src/dtos/posts/providers-settings/facebook.dto.ts'),
+          'FACEBOOK_PRESET_MAX_CHARS') : '');
   sources[id] = prefix + extract(file, name, 'identifier ' + methods, parent);
   constructorNames[id] = name;
 }
+register('facebook',
+  'handleErrors checkValidity postPending postNonStory checkPostStatus finalizePost analytics postAnalytics videoPostAnalytics');
 register('threads',
   'handleErrors requireThreadId createTextContent createSingleMediaContent postPending checkContainerStatus checkPostStatus finalizePost threadPermalink analytics postAnalytics');
 register('mastodon',
@@ -85,7 +90,10 @@ for (const [id, source] of Object.entries(sources)) {
 }
 
 class BadBody extends Error {
-  constructor(identifier, payload, body, message) { super(message || 'provider rejected fixture'); }
+  constructor(identifier, payload, body, message) {
+    super(message || 'provider rejected fixture');
+    this.details = [{identifier, json:payload, body}];
+  }
 }
 class RefreshToken extends Error {}
 class Disconnect extends Error {}
@@ -115,7 +123,7 @@ function fixture(id, replies = [], options = {}) {
     mediaStorage: 'fixture', frontendURL: 'https://preview.invalid',
     dayjs: value => dayjs.utc(value ?? instant),
     makeId: () => 'id' + ++syntheticId, BadBody, RefreshToken, Disconnect, RichText,
-    console: {log() {}, error() {}}, fetch: transport,
+    console: {log() {}, error() {}, warn() {}}, fetch: transport,
     getSsrfSafeDispatcher: () => ({}), timer: async ms => { delays.push(ms); },
     setHeartbeatDetails: value => { beats.push(value); },
     telegramBot: options.telegramBot, getVideoJobStatus: options.getVideoJobStatus,

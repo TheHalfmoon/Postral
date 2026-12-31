@@ -1,0 +1,76 @@
+{
+  "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts": [
+    {
+      "old": "      const {\n        id: videoId,\n        permalink_url,\n        ...all\n      } = await (\n",
+      "new": "      const video = await (\n"
+    },
+    {
+      "old": "      finalUrl = 'https://www.facebook.com/reel/' + videoId;\n      finalId = videoId;",
+      "new": "      const videoId = video?.id;\n      if (typeof videoId !== 'string' || !/^[1-9]\\d{0,39}$/.test(videoId)) {\n        throw new BadBody('facebook', '{}', '{}', 'Facebook video receipt missing. Check the page before retrying.');\n      }\n      finalUrl = 'https://www.facebook.com/reel/' + videoId;\n      finalId = videoId;"
+    },
+    {
+      "old": "              const { id: photoId } = await (",
+      "new": "              const photo = await ("
+    },
+    {
+      "old": "              return { media_fbid: photoId };",
+      "new": "              const photoId = photo?.id;\n              if (typeof photoId !== 'string' || !/^[1-9]\\d{0,39}$/.test(photoId)) {\n                throw new BadBody('facebook', '{}', '{}', 'Facebook photo receipt missing.');\n              }\n              return { media_fbid: photoId };"
+    },
+    {
+      "old": "      // Facebook exposes no official preset list and adds/retires backgrounds\n      // over time, so a stale text_format_preset_id can make FB reject the whole\n      // post. Observed Graph API responses for a bad preset:\n      //   - malformed id  -> HTTP 400, code 100, message names\n      //                      \"text_format_preset_id\" explicitly\n      //   - retired numeric id -> HTTP 500, code 1, generic \"unknown error\"\n      //     (our fetch() retries 500s and then reports it with the body stripped)\n      // So retry once without the preset on an explicit preset error or a\n      // generic/unknown failure, but never on a recognized auth/token error\n      // (dropping the background can't fix that). A retry that only succeeds once\n      // the preset is removed confirms the preset was the cause.\n      const isPresetRejection = (err: any): boolean => {\n        const detail = `${err?.details?.[0]?.json ?? ''} ${err?.message ?? ''}`;\n        if (\n          /access token|re-authenticate|revoked|\"code\":\\s*190\\b/i.test(detail)\n        ) {\n          return false;\n        }\n        return (\n          /text_format_preset_id/i.test(detail) ||\n          /\"code\":\\s*1\\b/.test(detail) ||\n          String(err?.message) === 'Unknown Error'\n        );\n      };\n\n",
+      "new": "      // A timeout, lost response or generic server failure may follow a\n      // successful write. Only an explicit invalid preset can fall back.\n      const isPresetRejection = (err: unknown): boolean => {\n        if (!(err instanceof BadBody)) return false;\n        try {\n          const raw = (err.details?.[0] as { json?: string })?.json;\n          const reason = raw && JSON.parse(raw)?.error;\n          return reason?.code === 100 &&\n            typeof reason.message === 'string' &&\n            /\\btext_format_preset_id\\b/i.test(reason.message);\n        } catch {\n          return false;\n        }\n      };\n\n"
+    },
+    {
+      "old": "        // Surface the (recovered) rejection in the logs, since the fallback\n        // below makes the activity succeed and Facebook's error would otherwise\n        // be swallowed silently.\n        console.warn(\n          'Facebook rejected text_format_preset_id — dropping the background and publishing as plain text',\n          {\n            preset: presetId,\n            facebook: (err as any)?.details?.[0]?.json,\n            message: (err as any)?.message,\n          }\n        );\n",
+      "new": ""
+    },
+    {
+      "old": "      const { id: postId, permalink_url, ...all } = feedResult;\n\n      finalUrl = permalink_url;\n      finalId = postId;\n\n",
+      "new": "      const postId = feedResult?.id;\n      const parts = typeof postId === 'string' && /^([1-9]\\d{0,39})_([1-9]\\d{0,39})$/.exec(postId);\n      if (!parts || parts[1] !== id) {\n        throw new BadBody('facebook', '{}', '{}', 'Facebook feed receipt missing or mismatched. Check the page before retrying.');\n      }\n      finalId = postId;\n      finalUrl = `https://www.facebook.com/${id}/posts/${parts[2]}`;\n      if (typeof feedResult.permalink_url === 'string') {\n        try {\n          const link = new URL(feedResult.permalink_url);\n          if (link.protocol === 'https:' && !link.username && !link.password && !link.port &&\n              ['facebook.com', 'www.facebook.com', 'm.facebook.com'].includes(link.hostname)) {\n            finalUrl = link.href;\n          }\n        } catch {\n          // The page-bound receipt provides a stable alternative link.\n        }\n      }\n\n"
+    },
+    {
+      "old": "        percentageChange: 5,\n        // daily unique viewers",
+      "new": "        // daily unique viewers"
+    },
+    {
+      "old": "        if (value === undefined) continue;\n\n        let label = '';\n        let total = '';\n        let breakdowns: AnalyticsBreakdown[] = [];\n\n        switch (metric.name) {\n          case 'post_total_media_view_unique':",
+      "new": "        if (value == null) continue;\n        const amounts = typeof value === 'object' && !Array.isArray(value)\n          ? Object.values(value) : [value];\n        if (!amounts.length || amounts.some(n => typeof n !== 'number' || !Number.isFinite(n) || n < 0)) continue;\n\n        let label = '';\n        let total = '';\n        let breakdowns: AnalyticsBreakdown[] = [];\n\n        switch (metric.name) {\n          case 'post_total_media_view_unique':"
+    },
+    {
+      "old": "        if (value === undefined) continue;\n\n        let label = '';\n        let total = '';\n        let breakdowns: AnalyticsBreakdown[] = [];\n\n        switch (metric.name) {\n          case 'total_video_views':",
+      "new": "        if (value == null) continue;\n        const amounts = typeof value === 'object' && !Array.isArray(value)\n          ? Object.values(value) : [value];\n        if (!amounts.length || amounts.some(n => typeof n !== 'number' || !Number.isFinite(n) || n < 0)) continue;\n\n        let label = '';\n        let total = '';\n        let breakdowns: AnalyticsBreakdown[] = [];\n\n        switch (metric.name) {\n          case 'total_video_views':"
+    },
+    {
+      "old": "            percentageChange: 0,\n            ...(breakdowns.length ? { breakdowns } : {}),\n            data: [{ total, date: today }],\n          });\n        }\n      }\n\n      return result;\n    } catch (err) {\n      console.error('Error fetching Facebook post analytics:', err);",
+      "new": "            ...(breakdowns.length ? { breakdowns } : {}),\n            data: [{ total, date: today }],\n          });\n        }\n      }\n\n      return result;\n    } catch {"
+    },
+    {
+      "old": "            percentageChange: 0,\n            ...(breakdowns.length ? { breakdowns } : {}),\n            data: [{ total, date: today }],\n          });\n        }\n      }\n\n      return result;\n    } catch (err) {\n      console.error('Error fetching Facebook video post analytics:', err);",
+      "new": "            ...(breakdowns.length ? { breakdowns } : {}),\n            data: [{ total, date: today }],\n          });\n        }\n      }\n\n      return result;\n    } catch {"
+    },
+    {
+      "old": "          console.warn('Facebook video_insights returned an error:', {\n            videoId,\n            error,\n          });",
+      "new": "          console.warn('Facebook video insights unavailable');"
+    },
+    {
+      "old": "      console.warn('Facebook page insights returned an error:', { id, error });\n      throw new Error(error.message);",
+      "new": "      throw new Error('Facebook page insights unavailable');"
+    },
+    {
+      "old": "        if (value == null) continue;\n        const amounts = typeof value === 'object' && !Array.isArray(value)\n          ? Object.values(value) : [value];\n        if (!amounts.length || amounts.some(n => typeof n !== 'number' || !Number.isFinite(n) || n < 0)) continue;\n\n        let label = '';\n        let total = '';\n        let breakdowns: AnalyticsBreakdown[] = [];\n\n        switch (metric.name) {\n          case 'post_total_media_view_unique':",
+      "new": "        if (value == null) continue;\n        if (['post_total_media_view_unique','post_clicks'].includes(metric.name)) {\n          const numeric = typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;\n          if (!numeric && !(typeof value === 'string' && /^\\d+$/.test(value))) continue;\n        } else {\n          if (typeof value !== 'object' || Array.isArray(value)) continue;\n          const amounts = Object.values(value);\n          if (!amounts.length || amounts.some(n => typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0)) continue;\n        }\n\n        let label = '';\n        let total = '';\n        let breakdowns: AnalyticsBreakdown[] = [];\n\n        switch (metric.name) {\n          case 'post_total_media_view_unique':"
+    },
+    {
+      "old": "        if (value == null) continue;\n        const amounts = typeof value === 'object' && !Array.isArray(value)\n          ? Object.values(value) : [value];\n        if (!amounts.length || amounts.some(n => typeof n !== 'number' || !Number.isFinite(n) || n < 0)) continue;\n\n        let label = '';\n        let total = '';\n        let breakdowns: AnalyticsBreakdown[] = [];\n\n        switch (metric.name) {\n          case 'total_video_views':",
+      "new": "        if (value == null) continue;\n        if (['total_video_views','fb_reels_total_plays'].includes(metric.name)) {\n          const numeric = typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;\n          if (!numeric && !(typeof value === 'string' && /^\\d+$/.test(value))) continue;\n        } else {\n          if (typeof value !== 'object' || Array.isArray(value)) continue;\n          const amounts = Object.values(value);\n          if (!amounts.length || amounts.some(n => typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0)) continue;\n        }\n\n        let label = '';\n        let total = '';\n        let breakdowns: AnalyticsBreakdown[] = [];\n\n        switch (metric.name) {\n          case 'total_video_views':"
+    },
+    {
+      "old": "    const sumValue = (value: any): number => {\n      if (value && typeof value === 'object') {\n        return Object.values(value as Record<string, number>).reduce(\n          (sum: number, v: number) => sum + (Number(v) || 0),\n          0\n        );\n      }\n      return Number(value) || 0;\n    };\n\n",
+      "new": "    const sumValue = (value: unknown): string | null => {\n      const parts = value && typeof value === 'object' && !Array.isArray(value)\n        ? Object.values(value) : [value];\n      if (!parts.length) return null;\n      let total = 0;\n      for (const part of parts) {\n        if (typeof part !== 'number' && !(typeof part === 'string' && /^\\d+$/.test(part))) return null;\n        const count = Number(part);\n        if (!Number.isSafeInteger(count) || count < 0 || !Number.isSafeInteger(total + count)) return null;\n        total += count;\n      }\n      return String(total);\n    };\n\n"
+    },
+    {
+      "old": "        data: d?.values?.map((v: any) => ({\n          total: sumValue(v.value),\n          date: dayjs(v.end_time).format('YYYY-MM-DD'),\n        })),\n",
+      "new": "        data: (Array.isArray(d.values) ? d.values : []).flatMap((v: any) => {\n          const total = sumValue(v?.value);\n          if (total == null || !v?.end_time || !dayjs(v.end_time).isValid()) return [];\n          return [{ total, date: dayjs(v.end_time).format('YYYY-MM-DD') }];\n        }),\n"
+    }
+  ]
+}

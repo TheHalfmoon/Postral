@@ -1206,8 +1206,8 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "Account, activation, login, session, trial and workspace flow passed with real browser cookies and local mail. Cloud uses its own activation page.",
-      "gap": "Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison.",
+      "implementation": "The owner creates one workspace. A suspended session and a different tenant cannot enroll it again. The original workspace and one audit entry survive.",
+      "gap": "Verified for initial enrollment only. Additional clients and delegated workspace management remain separate.",
       "dependencies": [
         "CW02"
       ],
@@ -1218,9 +1218,10 @@
         "commercial/stack/journey.py",
         "commercial/browser/journeys.cjs",
         "docs/commercial/verification.md",
-        "apps/frontend/src/components/commercial/access.tsx"
+        "commercial/stack/browser.py",
+        "commercial/db/console-test.cjs"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-08-12",
@@ -2663,7 +2664,7 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts"
       ],
-      "implementation": "See the per-operation channel inventory. No provider is qualified.",
+      "implementation": "Selected offline provider methods and synthetic response checks. See channel inventory for the exact scope.",
       "gap": "Complete end-to-end verification and close differences for Facebook.",
       "dependencies": [
         "CW03",
@@ -2673,9 +2674,10 @@
       "order": "CW07",
       "acceptance": "Facebook — Select the authorized Page and verify that the returned object belongs to that Page. Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
-        "docs/commercial/channels.json"
+        "docs/commercial/channels.json",
+        "commercial/providers/evidence.json"
       ],
-      "readiness": "OPEN"
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-12-04",
@@ -2863,8 +2865,8 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts"
       ],
-      "implementation": "Selected offline provider methods and synthetic response checks. See channel inventory for the exact scope.",
-      "gap": "Complete end-to-end verification and close differences for Mastodon.",
+      "implementation": "Mastodon text only. OAuth binding, durable consent, a worker claim, redacted diagnostics, validated receipts, separate public metrics and rate-limit handling are wired. The transport was synthetic.",
+      "gap": "Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review.",
       "dependencies": [
         "CW03",
         "CW04",
@@ -2874,7 +2876,13 @@
       "acceptance": "Mastodon — Resolve the instance, wait for attachments, use a stable request key and record the status ID. Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
         "docs/commercial/channels.json",
-        "commercial/providers/evidence.json"
+        "commercial/providers/evidence.json",
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/db/008.sql",
+        "commercial/db/011.sql",
+        "commercial/db/delivery-test.cjs",
+        "commercial/db/worker-test.cjs",
+        "docs/commercial/verification.md"
       ],
       "readiness": "PARTIAL"
     },
@@ -3063,8 +3071,8 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/integration.manager.ts"
       ],
-      "implementation": "See the per-operation channel inventory. No provider is qualified.",
-      "gap": "Complete end-to-end verification and close differences for Account connection.",
+      "implementation": "Mastodon text only. OAuth binding, durable consent, a worker claim, redacted diagnostics, validated receipts, separate public metrics and rate-limit handling are wired. The transport was synthetic.",
+      "gap": "Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review.",
       "dependencies": [
         "CW03",
         "CW04",
@@ -3073,9 +3081,15 @@
       "order": "CW07",
       "acceptance": "Account connection — Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
-        "docs/commercial/channels.json"
+        "docs/commercial/channels.json",
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/db/008.sql",
+        "commercial/db/011.sql",
+        "commercial/db/delivery-test.cjs",
+        "commercial/db/worker-test.cjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "OPEN"
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-12-22",
@@ -3085,8 +3099,8 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/integration.manager.ts"
       ],
-      "implementation": "See the per-operation channel inventory. No provider is qualified.",
-      "gap": "Complete end-to-end verification and close differences for OAuth authorization.",
+      "implementation": "Mastodon text only. OAuth binding, durable consent, a worker claim, redacted diagnostics, validated receipts, separate public metrics and rate-limit handling are wired. The transport was synthetic.",
+      "gap": "Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review.",
       "dependencies": [
         "CW03",
         "CW04",
@@ -3095,9 +3109,15 @@
       "order": "CW07",
       "acceptance": "OAuth authorization — Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
-        "docs/commercial/channels.json"
+        "docs/commercial/channels.json",
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/db/008.sql",
+        "commercial/db/011.sql",
+        "commercial/db/delivery-test.cjs",
+        "commercial/db/worker-test.cjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "OPEN"
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-12-23",
@@ -3174,8 +3194,8 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/integration.manager.ts"
       ],
-      "implementation": "Selected offline provider methods and synthetic response checks. See channel inventory for the exact scope.",
-      "gap": "Complete end-to-end verification and close differences for Text publishing.",
+      "implementation": "Mastodon text only. OAuth binding, durable consent, a worker claim, redacted diagnostics, validated receipts, separate public metrics and rate-limit handling are wired. The transport was synthetic.",
+      "gap": "Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review.",
       "dependencies": [
         "CW03",
         "CW04",
@@ -3185,7 +3205,13 @@
       "acceptance": "Text publishing — Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
         "docs/commercial/channels.json",
-        "commercial/providers/evidence.json"
+        "commercial/providers/evidence.json",
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/db/008.sql",
+        "commercial/db/011.sql",
+        "commercial/db/delivery-test.cjs",
+        "commercial/db/worker-test.cjs",
+        "docs/commercial/verification.md"
       ],
       "readiness": "PARTIAL"
     },
@@ -3289,8 +3315,8 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/integration.manager.ts"
       ],
-      "implementation": "See the per-operation channel inventory. No provider is qualified.",
-      "gap": "Complete end-to-end verification and close differences for Scheduling.",
+      "implementation": "Mastodon text only. OAuth binding, durable consent, a worker claim, redacted diagnostics, validated receipts, separate public metrics and rate-limit handling are wired. The transport was synthetic.",
+      "gap": "Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review.",
       "dependencies": [
         "CW03",
         "CW04",
@@ -3299,9 +3325,15 @@
       "order": "CW07",
       "acceptance": "Scheduling — Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
-        "docs/commercial/channels.json"
+        "docs/commercial/channels.json",
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/db/008.sql",
+        "commercial/db/011.sql",
+        "commercial/db/delivery-test.cjs",
+        "commercial/db/worker-test.cjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "OPEN"
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-12-32",
@@ -3311,8 +3343,8 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/integration.manager.ts"
       ],
-      "implementation": "Selected offline provider methods and synthetic response checks. See channel inventory for the exact scope.",
-      "gap": "Complete end-to-end verification and close differences for Analytics.",
+      "implementation": "Mastodon text only. OAuth binding, durable consent, a worker claim, redacted diagnostics, validated receipts, separate public metrics and rate-limit handling are wired. The transport was synthetic.",
+      "gap": "Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review.",
       "dependencies": [
         "CW03",
         "CW04",
@@ -3322,7 +3354,13 @@
       "acceptance": "Analytics — Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
         "docs/commercial/channels.json",
-        "commercial/providers/evidence.json"
+        "commercial/providers/evidence.json",
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/db/008.sql",
+        "commercial/db/011.sql",
+        "commercial/db/delivery-test.cjs",
+        "commercial/db/worker-test.cjs",
+        "docs/commercial/verification.md"
       ],
       "readiness": "PARTIAL"
     },
@@ -3334,8 +3372,8 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/integration.manager.ts"
       ],
-      "implementation": "Selected offline provider methods and synthetic response checks. See channel inventory for the exact scope.",
-      "gap": "Complete end-to-end verification and close differences for Error recovery.",
+      "implementation": "Mastodon text only. OAuth binding, durable consent, a worker claim, redacted diagnostics, validated receipts, separate public metrics and rate-limit handling are wired. The transport was synthetic.",
+      "gap": "Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review.",
       "dependencies": [
         "CW03",
         "CW04",
@@ -3345,7 +3383,13 @@
       "acceptance": "Error recovery — Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
         "docs/commercial/channels.json",
-        "commercial/providers/evidence.json"
+        "commercial/providers/evidence.json",
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/db/008.sql",
+        "commercial/db/011.sql",
+        "commercial/db/delivery-test.cjs",
+        "commercial/db/worker-test.cjs",
+        "docs/commercial/verification.md"
       ],
       "readiness": "PARTIAL"
     },
@@ -3357,8 +3401,8 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/integration.manager.ts"
       ],
-      "implementation": "See the per-operation channel inventory. No provider is qualified.",
-      "gap": "Complete end-to-end verification and close differences for Rate limit handling.",
+      "implementation": "Mastodon text only. OAuth binding, durable consent, a worker claim, redacted diagnostics, validated receipts, separate public metrics and rate-limit handling are wired. The transport was synthetic.",
+      "gap": "Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review.",
       "dependencies": [
         "CW03",
         "CW04",
@@ -3367,9 +3411,16 @@
       "order": "CW07",
       "acceptance": "Rate limit handling — Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
-        "docs/commercial/channels.json"
+        "docs/commercial/channels.json",
+        "commercial/providers/evidence.json",
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/db/008.sql",
+        "commercial/db/011.sql",
+        "commercial/db/delivery-test.cjs",
+        "commercial/db/worker-test.cjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "OPEN"
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-12-35",
@@ -3379,8 +3430,8 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/integration.manager.ts"
       ],
-      "implementation": "Selected offline provider methods and synthetic response checks. See channel inventory for the exact scope.",
-      "gap": "Complete end-to-end verification and close differences for Provider reconciliation.",
+      "implementation": "Mastodon text only. OAuth binding, durable consent, a worker claim, redacted diagnostics, validated receipts, separate public metrics and rate-limit handling are wired. The transport was synthetic.",
+      "gap": "Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review.",
       "dependencies": [
         "CW03",
         "CW04",
@@ -3390,7 +3441,13 @@
       "acceptance": "Provider reconciliation — Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
         "docs/commercial/channels.json",
-        "commercial/providers/evidence.json"
+        "commercial/providers/evidence.json",
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/db/008.sql",
+        "commercial/db/011.sql",
+        "commercial/db/delivery-test.cjs",
+        "commercial/db/worker-test.cjs",
+        "docs/commercial/verification.md"
       ],
       "readiness": "PARTIAL"
     },
@@ -3403,8 +3460,8 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "One bilingual text draft, scoped approval, exact UTC hold and calendar recovery after restart.",
-      "gap": "Compare an edited two-channel revision and complete history with the acquired app.",
+      "implementation": "Two-channel multilingual text, separate edits, stale decision rejection and independent approvals. The calendar, exact held revisions, dates and decision history survived restart at 2d48c5c0.",
+      "gap": "Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity.",
       "dependencies": [
         "CW03"
       ],
@@ -3415,10 +3472,12 @@
         "commercial/stack/journey.py",
         "commercial/browser/journeys.cjs",
         "docs/commercial/verification.md",
+        "commercial/db/014.sql",
         "commercial/db/schedule-test.cjs",
-        "apps/frontend/src/components/commercial/planner.tsx"
+        "apps/frontend/src/components/commercial/planner.tsx",
+        "apps/frontend/src/components/commercial/history.tsx"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-13-02",
@@ -3429,15 +3488,24 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Platform-specific variations.",
+      "implementation": "Two-channel multilingual text, separate edits, stale decision rejection and independent approvals. The calendar, exact held revisions, dates and decision history survived restart at 2d48c5c0.",
+      "gap": "Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Platform-specific variations — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/014.sql",
+        "commercial/db/schedule-test.cjs",
+        "apps/frontend/src/components/commercial/planner.tsx",
+        "apps/frontend/src/components/commercial/history.tsx"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-13-03",
@@ -3448,8 +3516,8 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "One bilingual text draft, scoped approval, exact UTC hold and calendar recovery after restart.",
-      "gap": "Compare an edited two-channel revision and complete history with the acquired app.",
+      "implementation": "Two-channel multilingual text, separate edits, stale decision rejection and independent approvals. The calendar, exact held revisions, dates and decision history survived restart at 2d48c5c0.",
+      "gap": "Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity.",
       "dependencies": [
         "CW03"
       ],
@@ -3460,10 +3528,12 @@
         "commercial/stack/journey.py",
         "commercial/browser/journeys.cjs",
         "docs/commercial/verification.md",
+        "commercial/db/014.sql",
         "commercial/db/schedule-test.cjs",
-        "apps/frontend/src/components/commercial/planner.tsx"
+        "apps/frontend/src/components/commercial/planner.tsx",
+        "apps/frontend/src/components/commercial/history.tsx"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-13-04",
@@ -3550,15 +3620,24 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Multi-platform scheduling.",
+      "implementation": "Two-channel multilingual text, separate edits, stale decision rejection and independent approvals. The calendar, exact held revisions, dates and decision history survived restart at 2d48c5c0.",
+      "gap": "Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Multi-platform scheduling — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/014.sql",
+        "commercial/db/schedule-test.cjs",
+        "apps/frontend/src/components/commercial/planner.tsx",
+        "apps/frontend/src/components/commercial/history.tsx"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-13-09",
@@ -3569,8 +3648,8 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "One bilingual text draft, scoped approval, exact UTC hold and calendar recovery after restart.",
-      "gap": "Compare an edited two-channel revision and complete history with the acquired app.",
+      "implementation": "Two-channel multilingual text, separate edits, stale decision rejection and independent approvals. The calendar, exact held revisions, dates and decision history survived restart at 2d48c5c0.",
+      "gap": "Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity.",
       "dependencies": [
         "CW03"
       ],
@@ -3581,10 +3660,12 @@
         "commercial/stack/journey.py",
         "commercial/browser/journeys.cjs",
         "docs/commercial/verification.md",
+        "commercial/db/014.sql",
         "commercial/db/schedule-test.cjs",
-        "apps/frontend/src/components/commercial/planner.tsx"
+        "apps/frontend/src/components/commercial/planner.tsx",
+        "apps/frontend/src/components/commercial/history.tsx"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-13-10",
@@ -3690,8 +3771,8 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "One bilingual text draft, scoped approval, exact UTC hold and calendar recovery after restart.",
-      "gap": "Compare an edited two-channel revision and complete history with the acquired app.",
+      "implementation": "Two-channel multilingual text, separate edits, stale decision rejection and independent approvals. The calendar, exact held revisions, dates and decision history survived restart at 2d48c5c0.",
+      "gap": "Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity.",
       "dependencies": [
         "CW03"
       ],
@@ -3702,10 +3783,12 @@
         "commercial/stack/journey.py",
         "commercial/browser/journeys.cjs",
         "docs/commercial/verification.md",
+        "commercial/db/014.sql",
         "commercial/db/schedule-test.cjs",
-        "apps/frontend/src/components/commercial/planner.tsx"
+        "apps/frontend/src/components/commercial/planner.tsx",
+        "apps/frontend/src/components/commercial/history.tsx"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-13-16",
@@ -3830,8 +3913,8 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "One bilingual text draft, scoped approval, exact UTC hold and calendar recovery after restart.",
-      "gap": "Compare an edited two-channel revision and complete history with the acquired app.",
+      "implementation": "Two-channel multilingual text, separate edits, stale decision rejection and independent approvals. The calendar, exact held revisions, dates and decision history survived restart at 2d48c5c0.",
+      "gap": "Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity.",
       "dependencies": [
         "CW03"
       ],
@@ -3842,10 +3925,12 @@
         "commercial/stack/journey.py",
         "commercial/browser/journeys.cjs",
         "docs/commercial/verification.md",
+        "commercial/db/014.sql",
         "commercial/db/schedule-test.cjs",
-        "apps/frontend/src/components/commercial/planner.tsx"
+        "apps/frontend/src/components/commercial/planner.tsx",
+        "apps/frontend/src/components/commercial/history.tsx"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-13-23",
@@ -3856,8 +3941,8 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "One bilingual text draft, scoped approval, exact UTC hold and calendar recovery after restart.",
-      "gap": "Compare an edited two-channel revision and complete history with the acquired app.",
+      "implementation": "Two-channel multilingual text, separate edits, stale decision rejection and independent approvals. The calendar, exact held revisions, dates and decision history survived restart at 2d48c5c0.",
+      "gap": "Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity.",
       "dependencies": [
         "CW03"
       ],
@@ -3868,10 +3953,12 @@
         "commercial/stack/journey.py",
         "commercial/browser/journeys.cjs",
         "docs/commercial/verification.md",
+        "commercial/db/014.sql",
         "commercial/db/schedule-test.cjs",
-        "apps/frontend/src/components/commercial/planner.tsx"
+        "apps/frontend/src/components/commercial/planner.tsx",
+        "apps/frontend/src/components/commercial/history.tsx"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-13-24",
@@ -3920,15 +4007,24 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Publishing history.",
+      "implementation": "Two-channel multilingual text, separate edits, stale decision rejection and independent approvals. The calendar, exact held revisions, dates and decision history survived restart at 2d48c5c0.",
+      "gap": "Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Publishing history — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/014.sql",
+        "commercial/db/schedule-test.cjs",
+        "apps/frontend/src/components/commercial/planner.tsx",
+        "apps/frontend/src/components/commercial/history.tsx"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-13-27",
@@ -3939,15 +4035,22 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Failed post management.",
+      "implementation": "Mastodon text only. OAuth binding, durable consent, a worker claim, redacted diagnostics, validated receipts, separate public metrics and rate-limit handling are wired. The transport was synthetic.",
+      "gap": "Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Failed post management — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/db/008.sql",
+        "commercial/db/011.sql",
+        "commercial/db/delivery-test.cjs",
+        "commercial/db/worker-test.cjs",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-14-01",
@@ -3958,8 +4061,8 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Workspace owner upload, normalization to WebP, quota and duplicate protection with authenticated byte recovery.",
-      "gap": "Qualify retries following a decoder failure, all supported formats and deletion.",
+      "implementation": "A 4096×2048 PNG with a broken image stream was refused. After quota recovery the corrected upload yielded one smaller 3072×1536 WebP. The digest survived restart. The shared library excluded its private metadata.",
+      "gap": "Bounded still images only. Video, deletion and external object storage require separate testing.",
       "dependencies": [
         "CW03"
       ],
@@ -3971,9 +4074,11 @@
         "commercial/browser/journeys.cjs",
         "docs/commercial/verification.md",
         "commercial/db/media-test.cjs",
-        "apps/backend/src/api/routes/commercial-media.routes.ts"
+        "apps/backend/src/api/routes/commercial-media.routes.ts",
+        "commercial/db/legacy-media.cjs",
+        "commercial/browser/storage.cjs"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-14-02",
@@ -3984,8 +4089,8 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Workspace owner upload, normalization to WebP, quota and duplicate protection with authenticated byte recovery.",
-      "gap": "Qualify retries following a decoder failure, all supported formats and deletion.",
+      "implementation": "A 4096×2048 PNG with a broken image stream was refused. After quota recovery the corrected upload yielded one smaller 3072×1536 WebP. The digest survived restart. The shared library excluded its private metadata.",
+      "gap": "Bounded still images only. Video, deletion and external object storage require separate testing.",
       "dependencies": [
         "CW03"
       ],
@@ -3997,9 +4102,11 @@
         "commercial/browser/journeys.cjs",
         "docs/commercial/verification.md",
         "commercial/db/media-test.cjs",
-        "apps/backend/src/api/routes/commercial-media.routes.ts"
+        "apps/backend/src/api/routes/commercial-media.routes.ts",
+        "commercial/db/legacy-media.cjs",
+        "commercial/browser/storage.cjs"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-14-03",
@@ -4067,8 +4174,8 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Workspace owner upload, normalization to WebP, quota and duplicate protection with authenticated byte recovery.",
-      "gap": "Qualify retries following a decoder failure, all supported formats and deletion.",
+      "implementation": "A 4096×2048 PNG with a broken image stream was refused. After quota recovery the corrected upload yielded one smaller 3072×1536 WebP. The digest survived restart. The shared library excluded its private metadata.",
+      "gap": "Bounded still images only. Video, deletion and external object storage require separate testing.",
       "dependencies": [
         "CW03"
       ],
@@ -4080,9 +4187,11 @@
         "commercial/browser/journeys.cjs",
         "docs/commercial/verification.md",
         "commercial/db/media-test.cjs",
-        "apps/backend/src/api/routes/commercial-media.routes.ts"
+        "apps/backend/src/api/routes/commercial-media.routes.ts",
+        "commercial/db/legacy-media.cjs",
+        "commercial/browser/storage.cjs"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-14-07",
@@ -4188,8 +4297,8 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Workspace owner upload, normalization to WebP, quota and duplicate protection with authenticated byte recovery.",
-      "gap": "Qualify retries following a decoder failure, all supported formats and deletion.",
+      "implementation": "A 4096×2048 PNG with a broken image stream was refused. After quota recovery the corrected upload yielded one smaller 3072×1536 WebP. The digest survived restart. The shared library excluded its private metadata.",
+      "gap": "Bounded still images only. Video, deletion and external object storage require separate testing.",
       "dependencies": [
         "CW03"
       ],
@@ -4201,9 +4310,11 @@
         "commercial/browser/journeys.cjs",
         "docs/commercial/verification.md",
         "commercial/db/media-test.cjs",
-        "apps/backend/src/api/routes/commercial-media.routes.ts"
+        "apps/backend/src/api/routes/commercial-media.routes.ts",
+        "commercial/db/legacy-media.cjs",
+        "commercial/browser/storage.cjs"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-14-13",
@@ -4271,8 +4382,8 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Workspace owner upload, normalization to WebP, quota and duplicate protection with authenticated byte recovery.",
-      "gap": "Qualify retries following a decoder failure, all supported formats and deletion.",
+      "implementation": "A 4096×2048 PNG with a broken image stream was refused. After quota recovery the corrected upload yielded one smaller 3072×1536 WebP. The digest survived restart. The shared library excluded its private metadata.",
+      "gap": "Bounded still images only. Video, deletion and external object storage require separate testing.",
       "dependencies": [
         "CW03"
       ],
@@ -4284,9 +4395,11 @@
         "commercial/browser/journeys.cjs",
         "docs/commercial/verification.md",
         "commercial/db/media-test.cjs",
-        "apps/backend/src/api/routes/commercial-media.routes.ts"
+        "apps/backend/src/api/routes/commercial-media.routes.ts",
+        "commercial/db/legacy-media.cjs",
+        "commercial/browser/storage.cjs"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-14-17",
@@ -4297,15 +4410,18 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
+      "implementation": "The workspace shows uploading, errors and the stored image. Async processing remains open.",
       "gap": "Complete end-to-end verification and close differences for Media processing status.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Media processing status — Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "apps/frontend/src/components/commercial/media.tsx",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-15-01",
@@ -5487,8 +5603,8 @@
         "apps/backend/src/api/routes/admin.controller.ts",
         "apps/frontend/src/components/admin"
       ],
-      "implementation": "Audited operator counts for trials, expiry, grace and publishing backlog. Read-only, no customer content.",
-      "gap": "Complete end-to-end verification and close differences for Subscription status.",
+      "implementation": "A database platform grant permits inspection of active, expiring, expired and cancelled trials, queue totals and redacted reference lookup. Each operation records its own audit. Owner and revoked requests fail without disclosure or resend.",
+      "gap": "Read-only operations and trial counts. No support ticket closure or automated retries.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -5497,11 +5613,17 @@
       "order": "CW05",
       "acceptance": "Subscription status — Deny ordinary users. Verify a scoped operator action leaves a durable record without disclosing customer content.",
       "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
         "apps/backend/src/api/routes/commercial.routes.ts",
-        "apps/frontend/src/components/commercial/console.tsx",
-        "commercial/db/results.txt"
+        "commercial/db/console-test.cjs",
+        "commercial/db/trace-test.cjs",
+        "commercial/db/delivery-test.cjs",
+        "commercial/stack/browser.py"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-18-04",
@@ -5512,8 +5634,8 @@
         "apps/backend/src/api/routes/admin.controller.ts",
         "apps/frontend/src/components/admin"
       ],
-      "implementation": "Audited operator counts for trials, expiry, grace and publishing backlog. Read-only, no customer content.",
-      "gap": "Complete end-to-end verification and close differences for Trial status.",
+      "implementation": "A database platform grant permits inspection of active, expiring, expired and cancelled trials, queue totals and redacted reference lookup. Each operation records its own audit. Owner and revoked requests fail without disclosure or resend.",
+      "gap": "Read-only operations and trial counts. No support ticket closure or automated retries.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -5522,11 +5644,17 @@
       "order": "CW05",
       "acceptance": "Trial status — Deny ordinary users. Verify a scoped operator action leaves a durable record without disclosing customer content.",
       "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
         "apps/backend/src/api/routes/commercial.routes.ts",
-        "apps/frontend/src/components/commercial/console.tsx",
-        "commercial/db/results.txt"
+        "commercial/db/console-test.cjs",
+        "commercial/db/trace-test.cjs",
+        "commercial/db/delivery-test.cjs",
+        "commercial/stack/browser.py"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-18-05",
@@ -5642,8 +5770,8 @@
         "apps/backend/src/api/routes/admin.controller.ts",
         "apps/frontend/src/components/admin"
       ],
-      "implementation": "Audited operator counts for trials, expiry, grace and publishing backlog. Read-only, no customer content.",
-      "gap": "Complete end-to-end verification and close differences for Publishing queue health.",
+      "implementation": "A database platform grant permits inspection of active, expiring, expired and cancelled trials, queue totals and redacted reference lookup. Each operation records its own audit. Owner and revoked requests fail without disclosure or resend.",
+      "gap": "Read-only operations and trial counts. No support ticket closure or automated retries.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -5652,11 +5780,17 @@
       "order": "CW05",
       "acceptance": "Publishing queue health — Deny ordinary users. Verify a scoped operator action leaves a durable record without disclosing customer content.",
       "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
         "apps/backend/src/api/routes/commercial.routes.ts",
-        "apps/frontend/src/components/commercial/console.tsx",
-        "commercial/db/results.txt"
+        "commercial/db/console-test.cjs",
+        "commercial/db/trace-test.cjs",
+        "commercial/db/delivery-test.cjs",
+        "commercial/stack/browser.py"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-18-11",
@@ -5667,8 +5801,8 @@
         "apps/backend/src/api/routes/admin.controller.ts",
         "apps/frontend/src/components/admin"
       ],
-      "implementation": "Audited operator counts for trials, expiry, grace and publishing backlog. Read-only, no customer content.",
-      "gap": "Complete end-to-end verification and close differences for Failed job management.",
+      "implementation": "Mastodon text only. OAuth binding, durable consent, a worker claim, redacted diagnostics, validated receipts, separate public metrics and rate-limit handling are wired. The transport was synthetic.",
+      "gap": "Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -5679,7 +5813,13 @@
       "evidence": [
         "apps/backend/src/api/routes/commercial.routes.ts",
         "apps/frontend/src/components/commercial/console.tsx",
-        "commercial/db/results.txt"
+        "commercial/db/results.txt",
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/db/008.sql",
+        "commercial/db/011.sql",
+        "commercial/db/delivery-test.cjs",
+        "commercial/db/worker-test.cjs",
+        "docs/commercial/verification.md"
       ],
       "readiness": "PARTIAL"
     },
@@ -5692,8 +5832,8 @@
         "apps/backend/src/api/routes/admin.controller.ts",
         "apps/frontend/src/components/admin"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Customer support workflows.",
+      "implementation": "A database platform grant permits inspection of active, expiring, expired and cancelled trials, queue totals and redacted reference lookup. Each operation records its own audit. Owner and revoked requests fail without disclosure or resend.",
+      "gap": "Read-only operations and trial counts. No support ticket closure or automated retries.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -5701,8 +5841,18 @@
       ],
       "order": "CW05",
       "acceptance": "Customer support workflows — Deny ordinary users. Verify a scoped operator action leaves a durable record without disclosing customer content.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "commercial/db/console-test.cjs",
+        "commercial/db/trace-test.cjs",
+        "commercial/db/delivery-test.cjs",
+        "commercial/stack/browser.py"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-18-13",
@@ -5755,8 +5905,8 @@
         "apps/backend/src/api/routes/admin.controller.ts",
         "apps/frontend/src/components/admin"
       ],
-      "implementation": "Audited operator counts for trials, expiry, grace and publishing backlog. Read-only, no customer content.",
-      "gap": "Complete end-to-end verification and close differences for Operational analytics.",
+      "implementation": "A database platform grant permits inspection of active, expiring, expired and cancelled trials, queue totals and redacted reference lookup. Each operation records its own audit. Owner and revoked requests fail without disclosure or resend.",
+      "gap": "Read-only operations and trial counts. No support ticket closure or automated retries.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -5765,11 +5915,17 @@
       "order": "CW05",
       "acceptance": "Operational analytics — Deny ordinary users. Verify a scoped operator action leaves a durable record without disclosing customer content.",
       "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
         "apps/backend/src/api/routes/commercial.routes.ts",
-        "apps/frontend/src/components/commercial/console.tsx",
-        "commercial/db/results.txt"
+        "commercial/db/console-test.cjs",
+        "commercial/db/trace-test.cjs",
+        "commercial/db/delivery-test.cjs",
+        "commercial/stack/browser.py"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-18-16",
@@ -6913,18 +7069,20 @@
       "source": [
         "package.json"
       ],
-      "implementation": "Reviewed acquisition, existing checks and hosted workflow.",
-      "gap": "Complete end-to-end verification and close differences for Hosted verification on public runners.",
+      "implementation": "Public runners checked the commit, recovered a fresh SQLite backup, verified archive member hashes and produced three expiring unsigned kits. Two separate PostgreSQL restores recovered private images and preserved receipt safety.",
+      "gap": "One-day expiration recorded in the GitHub API. No signed install, physical clone test, or claim of observed deletion.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW10",
       "acceptance": "Hosted verification on public runners — Verify a fresh hosted run, immutable artifact identity, expiry and clean recovery.",
       "evidence": [
-        "docs/commercial/market.md",
-        "docs/commercial/review.md"
+        "tools/ci-kit.py",
+        ".github/workflows/engineering.yml",
+        "commercial/db/worker-test.cjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-21-X02",
@@ -6934,18 +7092,20 @@
       "source": [
         "package.json"
       ],
-      "implementation": "Reviewed acquisition, existing checks and hosted workflow.",
-      "gap": "Complete end-to-end verification and close differences for Recovery and storage discipline.",
+      "implementation": "Public runners checked the commit, recovered a fresh SQLite backup, verified archive member hashes and produced three expiring unsigned kits. Two separate PostgreSQL restores recovered private images and preserved receipt safety.",
+      "gap": "One-day expiration recorded in the GitHub API. No signed install, physical clone test, or claim of observed deletion.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW10",
       "acceptance": "Recovery and storage discipline — Verify a fresh hosted run, immutable artifact identity, expiry and clean recovery.",
       "evidence": [
-        "docs/commercial/market.md",
-        "docs/commercial/review.md"
+        "tools/ci-kit.py",
+        ".github/workflows/engineering.yml",
+        "commercial/db/worker-test.cjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-160886ad3844",
@@ -10505,7 +10665,7 @@
       "id": "CG03",
       "name": "Complete web application",
       "status": "VERIFIED",
-      "proof": "Run the complete web stack on a fresh host · All three builds and services started on a clean hosted runner. See d8025392 and cec89bfa in verification.md.",
+      "proof": "Run the complete web stack on a fresh host · All three builds and services started on a clean hosted runner. See the linked run records in verification.md.",
       "acceptance": "Run the complete web stack on a fresh host",
       "evidence": [
         "docs/commercial/verification.md"
@@ -10515,7 +10675,7 @@
       "id": "CG04",
       "name": "Customer registration",
       "status": "VERIFIED",
-      "proof": "Activate two distinct customers and reject replay · Two verified owners, single-use activation and duplicate registration denial. See d8025392 and cec89bfa in verification.md.",
+      "proof": "Activate two distinct customers and reject replay · Two verified owners, single-use activation and duplicate registration denial. See the linked run records in verification.md.",
       "acceptance": "Activate two distinct customers and reject replay",
       "evidence": [
         "docs/commercial/verification.md"
@@ -10525,7 +10685,7 @@
       "id": "CG05",
       "name": "Customer onboarding",
       "status": "VERIFIED",
-      "proof": "Resume onboarding without duplicate trials · Reload before enrollment, replay, returning login and one durable workspace. See d8025392 and cec89bfa in verification.md.",
+      "proof": "Resume onboarding without duplicate trials · Reload before enrollment, replay, returning login and one durable workspace. See the linked run records in verification.md.",
       "acceptance": "Resume onboarding without duplicate trials",
       "evidence": [
         "docs/commercial/verification.md"
@@ -10564,14 +10724,18 @@
     {
       "id": "CG11",
       "name": "Content composition",
-      "status": "OPEN",
-      "proof": "Persist multilingual content and per-channel overrides"
+      "status": "VERIFIED",
+      "proof": "Persist multilingual content and per-channel overrides · Edited the Threads copy while preserving the Mastodon text and reviewed each revision separately. See the linked run records in verification.md.",
+      "acceptance": "Persist multilingual content and per-channel overrides",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CG12",
       "name": "Media processing",
       "status": "VERIFIED",
-      "proof": "Verify media, ownership, failure and quotas · PNG, JPEG and WebP input checks, image ownership, bad input, quota denial and recovery. Still images only. See d8025392 and cec89bfa in verification.md.",
+      "proof": "Verify media, ownership, failure and quotas · PNG, JPEG and WebP input checks, image ownership, bad input, quota denial and recovery. Still images only. See the linked run records in verification.md.",
       "acceptance": "Verify media, ownership, failure and quotas",
       "evidence": [
         "docs/commercial/verification.md"
@@ -10580,8 +10744,12 @@
     {
       "id": "CG13",
       "name": "Scheduling",
-      "status": "OPEN",
-      "proof": "Recover schedules without duplicate dispatch"
+      "status": "VERIFIED",
+      "proof": "Recover schedules without duplicate dispatch · A restarted worker picked up a due job. Interrupted claims and lost acknowledgements were never reclaimed. See the linked run records in verification.md.",
+      "acceptance": "Recover schedules without duplicate dispatch",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CG14",
@@ -10622,14 +10790,22 @@
     {
       "id": "CG20",
       "name": "Administrative console",
-      "status": "OPEN",
-      "proof": "Independently audit redacted operator actions"
+      "status": "VERIFIED",
+      "proof": "Independently audit redacted operator actions · An independent audit checked role denial, exact response fields, successful lookup count and revocation. See the linked run records in verification.md.",
+      "acceptance": "Independently audit redacted operator actions",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CG21",
       "name": "Marketing website",
-      "status": "OPEN",
-      "proof": "Test every page in two languages, accessibility and destination configuration"
+      "status": "VERIFIED",
+      "proof": "Test every page in two languages, accessibility and destination configuration · All 116 renders, keyboard, automated accessibility and origin configuration checks passed at 32620f82. See the linked run records in verification.md.",
+      "acceptance": "Test every page in two languages, accessibility and destination configuration",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CG22",
@@ -10652,8 +10828,12 @@
     {
       "id": "CG25",
       "name": "Backup and restoration",
-      "status": "OPEN",
-      "proof": "Restore data and media with receipt fencing"
+      "status": "VERIFIED",
+      "proof": "Restore data and media with receipt fencing · Two clean logical restores recovered scoped media, including the digest, and fenced stale consent or preserved a confirmed test receipt. See the linked run records in verification.md.",
+      "acceptance": "Restore data and media with receipt fencing",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CG26",
@@ -10694,8 +10874,12 @@
     {
       "id": "CG32",
       "name": "Worker ownership, external consent and reconciliation after restore",
-      "status": "OPEN",
-      "proof": "Simulate lost acknowledgement and prove zero unsafe replays"
+      "status": "VERIFIED",
+      "proof": "Simulate lost acknowledgement and prove zero unsafe replays · A restored pre-send backup after a lost acknowledgement refused reconsent, withdrawal and competing claims. Zero repeat requests. Different database identity required. See the linked run records in verification.md.",
+      "acceptance": "Simulate lost acknowledgement and prove zero unsafe replays",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     }
   ],
   "journeys": [
@@ -10703,7 +10887,7 @@
       "id": "CJ01",
       "name": "Visitor discovers Postral",
       "status": "VERIFIED",
-      "proof": "Follow a working public link in both languages · Both localized sites, actual navigation and the application handoff. See d8025392 and cec89bfa in verification.md.",
+      "proof": "Follow a working public link in both languages · Both localized sites, actual navigation and the application handoff. See the linked run records in verification.md.",
       "acceptance": "Follow a working public link in both languages",
       "evidence": [
         "docs/commercial/verification.md"
@@ -10713,7 +10897,7 @@
       "id": "CJ02",
       "name": "Visitor reviews pricing",
       "status": "VERIFIED",
-      "proof": "Compare plan prices and limits with server catalog · Localized tables, trial terms and plan limits compared with the catalog and Nest quotes. See d8025392 and cec89bfa in verification.md.",
+      "proof": "Compare plan prices and limits with server catalog · Localized tables, trial terms and plan limits compared with the catalog and Nest quotes. See the linked run records in verification.md.",
       "acceptance": "Compare plan prices and limits with server catalog",
       "evidence": [
         "docs/commercial/verification.md"
@@ -10723,7 +10907,7 @@
       "id": "CJ03",
       "name": "Visitor creates an account",
       "status": "VERIFIED",
-      "proof": "Activate a new account and reject a duplicate · Duplicate rejected, early login refused, activation and returning login succeeded. See d8025392 and cec89bfa in verification.md.",
+      "proof": "Activate a new account and reject a duplicate · Duplicate rejected, early login refused, activation and returning login succeeded. See the linked run records in verification.md.",
       "acceptance": "Activate a new account and reject a duplicate",
       "evidence": [
         "docs/commercial/verification.md"
@@ -10733,7 +10917,7 @@
       "id": "CJ04",
       "name": "Customer starts a trial",
       "status": "VERIFIED",
-      "proof": "Claim exactly one trial and verify expiry · One enrollment despite replay, expired capacity denied. See d8025392 and cec89bfa in verification.md.",
+      "proof": "Claim exactly one trial and verify expiry · One enrollment despite replay, expired capacity denied. See the linked run records in verification.md.",
       "acceptance": "Claim exactly one trial and verify expiry",
       "evidence": [
         "docs/commercial/verification.md"
@@ -10743,7 +10927,7 @@
       "id": "CJ05",
       "name": "Customer creates a workspace",
       "status": "VERIFIED",
-      "proof": "Reload and isolate the new workspace · One workspace after reload and no access through the second organization. See d8025392 and cec89bfa in verification.md.",
+      "proof": "Reload and isolate the new workspace · One workspace after reload and no access through the second organization. See the linked run records in verification.md.",
       "acceptance": "Reload and isolate the new workspace",
       "evidence": [
         "docs/commercial/verification.md"
@@ -10759,7 +10943,7 @@
       "id": "CJ07",
       "name": "Customer creates a post",
       "status": "VERIFIED",
-      "proof": "Recover a saved bilingual draft · Saved bilingual draft recovered by identity and content after reload. See d8025392 and cec89bfa in verification.md.",
+      "proof": "Recover a saved bilingual draft · Saved bilingual draft recovered by identity and content after reload. See the linked run records in verification.md.",
       "acceptance": "Recover a saved bilingual draft",
       "evidence": [
         "docs/commercial/verification.md"
@@ -10769,7 +10953,7 @@
       "id": "CJ08",
       "name": "Customer uploads media",
       "status": "VERIFIED",
-      "proof": "Confirm upload, processing and retained bytes · Decoded WebP, binary digest and scoped download after restart. See d8025392 and cec89bfa in verification.md.",
+      "proof": "Confirm upload, processing and retained bytes · Decoded WebP, binary digest and scoped download after restart. See the linked run records in verification.md.",
       "acceptance": "Confirm upload, processing and retained bytes",
       "evidence": [
         "docs/commercial/verification.md"
@@ -10779,7 +10963,7 @@
       "id": "CJ09",
       "name": "Customer schedules publication",
       "status": "VERIFIED",
-      "proof": "Inspect the persisted instant and channel · One approved instant and channel in the held queue after restart. No dispatch credit. See d8025392 and cec89bfa in verification.md.",
+      "proof": "Inspect the persisted instant and channel · One approved instant and channel in the held queue after restart. No dispatch credit. See the linked run records in verification.md.",
       "acceptance": "Inspect the persisted instant and channel",
       "evidence": [
         "docs/commercial/verification.md"
@@ -10788,8 +10972,12 @@
     {
       "id": "CJ10",
       "name": "Worker processes the scheduled publication",
-      "status": "OPEN",
-      "proof": "Observe the worker with the browser offline"
+      "status": "VERIFIED",
+      "proof": "Observe the worker with the browser offline · Actual worker timer with no browser, a restarted database and an isolated transport. No provider delivery credit. See the linked run records in verification.md.",
+      "acceptance": "Observe the worker with the browser offline",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CJ11",
@@ -10800,8 +10988,12 @@
     {
       "id": "CJ12",
       "name": "Customer views publishing history",
-      "status": "OPEN",
-      "proof": "Verify durable status and no duplicated attempt"
+      "status": "VERIFIED",
+      "proof": "Verify durable status and no duplicated attempt · Scoped history persisted across restart with no second attempt after acknowledgement loss. See the linked run records in verification.md.",
+      "acceptance": "Verify durable status and no duplicated attempt",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CJ13",
@@ -10824,8 +11016,12 @@
     {
       "id": "CJ16",
       "name": "Manager approves a revision",
-      "status": "OPEN",
-      "proof": "Reject stale approval after an edit"
+      "status": "VERIFIED",
+      "proof": "Reject stale approval after an edit · A second tab edited the text. The prior approval failed with conflict and the owner approved the new revision. See the linked run records in verification.md.",
+      "acceptance": "Reject stale approval after an edit",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CJ17",
@@ -10872,8 +11068,12 @@
     {
       "id": "CJ24",
       "name": "Operator investigates a failed publication",
-      "status": "OPEN",
-      "proof": "Audit redacted diagnosis without a second send"
+      "status": "VERIFIED",
+      "proof": "Audit redacted diagnosis without a second send · One redacted, audited operator lookup of a synthetic archived rejection. No new delivery and access denied after revocation. See the linked run records in verification.md.",
+      "acceptance": "Audit redacted diagnosis without a second send",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CJ25",

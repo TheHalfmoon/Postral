@@ -55,6 +55,164 @@ async function arm(provider, posts = item()) {
   return clone(witnessed.pendingData);
 }
 
+async function facebook() {
+  const test=(...args)=>check('facebook',...args);
+  const graph='https://graph.facebook.com/v25.0/';
+  const token={access_token:fake};
+  const fields={...token,fields:'id,permalink_url'};
+  const permalink='https://www.facebook.com/104/posts/510';
+  const receipt=reply({id:'104_510',permalink_url:permalink});
+  const expected=[{id:'draft-a',postId:'104_510',releaseURL:permalink,status:'success'}];
+  const publish=(p,props)=>p.postPending('104',fake,item(props),profile);
+  const photo='https://media.invalid/image.png?size=1200&x=1';
+  await test('page feed includes bilingual text, link and Graph receipt',[receipt],async(p,calls)=>{
+    const url='https://article.invalid/guide';
+    eq(await publish(p,{settings:{url}}),expected);
+    route(calls[0],'POST',graph+'104/feed',fields);
+    eq(JSON.parse(calls[0].body),{message,link:url,published:true});
+  });
+  await test('feed ID supplies a page-bound link when the permalink is absent',
+    [reply({id:'104_510'})],async p=>eq(await publish(p),expected));
+  for (const [name,body,props] of [
+    ['missing feed ID',{},{}],['another page ID',{id:'999_510'},{}],
+    ['missing photo ID',{},{media:[{path:photo}]}],
+    ['missing video ID',{},{media:[{path:'https://media.invalid/movie.mp4'}]}],
+  ]) {
+    await test(name+' refuses completion without another mutation',
+      [reply({...body,privateDetail:'synthetic-detail'})],async p=>{
+        await assert.rejects(publish(p,props),error=>{
+          assert(error instanceof BadBody);
+          assert.match(error.message,/receipt/i);
+          assert(!JSON.stringify(error.details).includes('synthetic-detail'));
+          return true;
+        });
+      });
+  }
+  const preset={settings:{text_format_preset_id:'12'}};
+  await test('ambiguous server failure does not replay a preset post',
+    [reply({error:{code:1,message:'Unknown Error'}},500)],async(p,calls)=>{
+      await assert.rejects(publish(p,preset),BadBody);
+      route(calls[0],'POST',graph+'104/feed',fields);
+      eq(JSON.parse(calls[0].body),{message,published:true,text_format_preset_id:'12'});
+    });
+  await test('explicit code 100 background rejection retries once as plain text',
+    [reply({error:{code:100,message:'Invalid text_format_preset_id'}},400),receipt],async(p,calls)=>{
+      eq(await publish(p,preset),expected);
+      for(const call of calls) route(call,'POST',graph+'104/feed',fields);
+      eq(JSON.parse(calls[0].body),{message,published:true,text_format_preset_id:'12'});
+      eq(JSON.parse(calls[1].body),{message,published:true});
+    });
+  for(const count of [1,2]) {
+    const media=[{path:photo},{path:'https://media.invalid/second.jpg'}].slice(0,count);
+    const uploads=media.map((_,i)=>({id:String(600+i)}));
+    await test('stage '+count+' unpublished photo(s) and preserve attachment order',
+      [...uploads.map(u=>reply(u)),receipt],async(p,calls)=>{
+        eq(await publish(p,{media,settings:{text_format_preset_id:'12'}}),expected);
+        for (const [i,entry] of media.entries()) {
+          route(calls[i],'POST',graph+'104/photos',token);
+          eq(JSON.parse(calls[i].body),{url:entry.path,published:false});
+        }
+        route(calls[count],'POST',graph+'104/feed',fields);
+        eq(JSON.parse(calls[count].body),{message,published:true,
+          attached_media:uploads.map(u=>({media_fbid:u.id}))});
+      });
+  }
+  await test('uppercase MP4 targets videos with title and returns a reel link',[reply({id:'710'})],
+    async(p,calls)=>{
+      const path='https://media.invalid/clip.MP4?variant=2';
+      eq(await publish(p,{media:[{path}],settings:{title:'Title'}}),[
+        {id:'draft-a',postId:'710',releaseURL:'https://www.facebook.com/reel/710',status:'success'}]);
+      route(calls[0],'POST',graph+'104/videos',fields);
+      eq(JSON.parse(calls[0].body),{file_url:path,description:message,title:'Title',published:true});
+    });
+  const story={settings:{post_type:'story',made_with_ai:true},media:[{path:photo}]};
+  async function witness(p) {
+    const pending=await prepare(p,item(story));
+    const first=await p.checkPostStatus(fake,pending,profile);
+    assert.equal(first.status,'ready');
+    const armed=await p.finalizePost(fake,clone(first.pendingData),profile);
+    assert.equal(armed.status,'pending');
+    assert.equal(armed.pendingData.attempting,0);
+    assert.equal(armed.pendingData.confirmed,false);
+    const ready=await p.checkPostStatus(fake,clone(armed.pendingData),profile);
+    assert.equal(ready.status,'ready');
+    assert.equal(ready.pendingData.confirmed,true);
+    return clone(ready.pendingData);
+  }
+  await test('story media requirement, witnessed intent, AI disclosure and receipt',
+    [reply({id:'812'}),reply({post_id:'813'})],async(p,calls)=>{
+      assert.match(await p.checkValidity([[]],story.settings),/at least one media/);
+      const pending=await witness(p);
+      assert.equal(calls.length,1);
+      route(calls[0],'POST',graph+'104/photos',token);
+      eq(JSON.parse(calls[0].body),{url:photo,published:false});
+      eq(await p.finalizePost(fake,pending,profile),{status:'completed',postId:'813',
+        releaseURL:'https://www.facebook.com/stories/813'});
+      route(calls[1],'POST',graph+'104/photo_stories',{...token,photo_id:'812',is_ai_generated:'true'});
+    });
+  await test('lost story acknowledgement blocks a second publish',[reply({id:'812'}),{error:true}],
+    async(p,calls)=>{
+      const pending=await witness(p);
+      await assert.rejects(p.finalizePost(fake,pending,profile),/connection lost/);
+      await assert.rejects(p.checkPostStatus(fake,clone(pending),profile),/avoid duplicates/);
+      assert.equal(calls.length,2);
+    });
+  for (const [status,error,kind] of [[401,'REVOKED_ACCESS_TOKEN',RefreshToken],
+    [429,'Rate limit',BadBody],[500,'Temporary error',BadBody]]) {
+    await test('page feed HTTP '+status+' surfaces once without replay',[reply({error},status)],
+      async(p,calls,waits)=>{
+        await assert.rejects(publish(p),kind);
+        route(calls[0],'POST',graph+'104/feed',fields);
+        eq(waits,[]);
+      });
+  }
+  const metric='post_total_media_view_unique,post_reactions_by_type_total,post_clicks,post_clicks_by_type';
+  const insight=(name,value)=>({name,values:[{value}]});
+  await test('feed insights distinguish absent, malformed and zero counts',[
+    reply({data:[insight('post_total_media_view_unique',0),insight('post_clicks',null)]}),
+    reply({data:[insight('post_total_media_view_unique',{a:3}),insight('post_clicks','12')]})],
+    async(p,calls)=>{
+      const rows=await p.postAnalytics('104',fake,'104_510',7);
+      eq(metrics(rows),{Impressions:'0'});
+      assert(!('percentageChange' in rows[0]));
+      assert.equal(rows[0].data[0].date,day);
+      eq(metrics(await p.postAnalytics('104',fake,'104_510',7)),{Clicks:'12'});
+      for(const call of calls) route(call,'GET',graph+'104_510/insights',{...token,metric});
+    });
+  await test('page insights sum valid daily counts and omit unavailable days',[
+    reply({data:[{name:'page_media_view',values:[
+      {value:{},end_time:'2030-04-12'},
+      {value:'',end_time:'2030-04-13'},
+      {value:{paid:2,organic:'3'},end_time:'2030-04-14'},
+      {value:null,end_time:'2030-04-15'},
+      {value:{paid:null,organic:1},end_time:'2030-04-16'},
+      {value:{paid:0,organic:0},end_time:'2030-04-17'},
+      {value:'bad',end_time:'2030-04-18'},
+      {value:1,end_time:'invalid'}]}]})],
+    async(p,calls)=>{
+      const page=await p.analytics('104',fake,7);
+      eq(page,[{label:'Media views',aggregation:'sum',data:[
+        {total:'5',date:'2030-04-14'},{total:'0',date:'2030-04-17'}]}]);
+      route(calls[0],'GET',graph+'104/insights',{...token,
+        metric:'page_total_media_view_unique,page_media_view,page_post_engagements,page_daily_follows',
+        period:'day',since:String(Date.parse('2030-04-11T12:00:00Z')/1000),
+        until:String(Date.parse('2030-04-18T23:59:59Z')/1000)});
+    });
+  await test('bare reel ID routes to video insights and excludes malformed counts',[
+    reply({data:[insight('total_video_views','8'),insight('fb_reels_total_plays',0)]}),
+    reply({data:[insight('total_video_views',{a:3}),insight('fb_reels_total_plays','5 views')]})],
+    async(p,calls)=>{
+      const rows=await p.postAnalytics('104',fake,'710',7);
+      eq(metrics(rows),{Views:'8',Plays:'0'});
+      assert(rows.every(row=>!('percentageChange' in row)));
+      eq(await p.postAnalytics('104',fake,'710',7),[]);
+      for(const call of calls) route(call,'GET',graph+'710/video_insights',{...token,
+        metric:'total_video_views,total_video_reactions_by_type_total,fb_reels_total_plays,post_video_likes_by_reaction_type,post_video_social_actions'});
+    });
+  await test('unavailable story metrics produce no rows',[reply({error:{message:'nonexisting field'}},400)],
+    async p=>eq(await p.postAnalytics('104',fake,'813',7),[]));
+}
+
 async function threads() {
   const test = (...args) => check('threads', ...args);
   const base = 'https://graph.threads.net/v1.0/';
@@ -435,6 +593,7 @@ async function run() {
   await mastodon();
   await bluesky();
   await telegram();
+  await facebook();
   pendingCase='evidence freshness';
   assert.equal(escaped,0);
   const document={

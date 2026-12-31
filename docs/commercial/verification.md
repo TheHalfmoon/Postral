@@ -33,6 +33,34 @@ An independent reviewer inspected source at both revisions, the criteria and the
 
 CG03, CG04 and CG05 cover the clean stack, two activated owners and resumed onboarding. CG12 covers the tested **still-image** path, including corrupt input, foreign and revoked access, quota races and recovery. It grants no credit for video processing, the acquired media editor or commercial storage operations. CP-06-01 through CP-06-03 and CP-06-05 through CP-06-07 cover the retained startup and restart test. Cloud activation bypasses the original onboarding page, so CP-06-04 stays partial. CP-07-01 through CP-07-29 cover the public routes only.
 
+### Integrated delivery, recovery and review
+
+The starting point for this sprint was [59463c23](https://github.com/TheHalfmoon/Postral/commit/59463c23a9b84cf9a653ba6f85e9458aca4b722c). [The operating procedure](operations.md) describes the direct-session boundary, recovery limits and actions that stay disabled. [The stack instructions](../../commercial/stack/README.md) list entry points and the precise startup and shutdown procedure.
+
+| Revision and run | Verified observations |
+| --- | --- |
+| [4837b7fd](https://github.com/TheHalfmoon/Postral/commit/4837b7fd4d04cb234f1dbbb850d160377abb22e9) · [application and database job](https://github.com/TheHalfmoon/Postral/actions/runs/52868955836/job/163669234465) | Connected the single-text Mastodon adapter to the Cloud orchestrator and bound fresh credentials to an exact grant. A durable claim precedes the request. The receipt is checked against account and status. Analytics are fetched separately. The complete workflow failed because GitHub could not assign the Arm Mac after 15 minutes. |
+| [5af437dd](https://github.com/TheHalfmoon/Postral/commit/5af437ddafa5159a238060fb1ad6a8e31081c36b) · [Cloud run](https://github.com/TheHalfmoon/Postral/actions/runs/52871352556) | All 24 Chromium stages passed. Concurrent tabs forced stale approval denial. Sharp and libvips rejected a corrupted PNG with readable metadata. After a quota failure and retry, a 4096×2048 source became one smaller 3072×1536 WebP. The decoded download kept its digest across restart. A synthetic archived rejection was visible in publishing history. The operator inspected it with one redacted audit and no new send. |
+| [32620f82](https://github.com/TheHalfmoon/Postral/commit/32620f82401d8348960801156a64612c6150719c) · [engineering run](https://github.com/TheHalfmoon/Postral/actions/runs/52871566028) | All four jobs succeeded. The [database and web job](https://github.com/TheHalfmoon/Postral/actions/runs/52871566028/job/163678045895) also proved that the shared library excludes private metadata, counts and writes, with Community reads unchanged. All 116 website renders passed the selected axe rules, keyboard and configuration checks. A real worker timer with no browser processed a due operation across restart. An abandoned claim and an acknowledgement loss caused no retransmission. |
+| [2d48c5c0](https://github.com/TheHalfmoon/Postral/commit/2d48c5c0b04882098b4f1fea12ce1d9cffccc966) · [Cloud run](https://github.com/TheHalfmoon/Postral/actions/runs/52872610813) | All 28 Chromium stages passed, seven for each language and viewport. A single request saved the Threads and Mastodon drafts atomically. Replay returned both IDs. Editing the Threads copy left the Mastodon text intact. The two approved revisions, held UTC dates and history remained identical after restart. Suspension denied an existing session. A foreign tenant could not enroll the same workspace. One enrollment audit remained. |
+| [0281329c](https://github.com/TheHalfmoon/Postral/commit/0281329cafd1997fe86a5ede9e4e81deaba35a08) · [Cloud recovery job](https://github.com/TheHalfmoon/Postral/actions/runs/52873615128/job/163684920546) | All 28 browser stages passed. The job checked direct sessions, aggregate trial states and publishing queue counts. The storage step restored two logical backups to fresh databases. The first snapshot preceded a single in-memory POST with a lost acknowledgement. Before and after competing worker polls, withdrawal and reconsent failed. The persisted state was `restore_review`, without an attempt or receipt on the restored copy. The second restore preserved the synthetic confirmed receipt and the distinction between zero and missing metrics. Both recovered the same image digest, owner access and member and foreign-tenant denials. |
+
+The independent decisions cover CJ10, CJ12, CJ16 and CJ24, and CG11, CG13, CG20, CG21, CG25 and CG32. They also cover CP-08-11, CP-13-01/02/03/08/09/15/22/23/26, CP-14-01/02/06/12/16, CP-18-03/04/10/12/15 and CP-21-X01/X02. A workspace owner acted as the approving manager. The tests used tokenless destinations, a synthetic failure for support, and a separate worker with controlled HTTP responses. They do not establish delegated team approval, live delivery, provider analytics totals, a working physical-clone fence or disaster recovery on another host.
+
+The [offline contracts](../../commercial/providers/README.md) exercise 88 scenarios across seven adapters. The 20 Facebook scenarios include lost acknowledgements, explicit preset rejection, rate limits, page-bound feed receipts and missing metrics. No provider returned a live receipt.
+
+### Native and storage evidence
+
+[The kit builder](../../tools/ci-kit.py) binds each manifest to the checked-out SHA, verifies SQLite recovery in a new directory, then reopens the archive and checks the allowed members and hashes. The [Intel Mac job](https://github.com/TheHalfmoon/Postral/actions/runs/52871566028/job/163678046353) reported an x86_64 Mach-O desktop executable, 25 passing native tests and seven passing server tests. Linux exercised the CLI and server. Windows also built the GUI and engineering installer. No installer or binary was added to the repository. The following GitHub artifact records are for `32620f82`. Their scheduled expiries are in UTC on 1 January 2027. The times are retention settings, not proof of deletion.
+
+| Runner | Artifact | SHA-256 | Expires |
+| --- | --- | --- | --- |
+| Ubuntu | 18290836909 | `dc6a47d0190296ee912c44a3732bc2efca1ef74bf5b98cb610f2e1593f6aa026` | 00:36:43 |
+| Windows | 18290948875 | `46f5a68d98cf63a105f7212a38d06f7e3b6d2f72012d2087e27635f30e056467` | 00:38:25 |
+| Intel macOS | 18291156795 | `da87c9779bd1e5398da974074dd10319daf2e8c6ffbe6adda9c3148c5c4a299b` | 00:41:40 |
+
+No system has passed signed installation, upgrade and removal on the basis of this build. The engineering workflow defaults to Arm macOS. Selecting the Intel runner uses the same checks on another architecture. Neither arm64 qualification nor a new Rust cutover is claimed.
+
 ### Defect history
 
 [The first build failure](https://github.com/TheHalfmoon/Postral/actions/runs/52860512981) and [the next compiler error](https://github.com/TheHalfmoon/Postral/actions/runs/52864960718) affected both Nest builds. The LinkedIn organization adapter now serializes finite observations in the shared string format. [The first Chromium run](https://github.com/TheHalfmoon/Postral/actions/runs/52865891983) passed the server stages but stopped at a secure-cookie assertion. The current check reads the full browser jar and verifies the exact domain, path and security flags before using the authenticated session. The application still issues secure HTTP-only cookies.
@@ -51,7 +79,7 @@ python -B tools/github-report.py --check
 python -B tools/identity_test.py -v
 node tools/compare-reference.cjs --check
 node node_modules/typescript/bin/tsc -p commercial/tsconfig.json
-node --experimental-strip-types --test --test-concurrency=1 commercial/analytics/report.test.mjs commercial/studio/test.cjs commercial/console/test.cjs commercial/reviews/test.cjs marketing/test.mjs
+node --experimental-strip-types --test --test-concurrency=1 commercial/analytics/report.test.mjs commercial/studio/test.cjs commercial/console/test.cjs commercial/reviews/test.cjs commercial/history/test.cjs marketing/test.mjs
 node commercial/providers/check.cjs --check
 node commercial/payment/verify.cjs
 bash commercial/db/test.sh

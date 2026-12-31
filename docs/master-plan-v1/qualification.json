@@ -582,9 +582,9 @@
       "reason": "CLI, single-owner server and PostgreSQL 18.7. No GUI."
     },
     {
-      "name": "macOS",
-      "status": "BLOCKED",
-      "reason": "No test host"
+      "name": "macOS Intel",
+      "status": "PARTIAL",
+      "reason": "Hosted Rust, server and unsigned x86_64 desktop build. No interactive install. Apple Silicon runner capacity remains open."
     },
     {
       "name": "Android / iOS",
@@ -604,7 +604,7 @@
     "Licensing and hosted media entitlements are unresolved."
   ],
   "next": [
-    "Test authentication through calendar readback with real Redis, Temporal and PostgreSQL, then compare recorded destinations.",
+    "Compare the acquired runtime with the Cloud journeys. Verify delegated reviews and revocation across client workspaces.",
     "Capture per-provider request/response fixtures and approved sandbox behavior.",
     "Validate clean installation on each OS, localization and full performance targets."
   ],
@@ -620,7 +620,7 @@
     "يلزم التحقق من حقوق الأصول وتراخيص خدمات الوسائط."
   ],
   "nextAr": [
-    "اختبار تسجيل الدخول وحفظ المسودات وعرض التقويم باستخدام خدمات البيانات والجدولة الفعلية ومراجعة وجهات الاتصال.",
+    "مقارنة التطبيق الأصلي بمسارات الخدمة السحابية واختبار تفويض المراجعة وسحب الصلاحيات بين مساحات العملاء.",
     "التحقق من طلبات كل مزوّد واستجاباته في بيئة اختبار معتمدة.",
     "اختبار التثبيت على أجهزة نظيفة ومراجعة العربية وقياس الأداء الكامل."
   ]

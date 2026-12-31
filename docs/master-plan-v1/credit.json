@@ -825,95 +825,95 @@
   },
   "PR-FUNC-1621": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-REL-1901": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-REL-1909": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-REL-1910": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-REL-1920": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-REL-1921": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-REL-1925": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-REL-1927": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-REL-1928": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-REL-1929": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-FUNC-2312": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-FUNC-2317": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-FUNC-2319": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-FUNC-2322": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-FUNC-2323": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-FUNC-2324": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-FUNC-2325": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-DATA-2517": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-API-2811": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-PRIV-3502": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-PRIV-3508": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-PRIV-3512": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-PRIV-3514": {
     "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open."
+    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
   },
   "PR-FUNC-2320": {
     "evidence": "evidence/providers/limits.json",
@@ -986,5 +986,53 @@
   "PR-DATA-2516": {
     "evidence": "docs/commercial/verification.md",
     "scope": "Browser approval of the current text revision on desktop and phone widths. Delegated roles, attachments and full keyboard, contrast and theme coverage remain open."
+  },
+  "PR-REL-1919": {
+    "evidence": "docs/commercial/verification.md",
+    "scope": "Cloud checks revision, approval, authorization and account-bound receipts. Ambiguous attempts remain locked. Native provider reconciliation and vendor acceptance are open."
+  },
+  "PR-FUNC-2326": {
+    "evidence": "docs/commercial/verification.md",
+    "scope": "Cloud checks revision, approval, authorization and account-bound receipts. Ambiguous attempts remain locked. Native provider reconciliation and vendor acceptance are open."
+  },
+  "PR-SYS-1802": {
+    "evidence": "docs/commercial/verification.md",
+    "scope": "Sharp uses libvips for bounded Cloud image decoding and resizing. No native replacement or comparative benchmark."
+  },
+  "PR-FUNC-2301": {
+    "evidence": "commercial/providers/evidence.json",
+    "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt."
+  },
+  "PR-FUNC-2302": {
+    "evidence": "commercial/providers/evidence.json",
+    "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt."
+  },
+  "PR-FUNC-2304": {
+    "evidence": "commercial/providers/evidence.json",
+    "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt."
+  },
+  "PR-FUNC-2306": {
+    "evidence": "commercial/providers/evidence.json",
+    "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt."
+  },
+  "PR-FUNC-2311": {
+    "evidence": "commercial/providers/evidence.json",
+    "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt."
+  },
+  "PR-FUNC-2314": {
+    "evidence": "commercial/providers/evidence.json",
+    "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt."
+  },
+  "PR-FUNC-2329": {
+    "evidence": "docs/commercial/channels.json",
+    "scope": "Separate operation-level evidence and unavailable sandbox results for all 36 inventoried providers. Nothing authorized for launch."
+  },
+  "PR-UX-2103": {
+    "evidence": "docs/commercial/verification.md",
+    "scope": "Hosted Intel macOS and Linux CLI and server checks. Intel desktop binary compiled. No Linux GUI, interactive Mac acceptance or installation qualification."
+  },
+  "PR-UX-2104": {
+    "evidence": "docs/commercial/verification.md",
+    "scope": "Hosted Intel macOS and Linux CLI and server checks. Intel desktop binary compiled. No Linux GUI, interactive Mac acceptance or installation qualification."
   }
 }

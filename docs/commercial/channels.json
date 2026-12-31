@@ -833,8 +833,10 @@
           "id": "CHANNEL-facebook-text",
           "operation": "text",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.facebook",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Developer access and authorized account required",
@@ -844,8 +846,10 @@
           "id": "CHANNEL-facebook-image",
           "operation": "image",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.facebook",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Developer access and authorized account required",
@@ -855,8 +859,10 @@
           "id": "CHANNEL-facebook-video",
           "operation": "video",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.facebook",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Developer access and authorized account required",
@@ -866,8 +872,10 @@
           "id": "CHANNEL-facebook-carousel",
           "operation": "carousel",
           "implementation": "NEEDS_REVIEW",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.facebook",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Developer access and authorized account required",
@@ -899,8 +907,10 @@
           "id": "CHANNEL-facebook-analytics",
           "operation": "analytics",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.facebook",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Developer access and authorized account required",
@@ -910,8 +920,10 @@
           "id": "CHANNEL-facebook-errors",
           "operation": "errors",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.facebook",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Developer access and authorized account required",
@@ -921,8 +933,10 @@
           "id": "CHANNEL-facebook-limits",
           "operation": "limits",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.facebook",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Developer access and authorized account required",
@@ -932,8 +946,10 @@
           "id": "CHANNEL-facebook-reconcile",
           "operation": "reconcile",
           "implementation": "NEEDS_REVIEW",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.facebook",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Developer access and authorized account required",
@@ -2654,18 +2670,22 @@
           "offlineScope": "No operation-level proof recorded.",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
-          "external": "Developer access and authorized account required",
+          "external": "Authorized test account on mastodon.social and a registered app granting profile and write:statuses. Obtain separate publication approval.",
           "acceptance": "Run connect on mastodon with an authorized test account, then deny a revoked account. Compare receipt, stored state and errors with the acquired adapter."
         },
         {
           "id": "CHANNEL-mastodon-authorize",
           "operation": "authorize",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/db/delivery-test.cjs",
+            "commercial/db/worker-test.cjs",
+            "docs/commercial/verification.md"
+          ],
+          "offlineScope": "Cloud text path, synthetic grants, in-memory HTTP, real PostgreSQL and isolated restart. OAuth exchange and provider receipts remain unverified.",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
-          "external": "Developer access and authorized account required",
+          "external": "Authorized test account on mastodon.social and a registered app granting profile and write:statuses. Obtain separate publication approval.",
           "acceptance": "Run authorize on mastodon with an authorized test account, then deny a revoked account. Compare receipt, stored state and errors with the acquired adapter."
         },
         {
@@ -2676,7 +2696,7 @@
           "offlineScope": "No operation-level proof recorded.",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
-          "external": "Developer access and authorized account required",
+          "external": "Authorized test account on mastodon.social and a registered app granting profile and write:statuses. Obtain separate publication approval.",
           "acceptance": "Run select on mastodon with an authorized test account, then deny a revoked account. Compare receipt, stored state and errors with the acquired adapter."
         },
         {
@@ -2687,7 +2707,7 @@
           "offlineScope": "No operation-level proof recorded.",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
-          "external": "Developer access and authorized account required",
+          "external": "Authorized test account on mastodon.social and a registered app granting profile and write:statuses. Obtain separate publication approval.",
           "acceptance": "Run renew on mastodon with an authorized test account, then deny a revoked account. Compare receipt, stored state and errors with the acquired adapter."
         },
         {
@@ -2698,7 +2718,7 @@
           "offlineScope": "No operation-level proof recorded.",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
-          "external": "Developer access and authorized account required",
+          "external": "Authorized test account on mastodon.social and a registered app granting profile and write:statuses. Obtain separate publication approval.",
           "acceptance": "Run disconnect on mastodon with an authorized test account, then deny a revoked account. Compare receipt, stored state and errors with the acquired adapter."
         },
         {
@@ -2707,12 +2727,15 @@
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
           "offline": [
             "evidence/P17/provider-delivery.json",
-            "commercial/providers/evidence.json"
+            "commercial/providers/evidence.json",
+            "commercial/db/delivery-test.cjs",
+            "commercial/db/worker-test.cjs",
+            "docs/commercial/verification.md"
           ],
-          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.mastodon",
+          "offlineScope": "Cloud text path, synthetic grants, in-memory HTTP, real PostgreSQL and isolated restart. OAuth exchange and provider receipts remain unverified.",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
-          "external": "Developer access and authorized account required",
+          "external": "Authorized test account on mastodon.social and a registered app granting profile and write:statuses. Obtain separate publication approval.",
           "acceptance": "Run text on mastodon with an authorized test account, then deny a revoked account. Compare receipt, stored state and errors with the acquired adapter."
         },
         {
@@ -2723,7 +2746,7 @@
           "offlineScope": "No operation-level proof recorded.",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
-          "external": "Developer access and authorized account required",
+          "external": "Authorized test account on mastodon.social and a registered app granting profile and write:statuses. Obtain separate publication approval.",
           "acceptance": "Run image on mastodon with an authorized test account, then deny a revoked account. Compare receipt, stored state and errors with the acquired adapter."
         },
         {
@@ -2734,7 +2757,7 @@
           "offlineScope": "No operation-level proof recorded.",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
-          "external": "Developer access and authorized account required",
+          "external": "Authorized test account on mastodon.social and a registered app granting profile and write:statuses. Obtain separate publication approval.",
           "acceptance": "Run video on mastodon with an authorized test account, then deny a revoked account. Compare receipt, stored state and errors with the acquired adapter."
         },
         {
@@ -2745,7 +2768,7 @@
           "offlineScope": "No operation-level proof recorded.",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
-          "external": "Developer access and authorized account required",
+          "external": "Authorized test account on mastodon.social and a registered app granting profile and write:statuses. Obtain separate publication approval.",
           "acceptance": "Run carousel on mastodon with an authorized test account, then deny a revoked account. Compare receipt, stored state and errors with the acquired adapter."
         },
         {
@@ -2756,18 +2779,22 @@
           "offlineScope": "No operation-level proof recorded.",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
-          "external": "Developer access and authorized account required",
+          "external": "Authorized test account on mastodon.social and a registered app granting profile and write:statuses. Obtain separate publication approval.",
           "acceptance": "Run thread on mastodon with an authorized test account, then deny a revoked account. Compare receipt, stored state and errors with the acquired adapter."
         },
         {
           "id": "CHANNEL-mastodon-schedule",
           "operation": "schedule",
           "implementation": "NEEDS_REVIEW",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/db/delivery-test.cjs",
+            "commercial/db/worker-test.cjs",
+            "docs/commercial/verification.md"
+          ],
+          "offlineScope": "Cloud text path, synthetic grants, in-memory HTTP, real PostgreSQL and isolated restart. OAuth exchange and provider receipts remain unverified.",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
-          "external": "Developer access and authorized account required",
+          "external": "Authorized test account on mastodon.social and a registered app granting profile and write:statuses. Obtain separate publication approval.",
           "acceptance": "Run schedule on mastodon with an authorized test account, then deny a revoked account. Compare receipt, stored state and errors with the acquired adapter."
         },
         {
@@ -2776,12 +2803,15 @@
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
           "offline": [
             "evidence/P17/provider-delivery.json",
-            "commercial/providers/evidence.json"
+            "commercial/providers/evidence.json",
+            "commercial/db/delivery-test.cjs",
+            "commercial/db/worker-test.cjs",
+            "docs/commercial/verification.md"
           ],
-          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.mastodon",
+          "offlineScope": "Cloud text path, synthetic grants, in-memory HTTP, real PostgreSQL and isolated restart. OAuth exchange and provider receipts remain unverified.",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
-          "external": "Developer access and authorized account required",
+          "external": "Authorized test account on mastodon.social and a registered app granting profile and write:statuses. Obtain separate publication approval.",
           "acceptance": "Run analytics on mastodon with an authorized test account, then deny a revoked account. Compare receipt, stored state and errors with the acquired adapter."
         },
         {
@@ -2790,12 +2820,15 @@
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
           "offline": [
             "evidence/P17/provider-delivery.json",
-            "commercial/providers/evidence.json"
+            "commercial/providers/evidence.json",
+            "commercial/db/delivery-test.cjs",
+            "commercial/db/worker-test.cjs",
+            "docs/commercial/verification.md"
           ],
-          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.mastodon",
+          "offlineScope": "Cloud text path, synthetic grants, in-memory HTTP, real PostgreSQL and isolated restart. OAuth exchange and provider receipts remain unverified.",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
-          "external": "Developer access and authorized account required",
+          "external": "Authorized test account on mastodon.social and a registered app granting profile and write:statuses. Obtain separate publication approval.",
           "acceptance": "Run errors on mastodon with an authorized test account, then deny a revoked account. Compare receipt, stored state and errors with the acquired adapter."
         },
         {
@@ -2803,23 +2836,30 @@
           "operation": "limits",
           "implementation": "NEEDS_REVIEW",
           "offline": [
-            "evidence/P17/provider-delivery.json"
+            "evidence/P17/provider-delivery.json",
+            "commercial/db/delivery-test.cjs",
+            "commercial/db/worker-test.cjs",
+            "docs/commercial/verification.md"
           ],
-          "offlineScope": "Standalone TypeScript adapter, local transport only. Acquired Nest path unqualified.",
+          "offlineScope": "Cloud text path, synthetic grants, in-memory HTTP, real PostgreSQL and isolated restart. OAuth exchange and provider receipts remain unverified.",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
-          "external": "Developer access and authorized account required",
+          "external": "Authorized test account on mastodon.social and a registered app granting profile and write:statuses. Obtain separate publication approval.",
           "acceptance": "Run limits on mastodon with an authorized test account, then deny a revoked account. Compare receipt, stored state and errors with the acquired adapter."
         },
         {
           "id": "CHANNEL-mastodon-reconcile",
           "operation": "reconcile",
           "implementation": "NEEDS_REVIEW",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/db/delivery-test.cjs",
+            "commercial/db/worker-test.cjs",
+            "docs/commercial/verification.md"
+          ],
+          "offlineScope": "Cloud text path, synthetic grants, in-memory HTTP, real PostgreSQL and isolated restart. OAuth exchange and provider receipts remain unverified.",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
-          "external": "Developer access and authorized account required",
+          "external": "Authorized test account on mastodon.social and a registered app granting profile and write:statuses. Obtain separate publication approval.",
           "acceptance": "Run reconcile on mastodon with an authorized test account, then deny a revoked account. Compare receipt, stored state and errors with the acquired adapter."
         }
       ]

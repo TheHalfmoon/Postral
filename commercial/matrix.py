@@ -62,6 +62,7 @@ adapters={p['id']:p for p in providers}
 provider_test='commercial/providers/evidence.json'
 tested=read(provider_test)
 isolated={
+    'facebook':'text image video carousel errors limits analytics reconcile',
     'threads':'text carousel errors analytics reconcile',
     'linkedin':'text errors',
     'linkedin-page':'text select errors analytics',
@@ -69,7 +70,7 @@ isolated={
     'bluesky':'text thread errors analytics reconcile',
     'telegram':'text image video carousel errors',
 }
-assert tested['scenarioCount']==sum(len(x['checks']) for x in tested['providers'].values())==68
+assert tested['scenarioCount']==sum(len(x['checks']) for x in tested['providers'].values())==88
 assert set(isolated)==set(tested['providers'])
 provider_rows=[]
 for p in providers:
@@ -85,12 +86,16 @@ for p in providers:
         if ident=='youtube' and op=='video':proof=['evidence/P05/parity.json']
         contract=op in isolated.get(ident,'').split()
         if contract: proof.append(provider_test)
+        worker=ident=='mastodon' and op in ('authorize','text','schedule','analytics','errors','limits','reconcile')
+        if worker:
+            proof+=['commercial/db/delivery-test.cjs','commercial/db/worker-test.cjs','docs/commercial/verification.md']
         rows.append(dict(id=f'CHANNEL-{ident}-{op}',operation=op,
             implementation='REGISTERED_SOURCE_CANDIDATE' if available and p['registered'] else 'NEEDS_REVIEW',
-            offline=proof,offlineScope=('Isolated adapter methods with in-memory responses. See scenario list under providers.'+ident if contract
+            offline=proof,offlineScope=('Cloud text path, synthetic grants, in-memory HTTP, real PostgreSQL and isolated restart. OAuth exchange and provider receipts remain unverified.' if worker
+                else 'Isolated adapter methods with in-memory responses. See scenario list under providers.'+ident if contract
                 else 'Standalone TypeScript adapter, local transport only. Acquired Nest path unqualified.' if proof and ident=='mastodon'
                 else 'TypeScript filename validator only. No media transfer.' if proof else 'No operation-level proof recorded.'),
-            sandbox='NOT_RUN',live='NOT_RUN',external='Developer access and authorized account required',
+            sandbox='NOT_RUN',live='NOT_RUN',external=('Authorized test account on mastodon.social and a registered app granting profile and write:statuses. Obtain separate publication approval.' if ident=='mastodon' else 'Developer access and authorized account required'),
             acceptance=f'Run {op} on {ident} with an authorized test account, then deny a revoked account. Compare receipt, stored state and errors with the acquired adapter.'))
     provider_rows.append(dict(id=ident,registered=p['registered'],file=p['file'],methodHints=methods,
       reference=source_docs.get(docs_slug(ident),origin+p['file']),configuration='docs/master-plan-v1/providers.json#'+ident,
@@ -222,6 +227,41 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
                 status='PARTIAL'
                 evidence.append(provider_test)
                 implementation='Selected offline provider methods and synthetic response checks. See channel inventory for the exact scope.'
+        if key=='CP-08-11':
+            status='VERIFIED'
+            implementation='The owner creates one workspace. A suspended session and a different tenant cannot enroll it again. The original workspace and one audit entry survive.'
+            evidence=hosted+['commercial/stack/browser.py','commercial/db/console-test.cjs']
+            gap='Verified for initial enrollment only. Additional clients and delegated workspace management remain separate.'
+        if key in ('CP-13-01','CP-13-02','CP-13-03','CP-13-08','CP-13-09','CP-13-15','CP-13-22','CP-13-23','CP-13-26'):
+            status='VERIFIED'
+            implementation='Two-channel multilingual text, separate edits, stale decision rejection and independent approvals. The calendar, exact held revisions, dates and decision history survived restart at 2d48c5c0.'
+            evidence=hosted+['commercial/db/014.sql','commercial/db/schedule-test.cjs',ui+'commercial/planner.tsx',ui+'commercial/history.tsx']
+            gap='Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity.'
+        if key in ('CP-14-01','CP-14-02','CP-14-06','CP-14-12','CP-14-16'):
+            status='VERIFIED'
+            implementation='A 4096×2048 PNG with a broken image stream was refused. After quota recovery the corrected upload yielded one smaller 3072×1536 WebP. The digest survived restart. The shared library excluded its private metadata.'
+            evidence+=['commercial/db/legacy-media.cjs','commercial/browser/storage.cjs']
+            gap='Bounded still images only. Video, deletion and external object storage require separate testing.'
+        if key in ('CP-18-03','CP-18-04','CP-18-10','CP-18-12','CP-18-15'):
+            status='VERIFIED'
+            implementation='A database platform grant permits inspection of active, expiring, expired and cancelled trials, queue totals and redacted reference lookup. Each operation records its own audit. Owner and revoked requests fail without disclosure or resend.'
+            evidence=hosted+[routes+'commercial.routes.ts','commercial/db/console-test.cjs','commercial/db/trace-test.cjs','commercial/db/delivery-test.cjs','commercial/stack/browser.py']
+            gap='Read-only operations and trial counts. No support ticket closure or automated retries.'
+        if key in ('CP-12-12','CP-12-21','CP-12-22','CP-12-26','CP-12-31','CP-12-32','CP-12-33','CP-12-34','CP-12-35','CP-13-27','CP-18-11'):
+            status='PARTIAL'
+            implementation='Mastodon text only. OAuth binding, durable consent, a worker claim, redacted diagnostics, validated receipts, separate public metrics and rate-limit handling are wired. The transport was synthetic.'
+            evidence+=['apps/orchestrator/src/cloud-delivery.ts','commercial/db/008.sql','commercial/db/011.sql',
+                       'commercial/db/delivery-test.cjs','commercial/db/worker-test.cjs',proof]
+            gap='Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review.'
+        if key=='CP-14-17':
+            status='PARTIAL'
+            implementation='The workspace shows uploading, errors and the stored image. Async processing remains open.'
+            evidence=[ui+'commercial/media.tsx',proof]
+        if key in ('CP-21-X01','CP-21-X02'):
+            status='VERIFIED'
+            implementation='Public runners checked the commit, recovered a fresh SQLite backup, verified archive member hashes and produced three expiring unsigned kits. Two separate PostgreSQL restores recovered private images and preserved receipt safety.'
+            evidence=['tools/ci-kit.py','.github/workflows/engineering.yml','commercial/db/worker-test.cjs',proof]
+            gap='One-day expiration recorded in the GitHub API. No signed install, physical clone test, or claim of observed deletion.'
         if key=='CP-19-X01':
             status='BLOCKED_EXTERNAL';gap='Authorized persistent execution host required for an actual offline-client run.'
         if key.startswith('CP-05-X04'):
@@ -272,6 +312,16 @@ accepted={
  'CJ07':'Saved bilingual draft recovered by identity and content after reload.',
  'CJ08':'Decoded WebP, binary digest and scoped download after restart.',
  'CJ09':'One approved instant and channel in the held queue after restart. No dispatch credit.',
+ 'CJ10':'Actual worker timer with no browser, a restarted database and an isolated transport. No provider delivery credit.',
+ 'CJ12':'Scoped history persisted across restart with no second attempt after acknowledgement loss.',
+ 'CJ16':'A second tab edited the text. The prior approval failed with conflict and the owner approved the new revision.',
+ 'CJ24':'One redacted, audited operator lookup of a synthetic archived rejection. No new delivery and access denied after revocation.',
+ 'CG11':'Edited the Threads copy while preserving the Mastodon text and reviewed each revision separately.',
+ 'CG13':'A restarted worker picked up a due job. Interrupted claims and lost acknowledgements were never reclaimed.',
+ 'CG20':'An independent audit checked role denial, exact response fields, successful lookup count and revocation.',
+ 'CG21':'All 116 renders, keyboard, automated accessibility and origin configuration checks passed at 32620f82.',
+ 'CG25':'Two clean logical restores recovered scoped media, including the digest, and fenced stale consent or preserved a confirmed test receipt.',
+ 'CG32':'A restored pre-send backup after a lost acknowledgement refused reconsent, withdrawal and competing claims. Zero repeat requests. Different database identity required.',
 }
 def track(names,proofs,blocks):
     result=[]
@@ -281,7 +331,7 @@ def track(names,proofs,blocks):
         if k in accepted:
             assert state=='OPEN'
             item.update(status='VERIFIED',acceptance=p,evidence=['docs/commercial/verification.md'],
-                        proof=p+' · '+accepted[k]+' See d8025392 and cec89bfa in verification.md.')
+                        proof=p+' · '+accepted[k]+' See the linked run records in verification.md.')
         result.append(item)
     return result
 assert len(rows)==len({x['id'] for x in rows})==516

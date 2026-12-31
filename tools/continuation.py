@@ -99,7 +99,7 @@ def assess(read, mark):
     mark('3313', 'VERIFIED', 'evidence/P09/native-media.md',
          'Representative conversion failure. The Linux image test limits output to ten bytes and checks cleanup when the write fails.')
     mark('1621 1901 1909 1910 1920 1921 1925 1927 1928 1929 2312 2317 2319 2322 2323 2324 2325 2517 2811 3502 3508 3512 3514',
-         'PARTIAL', provider, 'Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. Account enrollment, scheduling integration and sandbox verification remain open.')
+         'PARTIAL', provider, 'Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open.')
     mark('2320', 'PARTIAL', 'evidence/providers/limits.json',
          'The acquired methods were compared on isolated inputs. Current vendor limits require separate verification.')
     mark('2308 2328', 'PARTIAL', parity,
@@ -111,3 +111,14 @@ def assess(read, mark):
          'Hosted Cloud owner and second-tenant checks, held UTC queue and isolated PostgreSQL restore. Full server upgrade and cross-client recovery still require qualification.')
     mark('2413 2516', 'PARTIAL', 'docs/commercial/verification.md',
          'Browser approval of the current text revision on desktop and phone widths. Delegated roles, attachments and full keyboard, contrast and theme coverage remain open.')
+
+    mark('1919 2326', 'PARTIAL', 'docs/commercial/verification.md',
+         'Cloud checks revision, approval, authorization and account-bound receipts. Ambiguous attempts remain locked. Native provider reconciliation and vendor acceptance are open.')
+    mark('1802', 'PARTIAL', 'docs/commercial/verification.md',
+         'Sharp uses libvips for bounded Cloud image decoding and resizing. No native replacement or comparative benchmark.')
+    mark('2301 2302 2304 2306 2311 2314', 'PARTIAL', 'commercial/providers/evidence.json',
+         'Isolated methods with synthetic provider input and responses. No authorized sandbox receipt.')
+    mark('2329', 'PARTIAL', 'docs/commercial/channels.json',
+         'Separate operation-level evidence and unavailable sandbox results for all 36 inventoried providers. Nothing authorized for launch.')
+    mark('2103 2104', 'PARTIAL', 'docs/commercial/verification.md',
+         'Hosted Intel macOS and Linux CLI and server checks. Intel desktop binary compiled. No Linux GUI, interactive Mac acceptance or installation qualification.')

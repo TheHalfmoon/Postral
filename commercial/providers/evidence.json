@@ -5,6 +5,8 @@
   "sourceSha256LF": {
     "libraries/nestjs-libraries/src/integrations/social.abstract.ts": "1b145d1084c2619042fa3a81daae038b3af899d05d11ccba26b15ae87423e623",
     "libraries/helpers/src/utils/has.extension.ts": "48b641be37f81f8cea3d0c5e0cc727a6dcafe283bedaa4c5831806f3dae42e04",
+    "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts": "e318ca20f6f56bdd7051e3794f2767cd7ee0b8d062807e5c91f3c3895e34fa46",
+    "libraries/nestjs-libraries/src/dtos/posts/providers-settings/facebook.dto.ts": "f2c19290ac8f0ae2f8326a28fa96edf262b295df32bd096418774ff572cbab61",
     "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts": "2db093bee49289ed8e70ddff588182a9ca0ced81b9aa83f74fe6ad8da522f597",
     "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts": "747dfd0121a4e789e37968d649540a52b46699deacb9dbb51cdf1f6d0710d7f6",
     "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts": "0982f550471a822a8ee353e9acc0e9c95fc726ad4df16958ba8a50f5d6c4dc3c",
@@ -16,6 +18,18 @@
     "SocialAbstract": [
       "assetBoolean",
       "fetch"
+    ],
+    "FacebookProvider": [
+      "identifier",
+      "handleErrors",
+      "checkValidity",
+      "postPending",
+      "postNonStory",
+      "checkPostStatus",
+      "finalizePost",
+      "analytics",
+      "postAnalytics",
+      "videoPostAnalytics"
     ],
     "ThreadsProvider": [
       "identifier",
@@ -78,8 +92,8 @@
       "postAnalytics"
     ]
   },
-  "providerCount": 6,
-  "scenarioCount": 68,
+  "providerCount": 7,
+  "scenarioCount": 88,
   "providers": {
     "threads": {
       "scope": "isolated adapter methods",
@@ -392,6 +406,93 @@
         {
           "scenario": "SDK 429 surfaces once",
           "inMemoryFetchCalls": 0
+        }
+      ]
+    },
+    "facebook": {
+      "scope": "isolated adapter methods",
+      "sandboxVerified": false,
+      "liveVerified": false,
+      "checks": [
+        {
+          "scenario": "page feed includes bilingual text, link and Graph receipt",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "feed ID supplies a page-bound link when the permalink is absent",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "missing feed ID refuses completion without another mutation",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "another page ID refuses completion without another mutation",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "missing photo ID refuses completion without another mutation",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "missing video ID refuses completion without another mutation",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "ambiguous server failure does not replay a preset post",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "explicit code 100 background rejection retries once as plain text",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "stage 1 unpublished photo(s) and preserve attachment order",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "stage 2 unpublished photo(s) and preserve attachment order",
+          "inMemoryFetchCalls": 3
+        },
+        {
+          "scenario": "uppercase MP4 targets videos with title and returns a reel link",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "story media requirement, witnessed intent, AI disclosure and receipt",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "lost story acknowledgement blocks a second publish",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "page feed HTTP 401 surfaces once without replay",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "page feed HTTP 429 surfaces once without replay",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "page feed HTTP 500 surfaces once without replay",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "feed insights distinguish absent, malformed and zero counts",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "page insights sum valid daily counts and omit unavailable days",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "bare reel ID routes to video insights and excludes malformed counts",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "unavailable story metrics produce no rows",
+          "inMemoryFetchCalls": 1
         }
       ]
     }

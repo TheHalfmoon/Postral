@@ -1,8 +1,8 @@
 # Postral · Commercial readiness
 
-**Release on hold.** 28 of 32 release gates still need verification. Live payments, social publication and production deployment require separate authorization.
+**Release on hold.** 22 of 32 release gates still need verification. Live payments, social publication and production deployment require separate authorization.
 
-**الجاهزية التجارية** · عدد شروط الإطلاق التي لا تزال بحاجة إلى التحقق هو 28 من أصل 32. يتطلب تفعيل الدفع والنشر الفعلي وإطلاق الخدمة موافقة مستقلة.
+**الجاهزية التجارية** · عدد شروط الإطلاق التي لا تزال بحاجة إلى التحقق هو 22 من أصل 32. يتطلب تفعيل الدفع والنشر الفعلي وإطلاق الخدمة موافقة مستقلة.
 
 [Master plan](Plan.md) · [Independent review](review.md) · [Commercial matrix](matrix.json) · [Bilingual dashboard](dashboard.html) · [Evidence and active blockers](verification.md) · [Operating procedure](operations.md)
 
@@ -14,9 +14,9 @@ Only verified entries count toward completion. Partial work and external depende
 
 | Group | Total | Verified | Partial | External blocker | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Release gates | 32 | 4 | 0 | 4 | 24 |
-| Customer journeys | 25 | 8 | 0 | 6 | 11 |
-| Capabilities | 516 | 35 | 136 | 2 | 343 |
+| Release gates | 32 | 10 | 0 | 4 | 18 |
+| Customer journeys | 25 | 12 | 0 | 6 | 7 |
+| Capabilities | 516 | 57 | 125 | 2 | 332 |
 
 ## Preserved V1 records
 
@@ -28,57 +28,57 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | --- | --- | --- | --- |
 | CG01 | Complete source acquisition | OPEN | Verify provenance and redistribution rights for every imported component |
 | CG02 | Product identity independence | OPEN | Capture browser, API and worker origins on clean profiles |
-| CG03 | Complete web application | VERIFIED | Run the complete web stack on a fresh host · All three builds and services started on a clean hosted runner. See d8025392 and cec89bfa in verification.md. |
-| CG04 | Customer registration | VERIFIED | Activate two distinct customers and reject replay · Two verified owners, single-use activation and duplicate registration denial. See d8025392 and cec89bfa in verification.md. |
-| CG05 | Customer onboarding | VERIFIED | Resume onboarding without duplicate trials · Reload before enrollment, replay, returning login and one durable workspace. See d8025392 and cec89bfa in verification.md. |
+| CG03 | Complete web application | VERIFIED | Run the complete web stack on a fresh host · All three builds and services started on a clean hosted runner. See the linked run records in verification.md. |
+| CG04 | Customer registration | VERIFIED | Activate two distinct customers and reject replay · Two verified owners, single-use activation and duplicate registration denial. See the linked run records in verification.md. |
+| CG05 | Customer onboarding | VERIFIED | Resume onboarding without duplicate trials · Reload before enrollment, replay, returning login and one durable workspace. See the linked run records in verification.md. |
 | CG06 | Multi-tenant operation | OPEN | Isolate two brands and revoke a member |
 | CG07 | Subscription lifecycle | OPEN | Reconcile full event history against provider state |
 | CG08 | Billing sandbox | BLOCKED_EXTERNAL | Use approved sandbox accounts with no real charges |
 | CG09 | Entitlement enforcement | OPEN | Deny over-quota writes across UI, API and workers |
 | CG10 | Social account connection | OPEN | Revoke and reconnect every supported provider |
-| CG11 | Content composition | OPEN | Persist multilingual content and per-channel overrides |
-| CG12 | Media processing | VERIFIED | Verify media, ownership, failure and quotas · PNG, JPEG and WebP input checks, image ownership, bad input, quota denial and recovery. Still images only. See d8025392 and cec89bfa in verification.md. |
-| CG13 | Scheduling | OPEN | Recover schedules without duplicate dispatch |
+| CG11 | Content composition | VERIFIED | Persist multilingual content and per-channel overrides · Edited the Threads copy while preserving the Mastodon text and reviewed each revision separately. See the linked run records in verification.md. |
+| CG12 | Media processing | VERIFIED | Verify media, ownership, failure and quotas · PNG, JPEG and WebP input checks, image ownership, bad input, quota denial and recovery. Still images only. See the linked run records in verification.md. |
+| CG13 | Scheduling | VERIFIED | Recover schedules without duplicate dispatch · A restarted worker picked up a due job. Interrupted claims and lost acknowledgements were never reclaimed. See the linked run records in verification.md. |
 | CG14 | Real publishing integration | OPEN | Match receipts to provider objects and history |
 | CG15 | Provider qualification | BLOCKED_EXTERNAL | Review operation-specific provider evidence |
 | CG16 | Analytics | OPEN | Reconcile totals and unavailable metrics |
 | CG17 | AI functionality | OPEN | Prove consent, metering and human approval |
 | CG18 | Team collaboration | OPEN | Revoke roles and verify revision decisions |
 | CG19 | Agency workflows | OPEN | Prevent cross-client publication and export |
-| CG20 | Administrative console | OPEN | Independently audit redacted operator actions |
-| CG21 | Marketing website | OPEN | Test every page in two languages, accessibility and destination configuration |
+| CG20 | Administrative console | VERIFIED | Independently audit redacted operator actions · An independent audit checked role denial, exact response fields, successful lookup count and revocation. See the linked run records in verification.md. |
+| CG21 | Marketing website | VERIFIED | Test every page in two languages, accessibility and destination configuration · All 116 renders, keyboard, automated accessibility and origin configuration checks passed at 32620f82. See the linked run records in verification.md. |
 | CG22 | API, SDK, CLI and MCP | OPEN | Round-trip each authorized client and revoke access |
 | CG23 | Desktop qualification | OPEN | Install, upgrade and remove on clean Windows and macOS hosts |
 | CG24 | Mobile qualification | BLOCKED_EXTERNAL | Test signed builds, revocation and pairing on both mobile OS families |
-| CG25 | Backup and restoration | OPEN | Restore data and media with receipt fencing |
+| CG25 | Backup and restoration | VERIFIED | Restore data and media with receipt fencing · Two clean logical restores recovered scoped media, including the digest, and fenced stale consent or preserved a confirmed test receipt. See the linked run records in verification.md. |
 | CG26 | Operational reliability | OPEN | Measure incident drills, latency and always-on delivery |
 | CG27 | Privacy and licensing | OPEN | Review notices, export, purge and retention policy |
 | CG28 | Commercial cost model | OPEN | Replace cost assumptions with quotes and measured demand |
 | CG29 | Customer support readiness | OPEN | Rehearse escalation, incident communication and resolution |
 | CG30 | Production release readiness | BLOCKED_EXTERNAL | Require every dependency and explicit launch authorization |
 | CG31 | Revision-specific corresponding source and distribution rights | OPEN | Inspect matching corresponding source for a deployed revision |
-| CG32 | Worker ownership, external consent and reconciliation after restore | OPEN | Simulate lost acknowledgement and prove zero unsafe replays |
+| CG32 | Worker ownership, external consent and reconciliation after restore | VERIFIED | Simulate lost acknowledgement and prove zero unsafe replays · A restored pre-send backup after a lost acknowledgement refused reconsent, withdrawal and competing claims. Zero repeat requests. Different database identity required. See the linked run records in verification.md. |
 
 ## Customer journeys
 
 | ID | Check | Status | Evidence or acceptance condition |
 | --- | --- | --- | --- |
-| CJ01 | Visitor discovers Postral | VERIFIED | Follow a working public link in both languages · Both localized sites, actual navigation and the application handoff. See d8025392 and cec89bfa in verification.md. |
-| CJ02 | Visitor reviews pricing | VERIFIED | Compare plan prices and limits with server catalog · Localized tables, trial terms and plan limits compared with the catalog and Nest quotes. See d8025392 and cec89bfa in verification.md. |
-| CJ03 | Visitor creates an account | VERIFIED | Activate a new account and reject a duplicate · Duplicate rejected, early login refused, activation and returning login succeeded. See d8025392 and cec89bfa in verification.md. |
-| CJ04 | Customer starts a trial | VERIFIED | Claim exactly one trial and verify expiry · One enrollment despite replay, expired capacity denied. See d8025392 and cec89bfa in verification.md. |
-| CJ05 | Customer creates a workspace | VERIFIED | Reload and isolate the new workspace · One workspace after reload and no access through the second organization. See d8025392 and cec89bfa in verification.md. |
+| CJ01 | Visitor discovers Postral | VERIFIED | Follow a working public link in both languages · Both localized sites, actual navigation and the application handoff. See the linked run records in verification.md. |
+| CJ02 | Visitor reviews pricing | VERIFIED | Compare plan prices and limits with server catalog · Localized tables, trial terms and plan limits compared with the catalog and Nest quotes. See the linked run records in verification.md. |
+| CJ03 | Visitor creates an account | VERIFIED | Activate a new account and reject a duplicate · Duplicate rejected, early login refused, activation and returning login succeeded. See the linked run records in verification.md. |
+| CJ04 | Customer starts a trial | VERIFIED | Claim exactly one trial and verify expiry · One enrollment despite replay, expired capacity denied. See the linked run records in verification.md. |
+| CJ05 | Customer creates a workspace | VERIFIED | Reload and isolate the new workspace · One workspace after reload and no access through the second organization. See the linked run records in verification.md. |
 | CJ06 | Customer connects a social account | BLOCKED_EXTERNAL | Verify callback, selection, revocation and refresh |
-| CJ07 | Customer creates a post | VERIFIED | Recover a saved bilingual draft · Saved bilingual draft recovered by identity and content after reload. See d8025392 and cec89bfa in verification.md. |
-| CJ08 | Customer uploads media | VERIFIED | Confirm upload, processing and retained bytes · Decoded WebP, binary digest and scoped download after restart. See d8025392 and cec89bfa in verification.md. |
-| CJ09 | Customer schedules publication | VERIFIED | Inspect the persisted instant and channel · One approved instant and channel in the held queue after restart. No dispatch credit. See d8025392 and cec89bfa in verification.md. |
-| CJ10 | Worker processes the scheduled publication | OPEN | Observe the worker with the browser offline |
+| CJ07 | Customer creates a post | VERIFIED | Recover a saved bilingual draft · Saved bilingual draft recovered by identity and content after reload. See the linked run records in verification.md. |
+| CJ08 | Customer uploads media | VERIFIED | Confirm upload, processing and retained bytes · Decoded WebP, binary digest and scoped download after restart. See the linked run records in verification.md. |
+| CJ09 | Customer schedules publication | VERIFIED | Inspect the persisted instant and channel · One approved instant and channel in the held queue after restart. No dispatch credit. See the linked run records in verification.md. |
+| CJ10 | Worker processes the scheduled publication | VERIFIED | Observe the worker with the browser offline · Actual worker timer with no browser, a restarted database and an isolated transport. No provider delivery credit. See the linked run records in verification.md. |
 | CJ11 | Provider confirms delivery | BLOCKED_EXTERNAL | Compare actual delivery ID and operation identity |
-| CJ12 | Customer views publishing history | OPEN | Verify durable status and no duplicated attempt |
+| CJ12 | Customer views publishing history | VERIFIED | Verify durable status and no duplicated attempt · Scoped history persisted across restart with no second attempt after acknowledgement loss. See the linked run records in verification.md. |
 | CJ13 | Customer retrieves analytics | OPEN | Compare provider period and totals including missing values |
 | CJ14 | Customer invites a teammate | OPEN | Accept once and reject a revoked invitation |
 | CJ15 | Teammate submits content for approval | OPEN | Freeze the submitted revision and its attachments |
-| CJ16 | Manager approves a revision | OPEN | Reject stale approval after an edit |
+| CJ16 | Manager approves a revision | VERIFIED | Reject stale approval after an edit · A second tab edited the text. The prior approval failed with conflict and the owner approved the new revision. See the linked run records in verification.md. |
 | CJ17 | Customer purchases a sandbox subscription | BLOCKED_EXTERNAL | Reconcile a sandbox receipt with the owner contract |
 | CJ18 | Customer upgrades a subscription | BLOCKED_EXTERNAL | Change tier and observe effective limits |
 | CJ19 | Customer downloads an invoice | BLOCKED_EXTERNAL | Compare invoice amount, currency and ownership |
@@ -86,7 +86,7 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | CJ21 | Customer exports their data | OPEN | Validate complete scoped export and media |
 | CJ22 | Customer deletes an account | OPEN | Verify removal, retention exceptions and session revocation |
 | CJ23 | Agency manages multiple clients | OPEN | Switch clients and prove no draft or metric crosses scope |
-| CJ24 | Operator investigates a failed publication | OPEN | Audit redacted diagnosis without a second send |
+| CJ24 | Operator investigates a failed publication | VERIFIED | Audit redacted diagnosis without a second send · One redacted, audited operator lookup of a synthetic archived rejection. No new delivery and access denied after revocation. See the linked run records in verification.md. |
 | CJ25 | AI agent creates an approval-required campaign | OPEN | Reject unauthorized transfer and prevent publication before approval |
 
 ## Capability status by work order
@@ -95,14 +95,14 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CW01 · Discovery and provenance | 7 | 0 | 5 | 0 | 2 |
 | CW02 · Application integration | 15 | 6 | 2 | 0 | 7 |
-| CW03 · Organizations, workspaces and brands | 42 | 0 | 14 | 0 | 28 |
+| CW03 · Organizations, workspaces and brands | 42 | 1 | 13 | 0 | 28 |
 | CW04 · Subscriptions and limits | 53 | 0 | 33 | 0 | 20 |
-| CW05 · Public pages, onboarding and consoles | 51 | 29 | 5 | 0 | 17 |
-| CW06 · Content, media and approvals | 66 | 0 | 11 | 0 | 55 |
-| CW07 · Channels and publishing | 66 | 0 | 15 | 0 | 51 |
+| CW05 · Public pages, onboarding and consoles | 51 | 34 | 1 | 0 | 16 |
+| CW06 · Content, media and approvals | 66 | 14 | 2 | 0 | 50 |
+| CW07 · Channels and publishing | 66 | 0 | 20 | 0 | 46 |
 | CW08 · Analytics, AI and developer tools | 124 | 0 | 14 | 0 | 110 |
 | CW09 · Community and native clients | 15 | 0 | 0 | 1 | 14 |
-| CW10 · Operations, costs and privacy | 77 | 0 | 37 | 1 | 39 |
+| CW10 · Operations, costs and privacy | 77 | 2 | 35 | 1 | 39 |
 
 Expand a work order to look up a capability. The [matrix](matrix.json) records the source files, reference behavior, dependencies, acceptance test and available evidence for each ID.
 
@@ -159,7 +159,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-08-08 | Account settings | OPEN | Complete end-to-end verification and close differences for Account settings. |
 | CP-08-09 | Profile management | OPEN | Complete end-to-end verification and close differences for Profile management. |
 | CP-08-10 | Organization creation | PARTIAL | Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison. |
-| CP-08-11 | Workspace creation | PARTIAL | Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison. |
+| CP-08-11 | Workspace creation | VERIFIED | Verified for initial enrollment only. Additional clients and delegated workspace management remain separate. |
 | CP-08-12 | Invitations | OPEN | Complete end-to-end verification and close differences for Invitations. |
 | CP-08-13 | Team membership | OPEN | Complete end-to-end verification and close differences for Team membership. |
 | CP-08-14 | Roles and permissions | PARTIAL | Complete end-to-end verification and close differences for Roles and permissions. |
@@ -291,19 +291,19 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-07-29 | Sign up | VERIFIED | Route only. The capabilities described on the page, external destinations, notices and production approval remain separate. |
 | CP-18-01 | Customer management | OPEN | Complete end-to-end verification and close differences for Customer management. |
 | CP-18-02 | Organization management | OPEN | Complete end-to-end verification and close differences for Organization management. |
-| CP-18-03 | Subscription status | PARTIAL | Complete end-to-end verification and close differences for Subscription status. |
-| CP-18-04 | Trial status | PARTIAL | Complete end-to-end verification and close differences for Trial status. |
+| CP-18-03 | Subscription status | VERIFIED | Read-only operations and trial counts. No support ticket closure or automated retries. |
+| CP-18-04 | Trial status | VERIFIED | Read-only operations and trial counts. No support ticket closure or automated retries. |
 | CP-18-05 | Revenue reporting | OPEN | Complete end-to-end verification and close differences for Revenue reporting. |
 | CP-18-06 | Usage reporting | OPEN | Complete end-to-end verification and close differences for Usage reporting. |
 | CP-18-07 | AI usage | OPEN | Complete end-to-end verification and close differences for AI usage. |
 | CP-18-08 | Storage consumption | OPEN | Complete end-to-end verification and close differences for Storage consumption. |
 | CP-18-09 | Provider health | OPEN | Complete end-to-end verification and close differences for Provider health. |
-| CP-18-10 | Publishing queue health | PARTIAL | Complete end-to-end verification and close differences for Publishing queue health. |
-| CP-18-11 | Failed job management | PARTIAL | Complete end-to-end verification and close differences for Failed job management. |
-| CP-18-12 | Customer support workflows | OPEN | Complete end-to-end verification and close differences for Customer support workflows. |
+| CP-18-10 | Publishing queue health | VERIFIED | Read-only operations and trial counts. No support ticket closure or automated retries. |
+| CP-18-11 | Failed job management | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
+| CP-18-12 | Customer support workflows | VERIFIED | Read-only operations and trial counts. No support ticket closure or automated retries. |
 | CP-18-13 | Incident records | OPEN | Complete end-to-end verification and close differences for Incident records. |
 | CP-18-14 | Service configuration | OPEN | Complete end-to-end verification and close differences for Service configuration. |
-| CP-18-15 | Operational analytics | PARTIAL | Complete end-to-end verification and close differences for Operational analytics. |
+| CP-18-15 | Operational analytics | VERIFIED | Read-only operations and trial counts. No support ticket closure or automated retries. |
 | CP-18-16 | Feature configuration | OPEN | Complete end-to-end verification and close differences for Feature configuration. |
 | DOC-12f5747a4941 | general / Troubleshooting | OPEN | Complete end-to-end verification and close differences for general / Troubleshooting. |
 | DOC-fd078ac49f6c | general / OAuth &amp; Channel Connect Errors | OPEN | Complete end-to-end verification and close differences for general / OAuth &amp; Channel Connect Errors. |
@@ -319,50 +319,50 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 | ID | Capability | Status | Remaining work |
 | --- | --- | --- | --- |
-| CP-13-01 | Unified composer | PARTIAL | Compare an edited two-channel revision and complete history with the acquired app. |
-| CP-13-02 | Platform-specific variations | OPEN | Complete end-to-end verification and close differences for Platform-specific variations. |
-| CP-13-03 | Drafts | PARTIAL | Compare an edited two-channel revision and complete history with the acquired app. |
+| CP-13-01 | Unified composer | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
+| CP-13-02 | Platform-specific variations | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
+| CP-13-03 | Drafts | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
 | CP-13-04 | Autosave | OPEN | Complete end-to-end verification and close differences for Autosave. |
 | CP-13-05 | Revision history | OPEN | Complete end-to-end verification and close differences for Revision history. |
 | CP-13-06 | Content duplication | OPEN | Complete end-to-end verification and close differences for Content duplication. |
 | CP-13-07 | Rich content editing | OPEN | Complete end-to-end verification and close differences for Rich content editing. |
-| CP-13-08 | Multi-platform scheduling | OPEN | Complete end-to-end verification and close differences for Multi-platform scheduling. |
-| CP-13-09 | Content calendar | PARTIAL | Compare an edited two-channel revision and complete history with the acquired app. |
+| CP-13-08 | Multi-platform scheduling | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
+| CP-13-09 | Content calendar | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
 | CP-13-10 | Drag-and-drop scheduling | OPEN | Complete end-to-end verification and close differences for Drag-and-drop scheduling. |
 | CP-13-11 | Bulk scheduling | OPEN | Complete end-to-end verification and close differences for Bulk scheduling. |
 | CP-13-12 | CSV import | OPEN | Complete end-to-end verification and close differences for CSV import. |
 | CP-13-13 | Recurring posts | OPEN | Complete end-to-end verification and close differences for Recurring posts. |
 | CP-13-14 | Evergreen content | OPEN | Complete end-to-end verification and close differences for Evergreen content. |
-| CP-13-15 | Content queues | PARTIAL | Compare an edited two-channel revision and complete history with the acquired app. |
+| CP-13-15 | Content queues | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
 | CP-13-16 | Hashtag groups | OPEN | Complete end-to-end verification and close differences for Hashtag groups. |
 | CP-13-17 | Saved templates | OPEN | Complete end-to-end verification and close differences for Saved templates. |
 | CP-13-18 | Content categories | OPEN | Complete end-to-end verification and close differences for Content categories. |
 | CP-13-19 | Campaigns | OPEN | Complete end-to-end verification and close differences for Campaigns. |
 | CP-13-20 | Link previews | OPEN | Complete end-to-end verification and close differences for Link previews. |
 | CP-13-21 | Post previews | OPEN | Complete end-to-end verification and close differences for Post previews. |
-| CP-13-22 | Content approval | PARTIAL | Compare an edited two-channel revision and complete history with the acquired app. |
-| CP-13-23 | Approval history | PARTIAL | Compare an edited two-channel revision and complete history with the acquired app. |
+| CP-13-22 | Content approval | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
+| CP-13-23 | Approval history | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
 | CP-13-24 | Team comments | OPEN | Complete end-to-end verification and close differences for Team comments. |
 | CP-13-25 | Client review | OPEN | Complete end-to-end verification and close differences for Client review. |
-| CP-13-26 | Publishing history | OPEN | Complete end-to-end verification and close differences for Publishing history. |
-| CP-13-27 | Failed post management | OPEN | Complete end-to-end verification and close differences for Failed post management. |
-| CP-14-01 | Media library | PARTIAL | Qualify retries following a decoder failure, all supported formats and deletion. |
-| CP-14-02 | Image uploads | PARTIAL | Qualify retries following a decoder failure, all supported formats and deletion. |
+| CP-13-26 | Publishing history | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
+| CP-13-27 | Failed post management | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
+| CP-14-01 | Media library | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
+| CP-14-02 | Image uploads | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
 | CP-14-03 | Video uploads | OPEN | Complete end-to-end verification and close differences for Video uploads. |
 | CP-14-04 | Media folders | OPEN | Complete end-to-end verification and close differences for Media folders. |
 | CP-14-05 | Image cropping | OPEN | Complete end-to-end verification and close differences for Image cropping. |
-| CP-14-06 | Image resizing | PARTIAL | Qualify retries following a decoder failure, all supported formats and deletion. |
+| CP-14-06 | Image resizing | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
 | CP-14-07 | Image editing | OPEN | Complete end-to-end verification and close differences for Image editing. |
 | CP-14-08 | Video trimming | OPEN | Complete end-to-end verification and close differences for Video trimming. |
 | CP-14-09 | Video conversion | OPEN | Complete end-to-end verification and close differences for Video conversion. |
 | CP-14-10 | Thumbnail selection | OPEN | Complete end-to-end verification and close differences for Thumbnail selection. |
 | CP-14-11 | Platform-specific optimization | OPEN | Complete end-to-end verification and close differences for Platform-specific optimization. |
-| CP-14-12 | Media compression | PARTIAL | Qualify retries following a decoder failure, all supported formats and deletion. |
+| CP-14-12 | Media compression | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
 | CP-14-13 | Captions | OPEN | Complete end-to-end verification and close differences for Captions. |
 | CP-14-14 | Alt text | OPEN | Complete end-to-end verification and close differences for Alt text. |
 | CP-14-15 | Reusable media | OPEN | Complete end-to-end verification and close differences for Reusable media. |
-| CP-14-16 | Storage quotas | PARTIAL | Qualify retries following a decoder failure, all supported formats and deletion. |
-| CP-14-17 | Media processing status | OPEN | Complete end-to-end verification and close differences for Media processing status. |
+| CP-14-16 | Storage quotas | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
+| CP-14-17 | Media processing status | PARTIAL | Complete end-to-end verification and close differences for Media processing status. |
 | DOC-160886ad3844 | general / Introduction | OPEN | Complete end-to-end verification and close differences for general / Introduction. |
 | DOC-8e8244722605 | general / How Postiz works | OPEN | Complete end-to-end verification and close differences for general / How Postiz works. |
 | DOC-4024fd1fe022 | general / Finding your way around | OPEN | Complete end-to-end verification and close differences for general / Finding your way around. |
@@ -395,7 +395,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | --- | --- | --- | --- |
 | CP-12-01 | LinkedIn | PARTIAL | Complete end-to-end verification and close differences for LinkedIn. |
 | CP-12-02 | LinkedIn organization pages | PARTIAL | Complete end-to-end verification and close differences for LinkedIn organization pages. |
-| CP-12-03 | Facebook | OPEN | Complete end-to-end verification and close differences for Facebook. |
+| CP-12-03 | Facebook | PARTIAL | Complete end-to-end verification and close differences for Facebook. |
 | CP-12-04 | Instagram | OPEN | Complete end-to-end verification and close differences for Instagram. |
 | CP-12-05 | Threads | PARTIAL | Complete end-to-end verification and close differences for Threads. |
 | CP-12-06 | X | OPEN | Complete end-to-end verification and close differences for X. |
@@ -404,7 +404,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-12-09 | Pinterest | OPEN | Complete end-to-end verification and close differences for Pinterest. |
 | CP-12-10 | Reddit | OPEN | Complete end-to-end verification and close differences for Reddit. |
 | CP-12-11 | Bluesky | PARTIAL | Complete end-to-end verification and close differences for Bluesky. |
-| CP-12-12 | Mastodon | PARTIAL | Complete end-to-end verification and close differences for Mastodon. |
+| CP-12-12 | Mastodon | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
 | CP-12-13 | Discord | OPEN | Complete end-to-end verification and close differences for Discord. |
 | CP-12-14 | Telegram | PARTIAL | Complete end-to-end verification and close differences for Telegram. |
 | CP-12-15 | Google Business Profile | OPEN | Complete end-to-end verification and close differences for Google Business Profile. |
@@ -413,21 +413,21 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-12-18 | Hashnode | OPEN | Complete end-to-end verification and close differences for Hashnode. |
 | CP-12-19 | Dev.to | OPEN | Complete end-to-end verification and close differences for Dev.to. |
 | CP-12-20 | Other discovered supported channels | OPEN | Complete end-to-end verification and close differences for Other discovered supported channels. |
-| CP-12-21 | Account connection | OPEN | Complete end-to-end verification and close differences for Account connection. |
-| CP-12-22 | OAuth authorization | OPEN | Complete end-to-end verification and close differences for OAuth authorization. |
+| CP-12-21 | Account connection | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
+| CP-12-22 | OAuth authorization | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
 | CP-12-23 | Account selection | PARTIAL | Complete end-to-end verification and close differences for Account selection. |
 | CP-12-24 | Authorization renewal | OPEN | Complete end-to-end verification and close differences for Authorization renewal. |
 | CP-12-25 | Account disconnection | OPEN | Complete end-to-end verification and close differences for Account disconnection. |
-| CP-12-26 | Text publishing | PARTIAL | Complete end-to-end verification and close differences for Text publishing. |
+| CP-12-26 | Text publishing | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
 | CP-12-27 | Image publishing | PARTIAL | Complete end-to-end verification and close differences for Image publishing. |
 | CP-12-28 | Video publishing | PARTIAL | Complete end-to-end verification and close differences for Video publishing. |
 | CP-12-29 | Carousel publishing | PARTIAL | Complete end-to-end verification and close differences for Carousel publishing. |
 | CP-12-30 | Thread publishing | PARTIAL | Complete end-to-end verification and close differences for Thread publishing. |
-| CP-12-31 | Scheduling | OPEN | Complete end-to-end verification and close differences for Scheduling. |
-| CP-12-32 | Analytics | PARTIAL | Complete end-to-end verification and close differences for Analytics. |
-| CP-12-33 | Error recovery | PARTIAL | Complete end-to-end verification and close differences for Error recovery. |
-| CP-12-34 | Rate limit handling | OPEN | Complete end-to-end verification and close differences for Rate limit handling. |
-| CP-12-35 | Provider reconciliation | PARTIAL | Complete end-to-end verification and close differences for Provider reconciliation. |
+| CP-12-31 | Scheduling | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
+| CP-12-32 | Analytics | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
+| CP-12-33 | Error recovery | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
+| CP-12-34 | Rate limit handling | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
+| CP-12-35 | Provider reconciliation | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
 | DOC-2d96569c9fe7 | general / Connect a channel | OPEN | Complete end-to-end verification and close differences for general / Connect a channel. |
 | DOC-a36b8317be24 | general / Manage a channel | OPEN | Complete end-to-end verification and close differences for general / Manage a channel. |
 | DOC-73243877ef0f | general / Posting time slots | OPEN | Complete end-to-end verification and close differences for general / Posting time slots. |
@@ -672,8 +672,8 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-11-X03 | Heavy customer sensitivity | PARTIAL | Validate assumptions against quotes and operating measurements. |
 | CP-19-X01 | Always-on host with customer device offline | BLOCKED_EXTERNAL | Authorized persistent execution host required for an actual offline-client run. |
 | CP-19-X02 | Service objectives and rollback drill | PARTIAL | Complete end-to-end verification and close differences for Service objectives and rollback drill. |
-| CP-21-X01 | Hosted verification on public runners | PARTIAL | Complete end-to-end verification and close differences for Hosted verification on public runners. |
-| CP-21-X02 | Recovery and storage discipline | PARTIAL | Complete end-to-end verification and close differences for Recovery and storage discipline. |
+| CP-21-X01 | Hosted verification on public runners | VERIFIED | One-day expiration recorded in the GitHub API. No signed install, physical clone test, or claim of observed deletion. |
+| CP-21-X02 | Recovery and storage discipline | VERIFIED | One-day expiration recorded in the GitHub API. No signed install, physical clone test, or claim of observed deletion. |
 | DOC-3119afc1ea64 | self-host / Installation options | OPEN | Complete end-to-end verification and close differences for self-host / Installation options. |
 | DOC-ce23f8edd2be | self-host / System Requirements | OPEN | Complete end-to-end verification and close differences for self-host / System Requirements. |
 | DOC-231335ac2eca | self-host / How it works | OPEN | Complete end-to-end verification and close differences for self-host / How it works. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `8270da111408`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `ea4f45248f4b`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

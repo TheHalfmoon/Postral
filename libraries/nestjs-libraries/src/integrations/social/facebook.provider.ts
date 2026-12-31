@@ -1029,11 +1029,7 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
     let finalId = '';
     let finalUrl = '';
     if (hasExtension(firstPost?.media?.[0]?.path, 'mp4')) {
-      const {
-        id: videoId,
-        permalink_url,
-        ...all
-      } = await (
+      const video = await (
         await this.fetch(
           `https://graph.facebook.com/${META_GRAPH_API_VERSION}/${id}/videos?access_token=${accessToken}&fields=id,permalink_url`,
           {
@@ -1054,6 +1050,10 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
         )
       ).json();
 
+      const videoId = video?.id;
+      if (typeof videoId !== 'string' || !/^[1-9]\d{0,39}$/.test(videoId)) {
+        throw new BadBody('facebook', '{}', '{}', 'Facebook video receipt missing. Check the page before retrying.');
+      }
       finalUrl = 'https://www.facebook.com/reel/' + videoId;
       finalId = videoId;
 
@@ -1077,7 +1077,7 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
         ? []
         : await Promise.all(
             firstPost.media.map(async (media) => {
-              const { id: photoId } = await (
+              const photo = await (
                 await this.fetch(
                   `https://graph.facebook.com/${META_GRAPH_API_VERSION}/${id}/photos?access_token=${accessToken}`,
                   {
@@ -1094,6 +1094,10 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
                 )
               ).json();
 
+              const photoId = photo?.id;
+              if (typeof photoId !== 'string' || !/^[1-9]\d{0,39}$/.test(photoId)) {
+                throw new BadBody('facebook', '{}', '{}', 'Facebook photo receipt missing.');
+              }
               return { media_fbid: photoId };
             })
           );
@@ -1135,29 +1139,19 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
           )
         ).json();
 
-      // Facebook exposes no official preset list and adds/retires backgrounds
-      // over time, so a stale text_format_preset_id can make FB reject the whole
-      // post. Observed Graph API responses for a bad preset:
-      //   - malformed id  -> HTTP 400, code 100, message names
-      //                      "text_format_preset_id" explicitly
-      //   - retired numeric id -> HTTP 500, code 1, generic "unknown error"
-      //     (our fetch() retries 500s and then reports it with the body stripped)
-      // So retry once without the preset on an explicit preset error or a
-      // generic/unknown failure, but never on a recognized auth/token error
-      // (dropping the background can't fix that). A retry that only succeeds once
-      // the preset is removed confirms the preset was the cause.
-      const isPresetRejection = (err: any): boolean => {
-        const detail = `${err?.details?.[0]?.json ?? ''} ${err?.message ?? ''}`;
-        if (
-          /access token|re-authenticate|revoked|"code":\s*190\b/i.test(detail)
-        ) {
+      // A timeout, lost response or generic server failure may follow a
+      // successful write. Only an explicit invalid preset can fall back.
+      const isPresetRejection = (err: unknown): boolean => {
+        if (!(err instanceof BadBody)) return false;
+        try {
+          const raw = (err.details?.[0] as { json?: string })?.json;
+          const reason = raw && JSON.parse(raw)?.error;
+          return reason?.code === 100 &&
+            typeof reason.message === 'string' &&
+            /\btext_format_preset_id\b/i.test(reason.message);
+        } catch {
           return false;
         }
-        return (
-          /text_format_preset_id/i.test(detail) ||
-          /"code":\s*1\b/.test(detail) ||
-          String(err?.message) === 'Unknown Error'
-        );
       };
 
       let feedResult: any;
@@ -1167,24 +1161,27 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
         if (!presetId || !isPresetRejection(err)) {
           throw err;
         }
-        // Surface the (recovered) rejection in the logs, since the fallback
-        // below makes the activity succeed and Facebook's error would otherwise
-        // be swallowed silently.
-        console.warn(
-          'Facebook rejected text_format_preset_id — dropping the background and publishing as plain text',
-          {
-            preset: presetId,
-            facebook: (err as any)?.details?.[0]?.json,
-            message: (err as any)?.message,
-          }
-        );
         feedResult = await publishFeed(false);
       }
 
-      const { id: postId, permalink_url, ...all } = feedResult;
-
-      finalUrl = permalink_url;
+      const postId = feedResult?.id;
+      const parts = typeof postId === 'string' && /^([1-9]\d{0,39})_([1-9]\d{0,39})$/.exec(postId);
+      if (!parts || parts[1] !== id) {
+        throw new BadBody('facebook', '{}', '{}', 'Facebook feed receipt missing or mismatched. Check the page before retrying.');
+      }
       finalId = postId;
+      finalUrl = `https://www.facebook.com/${id}/posts/${parts[2]}`;
+      if (typeof feedResult.permalink_url === 'string') {
+        try {
+          const link = new URL(feedResult.permalink_url);
+          if (link.protocol === 'https:' && !link.username && !link.password && !link.port &&
+              ['facebook.com', 'www.facebook.com', 'm.facebook.com'].includes(link.hostname)) {
+            finalUrl = link.href;
+          }
+        } catch {
+          // The page-bound receipt provides a stable alternative link.
+        }
+      }
 
       if (this.assetBoolean(firstPost?.settings?.made_with_ai)) {
         await this.markAsAiGenerated(postId, accessToken);
@@ -1271,20 +1268,23 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
 
     // Throw so checkAnalytics doesn't cache the empty result for an hour.
     if (error) {
-      console.warn('Facebook page insights returned an error:', { id, error });
-      throw new Error(error.message);
+      throw new Error('Facebook page insights unavailable');
     }
 
     // page_media_view returns paid/organic breakdowns as an object; sum them to
     // keep the single-total UI working.
-    const sumValue = (value: any): number => {
-      if (value && typeof value === 'object') {
-        return Object.values(value as Record<string, number>).reduce(
-          (sum: number, v: number) => sum + (Number(v) || 0),
-          0
-        );
+    const sumValue = (value: unknown): string | null => {
+      const parts = value && typeof value === 'object' && !Array.isArray(value)
+        ? Object.values(value) : [value];
+      if (!parts.length) return null;
+      let total = 0;
+      for (const part of parts) {
+        if (typeof part !== 'number' && !(typeof part === 'string' && /^\d+$/.test(part))) return null;
+        const count = Number(part);
+        if (!Number.isSafeInteger(count) || count < 0 || !Number.isSafeInteger(total + count)) return null;
+        total += count;
       }
-      return Number(value) || 0;
+      return String(total);
     };
 
     return (
@@ -1297,14 +1297,14 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
             : d.name === 'page_daily_follows'
             ? 'Page followers'
             : 'Media views',
-        percentageChange: 5,
         // daily unique viewers double count when days are added
         aggregation:
           d.name === 'page_total_media_view_unique' ? 'average' : 'sum',
-        data: d?.values?.map((v: any) => ({
-          total: sumValue(v.value),
-          date: dayjs(v.end_time).format('YYYY-MM-DD'),
-        })),
+        data: (Array.isArray(d.values) ? d.values : []).flatMap((v: any) => {
+          const total = sumValue(v?.value);
+          if (total == null || !v?.end_time || !dayjs(v.end_time).isValid()) return [];
+          return [{ total, date: dayjs(v.end_time).format('YYYY-MM-DD') }];
+        }),
       })) || []
     );
   }
@@ -1349,7 +1349,15 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
 
       for (const metric of data) {
         const value = metric.values?.[0]?.value;
-        if (value === undefined) continue;
+        if (value == null) continue;
+        if (['post_total_media_view_unique','post_clicks'].includes(metric.name)) {
+          const numeric = typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+          if (!numeric && !(typeof value === 'string' && /^\d+$/.test(value))) continue;
+        } else {
+          if (typeof value !== 'object' || Array.isArray(value)) continue;
+          const amounts = Object.values(value);
+          if (!amounts.length || amounts.some(n => typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0)) continue;
+        }
 
         let label = '';
         let total = '';
@@ -1391,7 +1399,6 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
         if (label) {
           result.push({
             label,
-            percentageChange: 0,
             ...(breakdowns.length ? { breakdowns } : {}),
             data: [{ total, date: today }],
           });
@@ -1399,8 +1406,7 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
       }
 
       return result;
-    } catch (err) {
-      console.error('Error fetching Facebook post analytics:', err);
+    } catch {
       return [];
     }
   }
@@ -1444,10 +1450,7 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
       // not a scary error) so it's diagnosable without breaking the statistics page.
       if (error || !data || data.length === 0) {
         if (error && !/nonexisting field/i.test(error.message || '')) {
-          console.warn('Facebook video_insights returned an error:', {
-            videoId,
-            error,
-          });
+          console.warn('Facebook video insights unavailable');
         }
         return [];
       }
@@ -1456,7 +1459,15 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
 
       for (const metric of data) {
         const value = metric.values?.[0]?.value;
-        if (value === undefined) continue;
+        if (value == null) continue;
+        if (['total_video_views','fb_reels_total_plays'].includes(metric.name)) {
+          const numeric = typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+          if (!numeric && !(typeof value === 'string' && /^\d+$/.test(value))) continue;
+        } else {
+          if (typeof value !== 'object' || Array.isArray(value)) continue;
+          const amounts = Object.values(value);
+          if (!amounts.length || amounts.some(n => typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0)) continue;
+        }
 
         let label = '';
         let total = '';
@@ -1499,7 +1510,6 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
         if (label) {
           result.push({
             label,
-            percentageChange: 0,
             ...(breakdowns.length ? { breakdowns } : {}),
             data: [{ total, date: today }],
           });
@@ -1507,8 +1517,7 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
       }
 
       return result;
-    } catch (err) {
-      console.error('Error fetching Facebook video post analytics:', err);
+    } catch {
       return [];
     }
   }

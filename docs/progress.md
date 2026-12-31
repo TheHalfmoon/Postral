@@ -40,8 +40,8 @@ The [register](master-plan-v1/register.json) covers 455 requirements and 68 pari
 | State | Requirements |
 | --- | --- |
 | BLOCKED_EXTERNAL | 7 |
-| NOT_STARTED | 208 |
-| PARTIAL | 216 |
+| NOT_STARTED | 196 |
+| PARTIAL | 228 |
 | VERIFIED | 24 |
 
 ## Work orders
@@ -141,7 +141,7 @@ This table keeps earlier failures and later reruns together. The [build history]
 
 ## Next engineering work
 
-- Test authentication through calendar readback with real Redis, Temporal and PostgreSQL, then compare recorded destinations.
+- Compare the acquired runtime with the Cloud journeys. Verify delegated reviews and revocation across client workspaces.
 - Capture per-provider request/response fixtures and approved sandbox behavior.
 - Validate clean installation on each OS, localization and full performance targets.
 
@@ -165,8 +165,8 @@ This table keeps earlier failures and later reruns together. The [build history]
 | حالة المتطلبات | العدد |
 | --- | --- |
 | BLOCKED_EXTERNAL | 7 |
-| NOT_STARTED | 208 |
-| PARTIAL | 216 |
+| NOT_STARTED | 196 |
+| PARTIAL | 228 |
 | VERIFIED | 24 |
 
 تشمل المقارنة 68 بندًا، منها 68 بندًا بأمثلة منفذة. تطابق 132 مثالًا واختلف 10. تطابق تعريف 274 مسارًا من أصل 275، وأُضيف التحقق من صلاحية المسؤول إلى `POST /billing/sync`. لم يكتمل اختبار مسار كامل بعد.
@@ -175,7 +175,7 @@ This table keeps earlier failures and later reruns together. The [build history]
 
 ### العمل التالي
 
-- اختبار تسجيل الدخول وحفظ المسودات وعرض التقويم باستخدام خدمات البيانات والجدولة الفعلية ومراجعة وجهات الاتصال.
+- مقارنة التطبيق الأصلي بمسارات الخدمة السحابية واختبار تفويض المراجعة وسحب الصلاحيات بين مساحات العملاء.
 - التحقق من طلبات كل مزوّد واستجاباته في بيئة اختبار معتمدة.
 - اختبار التثبيت على أجهزة نظيفة ومراجعة العربية وقياس الأداء الكامل.
 

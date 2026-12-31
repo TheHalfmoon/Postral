@@ -8,11 +8,19 @@ Two independent reviews traced the acquired services and assessed readiness agai
 
 The acquired post repository rotates groups during edits and the service can swallow workflow start errors. Preserve Community behavior. For Cloud, require the approved immutable post ID and UTC instant and record the dispatch hold in the same database transaction. Exclude holds from legacy workflow starts and sweeps. Require a provider receipt before reporting delivery. The acquired media controller only scopes to the organization. Check workspace ownership and file integrity separately. No journey passes on this review alone.
 
-## Follow-up
+## Independent execution decisions
+
+[Hosted evidence](verification.md) supersedes the original findings below where explicitly recorded. Independent review of the application, SQL, controller and browser assertions supported upgrading the website, private image handling, two-channel text, history, operator inspection, scheduling and separate worker processing checks. Earlier readiness findings remain in the historical section.
+
+The review identified a lock inversion between draft edits and queue admission. Migration 013 orders the draft and channel locks before rechecking ownership. The review also identified that a different database incarnation can be missing a receipt and that the shared library could expose private image metadata. The restored worker now fences that consent, while the shared library excludes private records from lookup, updates, counts and pagination. The support view is scoped to an audited, content-free lookup. A selected impersonation identity cannot act as the operator or access private Cloud media, billing or Studio.
+
+The hosted evidence is cumulative. A successful engineering build covers only the specified operating system and architecture. Timing and receipt assertions use disposable databases and a synthetic transport. Any social or payment action, deployment, real-customer trial, signed distribution and release rights still require separate authorization and evidence.
+
+## Historical follow-up
 
 [The follow-up implementation](https://github.com/TheHalfmoon/Postral/commit/a44e69fc0852f9aa5060d2db824eb7a2915df1ff) uses contract-derived Cloud profile limits and authorization and passes the locale into authentication. The [database exercises](../../commercial/db/results.txt) compare the actual profile and policies before and after the trial. The [locale tests](../../marketing/QA.md) use the real proxy with opposing browser and cookie preferences. The hosted budget increased to 80 minutes. [Payment guidance](../../commercial/payment/README.md) now identifies both billing surfaces. The HTTP harness also checks the denial response for mutations and callback intake. Application-level browser and hosted acceptance remain open.
 
-## Release blockers observed on the reviewed revision
+## Earlier blockers observed on the reviewed revision
 
 | Finding | Evidence and required check |
 | --- | --- |
@@ -20,7 +28,7 @@ The acquired post repository rotates groups during edits and the service can swa
 | The language selected on the website can change during registration. | [Both localized links](../../marketing/site.mjs#L100) target identical app paths. [The app](../../apps/frontend/src/proxy.ts#L18) chooses a cookie or browser language. [The site test](../../marketing/test.mjs#L199) checks the destination URL. [The stack request](../../commercial/stack/journey.py#L71) forces English and later forwards a cookie manually. Carry the selected locale into the app and follow both language paths through activation, trial and first draft in a browser with a different default language. |
 | Paid enrollment remains unavailable. | [Payment evidence](../../commercial/payment/evidence.json) records 195 denials and zero observed side effects with synthetic dependencies. [Hosted quote checks](../../commercial/stack/journey.py#L114) verify catalog values and disabled checkout. Add authenticated HTTP denial checks for mutations and webhook entry points. Before any sandbox purchase, qualify a merchant test account, map exact catalog terms and reconcile purchase, invoice, cancellation and refund. Keep live transport closed. |
 
-## Evidence limits
+## Earlier evidence limits
 
 - [Website QA](../../marketing/QA.md) records 58 pages and 116 renders with manual Edge cleanup. [The workflow harness](../../commercial/stack/check.py#L195) omits the browser flag, so its marketing stage covers HTTP only. Verify unattended shutdown, accessibility, legal notices, private support and service status before launch.
 - [The hosted workflow](../../.github/workflows/cloud.yml#L13) allows 45 minutes. [Three sequential builds](../../commercial/stack/check.py#L204) allow 55 minutes combined before service checks. Budget the stages against measured runner times and retain sanitized results per commit. The worker check delivers local email. The draft uses a disabled channel. Neither qualifies social delivery.
