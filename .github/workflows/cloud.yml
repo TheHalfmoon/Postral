@@ -33,6 +33,8 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/pm" --no-fund --no-audit --ignore-scripts pnpm@10.6.1
           "$RUNNER_TEMP/pm/node_modules/.bin/pnpm" install --frozen-lockfile --ignore-scripts
           node node_modules/prisma/build/index.js generate --schema libraries/nestjs-libraries/src/database/prisma/schema.prisma
+      - name: Recover pre-send and confirmed backups with isolated transport
+        run: node commercial/browser/storage.cjs
       - name: Prepare isolated service binaries and an empty schema
         run: bash commercial/stack/prepare.sh
       - name: Check bilingual web routes, pricing, payments and retained stack on isolated loopback

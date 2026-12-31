@@ -82,7 +82,23 @@ async function database() {
     await send('schema\n'+sql+'\n'+pass,'seeded');
     await connect();
     assert.equal(await db.user.count(),0);
-    return {db,stop,restart:async()=>{await db.$disconnect();await send('restart','ready');await connect();}};
+    const capture=async image=>{
+      assert(['snapshot','receipt'].includes(image));
+      await send(image+'\n'+pass,'captured');
+    };
+    const restored=async (image,verify)=>{
+      assert(['snapshot','receipt'].includes(image));
+      await send('restore-'+image+'\n'+pass,'restored');
+      const other=new PrismaClient({datasourceUrl:url.replace('/postgres?','/'+image+'?')});
+      try {
+        const [before]=await db.$queryRaw`SELECT postral.instance_id() AS id`;
+        const [after]=await other.$queryRaw`SELECT current_database() AS name,postral.instance_id() AS id`;
+        assert.equal(after.name,image);
+        assert.notEqual(before.id,after.id);
+        await verify(other);
+      } finally { await other.$disconnect(); }
+    };
+    return {db,stop,capture,restored,restart:async()=>{await db.$disconnect();await send('restart','ready');await connect();}};
   }catch(error){await stop().catch(e=>console.error('Lab exit',e.actual));throw error;}
 }
 

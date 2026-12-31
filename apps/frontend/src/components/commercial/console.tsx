@@ -22,6 +22,8 @@ type Overview = {
 type Operations = {
   organizations: number; trials: number; expiring: number; grace: number;
   failed: number; overdue: number;
+  subscriptions: Record<'active'|'upcoming'|'ending'|'cancelled'|'expired',number>;
+  queue: Record<'waiting'|'authorized'|'sending'|'uncertain'|'restored',number>;
   recentFailures: { date: string; total: number }[];
 };
 
@@ -139,10 +141,23 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
       <div className={styles.grid} data-testid="operations-report">
         {metric(t('Organizations','المؤسسات'),data.organizations)}{metric(t('Active trials','التجارب النشطة'),data.trials)}
         {metric(t('Ending within 72 hours','تنتهي خلال ٧٢ ساعة'),data.expiring)}{metric(t('Grace periods','فترات السماح'),data.grace)}
+        {metric(t('Active subscriptions','الاشتراكات النشطة'),data.subscriptions.active)}
+        {metric(t('Upcoming','لم تبدأ بعد'),data.subscriptions.upcoming)}
+        {metric(t('Ending at renewal','تنتهي عند التجديد'),data.subscriptions.ending)}
+        {metric(t('Cancelled','ملغاة'),data.subscriptions.cancelled)}
+        {metric(t('Expired','منتهية'),data.subscriptions.expired)}
+      </div>
+      <h2>{t('Publication queue','قائمة انتظار النشر')}</h2>
+      <div className={styles.grid} data-testid="operations-queue">
+        {metric(t('No delivery authorization','دون إذن نشر'),data.queue.waiting)}
+        {metric(t('Authorized','مصرّح بها'),data.queue.authorized)}
+        {metric(t('Sending','جارٍ الإرسال'),data.queue.sending)}
+        {metric(t('Missing receipt','إيصال مفقود'),data.queue.uncertain)}
+        {metric(t('Review after restore','مراجعة بعد الاستعادة'),data.queue.restored)}
         {metric(t('Posts in error state','منشورات بحالة خطأ'),data.failed)}{metric(t('Overdue by 15 min','متأخر أكثر من ١٥ دقيقة'),data.overdue)}
       </div>
       <Diagnosis ar={ar} />
-      <section><h2>{t('Failures updated in the last seven days','الإخفاقات المحدّثة خلال آخر سبعة أيام')}</h2>
+      <section><h2>{t('Posts in error state updated in the last seven days','منشورات بحالة خطأ حُدّثت خلال آخر سبعة أيام')}</h2>
         {data.recentFailures.map(row=><div key={row.date} className={styles.row}><time>{date(row.date)}</time><strong>{num(row.total)}</strong></div>)}
         {!data.recentFailures.length && <p>{t('No recent failures recorded.','لم تسجل إخفاقات مؤخرًا.')}</p>}
         <p>{t('Verify provider receipts before any retry. This view is read-only.','تحقق من إيصال المزوّد قبل أي إعادة للمحاولة. هذه الشاشة للقراءة فقط.')}</p>

@@ -1,7 +1,7 @@
 import {
   BadRequestException, Body, ConflictException, Controller, ForbiddenException,
   Get, Header, Headers, HttpException, NotFoundException, Param, Post, Query,
-  StreamableFile, UploadedFile, UseInterceptors,
+  StreamableFile, UploadedFile, UseGuards, UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
@@ -12,6 +12,7 @@ import type { Organization, User } from '@prisma/client';
 import { GetOrgFromRequest } from '@postral/nestjs-libraries/user/org.from.request';
 import { GetUserFromRequest } from '@postral/nestjs-libraries/user/user.from.request';
 import { PrismaService } from '@postral/nestjs-libraries/database/prisma/prisma.service';
+import { directSession } from './commercial-session';
 
 type Tenant = Pick<Organization, 'id'>;
 type Principal = Pick<User, 'id'>;
@@ -84,6 +85,7 @@ async function normalize(file: Upload) {
   }
 }
 
+@UseGuards(directSession)
 @Controller('/commercial/media')
 export class CommercialMediaRoutes {
   constructor(private readonly db: PrismaService) {}

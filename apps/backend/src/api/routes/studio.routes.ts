@@ -1,12 +1,13 @@
 import {
   BadRequestException, Body, ConflictException, Controller, ForbiddenException,
-  Get, Header, Headers, HttpException, NotFoundException, Post, ServiceUnavailableException,
+  Get, Header, Headers, HttpException, NotFoundException, Post, ServiceUnavailableException, UseGuards,
 } from '@nestjs/common';
 import type { Organization, User } from '@prisma/client';
 import { GetOrgFromRequest } from '@postral/nestjs-libraries/user/org.from.request';
 import { GetUserFromRequest } from '@postral/nestjs-libraries/user/user.from.request';
 import { PrismaService } from '@postral/nestjs-libraries/database/prisma/prisma.service';
 import { z } from 'zod';
+import { directSession } from './commercial-session';
 
 const tasks = {
   post: 'Write one concise social media post.',
@@ -74,6 +75,7 @@ async function generate(model: string, data: z.infer<typeof requestSchema>) {
   return message.message.content;
 }
 
+@UseGuards(directSession)
 @Controller('/commercial/studio')
 export class StudioRoutes {
   constructor(private readonly db: PrismaService) {}

@@ -8,6 +8,7 @@ const { resolve } = require('node:path');
 const { compileFunction } = require('node:vm');
 const ts = require('typescript');
 const { database } = require('./database.cjs');
+const { GUARDS_METADATA } = require('@nestjs/common/constants');
 
 // Load the actual decorators and route methods without starting app workers.
 function load(file) {
@@ -22,6 +23,7 @@ function load(file) {
   assert.deepEqual(diagnostics, []);
   const out = {};
   compileFunction(outputText, ['exports', 'require'], { filename: fileName })(out, name => {
+    if (name === './commercial-session') return sessionModule;
     if (name === '@postral/helpers/commercial/delivery') return load('libraries/helpers/src/commercial/delivery.ts');
     if (name === '../../../packages/provider-delivery/mastodon') return load('packages/provider-delivery/mastodon.ts');
     if (name === '@postral/helpers/commercial/catalog.json') {
@@ -37,15 +39,27 @@ function load(file) {
   return out;
 }
 
+const sessionModule = load('apps/backend/src/api/routes/commercial-session.ts');
+
 async function run() {
-  const { CommercialRoutes, directSession } = load('apps/backend/src/api/routes/commercial.routes.ts');
+  const { CommercialRoutes } = load('apps/backend/src/api/routes/commercial.routes.ts');
   const { CommercialMediaRoutes } = load('apps/backend/src/api/routes/commercial-media.routes.ts');
+  const { CommercialBillingRoutes } = load('apps/backend/src/api/routes/commercial-billing.routes.ts');
+  const { StudioRoutes } = load('apps/backend/src/api/routes/studio.routes.ts');
+  for (const controller of [CommercialRoutes, CommercialMediaRoutes, CommercialBillingRoutes, StudioRoutes]) {
+    const guards = Reflect.getMetadata(GUARDS_METADATA, controller) || [];
+    assert(guards.includes(sessionModule.directSession), controller.name + ' requires a direct session');
+    const allowed = request => sessionModule.directSession.canActivate({
+      switchToHttp: () => ({ getRequest: () => request }),
+    });
+    assert(allowed({headers:{}, cookies:{}}));
+    assert(!allowed({headers:{impersonate:'selected'}, cookies:{impersonate:''}}));
+    assert(!allowed({cookies:{impersonate:'selected'}, headers:{impersonate:''}}));
+  }
+  console.log('PASS direct-session guard on Cloud operations, media, billing and Studio');
+  if (process.argv[2] === '--sessions-only') return;
   const { CloudDelivery, deliverNext, refreshSnapshot } = load('apps/orchestrator/src/cloud-delivery.ts');
   const { mastodonEnabled } = load('libraries/helpers/src/commercial/delivery.ts');
-  const session = request => directSession.canActivate({switchToHttp:()=>({getRequest:()=>request})});
-  assert(session({headers:{},cookies:{}}));
-  assert(!session({headers:{impersonate:'selected'}}));
-  assert(!session({cookies:{impersonate:'selected'}}));
   const pg = await database();
   try {
     process.env.POSTRAL_CLOUD_PREVIEW = '1';
@@ -78,7 +92,9 @@ async function run() {
     global.fetch = async () => { unexpected++; throw Error('No provider network'); };
     const mock = require('../db/worker-test.cjs');
     await require('../db/delivery-test.cjs')(db, routes, org, owner, member, spaceId,
-      mock({CloudDelivery,db,routes,org,owner,member,deliverNext,refreshSnapshot,mastodonEnabled,pg}));
+      mock({CloudDelivery,db,routes,org,owner,member,deliverNext,refreshSnapshot,mastodonEnabled,pg,
+        verifyMedia:restored=>verify(new CommercialMediaRoutes(restored)),
+        controller:restored=>new CommercialRoutes(restored)}));
     assert.equal(unexpected,0);
   } finally {
     await pg.stop();

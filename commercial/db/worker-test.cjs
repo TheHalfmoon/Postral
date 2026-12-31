@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 
 // Never forward a Request. Test the real account check, form encoding,
 // receipt validation, idempotency key, subsequent GET and storage.
-module.exports = ({ CloudDelivery, db, routes, org, owner, member, deliverNext, refreshSnapshot, mastodonEnabled, pg }) =>
+module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, owner, member, deliverNext, refreshSnapshot, mastodonEnabled, pg }) =>
   async function verify(account, token, content, postId, job, lost) {
     const requests = [];
     const remote = '8765432100123456789';
@@ -48,6 +48,8 @@ module.exports = ({ CloudDelivery, db, routes, org, owner, member, deliverNext, 
       if (lost) {
         // No browser or calling client remains. Bootstrap the actual timer
         // after restart, with every Request contained in this process.
+        // Capture the due consent before the original worker transmits.
+        await pg.capture('snapshot');
         await pg.restart();
         const saved=global.fetch;
         const worker=new CloudDelivery(db,{decrypt:unlock});
@@ -79,6 +81,34 @@ module.exports = ({ CloudDelivery, db, routes, org, owner, member, deliverNext, 
         assert.equal(uncertain.status,'uncertain');
         assert.equal(uncertain.releaseURL,null);
         assert.equal(uncertain.metrics,null);
+        await pg.restored('snapshot',async restored=>{
+          const copied=controller(restored);
+          const state=async()=> (await copied.history(org,owner)).items.find(r=>r.id===job);
+          assert.equal((await state()).status,'restore_review');
+          const [original]=await restored.$queryRaw`SELECT
+            to_char(revision,'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS revision FROM postral.delivery WHERE job=${job}::uuid`;
+          const consent=()=>copied.consent(org,owner,'consent',{
+            expectedOrg:org.id,postId,revision:original.revision,
+          });
+          await assert.rejects(consent,e=>e.getStatus?.()===409);
+          // Both pre-poll withdrawal and post-poll reclaim must fail.
+          await assert.rejects(restored.$executeRaw`UPDATE "Post" SET state='DRAFT' WHERE id=${postId}`,
+            e=>e.meta?.code==='23514');
+          assert.deepEqual(await Promise.all([deliverNext(restored,unlock,send),
+            deliverNext(restored,unlock,send)]),[false,false]);
+          assert.equal((await state()).status,'restore_review');
+          assert.equal((await state()).attemptedAt,null);
+          assert.deepEqual(await restored.$queryRaw`SELECT status,sending_at,remote_id FROM postral.delivery
+            WHERE job=${job}::uuid`,[{status:'restore_review',sending_at:null,remote_id:null}]);
+          await assert.rejects(restored.$executeRaw`UPDATE "Post" SET state='DRAFT' WHERE id=${postId}`,
+            e=>e.meta?.code==='23514');
+          await assert.rejects(consent,e=>e.getStatus?.()===409);
+          assert.equal(await deliverNext(restored,unlock,send),false);
+          assert.equal(await restored.post.count({where:{id:postId,state:'QUEUE',releaseId:null}}),1);
+          await verifyMedia(restored);
+        });
+        assert.deepEqual(requests,['GET /api/v1/accounts/verify_credentials','POST /api/v1/statuses']);
+        console.log('PASS restored pre-send backup after acknowledgement loss: no replay, withdrawal or receipt');
         console.log('PASS lost acknowledgement · uncertain after PostgreSQL restart with zero retransmissions');
         return;
       }
@@ -101,6 +131,18 @@ module.exports = ({ CloudDelivery, db, routes, org, owner, member, deliverNext, 
       assert.deepEqual(published.metrics.counts,{Favorites:0,Boosts:2});
       assert(!JSON.stringify(calendar).includes(token));
       await assert.rejects(routes.calendar(org,member),e=>e.getStatus()===403);
+      await pg.capture('receipt');
+      await pg.restored('receipt',async restored=>{
+        const copied=controller(restored);
+        assert.equal(await deliverNext(restored,unlock,send),false);
+        const preserved=(await copied.calendar(org,owner)).deliveries.find(row=>row.id===postId);
+        assert.deepEqual(preserved,published);
+        const history=(await copied.history(org,owner)).items;
+        assert.equal(history.filter(r=>r.status==='confirmed' && r.id===job).length,1);
+        await verifyMedia(restored);
+      });
+      assert.equal(requests.length,3);
+      console.log('PASS restored confirmed publication, zero and missing metrics, no further network attempts');
       console.log('PASS isolated Mastodon worker · synthetic HTTP, one POST, receipt and zero/missing counts after restart, no network');
     } finally {
       delete process.env.POSTRAL_MASTODON_DELIVERY;

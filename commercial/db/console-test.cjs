@@ -19,8 +19,8 @@ assert.equal(process.env.PGPORT, '59652');
 assert.equal(process.env.DATABASE_URL, undefined);
 assert(fs.statSync('.s.PGSQL.59652').isSocket());
 
-function controllerClass(name='commercial', transport) {
-  const fileName = path.resolve(__dirname, '../../apps/backend/src/api/routes/' + name + '.routes.ts');
+function compileRoute(file) {
+  const fileName = path.resolve(__dirname, '../../apps/backend/src/api/routes/' + file);
   const { outputText, diagnostics } = ts.transpileModule(fs.readFileSync(fileName, 'utf8'), {
     fileName, reportDiagnostics: true,
     compilerOptions: {
@@ -31,8 +31,16 @@ function controllerClass(name='commercial', transport) {
     },
   });
   assert.deepEqual(diagnostics, []);
+  return vm.compileFunction(outputText, ['exports', 'require', 'fetch'], { filename: fileName });
+}
+
+const sessionModule = {};
+compileRoute('commercial-session.ts')(sessionModule);
+
+function controllerClass(name='commercial', transport) {
   const decorator = () => () => {};
   const modules = new Map([
+    ['./commercial-session', sessionModule],
     ['zod', require('zod')],
     ['node:crypto', require('node:crypto')],
     ['@postral/helpers/commercial/delivery', { mastodonEnabled: () => false }],
@@ -51,7 +59,7 @@ function controllerClass(name='commercial', transport) {
     ['@postral/helpers/commercial/catalog.json', catalog],
   ]);
   const exported = {};
-  vm.compileFunction(outputText, ['exports', 'require', 'fetch'], { filename: fileName })(exported, (name) => {
+  compileRoute(name + '.routes.ts')(exported, (name) => {
     assert(modules.has(name), 'Unexpected controller import ' + name);
     return modules.get(name);
   }, transport);
@@ -255,6 +263,25 @@ async function run(db) {
   await rejected(403, () => routes.operations({ ...owner, isSuperAdmin: true }));
   await rejected(403, () => routes.operations(member));
   assert.deepEqual(await inspections(), []);
+  const rollback=new Error('end subscription check');
+  await assert.rejects(db.$transaction(async tx=>{
+    const probe=new CommercialRoutes(tx);
+    await tx.$executeRaw`UPDATE postral.contract SET state='active',ends=now()+interval '24 hours'
+      WHERE org=${org.id}`;
+    const active=await probe.operations(operator);
+    await tx.$executeRaw`UPDATE postral.contract SET state='cancelled' WHERE org=${org.id}`;
+    const cancelled=await probe.operations(operator);
+    assert.equal(active.expiring,cancelled.expiring+1);
+    assert.equal(active.subscriptions.active,cancelled.subscriptions.active+1);
+    assert.equal(cancelled.subscriptions.cancelled,active.subscriptions.cancelled+1);
+    await tx.$executeRaw`UPDATE postral.contract SET state='grace',ends=starts WHERE org=${org.id}`;
+    const expired=await probe.operations(operator);
+    assert.equal(expired.subscriptions.expired,active.subscriptions.expired+1);
+    assert.equal(expired.grace,active.grace);
+    assert.equal(expired.expiring,cancelled.expiring);
+    throw rollback;
+  }),error=>error===rollback);
+  console.log('PASS operator subscription totals exclude cancellation and expired grace from imminent expiry');
   const report = await routes.operations(operator);
   assert.equal(report.organizations, await db.organization.count({ where: { deletedAt: null } }));
   assert.equal(report.trials, 1);

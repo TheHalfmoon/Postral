@@ -1,6 +1,6 @@
 import {
   BadRequestException, Body, ConflictException, Controller, ForbiddenException,
-  Get, Header, Headers, NotFoundException, Post, UseGuards, type ExecutionContext,
+  Get, Header, Headers, NotFoundException, Post, UseGuards,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -10,6 +10,7 @@ import { GetOrgFromRequest } from '@postral/nestjs-libraries/user/org.from.reque
 import { GetUserFromRequest } from '@postral/nestjs-libraries/user/user.from.request';
 import { PrismaService } from '@postral/nestjs-libraries/database/prisma/prisma.service';
 import catalog from '@postral/helpers/commercial/catalog.json';
+import { directSession } from './commercial-session';
 
 type Principal = Pick<User, 'id'>;
 type Tenant = Pick<Organization, 'id'>;
@@ -24,15 +25,6 @@ const reviewRequest = draftIdentity.extend({ approve: z.boolean() }).strict();
 const scheduleRequest = draftIdentity.extend({
   publishDate: z.string().datetime({ precision: 3 }),
 }).strict();
-
-// Impersonation changes req.user in the retained middleware. It cannot
-// establish the actual actor for a publication, review or operator audit.
-export const directSession = {
-  canActivate(context: ExecutionContext) {
-    const request = context.switchToHttp().getRequest();
-    return !request.cookies?.impersonate && !request.headers?.impersonate;
-  },
-};
 
 @UseGuards(directSession)
 @Controller('/commercial')
@@ -511,14 +503,40 @@ export class CommercialRoutes {
         SELECT id FROM "User" WHERE id=${user.id} AND "isSuperAdmin" AND activated AND "deletedAt" IS NULL
       ), logged AS (
         INSERT INTO postral.audit(org,actor,action) SELECT 'platform',id,'inspect-operations' FROM operator RETURNING id
+      ), contracts AS (
+        SELECT CASE WHEN c.state='cancelled' THEN c.state
+                    WHEN c.ends<=now() THEN 'expired'
+                    WHEN c.starts>now() THEN 'upcoming'
+                    ELSE c.state END AS state,c.ends
+        FROM postral.contract c JOIN "Organization" o ON o.id=c.org AND o."deletedAt" IS NULL
+      ), pending AS (
+        SELECT coalesce(d.publish_at,p."publishDate" AT TIME ZONE 'UTC') AS due,
+          CASE WHEN d.status='consented' AND d.instance IS DISTINCT FROM postral.instance_id()
+               THEN 'restore_review' ELSE d.status END AS status
+        FROM "Post" p LEFT JOIN postral.delivery d ON (d.org,d.post)=(p."organizationId",p.id)
+        JOIN "Organization" o ON o.id=p."organizationId" AND o."deletedAt" IS NULL
+        WHERE p.state='QUEUE' AND p."deletedAt" IS NULL AND p."parentPostId" IS NULL
       )
       SELECT jsonb_build_object(
         'organizations',(SELECT count(*) FROM "Organization" WHERE "deletedAt" IS NULL),
-        'trials',(SELECT count(*) FROM postral.contract WHERE state='trial' AND ends>now()),
-        'expiring',(SELECT count(*) FROM postral.contract WHERE ends BETWEEN now() AND now()+interval '3 days'),
-        'grace',(SELECT count(*) FROM postral.contract WHERE state='grace' AND ends>now()),
+        'trials',(SELECT count(*) FROM contracts WHERE state='trial'),
+        'expiring',(SELECT count(*) FROM contracts WHERE state IN ('trial','active','ending','grace')
+          AND ends<=now()+interval '72 hours'),
+        'grace',(SELECT count(*) FROM contracts WHERE state='grace'),
+        'subscriptions',(SELECT jsonb_build_object(
+          'active',count(*) FILTER (WHERE state='active'),
+          'upcoming',count(*) FILTER (WHERE state='upcoming'),
+          'ending',count(*) FILTER (WHERE state='ending'),
+          'cancelled',count(*) FILTER (WHERE state='cancelled'),
+          'expired',count(*) FILTER (WHERE state='expired')) FROM contracts),
+        'queue',(SELECT jsonb_build_object(
+          'waiting',count(*) FILTER (WHERE status IS NULL),
+          'authorized',count(*) FILTER (WHERE status='consented'),
+          'sending',count(*) FILTER (WHERE status='sending'),
+          'uncertain',count(*) FILTER (WHERE status='uncertain'),
+          'restored',count(*) FILTER (WHERE status='restore_review')) FROM pending),
         'failed',(SELECT count(*) FROM "Post" WHERE state='ERROR' AND "deletedAt" IS NULL),
-        'overdue',(SELECT count(*) FROM "Post" WHERE state='QUEUE' AND "deletedAt" IS NULL AND "publishDate"<now()-interval '15 minutes'),
+        'overdue',(SELECT count(*) FROM pending WHERE due<now()-interval '15 minutes'),
         'recentFailures',coalesce((SELECT jsonb_agg(jsonb_build_object('date',failure_day,'total',n) ORDER BY failure_day DESC)
            FROM (SELECT ("updatedAt")::date AS failure_day,count(*) n FROM "Post" WHERE state='ERROR'
              AND "deletedAt" IS NULL AND "updatedAt">now()-interval '7 days' GROUP BY 1) f),'[]'::jsonb)

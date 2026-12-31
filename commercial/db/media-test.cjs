@@ -166,10 +166,13 @@ module.exports = async function mediaChecks(db, api, org, owner, member, spaceId
   console.log('PASS media: verified normalized bytes, metadata removal, scoped access, duplicate race and storage rollback');
 
   // Reuse the production byte reader after a real cluster restart.
-  return async function verifyPersistence() {
-    const stored = await buffer((await api.bytes(org, owner, item.id)).getStream());
+  return async function verifyPersistence(reader=api) {
+    const stored = await buffer((await reader.bytes(org, owner, item.id)).getStream());
     assert.equal(createHash('sha256').update(stored).digest('hex'), createHash('sha256').update(bytes).digest('hex'));
-    assert.deepEqual((await list()).items.find(entry => entry.id === item.id), item);
-    console.log('PASS media: workspace mapping and image bytes preserved through PostgreSQL restart');
+    assert.deepEqual((await reader.list(org,owner,spaceId)).items.find(entry => entry.id === item.id), item);
+    await denied(404, () => reader.bytes(org,member,item.id));
+    await denied(404, () => reader.bytes(other,owner,item.id));
+    console.log(reader===api ? 'PASS media: workspace mapping and image bytes preserved through PostgreSQL restart'
+      : 'PASS clean restore: media digest, mapping, owner access, denied member and second tenant');
   };
 };

@@ -1,11 +1,13 @@
 import {
-  Controller, ForbiddenException, Get, Header, NotFoundException,
+  Controller, ForbiddenException, Get, Header, NotFoundException, UseGuards,
 } from '@nestjs/common';
 import type { Organization, User } from '@prisma/client';
 import { GetOrgFromRequest } from '@postral/nestjs-libraries/user/org.from.request';
 import { GetUserFromRequest } from '@postral/nestjs-libraries/user/user.from.request';
 import { PrismaService } from '@postral/nestjs-libraries/database/prisma/prisma.service';
+import { directSession } from './commercial-session';
 
+@UseGuards(directSession)
 @Controller('/commercial')
 export class CommercialBillingRoutes {
   constructor(private readonly db: PrismaService) {}

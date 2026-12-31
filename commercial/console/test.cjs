@@ -95,6 +95,8 @@ const totals = {
   grace: 2,
   failed: 6,
   overdue: 4,
+  subscriptions: {active:5,upcoming:0,ending:1,cancelled:2,expired:1},
+  queue: {waiting:2,authorized:13,sending:1,uncertain:3,restored:4},
   recentFailures: [],
 };
 const getAccount = {
@@ -422,6 +424,10 @@ test('operator aggregates omit customer content and stay read-only across refres
       .textContent,
     '3'
   );
+  assert.equal(metric('Cancelled'),'2');
+  assert.equal(metric('Active subscriptions'),'5');
+  assert.equal(metric('Missing receipt'),'3');
+  assert.equal(metric('Review after restore'),'4');
   assert.ok(screen.getByText(/read-only/));
   assert.equal(document.querySelectorAll('form').length,1);
   assert.ok(screen.getByRole('textbox',{name:'Publication reference'}));

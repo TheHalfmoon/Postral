@@ -21,10 +21,14 @@ The original [test suite](test.mjs) ran with Playwright enabled before the local
 
 The rendered checks passed. On this Windows host Edge shutdown stalled after the assertions and required manually closing the test-owned headless process. The harness starts its own loopback Playwright server and requests termination after a grace period. Unattended browser cleanup still needs verification. Repeat with the instructions in [README.md](README.md).
 
-This verifies site behavior and handoff URLs. It does not exercise the separate application’s account lifecycle, demonstrate live service health or replace accessibility, legal or Arabic editorial review. CG21 remains open for those applicable release checks.
+This verifies site behavior and handoff URLs. It does not exercise the separate application’s account lifecycle, demonstrate live service health or replace accessibility, legal or Arabic editorial review. The launch review remains open.
 
 ## Locale handoff follow-up
 
 Both offline tests passed after the language change. The loopback server served all 58 pages. The second test ran the actual app proxy, translation configuration and Next.js request and response classes. For sign-in, registration and password recovery, it checked both languages against an opposite browser language, with and without an existing conflicting cookie. All 12 combinations selected the requested language. The follow-up request kept the configured origin, port, path and repeated query values and dropped the consumed language parameter. Invalid, repeated, unsupported and out-of-scope choices left the default selection intact.
 
-The test simulated the browser returning the app cookie. No browser was launched for this follow-up. Rendering the actual authentication forms and completing the account journey still require application-level verification.
+The test simulated the browser returning the app cookie. No browser was launched for this follow-up. The later [application run](https://github.com/TheHalfmoon/Postral/actions/runs/52871352556) exercised registration, activation, trial, returning login and restart through Next and Nest in both languages and both layouts.
+
+## Destination and keyboard qualification
+
+[Hosted job 163678045895](https://github.com/TheHalfmoon/Postral/actions/runs/52871566028/job/163678045895) passed all four tests at `32620f82`. Each of the 58 localized routes ran at 1440 and 360 pixels. The suite checks configured destinations, locale switching, keyboard skip navigation, focus contrast, missing routes and the selected axe WCAG 2.1 A/AA rules. Public HTTP origins, identical website and application origins, and public websites pointing at a loopback app are refused. CG21 covers those automated preview checks. A live launch still needs manual review with assistive technology, approved notices, editorial review and operational destinations.

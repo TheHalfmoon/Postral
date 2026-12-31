@@ -134,6 +134,18 @@ module.exports = async function deliveryChecks(db, routes, org, owner, member, s
   await db.post.update({ where: { id: five.id }, data: { content: 'Editable after withdrawal' } });
   await db.post.delete({ where: { id: five.id } });
   assert.equal(await archived(withdrawn), 'withdrawn');
+  // Test operator totals in a transaction rolled back after each reading.
+  // Neither the temporary role nor the inspection pollutes the other tests.
+  async function observeQueue() {
+    const rollback=new Error('end aggregate check');
+    let report;
+    await assert.rejects(db.$transaction(async tx=>{
+      await tx.user.update({where:owner,data:{isSuperAdmin:true}});
+      report=await new routes.constructor(tx).operations(owner);
+      throw rollback;
+    }),error=>error===rollback);
+    return report;
+  }
   const oldJob = await consent(restored);
   const lateJob = await consent(late);
   await db.$executeRaw`UPDATE postral.delivery SET instance='old-cluster' WHERE job=${oldJob}::uuid`;
@@ -144,6 +156,10 @@ module.exports = async function deliveryChecks(db, routes, org, owner, member, s
   assert.equal(beforePoll.attemptedAt,null);
   await db.$executeRaw`UPDATE postral.delivery SET publish_at=clock_timestamp()-interval '16 minutes'
     WHERE job=${lateJob}::uuid`;
+  const pending=await observeQueue();
+  assert(pending.overdue>=1);
+  assert(pending.queue.authorized>=4);
+  assert.equal(pending.queue.restored,1);
   await db.integration.update({ where: { id: revoked }, data: { scopes: null }, select: { id: true } });
   assert.equal((await take()).length, 0);
   assert.equal(await archived(lateJob), 'blocked');
@@ -164,6 +180,7 @@ module.exports = async function deliveryChecks(db, routes, org, owner, member, s
     assert.equal(claim.token_digest, createHash('sha256').update(token).digest('hex'));
     assert.equal(await status(job), 'sending');
   }
+  assert.equal((await observeQueue()).queue.sending,3);
   // Even after a crash there is no second automatic claim.
   assert.equal((await take()).length, 0);
   await denied(() => db.$executeRaw`DELETE FROM "Post" WHERE id=${one.id}`, '23514');
@@ -180,6 +197,7 @@ module.exports = async function deliveryChecks(db, routes, org, owner, member, s
   assert.equal(await finish(first, 'confirmed', '112000000000000002'), false);
   assert.equal(await finish(second, 'confirmed', receipt), false);
   assert.equal(await finish(second, 'uncertain'), true);
+  assert.equal((await observeQueue()).queue.uncertain,1);
   assert.equal(await finish(third, 'rejected'), true);
   assert.equal(await finish(third, 'rejected'), true);
   assert.equal(await archived(third), 'rejected');

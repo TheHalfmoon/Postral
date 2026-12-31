@@ -379,6 +379,16 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     assert.equal((await visitor.request.get(api+'/commercial/overview')).status(),401);
     assert.equal((await visitor.request.get(api+'/commercial/media/'+mediaId)).status(),401);
   }finally{await visitor.close();}
+  mark('direct-session');
+  // Organization owners cannot impersonate. Cloud endpoints also reject
+  // nonempty impersonation markers when the retained middleware ignores them.
+  await ctx.addCookies([{name:'impersonate',value:'test-selection',url:api}]);
+  try {
+    for(const path of ['overview','studio','subscription','media/'+mediaId]) {
+      await call(path,403);
+    }
+  } finally {await ctx.clearCookies({name:'impersonate'});}
+  assert.equal((await call('overview')).orgId,org);
   mark('revocation');
   const prior=await browser.newContext({...settings,storageState:await ctx.storageState()});
   await page.goto('about:blank');
@@ -436,9 +446,14 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   assert.equal(response.status(),200);
   const reportBody=await response.json();
   assert.deepEqual(Object.keys(reportBody).sort(),
-    ['expiring','failed','grace','organizations','overdue','recentFailures','trials']);
+    ['expiring','failed','grace','organizations','overdue','queue','recentFailures','subscriptions','trials']);
+  assert.deepEqual(Object.keys(reportBody.subscriptions).sort(),['active','cancelled','ending','expired','upcoming']);
+  assert.deepEqual(Object.keys(reportBody.queue).sort(),['authorized','restored','sending','uncertain','waiting']);
+  assert(reportBody.queue.waiting>=2);
+  assert.equal(reportBody.queue.authorized,0);
   assert(reportBody.organizations>=3 && reportBody.trials>=1);
   await locale('operations-report');
+  await visible('operations-queue');
   await test('diagnosis-reference').fill(failure);
   const lookup=page.waitForResponse(r=>r.url()===api+'/commercial/diagnosis' && r.request().method()==='POST');
   await click('diagnosis-submit');

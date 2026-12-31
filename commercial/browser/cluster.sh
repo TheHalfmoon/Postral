@@ -39,6 +39,24 @@ while IFS= read -r cmd; do
       unset PGPASSWORD
       printf 'seeded\n'
       ;;
+    snapshot|receipt)
+      IFS= read -r PGPASSWORD
+      export PGPASSWORD
+      [[ $(psql -XqAt -v ON_ERROR_STOP=1 -c 'SHOW data_directory') == "$lab/db" ]]
+      pg_dump --format=custom --file="$lab/$cmd.dump" postgres
+      unset PGPASSWORD
+      printf 'captured\n'
+      ;;
+    restore-snapshot|restore-receipt)
+      IFS= read -r PGPASSWORD
+      export PGPASSWORD
+      image=${cmd#restore-}
+      [[ $(psql -XqAt -v ON_ERROR_STOP=1 -c 'SHOW data_directory') == "$lab/db" ]]
+      createdb -T template0 "$image"
+      pg_restore --exit-on-error --single-transaction -d "$image" "$lab/$image.dump"
+      unset PGPASSWORD
+      printf 'restored\n'
+      ;;
     restart)
       pg_ctl -D "$lab/db" -w -m fast stop > /dev/null
       start
