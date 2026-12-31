@@ -8,6 +8,8 @@ PASS local draft quota · owner, tenant, cancellation, UTC rollover, replay and 
 PASS local draft quota · actor-scoped single completion, failed and pending attempts still counted
 PASS concurrent final channel · observed lock wait, one commit and one capacity denial
 PASS concurrent final draft · observed lock wait, one commit and one capacity denial
+PASS concurrent final member · observed lock wait, one commit and one capacity denial
+PASS retained membership and workspace seats · downgrade, restart, suspension, reactivation denial and release
 PASS local draft quota · five durable attempts, replay at cap and pending completion after restart
 PASS renewal preserves plan, conflicting and foreign events rejected, inactive queue denied, draft retained
 PASS activation, duplicate, ordering, ownership, upgrade, downgrade, grace, renewal, refund, opt-in resume and cancellation

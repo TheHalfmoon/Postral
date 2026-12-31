@@ -78,8 +78,42 @@ reserve="SELECT postral.reserve_draft('a','owner',(SELECT id FROM postral.space 
 last_slot draft "$reserve '10000000-0000-4000-8000-000000000005')" \
   "$reserve '10000000-0000-4000-8000-000000000006')" 'local draft limit reached'
 grep -qx '0' "$lab/east"
+# Hold the final workspace seat while a retained organization join tries
+# to bypass it. The wait must be observable before the first commit.
+sql <<'SQL'
+INSERT INTO "User"(id,email,"providerName",timezone,"updatedAt")
+ VALUES('waiting','waiting@example.invalid','LOCAL',0,now());
+UPDATE postral.contract SET plan='professional' WHERE org='a';
+SQL
+last_slot member \
+  "SELECT postral.team_change('a','owner','invite',(SELECT id FROM postral.space WHERE org='a'),(SELECT address FROM postral.team_address WHERE actor='other'),'Guest')" \
+  "INSERT INTO \"UserOrganization\"(id,\"userId\",\"organizationId\",\"updatedAt\") VALUES('wait','waiting','a',now())" \
+  'member limit reached'
+sql -c "UPDATE postral.contract SET plan='creator' WHERE org='a'"
+
 pg_ctl -D "$lab/db" -m fast -w stop >/dev/null
 start
+sql <<'SQL'
+DO $$
+BEGIN
+ IF postral.seats('a')<>3 OR postral.capacity('a','members')<>1 OR EXISTS(SELECT FROM postral.visible_invite WHERE org='a') THEN
+   RAISE EXCEPTION 'seat or downgrade lost';
+ END IF;
+ INSERT INTO "UserOrganization"(id,"userId","organizationId","updatedAt",disabled)
+   VALUES('wait','waiting','a',now(),true);
+ BEGIN
+   UPDATE "UserOrganization" SET disabled=false WHERE id='wait';
+   RAISE EXCEPTION 'reactivation bypassed quota';
+ EXCEPTION WHEN check_violation THEN IF SQLERRM<>'member limit reached' THEN RAISE; END IF; END;
+ UPDATE "UserOrganization" SET disabled=true WHERE id='1';
+ IF postral.seats('a')<>3 THEN RAISE EXCEPTION 'owner suspension freed a seat'; END IF;
+ UPDATE "UserOrganization" SET disabled=false WHERE id='1';
+ PERFORM postral.team_change('a','owner','revoke',(SELECT id FROM postral.workspace_invite WHERE org='a'),null,null);
+ IF postral.seats('a')<>2 THEN RAISE EXCEPTION 'reservation retained'; END IF;
+ DELETE FROM "UserOrganization" WHERE id='wait';
+END $$;
+SELECT 'PASS retained membership and workspace seats · downgrade, restart, suspension, reactivation denial and release';
+SQL
 sql -v after_restart=1 -f commercial/db/ai.sql
 sql -f commercial/db/events.sql
 sql -f commercial/db/reconciliation.sql
