@@ -2,6 +2,12 @@
 
 **No customer launch.** This extends [the founder-reviewed revision](https://github.com/TheHalfmoon/Postral/commit/beec674fb570e776c8bb8cabf77940fa49f012f2). The [current register and decision](readiness.md) and [searchable bilingual dashboard](dashboard.html) are generated from the same data. Open the HTML from a source checkout. Neither a local proof nor the existence of a feature grants commercial acceptance.
 
+## Provider receipts and analytics access
+
+[The X and YouTube implementation](https://github.com/TheHalfmoon/Postral/commit/665a34aaedd1f5ac2993ee1376a7af618ee7c8f5) passed [application engineering](https://github.com/TheHalfmoon/Postral/actions/runs/53018398696). The [cache update](https://github.com/TheHalfmoon/Postral/commit/783c92c182d8191592c4636958404f6b0895a60e) separates channel and post keys, checks channel access before reading a cached value and bounds token refresh. [TikTok and Pinterest](https://github.com/TheHalfmoon/Postral/commit/e6af6ba50c6dea2902dacac2eae1eb67369e3f43) extend the [offline adapter suite](../../commercial/providers/README.md) to 292 scenarios across 14 adapters. The retained services now check the provider account after refresh and compare the previous channel, URL and receipt before replacing an unresolved ID.
+
+The [analytics tests](../../commercial/analytics/report.test.mjs) exercise retained service methods with synthetic inputs, an in-memory cache and no production network. A pending release, stale account or unsupported observation cannot supply a measured zero. Expired credentials do not authorize reading cached results. A YouTube upload receipt alone does not demonstrate public visibility. CJ13 remains open for authenticated period reconciliation.
+
 ## Reviewed Studio drafts and provider receipts
 
 [Studio](https://github.com/TheHalfmoon/Postral/commit/706bf691e9a9ec14aa8aeb713028b1170624e040) passed [48 browser stages](https://github.com/TheHalfmoon/Postral/actions/runs/53013875340) and [application engineering](https://github.com/TheHalfmoon/Postral/actions/runs/53013880013). Each language and width used a fresh account and the real Nest service, a loopback chat fixture and a disposable PostgreSQL database. The fixture checked campaign instructions, output language and the three user input fields. No real model was run.

@@ -29,11 +29,12 @@ const paths = {
 };
 const sha = text => createHash('sha256').update(text).digest('hex');
 // These three reviewed files implement the opt-in version contract. The
-// service also blocks legacy Cloud starts. Exercise Community on both sides.
+// reviewed analytics and receipt changes leave draft methods intact.
+// The service also blocks legacy Cloud starts. Exercise Community on both sides.
 // Other executable sources must still match the pinned tree after renaming.
 const reviewed = {
-  repository: '507081a0db8d9e9ee9be602beeeac09090e50e7b7fb25ccc71d41ddbe96f8ef7',
-  service: '61799b8f200b0274f9a08e4529e15473d60c69cf9b2de9e9eec7bfa87a70fbe7',
+  repository: '092b0bd9f87e4a1be3c9baa36bc922d9b3d262b23991efa62aad3a8a41f84f26',
+  service: '08a0230bd8daffeedd951b1c4c89c43932c08712547de7a1f393ed4699c14eed',
   dto: '5105a500f65deb96893f462e0c4f94b58a84398a46e7e3938688ab7cdbe721a5',
 };
 const files = {}, sources = {};
