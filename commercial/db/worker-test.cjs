@@ -231,6 +231,15 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
           const period=await report(view,owner,{days});
           const observed=days===7?100:101;
           assert.equal(period.totalPosts,observed+1);
+          assert.equal(period.frequency.length,days);
+          assert.equal(Date.parse(period.frequency[0].from),Date.parse(period.from));
+          assert.equal(Date.parse(period.frequency.at(-1).to),Date.parse(period.to));
+          for(const [idx,bucket] of period.frequency.entries()){
+            assert.equal(Date.parse(bucket.to)-Date.parse(bucket.from),86400000);
+            if(idx) assert.equal(bucket.from,period.frequency[idx-1].to);
+            const age=days-idx-1;
+            assert.equal(bucket.posts,age===1?100:age===0||age===14?1:0);
+          }
           assert.equal(period.posts.length,100);
           assert.equal(period.postsTruncated,true);
           assert.deepEqual(period.totals.Favorites,{sum:String(BigInt(observed-1)*9007199254740991n),observed});

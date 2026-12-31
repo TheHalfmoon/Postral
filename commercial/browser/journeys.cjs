@@ -867,6 +867,14 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     assert.equal(result.drafts[0].content,client.content);
     assert.deepEqual(result.posts.map(item=>item.id),expected);
     assert.deepEqual(result.posts[0].counts,{Favorites:favorites,Boosts:2});
+    assert.equal(result.frequency.length,days);
+    for(const [idx,bucket] of result.frequency.entries()){
+      const start=Date.parse(result.from)+idx*86400000;
+      assert.equal(Date.parse(bucket.from),start);
+      assert.equal(Date.parse(bucket.to),start+86400000);
+      assert.equal(bucket.posts,result.posts.filter(row=>Date.parse(row.publishedAt)>=start &&
+        Date.parse(row.publishedAt)<start+86400000).length);
+    }
     assert.equal(result.totalPosts,expected.length);
     assert.deepEqual(result.totals,{
       Favorites:{sum:String(favorites),observed:1},Boosts:{sum:'2',observed:1},
@@ -879,6 +887,8 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     assert((await test('client-draft').textContent()).includes(client.content));
     assert(!(await test('client-report').textContent()).includes(foreign.content));
     assert.deepEqual(await test('client-post').evaluateAll(rows=>rows.map(row=>row.dataset.id)),expected);
+    assert.deepEqual(await test('client-bucket').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.posts))),
+      result.frequency.map(b=>b.posts));
     const recent=test('client-post').first();
     assert.equal(await recent.getByTestId('client-metric-Favorites').getAttribute('data-value'),String(favorites));
     assert.equal(await recent.getByTestId('client-metric-Replies').getAttribute('data-value'),'missing');

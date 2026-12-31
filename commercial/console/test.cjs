@@ -1631,9 +1631,13 @@ const agency = {...enrolled, spaces: [
   { id:'workspace-C', name:'Reader studio', role:'reader', brands:1 },
 ]};
 function sampleReport(spaceId='workspace-A', days=7) {
+  const boundary=i=>new Date(Date.UTC(2030,2,31-days+i)).toISOString();
   return {
     orgId:agency.orgId, spaceId, days,
     from:days===7?'2030-03-24T00:00:00Z':'2030-03-01T00:00:00Z', to:'2030-03-31T00:00:00Z',
+    frequency:Array.from({length:days},(_,i)=>({
+      from:boundary(i),to:boundary(i+1),posts:i===days-3?1:0,
+    })),
     totalPosts:1, totals:{Favorites:{sum:'0',observed:1},Replies:{sum:'3',observed:1}},
     postsTruncated:false,draftsTruncated:false,
     drafts:[{id:'draft',brand:'Brand',channel:'Threads',content:'Draft '+spaceId}],
@@ -1644,6 +1648,7 @@ function sampleReport(spaceId='workspace-A', days=7) {
 test('client reports isolate snapshots and preserve missing counters, exact totals and partial coverage', async ()=>{
   const rolling=sampleReport('workspace-A',30);
   rolling.totalPosts=101;
+  rolling.frequency[0].posts=100;
   rolling.totals.Replies={sum:'9007199254740993',observed:15};
   rolling.postsTruncated=true;
   rolling.draftsTruncated=true;
@@ -1662,20 +1667,89 @@ test('client reports isolate snapshots and preserve missing counters, exact tota
   assert.equal(byId('client-total-Favorites').textContent,'0');
   assert.equal(byId('client-metric-Boosts').textContent,'Unavailable');
   assert.equal(byId('client-total-Boosts').getAttribute('data-observed'),'0');
+  assert.deepEqual(screen.getAllByTestId('client-bucket').map(row=>row.dataset.posts),
+    ['0','0','0','0','1','0','0']);
   fill('client-days','30');
   await screen.findByTestId('client-report');
   assert.equal(JSON.parse(calls[2].options.body).days,30);
   assert.equal(byId('client-total-posts').textContent,'101');
+  const daily=screen.getAllByTestId('client-bucket');
+  assert.equal(daily.length,30);
+  assert.equal(daily[0].dataset.posts,'100');
+  assert.equal(daily[27].dataset.posts,'1');
+  assert.equal(daily.reduce((n,row)=>n+Number(row.dataset.posts),0),101);
   assert.equal(byId('client-total-Replies').textContent,'9,007,199,254,740,993');
   assert.equal(byId('client-total-Replies').getAttribute('data-observed'),'15');
   assert.ok(screen.getByText(/latest 100 confirmed/));
   assert.ok(screen.getByText(/latest 30 drafts/));
   fireEvent.click(button('العربية'));
   assert.equal(byId('client-metric-Boosts').textContent,'غير متاح');
+  assert.match(byId('client-frequency').textContent,/المنشورات المؤكدة كل ٢٤ ساعة/);
+  assert.equal(daily[0].querySelector('strong').textContent,'١٠٠');
   assert.equal(calls.length,3);
   clickId('client-back');
   assert.ok(screen.getByText(agency.name));
   assert.equal(screen.queryByTestId('client-report'),null);
+});
+
+
+test('daily confirmation windows retain every zero and precise UTC boundaries',async()=>{
+  const report=sampleReport();
+  const exact=iso=>iso.replace(/00:00:00(?:\.000)?Z$/, '14:07:08.234567+00:00');
+  report.from=exact(report.from);
+  report.to=exact(report.to);
+  report.frequency=report.frequency.map(row=>({from:exact(row.from),to:exact(row.to),posts:0}));
+  report.totalPosts=0;
+  report.posts=[];
+  report.totals={};
+  mount([ok(agency),ok(report)]);
+  fireEvent.click(await screen.findByTestId('client-open'));
+  fill('client-space','workspace-A');
+  const chart=await screen.findByTestId('client-frequency');
+  const buckets=screen.getAllByTestId('client-bucket');
+  assert.equal(buckets.length,7);
+  assert.ok(buckets.every(row=>row.dataset.posts==='0' && row.querySelector('strong').textContent==='0'));
+  assert.match(chart.textContent,/14:07:08\.234567 UTC/);
+  fireEvent.click(chart.querySelector('summary'));
+  assert.equal(chart.querySelector('details').open,true);
+  const rows=chart.querySelectorAll('tbody tr');
+  assert.equal(rows.length,7);
+  assert.equal(rows[0].querySelector('time').dateTime,report.from);
+  assert.equal(rows[6].querySelectorAll('time')[1].dateTime,report.to);
+  assert.match(chart.textContent,/End \(excluded\)/);
+  assert.ok(screen.getByText(/No confirmed posts in this period/));
+});
+
+test('daily confirmations fail closed on invalid counts, coverage or time boundaries',async()=>{
+  const malformed=[
+    r=>delete r.frequency,
+    r=>{ r.posts[0].publishedAt=r.to; },
+    r=>r.frequency.pop(),
+    r=>r.frequency.reverse(),
+    r=>{ r.frequency[2]=null; },
+    r=>{ r.frequency[0].posts=-1; r.frequency[1].posts=1; },
+    r=>{ r.frequency[0].posts=0.5; r.frequency[1].posts=0.5; },
+    r=>{ r.frequency[0].posts=1; },
+    r=>{ r.frequency[1].from='2030-03-25T01:00:00Z'; },
+    r=>{ r.frequency[1].from='2030-03-24T23:00:00Z'; },
+    r=>{ r.frequency[2].to=r.frequency[3].from='2030-03-27T00:00:00.000001Z'; },
+    r=>{ r.from='2030-03-23T00:00:00Z'; },
+    r=>{ r.to='2030-04-01T00:00:00Z'; },
+  ];
+  const calls=mount([ok(agency),...malformed.map(mutate=>{
+    const report=sampleReport();
+    mutate(report);
+    return ok(report);
+  })]);
+  fireEvent.click(await screen.findByTestId('client-open'));
+  for(const [index] of malformed.entries()){
+    if(index) clickId('client-refresh');
+    else fill('client-space','workspace-A');
+    await screen.findByTestId('client-error');
+    assert.equal(screen.queryByTestId('client-frequency'),null);
+    assert.equal(screen.queryByTestId('client-report'),null);
+  }
+  assert.equal(calls.length,malformed.length+1);
 });
 
 test('client changes abort pending reads and reject stale or malformed snapshots',async()=>{

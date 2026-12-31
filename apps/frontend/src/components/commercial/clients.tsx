@@ -15,6 +15,7 @@ type Entry = { id: string; brand: string; channel: string };
 type Report = {
   orgId: string; spaceId: string; days: number; from: string; to: string;
   totalPosts: number;
+  frequency: {from:string;to:string;posts:number}[];
   totals: Partial<Record<typeof metrics[number],{sum:string;observed:number}>>;
   draftsTruncated: boolean; postsTruncated: boolean;
   drafts: (Entry & { content: string })[];
@@ -27,10 +28,71 @@ type Report = {
 const instant = (v: unknown) => typeof v === 'string' && Number.isFinite(Date.parse(v));
 const entry = (v: Entry) => v && [v.id,v.brand,v.channel].every(s => typeof s === 'string' && s.trim());
 
+
+// Preserve sub-millisecond precision from Postgres at both ends of each interval.
+function utc(iso: string) {
+  const fraction = iso.match(/\.(\d+)(?:Z|[+-]\d\d:\d\d)$/)?.[1]?.replace(/0+$/, '');
+  return new Date(iso).toISOString().slice(0,19).replace('T',' ') + (fraction ? '.' + fraction : '');
+}
+
+function validFrequency({frequency,days,from,to,totalPosts}: Report) {
+  const timestamp = (value: string) =>
+    instant(value) && /T\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(value);
+  if (!Array.isArray(frequency) || frequency.length !== days ||
+      !timestamp(from) || !timestamp(to)) return false;
+  let next = utc(from);
+  let sum = 0;
+  for (const row of frequency) {
+    if (!row || !timestamp(row.from) || !timestamp(row.to) ||
+        !Number.isSafeInteger(row.posts) || row.posts < 0 ||
+        utc(row.from) !== next || Date.parse(row.to) - Date.parse(row.from) !== 86400000 ||
+        utc(row.to).slice(11) !== next.slice(11)) return false;
+    next = utc(row.to);
+    sum += row.posts;
+  }
+  return next === utc(to) && sum === totalPosts;
+}
+
+function PublishingFrequency({frequency,ar}: Pick<Report,'frequency'> & {ar:boolean}) {
+  const locale = ar ? 'ar-EG' : 'en';
+  const t = (en:string,arabic:string) => ar ? arabic : en;
+  const label = t('Confirmed posts per 24 hours','المنشورات المؤكدة كل ٢٤ ساعة');
+  const date = new Intl.DateTimeFormat(locale,{month:'short',day:'numeric',timeZone:'UTC'});
+  const peak = Math.max(1,...frequency.map(row=>row.posts));
+  return <figure className={styles.frequency} data-testid="client-frequency">
+    <figcaption>{label}</figcaption>
+    <p>{t('Each date marks the start of a 24-hour period at','يبدأ كل يوم معروض فترة مدتها ٢٤ ساعة عند الساعة')}{' '}
+      <bdi dir="ltr">{utc(frequency[0].from).slice(11)} UTC</bdi>.
+    </p>
+    <ol role="list" aria-label={label}>
+      {frequency.map(({from,posts})=><li key={from} data-testid="client-bucket" data-posts={posts}>
+        <time dateTime={from}>{date.format(new Date(from))}</time>
+        <strong>{posts.toLocaleString(locale)}</strong>
+        <span aria-hidden="true"><i style={{width:(posts/peak*100)+'%'}} /></span>
+      </li>)}
+    </ol>
+    <details>
+      <summary>{t('Exact intervals in UTC','الفترات الدقيقة بالتوقيت العالمي')}</summary>
+      <table aria-label={label}>
+        <thead><tr>
+          <th scope="col">{t('Start (included)','البداية (مشمولة)')}</th>
+          <th scope="col">{t('End (excluded)','النهاية (غير مشمولة)')}</th>
+          <th scope="col">{t('Posts','المنشورات')}</th>
+        </tr></thead>
+        <tbody>{frequency.map(({from,to,posts})=><tr key={from}>
+          <th scope="row"><time dateTime={from} dir="ltr">{utc(from)}</time></th>
+          <td><time dateTime={to} dir="ltr">{utc(to)}</time></td>
+          <td>{posts.toLocaleString(locale)}</td>
+        </tr>)}</tbody>
+      </table>
+    </details>
+  </figure>;
+}
+
 function valid(data: Report, orgId: string, spaceId: string, days: number) {
   return data?.orgId === orgId && data.spaceId === spaceId && data.days === days &&
     instant(data.from) && instant(data.to) && Date.parse(data.from) < Date.parse(data.to) &&
-    Number.isSafeInteger(data.totalPosts) && data.totalPosts >= 0 &&
+    Number.isSafeInteger(data.totalPosts) && data.totalPosts >= 0 && validFrequency(data) &&
     !!data.totals && typeof data.totals === 'object' && !Array.isArray(data.totals) &&
     Object.values(data.totals).every(row => row && typeof row.sum === 'string' &&
       /^(0|[1-9][0-9]{0,39})$/.test(row.sum) && Number.isSafeInteger(row.observed) &&
@@ -40,7 +102,7 @@ function valid(data: Report, orgId: string, spaceId: string, days: number) {
       entry(d) && typeof d.content === 'string') &&
     Array.isArray(data.posts) && data.posts.length <= 100 && data.posts.every(p =>
       entry(p) && instant(p.publishedAt) &&
-      Date.parse(p.publishedAt) >= Date.parse(data.from) && Date.parse(p.publishedAt) <= Date.parse(data.to) &&
+      utc(p.publishedAt) >= utc(data.from) && utc(p.publishedAt) < utc(data.to) &&
       (p.observedAt === null ? p.counts === null :
         instant(p.observedAt) && (p.counts === null || typeof p.counts === 'object' && !Array.isArray(p.counts) &&
         Object.values(p.counts).every(n => Number.isSafeInteger(n) && n >= 0))));
@@ -119,10 +181,11 @@ function Results({orgId,spaceId,days,ar,name}: Pick<Props,'ar'|'orgId'> & {
     <WorkspaceArchive ar={ar} orgId={orgId} spaceId={spaceId} />
     <h3>{t('Confirmed posts','المنشورات المؤكدة')}</h3>
     <p>{time(report.from)} – {time(report.to)}</p>
-    <p>{t('The window selects posts by confirmation time. Counts show the latest public reading, including activity outside the window.',
-      'تُعرض المنشورات حسب وقت التأكيد. الأعداد هي آخر قراءة عامة وتشمل نشاطًا خارج الفترة.')}</p>
     <p>{t('Confirmed posts in this window','المنشورات المؤكدة في الفترة')} · <strong data-testid="client-total-posts"
       data-value={report.totalPosts}>{report.totalPosts.toLocaleString(ar?'ar-EG':'en')}</strong></p>
+    <PublishingFrequency frequency={report.frequency} ar={ar} />
+    <p>{t('Public counters show the latest reading for these posts and may include activity outside this window.',
+      'تعرض عدادات التفاعل العامة أحدث قراءة لهذه المنشورات وقد تشمل نشاطًا خارج هذه الفترة.')}</p>
     <dl>{metrics.map(key=>{
       const total=report.totals[key];
       const locale=ar?'ar-EG':'en';

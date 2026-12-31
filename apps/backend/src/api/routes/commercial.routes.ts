@@ -819,6 +819,12 @@ export class CommercialRoutes {
         LEFT JOIN postral.visible_snapshot x ON x.job=a.job
         WHERE a.status='confirmed' AND a.finished_at>=s.since AND a.finished_at<s.until
           AND p.state='PUBLISHED' AND p."publishedAt" IS NOT NULL AND p."deletedAt" IS NULL
+      ), frequency AS (
+        -- Bucket the entire authorized cohort before paging. Every bucket
+        -- is exactly 24 hours, including across daylight saving changes.
+        SELECT floor(extract(epoch FROM (r."publishedAt"-s.since))/86400)::int AS idx,
+               count(*) AS posts
+        FROM receipts r CROSS JOIN scope s GROUP BY 1
       ), totals AS (
         SELECT key, trunc(sum(value::numeric))::text AS amount, count(*) AS observed
         FROM receipts CROSS JOIN LATERAL jsonb_each(counts)
@@ -826,6 +832,11 @@ export class CommercialRoutes {
       )
       SELECT jsonb_build_object(
         'orgId',org,'spaceId',space,'days',${days}::int,'from',since,'to',until,
+        'frequency',(SELECT jsonb_agg(jsonb_build_object(
+          'from',since+i*interval '24 hours','to',since+(i+1)*interval '24 hours',
+          'posts',coalesce(f.posts,0)) ORDER BY i)
+          FROM generate_series(0,${days}::int-1) AS bucket(i)
+          LEFT JOIN frequency f ON f.idx=i),
         'totalPosts',(SELECT count(*) FROM receipts),
         'totals',coalesce((SELECT jsonb_object_agg(key,jsonb_build_object('sum',amount,'observed',observed))
           FROM totals),'{}'::jsonb),

@@ -46,3 +46,37 @@
   background: var(--paper);
 }
 .archive p { margin: 0; }
+
+.frequency { margin: 1rem 0; }
+.frequency figcaption { font-size: 1.05rem; font-weight: 650; }
+.frequency ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(5rem, 100%), 1fr));
+  list-style: none;
+  gap: .4rem;
+  padding: 0;
+  margin: .75rem 0 0;
+}
+.frequency li {
+  display: grid;
+  align-content: space-between;
+  gap: .25rem;
+  padding: .5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.frequency li span { height: .3rem; background: #dce6df; border-radius: .3rem; }
+.frequency li i { display: block; height: 100%; background: #206258; border-radius: inherit; }
+.frequency summary { cursor: pointer; padding-block: .65rem; font-weight: 600; }
+.frequency table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.frequency td, .frequency th {
+  border-bottom: 1px solid var(--border);
+  padding: .4rem .2rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.frequency th:last-child { width: 22%; }
+.frequency tbody th { font-weight: 400; }
+.frequency time { display: inline-block; max-width: 100%; }
