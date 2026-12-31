@@ -1,8 +1,8 @@
 # Postral · Commercial readiness
 
-**Release on hold.** 22 of 32 release gates still need verification. Live payments, social publication and production deployment require separate authorization.
+**Release on hold.** 20 of 32 release gates still need verification. Live payments, social publication and production deployment require separate authorization.
 
-**الجاهزية التجارية** · عدد شروط الإطلاق التي لا تزال بحاجة إلى التحقق هو 22 من أصل 32. يتطلب تفعيل الدفع والنشر الفعلي وإطلاق الخدمة موافقة مستقلة.
+**الجاهزية التجارية** · عدد شروط الإطلاق التي لا تزال بحاجة إلى التحقق هو 20 من أصل 32. يتطلب تفعيل الدفع والنشر الفعلي وإطلاق الخدمة موافقة مستقلة.
 
 [Master plan](Plan.md) · [Independent review](review.md) · [Commercial matrix](matrix.json) · [Bilingual dashboard](dashboard.html) · [Evidence and active blockers](verification.md) · [Operating procedure](operations.md)
 
@@ -14,9 +14,9 @@ Only verified entries count toward completion. Partial work and external depende
 
 | Group | Total | Verified | Partial | External blocker | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Release gates | 32 | 10 | 0 | 4 | 18 |
-| Customer journeys | 25 | 12 | 0 | 6 | 7 |
-| Capabilities | 516 | 57 | 125 | 2 | 332 |
+| Release gates | 32 | 12 | 0 | 4 | 16 |
+| Customer journeys | 25 | 14 | 0 | 6 | 5 |
+| Capabilities | 516 | 66 | 122 | 2 | 326 |
 
 ## Preserved V1 records
 
@@ -31,7 +31,7 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | CG03 | Complete web application | VERIFIED | Run the complete web stack on a fresh host · All three builds and services started on a clean hosted runner. See the linked run records in verification.md. |
 | CG04 | Customer registration | VERIFIED | Activate two distinct customers and reject replay · Two verified owners, single-use activation and duplicate registration denial. See the linked run records in verification.md. |
 | CG05 | Customer onboarding | VERIFIED | Resume onboarding without duplicate trials · Reload before enrollment, replay, returning login and one durable workspace. See the linked run records in verification.md. |
-| CG06 | Multi-tenant operation | OPEN | Isolate two brands and revoke a member |
+| CG06 | Multi-tenant operation | VERIFIED | Isolate two brands and revoke a member · Two brands in separate workspaces of one organization. The first contributor lost access while the other submission and audit remained independent. See the linked run records in verification.md. |
 | CG07 | Subscription lifecycle | OPEN | Reconcile full event history against provider state |
 | CG08 | Billing sandbox | BLOCKED_EXTERNAL | Use approved sandbox accounts with no real charges |
 | CG09 | Entitlement enforcement | OPEN | Deny over-quota writes across UI, API and workers |
@@ -43,7 +43,7 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | CG15 | Provider qualification | BLOCKED_EXTERNAL | Review operation-specific provider evidence |
 | CG16 | Analytics | OPEN | Reconcile totals and unavailable metrics |
 | CG17 | AI functionality | OPEN | Prove consent, metering and human approval |
-| CG18 | Team collaboration | OPEN | Revoke roles and verify revision decisions |
+| CG18 | Team collaboration | VERIFIED | Revoke roles and verify revision decisions · The owner approved only the submitted text and WebP digest. Revocation cut off the contributor. The frozen submission and audit survived a database restart. No publishing authority granted. See the linked run records in verification.md. |
 | CG19 | Agency workflows | OPEN | Prevent cross-client publication and export |
 | CG20 | Administrative console | VERIFIED | Independently audit redacted operator actions · An independent audit checked role denial, exact response fields, successful lookup count and revocation. See the linked run records in verification.md. |
 | CG21 | Marketing website | VERIFIED | Test every page in two languages, accessibility and destination configuration · All 116 renders, keyboard, automated accessibility and origin configuration checks passed at 32620f82. See the linked run records in verification.md. |
@@ -76,8 +76,8 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | CJ11 | Provider confirms delivery | BLOCKED_EXTERNAL | Compare actual delivery ID and operation identity |
 | CJ12 | Customer views publishing history | VERIFIED | Verify durable status and no duplicated attempt · Scoped history persisted across restart with no second attempt after acknowledgement loss. See the linked run records in verification.md. |
 | CJ13 | Customer retrieves analytics | OPEN | Compare provider period and totals including missing values |
-| CJ14 | Customer invites a teammate | OPEN | Accept once and reject a revoked invitation |
-| CJ15 | Teammate submits content for approval | OPEN | Freeze the submitted revision and its attachments |
+| CJ14 | Customer invites a teammate | VERIFIED | Accept once and reject a revoked invitation · Two activated accounts, last-seat denial, single acceptance, wrong recipient and stale acceptance denial. A refreshed inbox lost brand access on revocation. See the linked run records in verification.md. |
+| CJ15 | Teammate submits content for approval | VERIFIED | Freeze the submitted revision and its attachments · The contributor submitted one text with an explicitly shared image. Neither the image digest nor the submitted copy could change before or after the decision. See the linked run records in verification.md. |
 | CJ16 | Manager approves a revision | VERIFIED | Reject stale approval after an edit · A second tab edited the text. The prior approval failed with conflict and the owner approved the new revision. See the linked run records in verification.md. |
 | CJ17 | Customer purchases a sandbox subscription | BLOCKED_EXTERNAL | Reconcile a sandbox receipt with the owner contract |
 | CJ18 | Customer upgrades a subscription | BLOCKED_EXTERNAL | Change tier and observe effective limits |
@@ -95,11 +95,11 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CW01 · Discovery and provenance | 7 | 0 | 5 | 0 | 2 |
 | CW02 · Application integration | 15 | 6 | 2 | 0 | 7 |
-| CW03 · Organizations, workspaces and brands | 42 | 1 | 13 | 0 | 28 |
-| CW04 · Subscriptions and limits | 53 | 0 | 33 | 0 | 20 |
+| CW03 · Organizations, workspaces and brands | 42 | 9 | 10 | 0 | 23 |
+| CW04 · Subscriptions and limits | 53 | 1 | 32 | 0 | 20 |
 | CW05 · Public pages, onboarding and consoles | 51 | 34 | 1 | 0 | 16 |
 | CW06 · Content, media and approvals | 66 | 14 | 2 | 0 | 50 |
-| CW07 · Channels and publishing | 66 | 0 | 20 | 0 | 46 |
+| CW07 · Channels and publishing | 66 | 0 | 21 | 0 | 45 |
 | CW08 · Analytics, AI and developer tools | 124 | 0 | 14 | 0 | 110 |
 | CW09 · Community and native clients | 15 | 0 | 0 | 1 | 14 |
 | CW10 · Operations, costs and privacy | 77 | 2 | 35 | 1 | 39 |
@@ -160,24 +160,24 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-08-09 | Profile management | OPEN | Complete end-to-end verification and close differences for Profile management. |
 | CP-08-10 | Organization creation | PARTIAL | Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison. |
 | CP-08-11 | Workspace creation | VERIFIED | Verified for initial enrollment only. Additional clients and delegated workspace management remain separate. |
-| CP-08-12 | Invitations | OPEN | Complete end-to-end verification and close differences for Invitations. |
-| CP-08-13 | Team membership | OPEN | Complete end-to-end verification and close differences for Team membership. |
-| CP-08-14 | Roles and permissions | PARTIAL | Complete end-to-end verification and close differences for Roles and permissions. |
+| CP-08-12 | Invitations | VERIFIED | In-app workspace roles for existing accounts. No mail delivery or organization-level role grant. |
+| CP-08-13 | Team membership | VERIFIED | In-app workspace roles for existing accounts. No mail delivery or organization-level role grant. |
+| CP-08-14 | Roles and permissions | VERIFIED | In-app workspace roles for existing accounts. No mail delivery or organization-level role grant. |
 | CP-08-15 | Account deletion | OPEN | Complete end-to-end verification and close differences for Account deletion. |
 | CP-08-16 | Data export | OPEN | Complete end-to-end verification and close differences for Data export. |
 | CP-08-17 | Subscription management | PARTIAL | Compare real sandbox statements and authorized lifecycle changes. Payments are disabled. |
 | CP-08-18 | Account recovery | OPEN | Complete end-to-end verification and close differences for Account recovery. |
 | CP-17-01 | Multiple organizations | OPEN | Complete end-to-end verification and close differences for Multiple organizations. |
-| CP-17-02 | Multiple brands | OPEN | Complete end-to-end verification and close differences for Multiple brands. |
-| CP-17-03 | Client workspaces | PARTIAL | Complete end-to-end verification and close differences for Client workspaces. |
-| CP-17-04 | Team management | OPEN | Complete end-to-end verification and close differences for Team management. |
-| CP-17-05 | Role-based access | PARTIAL | Complete end-to-end verification and close differences for Role-based access. |
-| CP-17-06 | Client approvals | PARTIAL | Complete end-to-end verification and close differences for Client approvals. |
+| CP-17-02 | Multiple brands | VERIFIED | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
+| CP-17-03 | Client workspaces | VERIFIED | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
+| CP-17-04 | Team management | VERIFIED | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
+| CP-17-05 | Role-based access | VERIFIED | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
+| CP-17-06 | Client approvals | PARTIAL | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
 | CP-17-07 | Approval chains | OPEN | Complete end-to-end verification and close differences for Approval chains. |
 | CP-17-08 | Shared content calendars | OPEN | Complete end-to-end verification and close differences for Shared content calendars. |
-| CP-17-09 | Brand-specific media libraries | OPEN | Complete end-to-end verification and close differences for Brand-specific media libraries. |
+| CP-17-09 | Brand-specific media libraries | PARTIAL | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
 | CP-17-10 | Activity history | PARTIAL | Complete end-to-end verification and close differences for Activity history. |
-| CP-17-11 | Audit records | PARTIAL | Complete end-to-end verification and close differences for Audit records. |
+| CP-17-11 | Audit records | VERIFIED | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
 | CP-17-12 | Workspace ownership transfer | OPEN | Complete end-to-end verification and close differences for Workspace ownership transfer. |
 | CP-17-13 | Custom reporting | OPEN | Complete end-to-end verification and close differences for Custom reporting. |
 | CP-17-14 | Configurable branding where appropriate | OPEN | Complete end-to-end verification and close differences for Configurable branding where appropriate. |
@@ -226,7 +226,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-09-25 | Lemon Squeezy | OPEN | Complete end-to-end verification and close differences for Lemon Squeezy. |
 | CP-09-26 | Other appropriate providers | OPEN | Complete end-to-end verification and close differences for Other appropriate providers. |
 | CP-10-01 | Social channels | PARTIAL | Complete end-to-end verification and close differences for Social channels. |
-| CP-10-02 | Team members | PARTIAL | Complete end-to-end verification and close differences for Team members. |
+| CP-10-02 | Team members | VERIFIED | Admission for enrolled tenants at the application default isolation. Existing memberships at enrollment or plan downgrade are preserved. |
 | CP-10-03 | AI generation | PARTIAL | Complete end-to-end verification and close differences for AI generation. |
 | CP-10-04 | AI video generation | PARTIAL | Complete end-to-end verification and close differences for AI video generation. |
 | CP-10-05 | Media storage | PARTIAL | Complete end-to-end verification and close differences for Media storage. |
@@ -416,7 +416,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-12-21 | Account connection | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
 | CP-12-22 | OAuth authorization | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
 | CP-12-23 | Account selection | PARTIAL | Complete end-to-end verification and close differences for Account selection. |
-| CP-12-24 | Authorization renewal | OPEN | Complete end-to-end verification and close differences for Authorization renewal. |
+| CP-12-24 | Authorization renewal | PARTIAL | Complete end-to-end verification and close differences for Authorization renewal. |
 | CP-12-25 | Account disconnection | OPEN | Complete end-to-end verification and close differences for Account disconnection. |
 | CP-12-26 | Text publishing | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
 | CP-12-27 | Image publishing | PARTIAL | Complete end-to-end verification and close differences for Image publishing. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `ea4f45248f4b`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `a85db3582e66`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

@@ -8601,7 +8601,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/verification.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8613,7 +8613,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Bilingual workspace invitations, scoped image assignment, contribution and editorial approval. Device, keyboard, aggregate client isolation and public API qualification remain open.",
       "scenario": "P13"
     },
     {
@@ -9722,7 +9723,7 @@
       "need": "Separate portfolio brands",
       "implementation": "native/src",
       "verification": "Attempt cross-brand changes, review aggregate scope",
-      "evidence": "evidence/P14",
+      "evidence": "docs/commercial/verification.md",
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
@@ -9733,7 +9734,8 @@
       "dependencies": [
         "P08"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Bilingual workspace invitations, scoped image assignment, contribution and editorial approval. Device, keyboard, aggregate client isolation and public API qualification remain open.",
       "scenario": "P14"
     },
     {
@@ -11425,7 +11427,7 @@
       "need": "Automate approved work",
       "implementation": "apps/sdk",
       "verification": "Exercise allow/deny, idempotency, revocation and audit",
-      "evidence": "evidence/P17",
+      "evidence": "docs/commercial/verification.md",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -11437,7 +11439,8 @@
         "P06",
         "P14"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Bilingual workspace invitations, scoped image assignment, contribution and editorial approval. Device, keyboard, aggregate client isolation and public API qualification remain open.",
       "scenario": "P17"
     },
     {

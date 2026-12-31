@@ -44,7 +44,7 @@ objects. A valid MP4 served through an opaque URL can still fail this filename r
 | Check | Result | Limit |
 | --- | --- | --- |
 | 35 requested capabilities and 33 controller files | 68 rows compared | Several features use the same handler. A paired helper or validation case covers only one part of a workflow. |
-| 331 distinct paths | 57 identical, 199 namespace edits, 54 other edits, 21 absent | The 19 authentication images and two testimonial components remain recorded. The earlier guidance file was a false AI match. Its removal remains in Git history. |
+| 331 distinct paths | 57 identical, 198 namespace edits, 55 other edits, 21 absent | The 19 authentication images and two testimonial components remain recorded. The earlier guidance file was a false AI match. Its removal remains in Git history. |
 | Nest declarations in 33 files | 275 endpoints in order, 274 identical declarations. POST /billing/sync adds the admin permission | Six decorated handler bodies changed. Guards, filters and middleware were not run. |
 | Counter, slicer, links and post codecs | 18 of 18 examples matched | Both sides use the same installed dependencies. Calendar and history tests round-trip synthetic JSON. |
 | Provider methods | 42 length cases across 36 adapter entries and six inline-image cases matched | Includes inherited methods and X account and article variants. Registration, payloads and live support remain open. |

@@ -16,6 +16,12 @@ The review identified a lock inversion between draft edits and queue admission. 
 
 The hosted evidence is cumulative. A successful engineering build covers only the specified operating system and architecture. Timing and receipt assertions use disposable databases and a synthetic transport. Any social or payment action, deployment, real-customer trial, signed distribution and release rights still require separate authorization and evidence.
 
+### Workspace review
+
+The team review found that invitation admission could take the contract lock before the organization lock and conflict with other quota operations. All team changes now lock the organization first, recheck active membership and serialize on the contract. A retained membership write uses the same capacity, including outstanding reservations. The review also found that an approval carrying the image digest alone could precede the submission and wait for unseen text. An editorial decision must match both the stored text and the image digest. Disabled contributors, replayed decisions and changed text fail.
+
+[The checks](verification.md#workspace-access-and-editorial-decisions) use activated accounts and a seeded second workspace. They qualify the in-app invitation and editorial decision paths, with one brand per workspace. Cross-client reporting, exports and authority to publish require distinct evidence.
+
 ## Historical follow-up
 
 [The follow-up implementation](https://github.com/TheHalfmoon/Postral/commit/a44e69fc0852f9aa5060d2db824eb7a2915df1ff) uses contract-derived Cloud profile limits and authorization and passes the locale into authentication. The [database exercises](../../commercial/db/results.txt) compare the actual profile and policies before and after the trial. The [locale tests](../../marketing/QA.md) use the real proxy with opposing browser and cookie preferences. The hosted budget increased to 80 minutes. [Payment guidance](../../commercial/payment/README.md) now identifies both billing surfaces. The HTTP harness also checks the denial response for mutations and callback intake. Application-level browser and hosted acceptance remain open.

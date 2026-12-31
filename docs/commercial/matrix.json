@@ -1232,15 +1232,27 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Invitations.",
+      "implementation": "Workspace owners reserve an available seat and can withdraw pending or accepted invitations. A contributor signs in separately, sees only the selected image and cannot approve. Disabled and unrelated accounts fail. The audit survives restart.",
+      "gap": "In-app workspace roles for existing accounts. No mail delivery or organization-level role grant.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Invitations — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/team.tsx",
+        "commercial/db/015.sql",
+        "commercial/db/016.sql",
+        "commercial/db/team-test.cjs",
+        "commercial/db/contribution-test.cjs",
+        "commercial/stack/browser.py"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-08-13",
@@ -1251,15 +1263,27 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Team membership.",
+      "implementation": "Workspace owners reserve an available seat and can withdraw pending or accepted invitations. A contributor signs in separately, sees only the selected image and cannot approve. Disabled and unrelated accounts fail. The audit survives restart.",
+      "gap": "In-app workspace roles for existing accounts. No mail delivery or organization-level role grant.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Team membership — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/team.tsx",
+        "commercial/db/015.sql",
+        "commercial/db/016.sql",
+        "commercial/db/team-test.cjs",
+        "commercial/db/contribution-test.cjs",
+        "commercial/stack/browser.py"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-08-14",
@@ -1270,19 +1294,27 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "PostgreSQL workspace creation, membership checks, owner review of a specific draft and audit trail. Full client isolation and dispatch approval remain open.",
-      "gap": "Complete end-to-end verification and close differences for Roles and permissions.",
+      "implementation": "Workspace owners reserve an available seat and can withdraw pending or accepted invitations. A contributor signs in separately, sees only the selected image and cannot approve. Disabled and unrelated accounts fail. The audit survives restart.",
+      "gap": "In-app workspace roles for existing accounts. No mail delivery or organization-level role grant.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Roles and permissions — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
       "evidence": [
-        "commercial/db/001.sql",
-        "commercial/db/results.txt",
-        "apps/backend/src/api/routes/commercial.routes.ts"
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/team.tsx",
+        "commercial/db/015.sql",
+        "commercial/db/016.sql",
+        "commercial/db/team-test.cjs",
+        "commercial/db/contribution-test.cjs",
+        "commercial/stack/browser.py"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-08-15",
@@ -1952,17 +1984,22 @@
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/subscriptions/pricing.ts"
       ],
-      "implementation": "Versioned experimental limits. Enforcement varies by resource.",
-      "gap": "Complete end-to-end verification and close differences for Team members.",
+      "implementation": "An ordinary organization join waited for the final invitation to commit and then failed at capacity. After downgrade and database restart, reactivation failed and withdrawing the reservation released one seat.",
+      "gap": "Admission for enrolled tenants at the application default isolation. Existing memberships at enrollment or plan downgrade are preserved.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Team members — Exhaust a limit concurrently, change plan and verify the authoritative decision after restart.",
       "evidence": [
-        "libraries/helpers/src/commercial/catalog.json"
+        "commercial/db/017.sql",
+        "commercial/db/015.sql",
+        "commercial/db/test.sh",
+        "commercial/db/results.txt",
+        "commercial/db/team-test.cjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-10-03",
@@ -3110,6 +3147,7 @@
       "acceptance": "OAuth authorization — Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
         "docs/commercial/channels.json",
+        "commercial/providers/evidence.json",
         "apps/orchestrator/src/cloud-delivery.ts",
         "commercial/db/008.sql",
         "commercial/db/011.sql",
@@ -3150,7 +3188,7 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/integration.manager.ts"
       ],
-      "implementation": "See the per-operation channel inventory. No provider is qualified.",
+      "implementation": "Selected offline provider methods and synthetic response checks. See channel inventory for the exact scope.",
       "gap": "Complete end-to-end verification and close differences for Authorization renewal.",
       "dependencies": [
         "CW03",
@@ -3160,9 +3198,10 @@
       "order": "CW07",
       "acceptance": "Authorization renewal — Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
-        "docs/commercial/channels.json"
+        "docs/commercial/channels.json",
+        "commercial/providers/evidence.json"
       ],
-      "readiness": "OPEN"
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-12-25",
@@ -5253,15 +5292,21 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Multiple brands.",
+      "implementation": "Two activated contributors in separate client workspaces under one organization. Rejected assignment across workspaces, private previews, immutable submissions and ordered actor records. Removing one contributor left the other client able to finish review with its owner.",
+      "gap": "Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Multiple brands — Use two clients in one organization. Revoke one member and prove the other client is unaffected.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/clients-test.cjs",
+        "commercial/browser/storage.cjs",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/backend/src/api/routes/commercial-media.routes.ts",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-17-03",
@@ -5272,19 +5317,21 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "PostgreSQL workspace creation, membership checks, owner review of a specific draft and audit trail. Full client isolation and dispatch approval remain open.",
-      "gap": "Complete end-to-end verification and close differences for Client workspaces.",
+      "implementation": "Two activated contributors in separate client workspaces under one organization. Rejected assignment across workspaces, private previews, immutable submissions and ordered actor records. Removing one contributor left the other client able to finish review with its owner.",
+      "gap": "Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Client workspaces — Use two clients in one organization. Revoke one member and prove the other client is unaffected.",
       "evidence": [
-        "commercial/db/001.sql",
-        "commercial/db/results.txt",
-        "apps/backend/src/api/routes/commercial.routes.ts"
+        "commercial/db/clients-test.cjs",
+        "commercial/browser/storage.cjs",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/backend/src/api/routes/commercial-media.routes.ts",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-17-04",
@@ -5295,15 +5342,21 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Team management.",
+      "implementation": "Two activated contributors in separate client workspaces under one organization. Rejected assignment across workspaces, private previews, immutable submissions and ordered actor records. Removing one contributor left the other client able to finish review with its owner.",
+      "gap": "Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Team management — Use two clients in one organization. Revoke one member and prove the other client is unaffected.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/clients-test.cjs",
+        "commercial/browser/storage.cjs",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/backend/src/api/routes/commercial-media.routes.ts",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-17-05",
@@ -5314,19 +5367,21 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "PostgreSQL workspace creation, membership checks, owner review of a specific draft and audit trail. Full client isolation and dispatch approval remain open.",
-      "gap": "Complete end-to-end verification and close differences for Role-based access.",
+      "implementation": "Two activated contributors in separate client workspaces under one organization. Rejected assignment across workspaces, private previews, immutable submissions and ordered actor records. Removing one contributor left the other client able to finish review with its owner.",
+      "gap": "Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Role-based access — Use two clients in one organization. Revoke one member and prove the other client is unaffected.",
       "evidence": [
-        "commercial/db/001.sql",
-        "commercial/db/results.txt",
-        "apps/backend/src/api/routes/commercial.routes.ts"
+        "commercial/db/clients-test.cjs",
+        "commercial/browser/storage.cjs",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/backend/src/api/routes/commercial-media.routes.ts",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-17-06",
@@ -5337,20 +5392,19 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "Owner console approves or returns the observed single text revision, bound to organization, workspace, brand and channel. Multi-step delegation, attachments and dispatch are open.",
-      "gap": "Complete end-to-end verification and close differences for Client approvals.",
+      "implementation": "Two activated contributors in separate client workspaces under one organization. Rejected assignment across workspaces, private previews, immutable submissions and ordered actor records. Removing one contributor left the other client able to finish review with its owner.",
+      "gap": "Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Client approvals — Use two clients in one organization. Revoke one member and prove the other client is unaffected.",
       "evidence": [
-        "commercial/db/001.sql",
-        "commercial/db/results.txt",
+        "commercial/db/clients-test.cjs",
+        "commercial/browser/storage.cjs",
         "apps/backend/src/api/routes/commercial.routes.ts",
-        "commercial/db/003.sql",
-        "commercial/db/review-test.cjs",
-        "commercial/reviews/test.cjs"
+        "apps/backend/src/api/routes/commercial-media.routes.ts",
+        "docs/commercial/verification.md"
       ],
       "readiness": "PARTIAL"
     },
@@ -5401,15 +5455,21 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Brand-specific media libraries.",
+      "implementation": "Two activated contributors in separate client workspaces under one organization. Rejected assignment across workspaces, private previews, immutable submissions and ordered actor records. Removing one contributor left the other client able to finish review with its owner.",
+      "gap": "Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Brand-specific media libraries — Use two clients in one organization. Revoke one member and prove the other client is unaffected.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/clients-test.cjs",
+        "commercial/browser/storage.cjs",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/backend/src/api/routes/commercial-media.routes.ts",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-17-10",
@@ -5443,19 +5503,21 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "PostgreSQL workspace creation, membership checks, owner review of a specific draft and audit trail. Full client isolation and dispatch approval remain open.",
-      "gap": "Complete end-to-end verification and close differences for Audit records.",
+      "implementation": "Two activated contributors in separate client workspaces under one organization. Rejected assignment across workspaces, private previews, immutable submissions and ordered actor records. Removing one contributor left the other client able to finish review with its owner.",
+      "gap": "Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Audit records — Use two clients in one organization. Revoke one member and prove the other client is unaffected.",
       "evidence": [
-        "commercial/db/001.sql",
-        "commercial/db/results.txt",
-        "apps/backend/src/api/routes/commercial.routes.ts"
+        "commercial/db/clients-test.cjs",
+        "commercial/browser/storage.cjs",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/backend/src/api/routes/commercial-media.routes.ts",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-17-12",
@@ -10694,8 +10756,12 @@
     {
       "id": "CG06",
       "name": "Multi-tenant operation",
-      "status": "OPEN",
-      "proof": "Isolate two brands and revoke a member"
+      "status": "VERIFIED",
+      "proof": "Isolate two brands and revoke a member · Two brands in separate workspaces of one organization. The first contributor lost access while the other submission and audit remained independent. See the linked run records in verification.md.",
+      "acceptance": "Isolate two brands and revoke a member",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CG07",
@@ -10778,8 +10844,12 @@
     {
       "id": "CG18",
       "name": "Team collaboration",
-      "status": "OPEN",
-      "proof": "Revoke roles and verify revision decisions"
+      "status": "VERIFIED",
+      "proof": "Revoke roles and verify revision decisions · The owner approved only the submitted text and WebP digest. Revocation cut off the contributor. The frozen submission and audit survived a database restart. No publishing authority granted. See the linked run records in verification.md.",
+      "acceptance": "Revoke roles and verify revision decisions",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CG19",
@@ -11004,14 +11074,22 @@
     {
       "id": "CJ14",
       "name": "Customer invites a teammate",
-      "status": "OPEN",
-      "proof": "Accept once and reject a revoked invitation"
+      "status": "VERIFIED",
+      "proof": "Accept once and reject a revoked invitation · Two activated accounts, last-seat denial, single acceptance, wrong recipient and stale acceptance denial. A refreshed inbox lost brand access on revocation. See the linked run records in verification.md.",
+      "acceptance": "Accept once and reject a revoked invitation",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CJ15",
       "name": "Teammate submits content for approval",
-      "status": "OPEN",
-      "proof": "Freeze the submitted revision and its attachments"
+      "status": "VERIFIED",
+      "proof": "Freeze the submitted revision and its attachments · The contributor submitted one text with an explicitly shared image. Neither the image digest nor the submitted copy could change before or after the decision. See the linked run records in verification.md.",
+      "acceptance": "Freeze the submitted revision and its attachments",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CJ16",

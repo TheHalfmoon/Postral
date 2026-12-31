@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const {readFileSync, writeFileSync} = require('node:fs');
 const {resolve} = require('node:path');
-const {fixture, BadBody, RefreshToken, inputs, members, instant} = require('./adapters.cjs');
+const {fixture, BadBody, RefreshToken, Disconnect, inputs, members, instant} = require('./adapters.cjs');
 
 let escaped = 0;
 globalThis.fetch = () => { escaped++; throw Error('Host fetch forbidden'); };
@@ -584,6 +584,47 @@ async function telegram() {
   }
 }
 
+async function dribbble() {
+  const verify=(name,queue,run)=>check('dribbble',name,queue,run);
+  const callback='https://preview.invalid/integrations/social/dribbble';
+  const exchange=p=>p.exchangeAuthorization('code +&','fixture id',fake,callback);
+  const grant=reply({access_token:fake,scope:'public upload'});
+  await verify('reconnect without transfer',[],async p=>{
+    await assert.rejects(p.refreshToken(fake),Disconnect);
+  });
+  await verify('one form exchange and scoped identity',[grant,reply({id:37,login:'author'})],async (p,calls)=>{
+    const result=await exchange(p);
+    assert.equal(result.id,'37');
+    assert.equal(result.refreshToken,'');
+    assert.equal(result.accessToken,fake);
+    assert.equal(calls[0].url.href,'https://dribbble.com/oauth/token');
+    assert.equal(calls[0].method,'POST');
+    assert.deepEqual(Object.fromEntries(calls[0].body),{
+      code:'code +&',client_id:'fixture id',client_secret:fake,redirect_uri:callback,
+    });
+    assert.equal(calls[1].url.href,'https://api.dribbble.com/v2/user');
+    assert.equal(calls[1].headers.Authorization,'Bearer '+fake);
+    assert(calls.every(c=>c.redirect==='error'));
+  });
+  for (const [name,responses] of [
+    ['exchange lost',[{error:true}]],['missing grant',[reply({})]],
+    ['missing upload scope',[reply({access_token:fake,scope:'public'})]],
+    ['incomplete identity',[grant,reply({login:'writer'})]],
+    ['profile unavailable',[grant,{error:true}]],
+  ]) await verify(name,responses,async p=>{
+    await assert.rejects(exchange(p),error=>error instanceof Error &&
+      !JSON.stringify(error).includes(fake) && !error.message.includes(fake));
+  });
+  await verify('shot destination and numeric receipt',[],async p=>{
+    assert.equal(p.shotId('https://api.dribbble.com/v2/shots/127'),'127');
+    assert.equal(p.shotId('https://dribbble.com/shots/127'),'127');
+    for(const link of [null,'','https://other.invalid/shots/127','https://api.dribbble.com/v2/shots/0',
+      'https://dribbble.com/shots/12?test','https://dribbble.com/shots/missing']) {
+      assert.throws(()=>p.shotId(link),BadBody);
+    }
+  });
+}
+
 async function run() {
   const mode=process.argv[2] || '--check';
   assert.ok(['--check','--write'].includes(mode));
@@ -594,6 +635,7 @@ async function run() {
   await bluesky();
   await telegram();
   await facebook();
+  await dribbble();
   pendingCase='evidence freshness';
   assert.equal(escaped,0);
   const document={

@@ -59,9 +59,52 @@ targets={
 }
 assert set(targets)==set(priorities)
 adapters={p['id']:p for p in providers}
+# Destination prerequisites derived from each retained connection path.
+# A declared field or scope is not evidence of current vendor eligibility.
+prerequisites={
+    'bluesky':'Dedicated test handle, permitted PDS service and app password. Confirm actor DID and AppView visibility.',
+    'devto':'Authorized test author API key and rights to the selected organization if publishing there.',
+    'discord':'Registered OAuth application and bot installed in a test server with access to the selected channel and attachment permissions.',
+    'dribbble':'Approved OAuth upload client and test designer with shot upload rights. Verify the credentials used on the authorization and exchange paths agree.',
+    'facebook':'Registered Meta app, authorized Page manager and selected Page token. Verify Page discovery, post management, engagement and insights permissions separately.',
+    'gmb':'Enabled Business Profile API project, OAuth client and a managed test location eligible for local posts.',
+    'hashnode':'Authorized test author API key and writable publication ID. Check cover image reachability.',
+    'instagram':'Meta app with Instagram publishing access, a professional account linked to an authorized Page and externally retrievable test media.',
+    'instagram-standalone':'Instagram login app, eligible professional account, business publishing grant and retrievable test media.',
+    'kick':'Registered application and a permitted broadcaster or chat identity on a controlled channel.',
+    'lemmy':'Approved instance, dedicated account and a test community accepting the requested submission type.',
+    'linkedin':'Registered OAuth app, test member and member post grant. Confirm member identity and separate analytics access.',
+    'linkedin-page':'Registered OAuth app with organization posting entitlement and a test Page administrator. Verify the managed organization URN and statistics grant.',
+    'listmonk':'Authorized test server, scoped user and isolated list. Block mail transport during qualification.',
+    'mastodon':'Authorized test account on mastodon.social and a registered app granting profile and write:statuses. Obtain separate publication approval.',
+    'mastodon-custom':'Adapter is unregistered. Review instance origin and egress controls before registration. Requires its own app and instance test user.',
+    'medium':'Existing authorized integration token and author or publication rights. Verify current token availability before relying on this path.',
+    'mewe':'Authorized application, confirmed API host and test identity permitted to post at the chosen destination.',
+    'moltbook':'Authorized agent API key, confirmed claim status and access to the chosen community.',
+    'nostr':'Disposable test signer and an isolated authorized relay. Do not import a personal signing key.',
+    'pinterest':'OAuth app with board and pin grants, controlled writable board and authorized media.',
+    'reddit':'Registered OAuth client, dedicated account with submit access and a permitted test community. Verify flair rules.',
+    'skool':'Compatible browser extension, signed-in test member and a controlled community with posting rights.',
+    'slack':'Registered OAuth app installed on a test workspace with channel discovery and chat grants. Confirm bot membership.',
+    'telegram':'Authorized bot and a dedicated chat or channel accepting bot messages. Confirm channel administrator and media permissions.',
+    'threads':'Registered Threads app, test profile and content publishing grant. Insights access and test media reachability require separate checks.',
+    'tiktok':'Approved Content Posting API client, creator grant, current privacy options and upload rights. Check test visibility restrictions.',
+    'tiktok-business':'Separate business API application, eligible business identity and approved posting and reporting access.',
+    'tumblr':'Registered OAuth client and a test blog writable by the selected identity.',
+    'twitch':'Registered application and test chat identity authorized for the selected broadcaster and requested moderation action.',
+    'vk':'Registered VK ID application, authorized test wall and granted wall posting permissions.',
+    'whop':'Registered app and authorized test experience with writable forum access.',
+    'wordpress':'Dedicated test site with REST enabled and an application password for a scoped author. Confirm media and post permissions.',
+    'wrapcast':'Approved Farcaster test identity, configured Neynar app and authorized signer. Leave paid sponsorship disabled.',
+    'x':'Registered developer app and test user with write access for the selected OAuth version. Check media, analytics and no-cost API availability independently.',
+    'youtube':'Google OAuth project with Data API enabled, owned test channel and upload scope. Confirm processing quota and separate Analytics API access.',
+}
+assert set(prerequisites)==set(adapters)
+
 provider_test='commercial/providers/evidence.json'
 tested=read(provider_test)
 isolated={
+    'dribbble':'authorize renew errors reconcile',
     'facebook':'text image video carousel errors limits analytics reconcile',
     'threads':'text carousel errors analytics reconcile',
     'linkedin':'text errors',
@@ -70,7 +113,7 @@ isolated={
     'bluesky':'text thread errors analytics reconcile',
     'telegram':'text image video carousel errors',
 }
-assert tested['scenarioCount']==sum(len(x['checks']) for x in tested['providers'].values())==88
+assert tested['scenarioCount']==sum(len(x['checks']) for x in tested['providers'].values())==96
 assert set(isolated)==set(tested['providers'])
 provider_rows=[]
 for p in providers:
@@ -95,10 +138,12 @@ for p in providers:
                 else 'Isolated adapter methods with in-memory responses. See scenario list under providers.'+ident if contract
                 else 'Standalone TypeScript adapter, local transport only. Acquired Nest path unqualified.' if proof and ident=='mastodon'
                 else 'TypeScript filename validator only. No media transfer.' if proof else 'No operation-level proof recorded.'),
-            sandbox='NOT_RUN',live='NOT_RUN',external=('Authorized test account on mastodon.social and a registered app granting profile and write:statuses. Obtain separate publication approval.' if ident=='mastodon' else 'Developer access and authorized account required'),
+            sandbox='NOT_RUN',live='NOT_RUN',external=prerequisites[ident],
             acceptance=f'Run {op} on {ident} with an authorized test account, then deny a revoked account. Compare receipt, stored state and errors with the acquired adapter.'))
     provider_rows.append(dict(id=ident,registered=p['registered'],file=p['file'],methodHints=methods,
       reference=source_docs.get(docs_slug(ident),origin+p['file']),configuration='docs/master-plan-v1/providers.json#'+ident,
+      prerequisites=prerequisites[ident],connection=p['authentication']['entry']['value'],
+      fields=[f['value'] for f in p['authentication']['fields']],
       fees=p['paidApiRequirements'],approval=p['approvalRequirements'],operations=rows))
 write('channels.json',dict(scope='Source hints only. Offline evidence may cover a validator or standalone adapter. It never credits the full operation. Fees and approvals require current provider checks.',channels=provider_rows))
 # Each category points at an integration seam, never automatic proof of implementation.
@@ -227,6 +272,20 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
                 status='PARTIAL'
                 evidence.append(provider_test)
                 implementation='Selected offline provider methods and synthetic response checks. See channel inventory for the exact scope.'
+        if key in ('CP-08-12','CP-08-13','CP-08-14','CP-10-02'):
+            status='VERIFIED'
+            implementation='Workspace owners reserve an available seat and can withdraw pending or accepted invitations. A contributor signs in separately, sees only the selected image and cannot approve. Disabled and unrelated accounts fail. The audit survives restart.'
+            evidence=hosted+[routes+'commercial.routes.ts',ui+'commercial/team.tsx','commercial/db/015.sql','commercial/db/016.sql','commercial/db/team-test.cjs','commercial/db/contribution-test.cjs','commercial/stack/browser.py']
+            gap='In-app workspace roles for existing accounts. No mail delivery or organization-level role grant.'
+        if key in ('CP-17-02','CP-17-03','CP-17-04','CP-17-05','CP-17-06','CP-17-09','CP-17-11'):
+            status='PARTIAL' if key in ('CP-17-06','CP-17-09') else 'VERIFIED'
+            implementation='Two activated contributors in separate client workspaces under one organization. Rejected assignment across workspaces, private previews, immutable submissions and ordered actor records. Removing one contributor left the other client able to finish review with its owner.'
+            evidence=['commercial/db/clients-test.cjs','commercial/browser/storage.cjs',routes+'commercial.routes.ts',routes+'commercial-media.routes.ts',proof]
+            gap='Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit.'
+        if key=='CP-10-02':
+            implementation='An ordinary organization join waited for the final invitation to commit and then failed at capacity. After downgrade and database restart, reactivation failed and withdrawing the reservation released one seat.'
+            evidence=['commercial/db/017.sql','commercial/db/015.sql','commercial/db/test.sh','commercial/db/results.txt','commercial/db/team-test.cjs',proof]
+            gap='Admission for enrolled tenants at the application default isolation. Existing memberships at enrollment or plan downgrade are preserved.'
         if key=='CP-08-11':
             status='VERIFIED'
             implementation='The owner creates one workspace. A suspended session and a different tenant cannot enroll it again. The original workspace and one audit entry survive.'
@@ -314,8 +373,12 @@ accepted={
  'CJ09':'One approved instant and channel in the held queue after restart. No dispatch credit.',
  'CJ10':'Actual worker timer with no browser, a restarted database and an isolated transport. No provider delivery credit.',
  'CJ12':'Scoped history persisted across restart with no second attempt after acknowledgement loss.',
+ 'CJ14':'Two activated accounts, last-seat denial, single acceptance, wrong recipient and stale acceptance denial. A refreshed inbox lost brand access on revocation.',
+ 'CJ15':'The contributor submitted one text with an explicitly shared image. Neither the image digest nor the submitted copy could change before or after the decision.',
+ 'CG18':'The owner approved only the submitted text and WebP digest. Revocation cut off the contributor. The frozen submission and audit survived a database restart. No publishing authority granted.',
  'CJ16':'A second tab edited the text. The prior approval failed with conflict and the owner approved the new revision.',
  'CJ24':'One redacted, audited operator lookup of a synthetic archived rejection. No new delivery and access denied after revocation.',
+ 'CG06':'Two brands in separate workspaces of one organization. The first contributor lost access while the other submission and audit remained independent.',
  'CG11':'Edited the Threads copy while preserving the Mastodon text and reviewed each revision separately.',
  'CG13':'A restarted worker picked up a due job. Interrupted claims and lost acknowledgements were never reclaimed.',
  'CG20':'An independent audit checked role denial, exact response fields, successful lookup count and revocation.',

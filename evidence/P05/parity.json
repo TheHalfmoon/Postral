@@ -7,7 +7,7 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "50e09172fb82992d27015855a332ff987dea2367337a23bb76491613ef06fd32",
+  "inventorySha256": "4e2b8f5051f6cf16438ea46cb4ea3b2be177bd535cedf9a04a8d88676d41ccc8",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
@@ -19,8 +19,8 @@
       "CONTRACT_DIFFERENCE": 1
     },
     "sources": {
-      "namespaceOnly": 199,
-      "changed": 54,
+      "namespaceOnly": 198,
+      "changed": 55,
       "same": 57,
       "missing": 21
     },
@@ -1017,8 +1017,8 @@
         "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts"
       ],
       "counts": {
-        "namespaceOnly": 88,
-        "changed": 20,
+        "namespaceOnly": 87,
+        "changed": 21,
         "same": 14
       },
       "scope": [
@@ -8537,9 +8537,9 @@
       "current": "f60668c5950edbcb84ce2e2bf3ce8dadef601818fc964d7ad65015fe4ec6dc66"
     },
     "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "d017a3cfd54efa9d057d1468e774f75ff540c3143a1f423f6de4ea159627415f",
-      "current": "1ec469a355291765282d99fd1d35aac36c519cd78ee9d89ca38bb993f3a9a81a"
+      "current": "6ff3b381df2a7ac6c15b2f5f52ee458328d102ec2c9da85e49d2238326e1a1e2"
     },
     "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts": {
       "result": "changed",

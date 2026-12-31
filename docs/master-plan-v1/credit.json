@@ -987,6 +987,18 @@
     "evidence": "docs/commercial/verification.md",
     "scope": "Browser approval of the current text revision on desktop and phone widths. Delegated roles, attachments and full keyboard, contrast and theme coverage remain open."
   },
+  "PR-UX-2415": {
+    "evidence": "docs/commercial/verification.md",
+    "scope": "Bilingual workspace invitations, scoped image assignment, contribution and editorial approval. Device, keyboard, aggregate client isolation and public API qualification remain open."
+  },
+  "PR-DATA-2518": {
+    "evidence": "docs/commercial/verification.md",
+    "scope": "Bilingual workspace invitations, scoped image assignment, contribution and editorial approval. Device, keyboard, aggregate client isolation and public API qualification remain open."
+  },
+  "PR-API-2820": {
+    "evidence": "docs/commercial/verification.md",
+    "scope": "Bilingual workspace invitations, scoped image assignment, contribution and editorial approval. Device, keyboard, aggregate client isolation and public API qualification remain open."
+  },
   "PR-REL-1919": {
     "evidence": "docs/commercial/verification.md",
     "scope": "Cloud checks revision, approval, authorization and account-bound receipts. Ambiguous attempts remain locked. Native provider reconciliation and vendor acceptance are open."

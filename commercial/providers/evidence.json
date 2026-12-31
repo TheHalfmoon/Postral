@@ -5,6 +5,7 @@
   "sourceSha256LF": {
     "libraries/nestjs-libraries/src/integrations/social.abstract.ts": "1b145d1084c2619042fa3a81daae038b3af899d05d11ccba26b15ae87423e623",
     "libraries/helpers/src/utils/has.extension.ts": "48b641be37f81f8cea3d0c5e0cc727a6dcafe283bedaa4c5831806f3dae42e04",
+    "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts": "6ff3b381df2a7ac6c15b2f5f52ee458328d102ec2c9da85e49d2238326e1a1e2",
     "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts": "e318ca20f6f56bdd7051e3794f2767cd7ee0b8d062807e5c91f3c3895e34fa46",
     "libraries/nestjs-libraries/src/dtos/posts/providers-settings/facebook.dto.ts": "f2c19290ac8f0ae2f8326a28fa96edf262b295df32bd096418774ff572cbab61",
     "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts": "2db093bee49289ed8e70ddff588182a9ca0ced81b9aa83f74fe6ad8da522f597",
@@ -17,7 +18,15 @@
   "members": {
     "SocialAbstract": [
       "assetBoolean",
-      "fetch"
+      "fetch",
+      "checkScopes"
+    ],
+    "DribbbleProvider": [
+      "identifier",
+      "scopes",
+      "refreshToken",
+      "exchangeAuthorization",
+      "shotId"
     ],
     "FacebookProvider": [
       "identifier",
@@ -92,8 +101,8 @@
       "postAnalytics"
     ]
   },
-  "providerCount": 7,
-  "scenarioCount": 88,
+  "providerCount": 8,
+  "scenarioCount": 96,
   "providers": {
     "threads": {
       "scope": "isolated adapter methods",
@@ -493,6 +502,45 @@
         {
           "scenario": "unavailable story metrics produce no rows",
           "inMemoryFetchCalls": 1
+        }
+      ]
+    },
+    "dribbble": {
+      "scope": "isolated adapter methods",
+      "sandboxVerified": false,
+      "liveVerified": false,
+      "checks": [
+        {
+          "scenario": "reconnect without transfer",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "one form exchange and scoped identity",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "exchange lost",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "missing grant",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "missing upload scope",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "incomplete identity",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "profile unavailable",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "shot destination and numeric receipt",
+          "inMemoryFetchCalls": 0
         }
       ]
     }

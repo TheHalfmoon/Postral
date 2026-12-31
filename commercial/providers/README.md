@@ -1,6 +1,10 @@
 # Offline provider contracts
 
-These 88 scenarios execute selected TypeScript methods from seven provider adapters. All response bodies, status codes, identifiers, timestamps and SDK exchanges are synthetic. No publishing account is connected. The results establish local behavior only. They do not qualify a provider, a production workflow, a sandbox or a live delivery.
+These 96 scenarios execute selected TypeScript methods from eight provider adapters. All response bodies, status codes, identifiers, timestamps and SDK exchanges are synthetic. No publishing account is connected. The results establish local behavior only. They do not qualify a provider, a production workflow, a sandbox or a live delivery.
+
+## Qualification prerequisites
+
+The [channel register](../../docs/commercial/channels.json) lists the account, destination and connection requirements for all 36 acquired adapters. Look up each identifier in the [source inventory](../../docs/master-plan-v1/providers.json) for the configuration field names, declared scopes and source lines. A declaration may be inherited or unused. Check the actual access grant, current provider rules and availability of a no-cost sandbox before connecting. No sandbox or live account has been qualified. Keep credentials outside the repository and exclude public publication from testing.
 
 ## Replay
 
@@ -18,6 +22,7 @@ After an intentional source change, inspect the affected scenarios and refresh t
 
 | Provider | Scenarios | Operations exercised |
 | --- | ---: | --- |
+| `dribbble` | 8 | Reconnect, form exchange, no redirects, required scopes, identity validation and shot receipt parsing |
 | `facebook` | 20 | Feed, album, video and story receipts, lost acknowledgements, preset rejection, rate limits and measured counts |
 | `threads` | 13 | Text and mixed carousel requests, disclosure, readiness, publication, ambiguous recovery, expired containers and grants, unavailable links, account and post insights |
 | `linkedin` | 8 | Personal author, prepare and confirm state transitions, Rest.li headers and payload, single-create behavior, rejected and missing receipts, media polling |
@@ -36,6 +41,7 @@ The harness skips provider constructors, application imports, decorators and SDK
 
 ## Regression expectations
 
+- [Dribbble](../../tools/commercial-overlays/dribbble.json) returns no refresh token. A reconnect request must make zero outbound calls. The token request uses a form body. Neither request can follow redirects. A failed request must omit the authorization data from the error. Only synthetic OAuth exchanges and receipt parsing are covered.
 - [Facebook](../../tools/commercial-overlays/facebook.json) requires a receipt tied to the requested page for feed posts. The preset fallback needs an explicit field rejection. Missing acknowledgements and invalid receipts require reconciliation before another write.
 - A single unkeyed LinkedIn create must not issue repeated POSTs on an ambiguous failure. The original shared transport made four identical requests after repeated HTTP 500 replies. Read retries and Mastodon’s keyed status retries remain covered. This does not establish exactly-once delivery across worker restarts.
 - LinkedIn, Mastodon and Threads require an identifier before reporting a completed create. A published Threads container with no post receipt requires account reconciliation. Its container ID cannot be used as the post ID.

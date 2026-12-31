@@ -35,7 +35,7 @@ function extract(file, name, methods, parent = '') {
   members[name] = methods.split(' ');
   const body = members[name].map(key => {
     const node = source.members.find(item => item.name?.getText() === key &&
-      (ts.isMethodDeclaration(item) || (key === 'identifier' && ts.isPropertyDeclaration(item))));
+      (ts.isMethodDeclaration(item) || (['identifier','scopes'].includes(key) && ts.isPropertyDeclaration(item))));
     assert.ok(node, 'Missing member ' + name + '.' + key);
     assert.equal(ts.getDecorators(node)?.length || 0, 0);
     return node.getText();
@@ -45,7 +45,7 @@ function extract(file, name, methods, parent = '') {
 const abstract = read(base + 'social.abstract.ts');
 const extension = read('libraries/helpers/src/utils/has.extension.ts');
 const common = declaration(abstract, 'stripQuery') + declaration(extension, 'hasExtension') +
-  extract(abstract, 'SocialAbstract', 'assetBoolean fetch');
+  extract(abstract, 'SocialAbstract', 'assetBoolean fetch checkScopes');
 const sources = {};
 const constructorNames = {};
 function register(id, methods, parent = 'SocialAbstract') {
@@ -63,6 +63,7 @@ function register(id, methods, parent = 'SocialAbstract') {
   sources[id] = prefix + extract(file, name, 'identifier ' + methods, parent);
   constructorNames[id] = name;
 }
+register('dribbble','scopes refreshToken exchangeAuthorization shotId');
 register('facebook',
   'handleErrors checkValidity postPending postNonStory checkPostStatus finalizePost analytics postAnalytics videoPostAnalytics');
 register('threads',
@@ -111,7 +112,7 @@ function fixture(id, replies = [], options = {}) {
   const queue = [...replies];
   let syntheticId = 0;
   const transport = async (url, init = {}) => {
-    calls.push({url: new URL(url), method: init.method || 'GET', headers: init.headers || {}, body: init.body});
+    calls.push({url: new URL(url), method: init.method || 'GET', headers: init.headers || {}, body: init.body, redirect: init.redirect});
     if (!queue.length) throw new Error('unscripted request');
     const next = queue.shift();
     if (next.error) throw new Error('synthetic connection lost');
@@ -122,7 +123,7 @@ function fixture(id, replies = [], options = {}) {
     mime: {getType: path => mime.getType(path)}, Buffer: {from: value => String(value)},
     mediaStorage: 'fixture', frontendURL: 'https://preview.invalid',
     dayjs: value => dayjs.utc(value ?? instant),
-    makeId: () => 'id' + ++syntheticId, BadBody, RefreshToken, Disconnect, RichText,
+    makeId: () => 'id' + ++syntheticId, BadBody, RefreshToken, Disconnect, RichText, NotEnoughScopes: class extends Error {},
     console: {log() {}, error() {}, warn() {}}, fetch: transport,
     getSsrfSafeDispatcher: () => ({}), timer: async ms => { delays.push(ms); },
     setHeartbeatDetails: value => { beats.push(value); },
@@ -141,4 +142,4 @@ function fixture(id, replies = [], options = {}) {
     assert.ok(beats.every(value => !value.includes('?')));
   }};
 }
-module.exports = {fixture, BadBody, RefreshToken, inputs, members, instant};
+module.exports = {fixture, BadBody, RefreshToken, Disconnect, inputs, members, instant};
