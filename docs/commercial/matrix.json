@@ -1325,15 +1325,26 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Account deletion.",
+      "implementation": "Single-owner local trial closure under reauthentication. The transaction removes private media, drafts, membership and enrollment. A minimal audit and deleted identity records persist. Old sessions, restored credentials and queued writes are denied.",
+      "gap": "Personal Cloud trials only. Excludes paid, shared, connected or invitation-bearing accounts and workloads with dispatch history. Cross-host erasure and backup expiry remain open.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Account deletion — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/console.tsx",
+        "commercial/db/019.sql",
+        "commercial/db/closure-test.cjs",
+        "commercial/db/test.sh",
+        "commercial/stack/browser.py"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-08-16",
@@ -6436,15 +6447,26 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Customer data deletion.",
+      "implementation": "Single-owner local trial closure under reauthentication. The transaction removes private media, drafts, membership and enrollment. A minimal audit and deleted identity records persist. Old sessions, restored credentials and queued writes are denied.",
+      "gap": "Personal Cloud trials only. Excludes paid, shared, connected or invitation-bearing accounts and workloads with dispatch history. Cross-host erasure and backup expiry remain open.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW10",
       "acceptance": "Customer data deletion — Fail a service during a job. Recover on another host with the browser closed and reconcile effects.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/console.tsx",
+        "commercial/db/019.sql",
+        "commercial/db/closure-test.cjs",
+        "commercial/db/test.sh",
+        "commercial/stack/browser.py"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-20-01",
@@ -11260,8 +11282,12 @@
     {
       "id": "CJ22",
       "name": "Customer deletes an account",
-      "status": "OPEN",
-      "proof": "Verify removal, retention exceptions and session revocation"
+      "status": "VERIFIED",
+      "proof": "Verify removal, retention exceptions and session revocation · Deleted a local personal trial, verified retained audit and identity records, removal of draft and media, and refusal of the original session after restart. See the linked run records in verification.md.",
+      "acceptance": "Verify removal, retention exceptions and session revocation",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CJ23",

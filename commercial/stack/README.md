@@ -10,6 +10,12 @@ On `/billing`, open Client reports and select the workspace. Choose seven or thi
 
 Use the workflow above to start the isolated qualification environment from a clean checkout. The lab owns the loopback addresses and is destroyed after testing. There is no public deployment. The marketing server uses port 4300, Next uses 4200, Nest uses 3000 and the worker health endpoint uses 3002. The site starts at `/en/` or `/ar/`. Choose pricing, register at `/auth` and activate through the lab inbox. Sign-in is at `/auth/login`. In Cloud preview, `/billing` opens the organization console with the trial, subscription, workspace, drafts, review decisions, schedule, publishing history, private image library and workspace invitations. The acquired calendar is at `/launches`. The operator needs a separate platform grant at `/admin/operations`. Studio at `/studio` is disabled without an approved local model.
 
+### Delete an eligible personal trial
+
+Use the owner account section on `/billing`. Export what you need first. Enter the current local password and type `DELETE`. Closing removes the trial, memberships, drafts and private images. The browser returns to sign-in. A deleted user record, deleted organization record and a closure audit containing their internal IDs and time remain. Existing backups and downloaded archives are outside the database transaction. No social content is deleted from providers.
+
+This path accepts an unshared local owner with one trial and no provider grants or payout links. Accounts with team invitation history, other memberships, a pending model request, scheduling history, linked credentials, unsupported legacy records or billing dependencies need separate handling. A rejected request leaves the account intact. If the connection drops after confirmation, check sign-in before attempting another action.
+
 ### Review a Studio proposal
 
 The HTTP check first verifies that Studio is disabled without configuration. Inside the isolated namespace the supervisor then starts a test service on loopback port 11434 and enables the offline model protocol for Nest only. The fixture validates the campaign request and returns fixed text in the requested language. It cannot test inference quality. No model download is required.

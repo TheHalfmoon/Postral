@@ -2,6 +2,10 @@
 
 **Hold public launch and payment collection.** This source review covers the public website, the retained Cloud workflow and payment controls in the working tree based on `b32a87e3`. It uses existing evidence. No build, hosted run or external request was performed for this review. Later corrections require a fresh check on their exact revision.
 
+## Trial account closure
+
+The independent review identified old deletion links, pending writes against retained parent records and external payout links as risks. The Cloud service blocks the old routes, rechecks credentials and excludes connected accounts. Database tests exercise a late insert blocked on the closure transaction. CJ22 and CP-08-15 cover the tested single-owner trial. CP-19-18 stays partial because a cross-host recovery and deletion policy covering backups have not been demonstrated. No customer data was used.
+
 ## Studio and provider review
 
 Independent review found a stale destination after erasing both Studio text fields. The workspace now remains locked through an active attempt until explicitly cleared. The reviewer also flagged ambiguous Reddit listing matches and reuse of a preceding Instagram story receipt. The adapter tests cover both failures and the legacy Reddit activity retry. [Acceptance scope](verification.md#reviewed-studio-drafts-and-provider-receipts) covers local metering and review only. External provider and full campaign acceptance remain open.

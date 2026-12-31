@@ -15,8 +15,8 @@ Only verified entries count toward completion. Partial work and external depende
 | Group | Total | Verified | Partial | External blocker | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 14 | 0 | 4 | 14 |
-| Customer journeys | 25 | 16 | 0 | 6 | 3 |
-| Capabilities | 516 | 68 | 133 | 2 | 313 |
+| Customer journeys | 25 | 17 | 0 | 6 | 2 |
+| Capabilities | 516 | 69 | 134 | 2 | 311 |
 
 ## Preserved V1 records
 
@@ -84,7 +84,7 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | CJ19 | Customer downloads an invoice | BLOCKED_EXTERNAL | Compare invoice amount, currency and ownership |
 | CJ20 | Customer cancels a subscription | BLOCKED_EXTERNAL | Check access before and after cancellation |
 | CJ21 | Customer exports their data | VERIFIED | Validate complete scoped export and media · Downloaded both Cloud workspace archives and verified scoped records, image bytes and access denials. See the linked run records in verification.md. |
-| CJ22 | Customer deletes an account | OPEN | Verify removal, retention exceptions and session revocation |
+| CJ22 | Customer deletes an account | VERIFIED | Verify removal, retention exceptions and session revocation · Deleted a local personal trial, verified retained audit and identity records, removal of draft and media, and refusal of the original session after restart. See the linked run records in verification.md. |
 | CJ23 | Agency manages multiple clients | VERIFIED | Switch clients and prove no draft or metric crosses scope · Switched between two clients in one organization, including separate drafts and measured, missing and zero counts. See the linked run records in verification.md. |
 | CJ24 | Operator investigates a failed publication | VERIFIED | Audit redacted diagnosis without a second send · One redacted, audited operator lookup of a synthetic archived rejection. No new delivery and access denied after revocation. See the linked run records in verification.md. |
 | CJ25 | AI agent creates an approval-required campaign | OPEN | Reject unauthorized transfer and prevent publication before approval |
@@ -95,14 +95,14 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CW01 · Discovery and provenance | 7 | 0 | 5 | 0 | 2 |
 | CW02 · Application integration | 15 | 6 | 2 | 0 | 7 |
-| CW03 · Organizations, workspaces and brands | 42 | 10 | 11 | 0 | 21 |
+| CW03 · Organizations, workspaces and brands | 42 | 11 | 11 | 0 | 20 |
 | CW04 · Subscriptions and limits | 53 | 1 | 32 | 0 | 20 |
 | CW05 · Public pages, onboarding and consoles | 51 | 34 | 1 | 0 | 16 |
 | CW06 · Content, media and approvals | 66 | 14 | 2 | 0 | 50 |
 | CW07 · Channels and publishing | 66 | 0 | 27 | 0 | 39 |
 | CW08 · Analytics, AI and developer tools | 124 | 1 | 17 | 0 | 106 |
 | CW09 · Community and native clients | 15 | 0 | 0 | 1 | 14 |
-| CW10 · Operations, costs and privacy | 77 | 2 | 36 | 1 | 38 |
+| CW10 · Operations, costs and privacy | 77 | 2 | 37 | 1 | 37 |
 
 Expand a work order to look up a capability. The [matrix](matrix.json) records the source files, reference behavior, dependencies, acceptance test and available evidence for each ID.
 
@@ -163,7 +163,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-08-12 | Invitations | VERIFIED | In-app workspace roles for existing accounts. No mail delivery or organization-level role grant. |
 | CP-08-13 | Team membership | VERIFIED | In-app workspace roles for existing accounts. No mail delivery or organization-level role grant. |
 | CP-08-14 | Roles and permissions | VERIFIED | In-app workspace roles for existing accounts. No mail delivery or organization-level role grant. |
-| CP-08-15 | Account deletion | OPEN | Complete end-to-end verification and close differences for Account deletion. |
+| CP-08-15 | Account deletion | VERIFIED | Personal Cloud trials only. Excludes paid, shared, connected or invitation-bearing accounts and workloads with dispatch history. Cross-host erasure and backup expiry remain open. |
 | CP-08-16 | Data export | VERIFIED | Current Cloud workspace scope only. Excludes organization billing and historical posts without a matching channel assignment. |
 | CP-08-17 | Subscription management | PARTIAL | Compare real sandbox statements and authorized lifecycle changes. Payments are disabled. |
 | CP-08-18 | Account recovery | OPEN | Complete end-to-end verification and close differences for Account recovery. |
@@ -666,7 +666,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-19-15 | Database migrations | PARTIAL | Complete end-to-end verification and close differences for Database migrations. |
 | CP-19-16 | Tenant isolation | PARTIAL | Complete end-to-end verification and close differences for Tenant isolation. |
 | CP-19-17 | Customer data export | PARTIAL | Same-host restore checked. Cross-host export recovery with a closed browser remains open. |
-| CP-19-18 | Customer data deletion | OPEN | Complete end-to-end verification and close differences for Customer data deletion. |
+| CP-19-18 | Customer data deletion | PARTIAL | Personal Cloud trials only. Excludes paid, shared, connected or invitation-bearing accounts and workloads with dispatch history. Cross-host erasure and backup expiry remain open. |
 | CP-11-X01 | Scale and gross margin model | PARTIAL | Validate assumptions against quotes and operating measurements. |
 | CP-11-X02 | Free trial exposure | PARTIAL | Validate assumptions against quotes and operating measurements. |
 | CP-11-X03 | Heavy customer sensitivity | PARTIAL | Validate assumptions against quotes and operating measurements. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `3987f901394d`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `0e44a49cb357`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
