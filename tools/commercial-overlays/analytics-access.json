@@ -2,7 +2,7 @@
   "libraries/nestjs-libraries/src/integrations/refresh.integration.service.ts": [
     {
       "old": "    await this._integrationService.createOrUpdateIntegration(",
-      "new": "    // A TikTok refresh identifies its subject. Never attach a token\n    // returned for a different creator to the current integration.\n    if (integration.providerIdentifier === 'tiktok' && refresh.id !== integration.internalId) {\n      return false;\n    }\n    await this._integrationService.createOrUpdateIntegration("
+      "new": "    // Pinterest and TikTok identify the refreshed account. Never attach a token\n    // returned for a different creator to the current integration.\n    if (['tiktok', 'pinterest'].includes(integration.providerIdentifier) &&\n        (!refresh.id || refresh.id !== integration.internalId)) {\n      return false;\n    }\n    await this._integrationService.createOrUpdateIntegration("
     }
   ],
   "libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts": [

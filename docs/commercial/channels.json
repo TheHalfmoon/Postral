@@ -443,8 +443,10 @@
           "id": "CHANNEL-discord-select",
           "operation": "select",
           "implementation": "NEEDS_REVIEW",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.discord",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered OAuth application and bot installed in a test server with access to the selected channel and attachment permissions.",
@@ -476,8 +478,10 @@
           "id": "CHANNEL-discord-text",
           "operation": "text",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.discord",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered OAuth application and bot installed in a test server with access to the selected channel and attachment permissions.",
@@ -487,8 +491,10 @@
           "id": "CHANNEL-discord-image",
           "operation": "image",
           "implementation": "NEEDS_REVIEW",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.discord",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered OAuth application and bot installed in a test server with access to the selected channel and attachment permissions.",
@@ -498,8 +504,10 @@
           "id": "CHANNEL-discord-video",
           "operation": "video",
           "implementation": "NEEDS_REVIEW",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.discord",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered OAuth application and bot installed in a test server with access to the selected channel and attachment permissions.",
@@ -520,8 +528,10 @@
           "id": "CHANNEL-discord-thread",
           "operation": "thread",
           "implementation": "NEEDS_REVIEW",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.discord",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered OAuth application and bot installed in a test server with access to the selected channel and attachment permissions.",
@@ -553,8 +563,10 @@
           "id": "CHANNEL-discord-errors",
           "operation": "errors",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.discord",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered OAuth application and bot installed in a test server with access to the selected channel and attachment permissions.",
@@ -564,8 +576,10 @@
           "id": "CHANNEL-discord-limits",
           "operation": "limits",
           "implementation": "NEEDS_REVIEW",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.discord",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Registered OAuth application and bot installed in a test server with access to the selected channel and attachment permissions.",

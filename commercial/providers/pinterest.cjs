@@ -59,6 +59,20 @@ module.exports=async function pinterest({check,fake,profile,item,reply,clone,eq,
         media_source:{source_type:'image_url',url:image.path}});
       await assert.rejects(inspect(p,ready.pendingData),BadBody);
     });
+  await test('reconnection before witness or final create cannot redirect an armed pin',[owner],async p=>{
+    const initial=await prepare(p,pin(image));
+    const armed=(await send(p,initial)).pendingData;
+    assert.equal(armed.accountId,profile.internalId);
+    const changed={...profile,internalId:'909'};
+    await assert.rejects(p.checkPostStatus(fake,clone(armed),changed),BadBody);
+    const confirmed=(await inspect(p,armed)).pendingData;
+    await assert.rejects(p.finalizePost(fake,clone(confirmed),changed),BadBody);
+  });
+  await test('unbound in-flight intent cannot create under an arbitrary account',[],async p=>{
+    const state={...await prepare(p,pin(image)),attempting:true};
+    await assert.rejects(inspect(p,state),BadBody);
+    await assert.rejects(send(p,{...state,confirmed:true}),BadBody);
+  });
   await test('legacy carousel retains image order and limits alt text',[owner,receipt],async(p,calls)=>{
     eq(await publish(p,pin({...other,alt:'a'.repeat(504)},image)),success);
     const body=payload(calls[1]);
@@ -141,6 +155,20 @@ module.exports=async function pinterest({check,fake,profile,item,reply,clone,eq,
       assert(rows.every(row=>row.data.length===1));
       route(calls[0],'GET',api+'user_account/analytics',query);
       bearer(calls[0]);
+    });
+  await test('daily samples validate calendar dates and deduplicate without inventing a disputed count',
+    [reply({all:{daily_metrics:[
+      {date:day,metrics:{IMPRESSION:15,SAVE:2}},
+      {date:'2030-02-29',metrics:{IMPRESSION:100}},
+      {date:'2030-03-01T00:00:00Z',metrics:{IMPRESSION:80}},
+      {date:'2030-03-01',metrics:{IMPRESSION:0,SAVE:1}},
+      {date:'2030-03-01',metrics:{IMPRESSION:'0',SAVE:3}},
+      {date:day,metrics:{IMPRESSION:15,SAVE:2}},
+    ]}})],async p=>{
+      eq(await p.analytics(profile.internalId,fake,90),[
+        {label:'Impressions',aggregation:'sum',data:[{total:'0',date:'2030-03-01'},{total:'15',date:day}]},
+        {label:'Saves',aggregation:'sum',data:[{total:'2',date:day}]},
+      ]);
     });
   await test('90 day ceiling bounds pin and account windows',[summary],async(p,calls)=>{
     eq(await p.analytics(profile.internalId,fake,7,90),[]);

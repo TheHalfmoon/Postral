@@ -28,10 +28,15 @@ module.exports=async(db,org)=>{
     refreshProcess:async()=>({id:'different',accessToken:'synthetic'}),
   };
   assert.equal(await refresh.call(actor,integration),false);
+  const pinterest={...integration,providerIdentifier:'pinterest'};
+  assert.equal(await refresh.call(actor,pinterest),false);
+  actor.refreshProcess=async()=>({accessToken:'unbound'});
+  assert.equal(await refresh.call(actor,pinterest),false);
   assert.equal(writes.length,0);
   actor.refreshProcess=async()=>({id:'original',accessToken:'rotated'});
   assert.equal((await refresh.call(actor,integration)).accessToken,'rotated');
-  assert.equal(writes.length,1);
+  assert.equal((await refresh.call(actor,pinterest)).accessToken,'rotated');
+  assert.equal(writes.length,2);
   const update=method(base+'database/prisma/posts/posts.repository.ts','PostsRepository','updateResolvedRelease');
   const rollback=new Error('discard synthetic pending receipt');
   await assert.rejects(db.$transaction(async tx=>{

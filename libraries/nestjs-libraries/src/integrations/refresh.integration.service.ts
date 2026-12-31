@@ -28,9 +28,10 @@ export class RefreshIntegrationService {
       return false as const;
     }
 
-    // A TikTok refresh identifies its subject. Never attach a token
+    // Pinterest and TikTok identify the refreshed account. Never attach a token
     // returned for a different creator to the current integration.
-    if (integration.providerIdentifier === 'tiktok' && refresh.id !== integration.internalId) {
+    if (['tiktok', 'pinterest'].includes(integration.providerIdentifier) &&
+        (!refresh.id || refresh.id !== integration.internalId)) {
       return false;
     }
     await this._integrationService.createOrUpdateIntegration(

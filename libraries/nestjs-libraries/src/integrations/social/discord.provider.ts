@@ -121,81 +121,160 @@ export class DiscordProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  private botAuthorization() {
+    return `Bot ${process.env.DISCORD_BOT_TOKEN_ID}`;
+  }
+
+  // Discord snowflakes are unsigned 64-bit values represented as strings.
+  private discordId(value: unknown): value is string {
+    return (
+      typeof value === 'string' &&
+      /^[1-9][0-9]{0,19}$/.test(value) &&
+      (value.length < 20 || value <= '18446744073709551615')
+    );
+  }
+
   @Tool({ description: 'Channels', dataSchema: [] })
   async channels(accessToken: string, params: any, id: string) {
+    return this.discordChannels(id);
+  }
+
+  private async discordChannels(id: string) {
+    if (!this.discordId(id)) {
+      throw new BadBody(this.identifier, '{}', '{}', 'Invalid Discord server');
+    }
     const list = await (
       await this.fetch(`https://discord.com/api/guilds/${id}/channels`, {
-        headers: {
-          Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN_ID}`,
-        },
+        headers: { Authorization: this.botAuthorization() },
       })
     ).json();
 
+    if (!Array.isArray(list)) {
+      throw new BadBody(
+        this.identifier,
+        '{}',
+        '{}',
+        'Discord channels unavailable'
+      );
+    }
     return list
-      .filter((p: any) => p.type === 0 || p.type === 5 || p.type === 15)
-      .map((p: any) => ({
-        id: String(p.id),
-        name: p.name,
-      }));
+      .filter(
+        (p) =>
+          this.discordId(p?.id) &&
+          (p.guild_id === undefined || p.guild_id === id) &&
+          (p.type === 0 || p.type === 5)
+      )
+      .map((p) => ({ id: p.id, name: p.name }));
   }
 
-  // Builds the multipart message and streams each attachment straight from its
-  // source (size from a HEAD request) so files are never buffered in memory.
-  // runStreamedUpload rebuilds the whole form per attempt (a consumed stream
-  // can't be replayed) and keeps handleErrors classification.
   private async sendMessageWithMedia(
+    guildId: string,
     channel: string,
     message: string,
     media: PostDetails['media']
   ) {
+    // Use the same basename in both parts. Signed URL parameters must never
+    // become part of the visible filename or the multipart metadata.
+    const files = (media || []).map((item, index) => ({
+      ...item,
+      filename:
+        item.path
+          .split(/[?#]/, 1)[0]
+          .split(/[\\/]/)
+          .pop()
+          ?.replace(/[\r\n"]/g, '_') || `attachment-${index}`,
+    }));
     return this.runStreamedUpload(async () => {
       const form = new FormDataUpload();
       form.append(
         'payload_json',
         JSON.stringify({
-          content: message.replace(/\[\[\[(@.*?)]]]/g, (match, p1) => {
-            return `<${p1}>`;
-          }),
-          attachments: media?.map((p, index) => ({
-            id: index,
-            description: `Picture ${index}`,
-            filename: p.path.split('/').pop(),
-          })),
+          content: message.replace(
+            /\[\[\[(@.*?)]]]/g,
+            (_, handle) => `<${handle}>`
+          ),
+          attachments:
+            media &&
+            files.map((file, index) => ({
+              id: index,
+              description: file.alt || `Picture ${index}`,
+              filename: file.filename,
+            })),
         })
       );
 
-      let index = 0;
-      for (const item of media || []) {
+      for (const [index, item] of files.entries()) {
         const fileSize = await this.mediaSize(item.path, this.identifier);
         const stream = await this.mediaStream(item.path, this.identifier);
         form.append(`files[${index}]`, stream, {
-          filename: item.path.split('/').pop(),
+          filename: item.filename,
           knownLength: fileSize,
         });
-        index++;
       }
 
-      const { data } = await this.getSsrfSafeAxios().post(
-        `https://discord.com/api/channels/${channel}/messages`,
-        form,
-        {
+      const { data } = await this.getSsrfSafeAxios()
+        .post(`https://discord.com/api/channels/${channel}/messages`, form, {
+          maxRedirects: 0,
           headers: {
             ...form.getHeaders(),
-            Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN_ID}`,
+            Authorization: this.botAuthorization(),
           },
-        }
-      );
+        })
+        .catch((error) => {
+          // Only an explicit rate rejection is replayable. A timeout or 5xx
+          // can follow a successful create, even if no receipt reached us.
+          const status = error?.response?.status;
+          if (status === 429) {
+            // Preserve the bounded backoff without retaining request headers
+            // or server diagnostics in the terminal workflow error.
+            throw { response: { status, data: { code: 20028 } } };
+          }
+          const code = error?.response?.data?.code;
+          const issue = this.handleErrors(
+            status === 401 ? '401: Unauthorized' : String(code)
+          );
+          throw new BadBody(
+            this.identifier,
+            '{}',
+            '{}',
+            issue?.value ||
+              'Discord did not confirm the message. Check the channel before retrying.'
+          );
+        });
 
+      const attachments = data?.attachments;
+      if (
+        !this.discordId(data?.id) ||
+        data.channel_id !== channel ||
+        (data.guild_id !== undefined && data.guild_id !== guildId) ||
+        data.error ||
+        data.code !== undefined ||
+        (files.length &&
+          (!Array.isArray(attachments) ||
+            attachments.length !== files.length ||
+            attachments.some((file) => !this.discordId(file?.id)) ||
+            new Set(attachments.map((file) => file.id)).size !== files.length))
+      ) {
+        throw new BadBody(
+          this.identifier,
+          '{}',
+          '{}',
+          'Discord did not return a matching message receipt. Check the channel before retrying.'
+        );
+      }
       return data;
     }, this.identifier);
   }
 
   private async assertChannelInGuild(guildId: string, channel: string) {
-    const allowed = await this.channels('', {}, guildId);
-    if (!allowed.some((p: { id: string }) => p.id === String(channel))) {
+    if (!this.discordId(channel)) {
+      throw new BadBody(this.identifier, '{}', '{}', 'Invalid Discord channel');
+    }
+    const allowed = await this.discordChannels(guildId);
+    if (!allowed.some((p) => p.id === channel)) {
       throw new BadBody(
         this.identifier,
-        JSON.stringify({ channel }),
+        '{}',
         '{}',
         'The selected channel does not belong to the connected Discord server'
       );
@@ -212,6 +291,7 @@ export class DiscordProvider extends SocialAbstract implements SocialProvider {
     await this.assertChannelInGuild(id, channel);
 
     const data = await this.sendMessageWithMedia(
+      id,
       channel,
       firstPost.message,
       firstPost.media
@@ -239,32 +319,62 @@ export class DiscordProvider extends SocialAbstract implements SocialProvider {
     const channel = commentPost.settings.channel;
     await this.assertChannelInGuild(id, channel);
 
-    // For Discord, we create a thread from the original message for comments
-    // If we don't have a thread yet, create one
-    let threadChannel = channel;
-
-    // Create thread if this is the first comment
-    if (!lastCommentId) {
-      const { id: threadId } = await (
-        await this.fetch(
-          `https://discord.com/api/channels/${channel}/messages/${postId}/threads`,
-          {
+    // Discord threads started from a message have the original message ID.
+    // Recheck the thread on later replies, never fall back to the parent
+    // channel or trust a previous comment ID as a destination.
+    if (!this.discordId(postId)) {
+      throw new BadBody(
+        this.identifier,
+        '{}',
+        '{}',
+        'Invalid Discord parent message'
+      );
+    }
+    const base = 'https://discord.com/api/channels/';
+    const headers = {
+      Authorization: this.botAuthorization(),
+      'Content-Type': 'application/json',
+    };
+    const thread = await this.fetch(
+      lastCommentId
+        ? base + postId
+        : `${base}${channel}/messages/${postId}/threads`,
+      lastCommentId
+        ? { headers, redirect: 'error' }
+        : {
             method: 'POST',
-            headers: {
-              Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN_ID}`,
-              'Content-Type': 'application/json',
-            },
+            redirect: 'error',
+            headers,
             body: JSON.stringify({
               name: 'Thread',
               auto_archive_duration: 1440,
             }),
           }
-        )
-      ).json();
-      threadChannel = threadId;
+    )
+      .then((response) => response.json())
+      .catch((error) => {
+        if (error instanceof BadBody) throw error;
+        return null;
+      });
+    if (
+      thread?.id !== postId ||
+      thread.parent_id !== channel ||
+      thread.guild_id !== id ||
+      ![10, 11].includes(thread.type) ||
+      thread.error ||
+      thread.code !== undefined
+    ) {
+      throw new BadBody(
+        this.identifier,
+        '{}',
+        '{}',
+        'Discord did not confirm the thread. Check the original message before retrying.'
+      );
     }
+    const threadChannel = thread.id;
 
     const data = await this.sendMessageWithMedia(
+      id,
       threadChannel,
       commentPost.message,
       commentPost.media
@@ -413,7 +523,8 @@ export class DiscordProvider extends SocialAbstract implements SocialProvider {
     if (body.includes('401: Unauthorized')) {
       return {
         type: 'bad-body',
-        value: 'Discord rejected the Postral bot token, reconnecting will not help',
+        value:
+          'Discord rejected the Postral bot token, reconnecting will not help',
       };
     }
 

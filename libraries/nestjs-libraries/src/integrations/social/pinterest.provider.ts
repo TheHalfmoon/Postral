@@ -40,6 +40,7 @@ type PinterestPendingData = {
   // witnessed attempt runs the create - so a create that dies with an unknown
   // outcome is detected instead of run again (Pinterest has no idempotency
   // key).
+  accountId?: string; // Pinterest account verified by the read-only arm step
   attempting?: boolean;
   confirmed?: boolean;
 };
@@ -390,6 +391,11 @@ export class PinterestProvider
       );
     }
 
+    if (pendingData.attempting &&
+        (!pendingData.accountId || pendingData.accountId !== integration.internalId)) {
+      throw new BadBody(this.identifier, '{}', '{}', 'The Pinterest account changed. Review the pin again.');
+    }
+
     // witness the armed create so finalizePost knows the attempt is uniquely
     // accounted for before it mutates anything
     const witness = (): PendingCheckResponse =>
@@ -456,6 +462,14 @@ export class PinterestProvider
     pendingData: PinterestPendingData,
     integration: Integration
   ): Promise<PendingCheckResponse> {
+    // A reconnect between activities can replace the account. Recheck the
+    // witnessed identity here, even if the status activity just checked it.
+    // Pre-binding workflow state has no trustworthy account to create under.
+    if (pendingData.attempting &&
+        (!pendingData.accountId || pendingData.accountId !== integration.internalId)) {
+      throw new BadBody(this.identifier, '{}', '{}', 'The Pinterest account changed. Review the pin again.');
+    }
+
     // Create with an arm -> confirm -> publish handshake: the create only runs
     // after checkPostStatus witnessed the intent, so a run that dies
     // mid-create is detectable and the pin is never published twice.
@@ -476,7 +490,7 @@ export class PinterestProvider
       }
       return {
         status: 'pending',
-        pendingData: { ...pendingData, attempting: true, confirmed: false },
+        pendingData: { ...pendingData, accountId: owner.id, attempting: true, confirmed: false },
       };
     }
 
@@ -646,6 +660,13 @@ export class PinterestProvider
     );
     const daily = (await response.json())?.all?.daily_metrics;
     if (!Array.isArray(daily)) return [];
+    const observed = daily.filter(row => {
+      if (typeof row?.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(row.date) ||
+          row.date < since || row.date > until ||
+          (row.data_status && row.data_status !== 'READY')) return false;
+      const parsed = new Date(row.date + 'T00:00:00.000Z');
+      return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === row.date;
+    });
 
     // Pinterest can withhold individual metrics. Missing click rate must not
     // erase other observations, and unavailable counts must not become zero.
@@ -658,12 +679,19 @@ export class PinterestProvider
       ['SAVE', 'Saves'],
     ]) {
       const ratio = key === 'PIN_CLICK_RATE';
-      const points: AnalyticsData['data'] = [];
-      for (const row of daily) {
-        if (typeof row?.date !== 'string' || row.date < since || row.date > until ||
-            (row.data_status && row.data_status !== 'READY')) continue;
+      // Repeated pages can contain the same day. Count agreeing values
+      // once and omit only the disputed measure when observations differ.
+      const byDay = new Map<string, string | null>();
+      for (const row of observed) {
         const total = this.pinterestNumber(row.metrics?.[key], ratio);
-        if (total !== undefined) points.push({ total, date: row.date });
+        if (total === undefined) continue;
+        const prior = byDay.get(row.date);
+        byDay.set(row.date, prior === undefined || prior === total ? total : null);
+      }
+      const points: AnalyticsData['data'] = [];
+      for (const date of [...byDay.keys()].sort()) {
+        const total = byDay.get(date);
+        if (total != null) points.push({ total, date });
       }
       if (points.length) result.push({
         label,

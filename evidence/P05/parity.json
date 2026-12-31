@@ -7,7 +7,7 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "0e017510f52df3e589f497c3b45f09fd7023d4ab70c75934ee6efd58a59a5d4e",
+  "inventorySha256": "105c5bea4e78dd80e7587549224f1fa5637c281601c8902f8f0194c5057bbc9d",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
@@ -19,8 +19,8 @@
       "CONTRACT_DIFFERENCE": 1
     },
     "sources": {
-      "namespaceOnly": 198,
-      "changed": 55,
+      "namespaceOnly": 194,
+      "changed": 59,
       "same": 57,
       "missing": 21
     },
@@ -236,9 +236,9 @@
         "apps/backend/src/api/routes/auth.controller.ts"
       ],
       "counts": {
-        "namespaceOnly": 28,
+        "namespaceOnly": 27,
+        "changed": 13,
         "same": 10,
-        "changed": 12,
         "missing": 21
       },
       "scope": [
@@ -1017,8 +1017,8 @@
         "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts"
       ],
       "counts": {
-        "namespaceOnly": 87,
-        "changed": 21,
+        "namespaceOnly": 84,
+        "changed": 24,
         "same": 14
       },
       "scope": [
@@ -1140,8 +1140,8 @@
         "libraries/nestjs-libraries/src/integrations/social/x.provider.ts"
       ],
       "counts": {
-        "namespaceOnly": 3,
-        "changed": 1
+        "namespaceOnly": 2,
+        "changed": 2
       },
       "scope": [
         "source",
@@ -7308,9 +7308,9 @@
       "current": "df62a99995c90ef63d532a421d6a9ef493288e576b0ad2220ad786948939b071"
     },
     "apps/backend/src/services/auth/auth.service.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "9e9803015103cd0a27fe2aa3d5c7108457323dbf63eafa50fc8451f6b28a804c",
-      "current": "f3ff1dabfc058d6b6d3f7d59fd4d5be41b71d3783bb2b7050e45ef55fbe9db16"
+      "current": "09067c5098c87eaa0ec8d1d46dac62eadabcdf2842563b6c78aaae895780ad74"
     },
     "apps/backend/src/services/auth/clipping.widget.auth.middleware.ts": {
       "result": "namespaceOnly",
@@ -8453,12 +8453,12 @@
     "libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts": {
       "result": "changed",
       "reference": "1cc60119658a9a80b0205f3fa238f807e5706bd6a608777e863bd16240779a3c",
-      "current": "507081a0db8d9e9ee9be602beeeac09090e50e7b7fb25ccc71d41ddbe96f8ef7"
+      "current": "092b0bd9f87e4a1be3c9baa36bc922d9b3d262b23991efa62aad3a8a41f84f26"
     },
     "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts": {
       "result": "changed",
       "reference": "df1a30c5087fbc5cf5c96d7377af7c5bf7db97755627ffb32c3e8dcca1f86805",
-      "current": "61799b8f200b0274f9a08e4529e15473d60c69cf9b2de9e9eec7bfa87a70fbe7"
+      "current": "08a0230bd8daffeedd951b1c4c89c43932c08712547de7a1f393ed4699c14eed"
     },
     "libraries/nestjs-libraries/src/dtos/auth/create.org.user.dto.ts": {
       "result": "same",
@@ -8534,7 +8534,7 @@
     "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts": {
       "result": "changed",
       "reference": "0169948351bf303fd4b3dfc3b9d8a7b09d28a916b2ec534fbbfc8ea5b928a507",
-      "current": "f60668c5950edbcb84ce2e2bf3ce8dadef601818fc964d7ad65015fe4ec6dc66"
+      "current": "02feff5bd834aefca7a44f13186cc3d1b91438f35a4b6e7bfe942c785d35eb07"
     },
     "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts": {
       "result": "changed",
@@ -8562,9 +8562,9 @@
       "current": "480941d6adfaa9a959d00c5520c7b388856ee4c4f9fd27a7220366f94722a8c5"
     },
     "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "e31b22247905641d79f83a614cb27c967c3b2a5a36570237815a4e62ba6af6bc",
-      "current": "19cb294e291a6e89e0f2f5090ac9206b8d53e04ad5d3680e5cadfcf4193ce721"
+      "current": "aec8e4831aa0cbce824c37d56a404299e4058fdf87d744180c6db65dfa15ee9b"
     },
     "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts": {
       "result": "namespaceOnly",
@@ -8627,14 +8627,14 @@
       "current": "1946f03efdb91174f39a741f5ff74d4ed09e78b3bbd71862a66bc90dea04a7de"
     },
     "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "7024c4e1c88b6e486f8832375df0512a4021702ee942ad73b3574f06b43eb22e",
-      "current": "cf7b5a7c4958639374295fb59f7c30a6a803b4a66fe6cdb664acb63a662ad471"
+      "current": "19b2aba4b55b2c67d7b21dc56b53724b7721924618b680bb3590c1b9e61f14ce"
     },
     "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts": {
       "result": "changed",
       "reference": "b9af82862ce4e86f6f757e1338fd1de3dd55a27fd36c53b2c06b23a9a7ca8c7b",
-      "current": "769d746c03d41a6d5c027b174581bc0ed24e6f712831818dfe074783c34036b2"
+      "current": "44c2bde9a9e71d3f3851fbab857c2e2c01f98f9b7c7972940aa6e7505f662200"
     },
     "libraries/nestjs-libraries/src/integrations/social/skool.provider.ts": {
       "result": "namespaceOnly",
@@ -8664,7 +8664,7 @@
     "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts": {
       "result": "changed",
       "reference": "99cab5ddb2dbc8244eb360a203c882dee82f2c463de9ec428aefe2d4b45e906d",
-      "current": "b2394e4d3443d79bb1c9ef32c2b1f6bdb0fe07b94ca942da1cb416ea70fa63eb"
+      "current": "31f2690fe2644b3bbd7333f9d7997fcc2af2e94ab4e4a38eb6e44f79768dda17"
     },
     "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts": {
       "result": "changed",
@@ -8692,14 +8692,14 @@
       "current": "31f26fec95cd2dc0784f382c7178f819664f43e8ab24dfbe59454be0128093b0"
     },
     "libraries/nestjs-libraries/src/integrations/social/x.provider.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "067e6159b659dad7fe0efbcc8bb5bdaf0cfad5717a3843fa3de6bef8b276df0f",
-      "current": "bc98ef8dfe30fa47129942c26c18f4f23b2a7d10268b8e31f3fbaa8225517d42"
+      "current": "c5d5e9bd73b4419497c9e020781b83a9929f57b22dca1977a1c7e0d187cd8e78"
     },
     "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts": {
       "result": "changed",
       "reference": "092d03e55e62caaca79e9ee70370e4cc98efc53e7aa7727ecf6bf415501dd820",
-      "current": "a2f0569ad15a0bafd58a40d2c3692df2a94aa6d4cf7f12a342bb14c33b5ea782"
+      "current": "2908f93c890b94342a3c7471f0fbba0f7e33f71f3dd5aef0f23d2d30bec51a75"
     },
     "libraries/nestjs-libraries/src/openai/openai.service.ts": {
       "result": "same",

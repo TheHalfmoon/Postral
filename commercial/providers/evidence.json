@@ -1,32 +1,88 @@
 {
-  "schema": 1,
+  "schema": 2,
   "scope": "Offline contract checks of extracted provider methods with synthetic inputs and responses.",
   "limits": "No platform login, real publishing, SDK transport, live measurement, sandbox or production verification.",
-  "sourceSha256LF": {
-    "libraries/nestjs-libraries/src/integrations/social.abstract.ts": "1b145d1084c2619042fa3a81daae038b3af899d05d11ccba26b15ae87423e623",
-    "libraries/helpers/src/utils/has.extension.ts": "48b641be37f81f8cea3d0c5e0cc727a6dcafe283bedaa4c5831806f3dae42e04",
-    "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts": "49bff26872b7cb1b9179caf295c8b7a61922f78e826f30a55a4b5a7c238c2f67",
-    "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts": "e318ca20f6f56bdd7051e3794f2767cd7ee0b8d062807e5c91f3c3895e34fa46",
-    "libraries/nestjs-libraries/src/dtos/posts/providers-settings/facebook.dto.ts": "f2c19290ac8f0ae2f8326a28fa96edf262b295df32bd096418774ff572cbab61",
-    "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts": "2db093bee49289ed8e70ddff588182a9ca0ced81b9aa83f74fe6ad8da522f597",
-    "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts": "747dfd0121a4e789e37968d649540a52b46699deacb9dbb51cdf1f6d0710d7f6",
-    "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts": "0982f550471a822a8ee353e9acc0e9c95fc726ad4df16958ba8a50f5d6c4dc3c",
-    "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts": "613b2f9db31c2e33867ee69b3e2d69febc93978d161c03a83ee24031d54e94e3",
-    "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts": "88c995f0287be47a344dc71e813599177791ca4b05b3d8d9201efda4a6bd3959",
-    "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts": "5baad83e33df5b45cb8d5ff9a269e6a3e1dc0882582a8965e0f1356dfa3e982d",
-    "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts": "44c2bde9a9e71d3f3851fbab857c2e2c01f98f9b7c7972940aa6e7505f662200",
-    "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts": "aec8e4831aa0cbce824c37d56a404299e4058fdf87d744180c6db65dfa15ee9b",
-    "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts": "2908f93c890b94342a3c7471f0fbba0f7e33f71f3dd5aef0f23d2d30bec51a75",
-    "libraries/nestjs-libraries/src/integrations/social/x.provider.ts": "c5d5e9bd73b4419497c9e020781b83a9929f57b22dca1977a1c7e0d187cd8e78",
-    "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts": "441cf46d1bfd61e50d4867d0502116a7dc660d4c0a867c348e2d958accf6febe",
-    "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts": "31f2690fe2644b3bbd7333f9d7997fcc2af2e94ab4e4a38eb6e44f79768dda17"
-  },
+  "sources": [
+    {
+      "path": "libraries/nestjs-libraries/src/integrations/social.abstract.ts",
+      "sha256LF": "1b145d1084c2619042fa3a81daae038b3af899d05d11ccba26b15ae87423e623"
+    },
+    {
+      "path": "libraries/helpers/src/utils/has.extension.ts",
+      "sha256LF": "48b641be37f81f8cea3d0c5e0cc727a6dcafe283bedaa4c5831806f3dae42e04"
+    },
+    {
+      "path": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts",
+      "sha256LF": "49bff26872b7cb1b9179caf295c8b7a61922f78e826f30a55a4b5a7c238c2f67"
+    },
+    {
+      "path": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts",
+      "sha256LF": "e318ca20f6f56bdd7051e3794f2767cd7ee0b8d062807e5c91f3c3895e34fa46"
+    },
+    {
+      "path": "libraries/nestjs-libraries/src/dtos/posts/providers-settings/facebook.dto.ts",
+      "sha256LF": "f2c19290ac8f0ae2f8326a28fa96edf262b295df32bd096418774ff572cbab61"
+    },
+    {
+      "path": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts",
+      "sha256LF": "2db093bee49289ed8e70ddff588182a9ca0ced81b9aa83f74fe6ad8da522f597"
+    },
+    {
+      "path": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts",
+      "sha256LF": "747dfd0121a4e789e37968d649540a52b46699deacb9dbb51cdf1f6d0710d7f6"
+    },
+    {
+      "path": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts",
+      "sha256LF": "0982f550471a822a8ee353e9acc0e9c95fc726ad4df16958ba8a50f5d6c4dc3c"
+    },
+    {
+      "path": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts",
+      "sha256LF": "613b2f9db31c2e33867ee69b3e2d69febc93978d161c03a83ee24031d54e94e3"
+    },
+    {
+      "path": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts",
+      "sha256LF": "88c995f0287be47a344dc71e813599177791ca4b05b3d8d9201efda4a6bd3959"
+    },
+    {
+      "path": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts",
+      "sha256LF": "5baad83e33df5b45cb8d5ff9a269e6a3e1dc0882582a8965e0f1356dfa3e982d"
+    },
+    {
+      "path": "libraries/nestjs-libraries/src/integrations/social/reddit.provider.ts",
+      "sha256LF": "44c2bde9a9e71d3f3851fbab857c2e2c01f98f9b7c7972940aa6e7505f662200"
+    },
+    {
+      "path": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts",
+      "sha256LF": "aec8e4831aa0cbce824c37d56a404299e4058fdf87d744180c6db65dfa15ee9b"
+    },
+    {
+      "path": "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts",
+      "sha256LF": "2908f93c890b94342a3c7471f0fbba0f7e33f71f3dd5aef0f23d2d30bec51a75"
+    },
+    {
+      "path": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts",
+      "sha256LF": "c5d5e9bd73b4419497c9e020781b83a9929f57b22dca1977a1c7e0d187cd8e78"
+    },
+    {
+      "path": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts",
+      "sha256LF": "02feff5bd834aefca7a44f13186cc3d1b91438f35a4b6e7bfe942c785d35eb07"
+    },
+    {
+      "path": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts",
+      "sha256LF": "19b2aba4b55b2c67d7b21dc56b53724b7721924618b680bb3590c1b9e61f14ce"
+    },
+    {
+      "path": "libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts",
+      "sha256LF": "31f2690fe2644b3bbd7333f9d7997fcc2af2e94ab4e4a38eb6e44f79768dda17"
+    }
+  ],
   "members": {
     "SocialAbstract": [
       "assetBoolean",
       "fetch",
       "checkScopes",
-      "toBreakdown"
+      "toBreakdown",
+      "runStreamedUpload"
     ],
     "DribbbleProvider": [
       "identifier",
@@ -177,6 +233,17 @@
       "xMediaId",
       "X_UPLOAD_CHUNK_SIZE"
     ],
+    "DiscordProvider": [
+      "identifier",
+      "handleErrors",
+      "mentionFormat",
+      "discordId",
+      "discordChannels",
+      "sendMessageWithMedia",
+      "assertChannelInGuild",
+      "post",
+      "comment"
+    ],
     "PinterestProvider": [
       "identifier",
       "checkValidity",
@@ -218,8 +285,8 @@
       "isTikTokVideo"
     ]
   },
-  "providerCount": 14,
-  "scenarioCount": 292,
+  "providerCount": 15,
+  "scenarioCount": 328,
   "providers": {
     "threads": {
       "scope": "isolated adapter methods",
@@ -1213,6 +1280,145 @@
         }
       ]
     },
+    "discord": {
+      "scope": "isolated adapter methods",
+      "sandboxVerified": false,
+      "liveVerified": false,
+      "checks": [
+        {
+          "scenario": "guild text post resolves member and role mentions with exact snowflake receipt",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "signed attachment path stays out of filenames and respects alt text",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "empty or malformed destination fails before guild lookup",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "channel absent blocks upload",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "different guild blocks upload",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "forum requires a new thread blocks upload",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "voice channel blocks upload",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "malformed channel list blocks upload",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "missing message ID never marks delivery successful",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "unsafe numeric ID never marks delivery successful",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "zero receipt never marks delivery successful",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "wrong message guild never marks delivery successful",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "wrong message channel never marks delivery successful",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "missing message channel never marks delivery successful",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "conflicting error never marks delivery successful",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "duplicate attachment IDs cannot confirm two uploads",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "missing requested attachments require reconciliation",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "lost reply never replays the create",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "unknown server result never replays the create",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "permission denial never replays the create",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "missing bot token never replays the create",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "attachment rejection never replays the create",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "explicit throttle reopens streams and rebuilds the multipart form",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "persistent throttle bounded to three retries",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "first comment creates one thread under the original message",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "later comments verify and reuse the message thread instead of posting to its parent",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "missing thread aborts comment",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "other guild aborts comment",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "mismatched original message aborts comment",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "wrong parent aborts comment",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "non-thread channel aborts comment",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "lost thread creation result cannot trigger a second mutation",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "reply receipt must belong to the thread",
+          "inMemoryFetchCalls": 2
+        }
+      ]
+    },
     "pinterest": {
       "scope": "isolated adapter methods",
       "sandboxVerified": false,
@@ -1229,6 +1435,14 @@
         {
           "scenario": "image pin requires witnessed intent, verified account and board receipt",
           "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "reconnection before witness or final create cannot redirect an armed pin",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "unbound in-flight intent cannot create under an arbitrary account",
+          "inMemoryFetchCalls": 0
         },
         {
           "scenario": "legacy carousel retains image order and limits alt text",
@@ -1296,6 +1510,10 @@
         },
         {
           "scenario": "daily account counts survive missing rates and omit withheld measures",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "daily samples validate calendar dates and deduplicate without inventing a disputed count",
           "inMemoryFetchCalls": 1
         },
         {

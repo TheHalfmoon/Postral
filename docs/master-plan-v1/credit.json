@@ -1067,6 +1067,10 @@
     "evidence": "commercial/providers/evidence.json",
     "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt."
   },
+  "PR-FUNC-2313": {
+    "evidence": "commercial/providers/evidence.json",
+    "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt."
+  },
   "PR-FUNC-2314": {
     "evidence": "commercial/providers/evidence.json",
     "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt."

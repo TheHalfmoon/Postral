@@ -122,7 +122,7 @@ def assess(read, mark):
          'Cloud checks revision, approval, authorization and account-bound receipts. Ambiguous attempts remain locked. Native provider reconciliation and vendor acceptance are open.')
     mark('1802', 'PARTIAL', 'docs/commercial/verification.md',
          'Sharp uses libvips for bounded Cloud image decoding and resizing. No native replacement or comparative benchmark.')
-    mark('2301 2302 2303 2304 2305 2306 2307 2309 2310 2311 2314', 'PARTIAL', 'commercial/providers/evidence.json',
+    mark('2301 2302 2303 2304 2305 2306 2307 2309 2310 2311 2313 2314', 'PARTIAL', 'commercial/providers/evidence.json',
          'Isolated methods with synthetic provider input and responses. No authorized sandbox receipt.')
     mark('2329', 'PARTIAL', 'docs/commercial/channels.json',
          'Separate operation-level evidence and unavailable sandbox results for all 36 inventoried providers. Nothing authorized for launch.')

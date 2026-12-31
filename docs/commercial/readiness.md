@@ -16,7 +16,7 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 14 | 0 | 4 | 14 |
 | Customer journeys | 25 | 17 | 0 | 6 | 2 |
-| Capabilities | 516 | 69 | 134 | 2 | 311 |
+| Capabilities | 516 | 69 | 135 | 2 | 310 |
 
 ## Preserved V1 records
 
@@ -99,7 +99,7 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | CW04 · Subscriptions and limits | 53 | 1 | 32 | 0 | 20 |
 | CW05 · Public pages, onboarding and consoles | 51 | 34 | 1 | 0 | 16 |
 | CW06 · Content, media and approvals | 66 | 14 | 2 | 0 | 50 |
-| CW07 · Channels and publishing | 66 | 0 | 27 | 0 | 39 |
+| CW07 · Channels and publishing | 66 | 0 | 28 | 0 | 38 |
 | CW08 · Analytics, AI and developer tools | 124 | 1 | 17 | 0 | 106 |
 | CW09 · Community and native clients | 15 | 0 | 0 | 1 | 14 |
 | CW10 · Operations, costs and privacy | 77 | 2 | 37 | 1 | 37 |
@@ -405,7 +405,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-12-10 | Reddit | PARTIAL | Complete end-to-end verification and close differences for Reddit. |
 | CP-12-11 | Bluesky | PARTIAL | Complete end-to-end verification and close differences for Bluesky. |
 | CP-12-12 | Mastodon | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
-| CP-12-13 | Discord | OPEN | Complete end-to-end verification and close differences for Discord. |
+| CP-12-13 | Discord | PARTIAL | Complete end-to-end verification and close differences for Discord. |
 | CP-12-14 | Telegram | PARTIAL | Complete end-to-end verification and close differences for Telegram. |
 | CP-12-15 | Google Business Profile | OPEN | Complete end-to-end verification and close differences for Google Business Profile. |
 | CP-12-16 | WordPress | OPEN | Complete end-to-end verification and close differences for WordPress. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `0e44a49cb357`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `761f8c7ab31d`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

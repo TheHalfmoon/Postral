@@ -47,7 +47,7 @@ function extract(file, name, methods, parent = '') {
 const abstract = read(base + 'social.abstract.ts');
 const extension = read('libraries/helpers/src/utils/has.extension.ts');
 const common = declaration(abstract, 'stripQuery') + declaration(extension, 'hasExtension') +
-  extract(abstract, 'SocialAbstract', 'assetBoolean fetch checkScopes toBreakdown');
+  extract(abstract, 'SocialAbstract', 'assetBoolean fetch checkScopes toBreakdown runStreamedUpload');
 const sources = {};
 const constructorNames = {};
 function register(id, methods, parent = 'SocialAbstract') {
@@ -94,6 +94,7 @@ register('youtube',
 register('x',
   'handleErrors authorization mediaProcessingStatus postPending checkPostStatus xReceipt finalizeArticle finalizePost post comment postAnalytics loadAllTweets analytics xCount uploadVideoInChunks xMediaId X_UPLOAD_CHUNK_SIZE');
 
+register('discord','handleErrors mentionFormat discordId discordChannels sendMessageWithMedia assertChannelInGuild post comment');
 register('pinterest',
   'checkValidity handleErrors postPending checkPostStatus finalizePost post analyticsDays analytics postAnalytics pinterestVideo pinterestNumber');
 register('tiktok',
@@ -149,6 +150,7 @@ function fixture(id, replies = [], options = {}) {
     getSsrfSafeDispatcher: () => ({}), timer: async ms => { delays.push(ms); },
     setHeartbeatDetails: value => { beats.push(value); },
     uniqBy: require('lodash/uniqBy'),
+    FormDataUpload:options.formDataUpload, safeStringify:JSON.stringify,
     clientAndYoutube: options.clientAndYoutube,
     telegramBot: options.telegramBot, getVideoJobStatus: options.getVideoJobStatus,
     startVideoUpload: options.startVideoUpload,
@@ -156,6 +158,10 @@ function fixture(id, replies = [], options = {}) {
   assert.equal(vm.runInContext('[typeof require,typeof process,typeof module,typeof WebSocket].join()', context),
     'undefined,undefined,undefined,undefined');
   const adapter = scripts[id].runInContext(context, {timeout: 1500});
+  if (id==='discord') Object.assign(adapter,{
+    botAuthorization:()=> 'Bot fixture-only', getSsrfSafeAxios:options.getSsrfSafeAxios,
+    mediaSize:options.mediaSize, mediaStream:options.mediaStream,
+  });
   if (id==='x') Object.assign(adapter,{
     mediaSize:options.mediaSize,mediaChunk:options.mediaChunk,
     getClient:options.getClient, uploadMediaEntries:options.uploadMediaEntries,

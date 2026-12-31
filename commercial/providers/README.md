@@ -1,6 +1,6 @@
 # Offline provider contracts
 
-These 292 scenarios execute selected TypeScript methods from fourteen provider adapters. All response bodies, status codes, identifiers, timestamps and SDK exchanges are synthetic. No publishing account is connected. The results establish local behavior only. They do not qualify a provider, a production workflow, a sandbox or a live delivery.
+These 328 scenarios execute selected TypeScript methods from fifteen provider adapters. All response bodies, status codes, identifiers, timestamps and SDK exchanges are synthetic. No publishing account is connected. The results establish local behavior only. They do not qualify a provider, a production workflow, a sandbox or a live delivery.
 
 ## Qualification prerequisites
 
@@ -34,7 +34,8 @@ After an intentional source change, inspect the affected scenarios and refresh t
 | `instagram` | 29 | Signed media, carousel, Reel and story handling, ambiguous receipts and measured insights |
 | `x` | 35 | Tweets, articles, replies, upload chunks, receipt checks, bounded pagination and incomplete analytics |
 | `youtube` | 34 | Single MP4, resumable sessions, offsets, lost responses, thumbnail processing and reported metrics |
-| `pinterest` | 24 | Pin intent and account checks, upload registration, video processing, publication and bounded report dates |
+| `discord` | 33 | Guild and destination checks, media, replies, thread binding, missing or inconsistent receipts and bounded retries. Forum creation remains unsupported. |
+| `pinterest` | 27 | Pin intent and account checks, upload registration, video processing, publication and bounded report dates |
 | `tiktok` | 41 | Video chunks, photo requests, status polling, moderation, refresh, public receipts and observed counters |
 
 ## Method

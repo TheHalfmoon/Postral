@@ -688,15 +688,16 @@ async function run() {
   await require('./instagram.cjs')(shared);
   await require('./youtube.cjs')(shared);
   await require('./x.cjs')(shared);
+  await require('./discord.cjs')(shared);
   await require('./pinterest.cjs')(shared);
   await require('./tiktok.cjs')(shared);
   pendingCase='evidence freshness';
   assert.equal(escaped,0);
   const document={
-    schema:1,
+    schema:2,
     scope:'Offline contract checks of extracted provider methods with synthetic inputs and responses.',
     limits:'No platform login, real publishing, SDK transport, live measurement, sandbox or production verification.',
-    sourceSha256LF:inputs,
+    sources:Object.entries(inputs).map(([path,sha256LF])=>({path,sha256LF})),
     members,
     providerCount:Object.keys(results).length,
     scenarioCount:total,
