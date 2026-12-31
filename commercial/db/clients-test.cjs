@@ -87,6 +87,8 @@ module.exports = async function clients(db,api,images,owner) {
     const download=(actor=owner,opts={},action='workspace-export')=>()=>api.workspaceExport(org,actor,action,
       {expectedOrg:org.id,spaceId:c.spaceId,...opts});
     await deny(403,download(c.guest));
+    await deny(403,download(other.guest));
+    await deny(403,download({id:org.id}));
     await deny(403,download(owner,{},'wrong'));
     await deny(409,download(owner,{expectedOrg:other.home.id}));
     await deny(400,download(owner,{extra:'bad'}));

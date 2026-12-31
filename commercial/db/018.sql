@@ -1,0 +1,24 @@
+-- Read projection only. Callers still authorize the actor and workspace.
+-- Keep historic receipts when access lapses, but suppress their measurement.
+BEGIN;
+CREATE VIEW postral.visible_snapshot AS
+SELECT x.job,x.observed_at,coalesce((
+  SELECT jsonb_object_agg(key,value) FROM jsonb_each(x.counts)
+  WHERE key IN ('Favorites','Boosts','Replies','Quotes')
+    AND CASE WHEN jsonb_typeof(value)='number' THEN
+      value::numeric BETWEEN 0 AND 9007199254740991 AND trunc(value::numeric)=value::numeric END
+),'{}'::jsonb) AS counts
+FROM postral.delivery_snapshot x
+JOIN postral.delivery a USING(job)
+JOIN postral.dispatch d USING(org,post,revision)
+JOIN postral.channel_brand c USING(org,space,brand,channel)
+JOIN public."Integration" i ON (i."organizationId",i.id,i."internalId")=(a.org,d.channel,a.account)
+JOIN public."Post" p ON (p."organizationId",p.id,p."integrationId",p."releaseId")=
+  (a.org,a.post,d.channel,a.remote_id)
+WHERE a.status='confirmed' AND x.observed_at<=statement_timestamp()
+  AND p.state='PUBLISHED' AND p."publishedAt" IS NOT NULL AND p."deletedAt" IS NULL
+  AND i."providerIdentifier"='mastodon' AND i.type='social' AND i."deletedAt" IS NULL
+  AND NOT i.disabled AND NOT i."refreshNeeded" AND NOT i."inBetweenSteps"
+  AND (i."tokenExpiration" IS NULL OR i."tokenExpiration">statement_timestamp() AT TIME ZONE 'UTC')
+  AND postral.capacity(a.org,'channels')>0;
+COMMIT;

@@ -155,7 +155,13 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
           await change(tx);
           const view=await report(controller(tx));
           const exported=await controller(tx).workspaceExport(org,owner,'workspace-export',{expectedOrg:org.id,spaceId:space});
-          assert.deepEqual(exported.deliveries.find(d=>d.post===postId).counts,view.posts.find(p=>p.id===postId).counts);
+          const saved=exported.deliveries.find(d=>d.post===postId);
+          const item=(await controller(tx).calendar(org,owner)).deliveries.find(d=>d.id===postId);
+          const receipt=view.posts.find(p=>p.id===postId);
+          assert.deepEqual(saved.counts,receipt.counts);
+          assert.equal(saved.observedAt,receipt.observedAt);
+          assert.deepEqual(item.metrics,receipt.counts===null ? null :
+            {counts:receipt.counts,observedAt:receipt.observedAt});
           check(view.posts.find(p=>p.id===postId),view.totals);
           throw rollback;
         }),e=>{if(e!==rollback) throw e;return true;});
@@ -165,6 +171,8 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
       const hidden=(p,t)=>{assert.equal(p.counts,null);assert.equal(p.observedAt,null);assert.deepEqual(t,{});};
       await probe(tx=>tx.$executeRaw`UPDATE "Integration" SET "tokenExpiration"=(now() AT TIME ZONE 'UTC')-interval '1 hour' WHERE id=${stored.integrationId}`,hidden);
       await probe(tx=>tx.$executeRaw`UPDATE postral.contract SET ends=starts WHERE org=${org.id}`,hidden);
+      await probe(tx=>tx.$executeRaw`UPDATE "Integration" SET disabled=true WHERE id=${stored.integrationId}`,hidden);
+      await probe(tx=>tx.$executeRaw`UPDATE postral.delivery_snapshot SET observed_at=now()+interval '1 day' WHERE job=${job}::uuid`,hidden);
       assert(!JSON.stringify(scoped).includes(token));
       assert.deepEqual(Object.keys(entry).sort(),['brand','channel','counts','id','observedAt','publishedAt']);
       const manifest=api=>api.workspaceExport(org,owner,'workspace-export',{expectedOrg:org.id,spaceId:space});
@@ -172,6 +180,50 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
       assert(!JSON.stringify(exported).includes(token));
       assert.equal(exported.posts.find(p=>p.id===postId).content,content);
       assert.deepEqual(exported.deliveries.find(d=>d.post===postId).counts,entry.counts);
+      // The UI page is bounded. Totals, coverage and archives must not be.
+      const rollback=new Error('discard synthetic history');
+      await assert.rejects(db.$transaction(async tx=>{
+        await tx.$executeRaw`CREATE TEMP TABLE samples ON COMMIT DROP AS
+          SELECT d.org,d.space,d.brand,d.channel,d.actor,a.account,'bulk-'||n AS post,
+            (7000000000000000000::bigint+n)::text AS remote,n,
+            now()-(CASE WHEN n=101 THEN 14 WHEN n=102 THEN 31 ELSE 1 END)*interval '24 hours' AS stamp
+          FROM postral.dispatch d JOIN postral.delivery a USING(org,post,revision)
+          CROSS JOIN generate_series(1,102) n WHERE a.job=${job}::uuid`;
+        await tx.$executeRaw`INSERT INTO "Post"(id,state,"publishDate","organizationId","integrationId",content,"group",
+            "updatedAt","releaseId","releaseURL","publishedAt")
+            SELECT post,'PUBLISHED',stamp,org,channel,'Synthetic history',post,stamp,remote,
+              'https://mastodon.social/statuses/'||remote,stamp FROM samples`;
+        await tx.$executeRaw`INSERT INTO postral.review(org,space,brand,post,channel,revision,reviewer,decision,at)
+            SELECT org,space,brand,post,channel,stamp-interval '1 hour',actor,true,stamp-interval '45 minutes'
+            FROM samples`;
+        await tx.$executeRaw`INSERT INTO postral.dispatch(org,space,brand,channel,post,revision,actor,publish_at,created_at)
+            SELECT org,space,brand,channel,post,stamp-interval '1 hour',actor,stamp,stamp-interval '30 minutes'
+            FROM samples`;
+        await tx.$executeRaw`INSERT INTO postral.delivery(org,post,revision,actor,account,publish_at,body_hash,
+            status,consented_at,sending_at,finished_at,remote_id)
+            SELECT org,post,stamp-interval '1 hour',actor,account,stamp,sha256('Synthetic history'::bytea),
+              'confirmed',stamp-interval '15 minutes',stamp,stamp,remote FROM samples`;
+        await tx.$executeRaw`INSERT INTO postral.delivery_snapshot(job,observed_at,counts)
+          SELECT job,stamp+interval '1 hour',jsonb_build_object('Favorites',9007199254740991::bigint)
+          FROM samples JOIN postral.delivery USING(org,post) WHERE n<>2`;
+        const view=controller(tx);
+        for(const days of [7,30]){
+          const period=await report(view,owner,{days});
+          const observed=days===7?100:101;
+          assert.equal(period.totalPosts,observed+1);
+          assert.equal(period.posts.length,100);
+          assert.equal(period.postsTruncated,true);
+          assert.deepEqual(period.totals.Favorites,{sum:String(BigInt(observed-1)*9007199254740991n),observed});
+          assert.deepEqual(period.totals.Boosts,{sum:'2',observed:1});
+        }
+        const all=await manifest(view);
+        for(const records of [all.posts.map(p=>p.id),all.deliveries.map(d=>d.post)]){
+          assert.equal(records.filter(id=>id.startsWith('bulk-')).length,102);
+          assert(records.includes('bulk-102'));
+        }
+        throw rollback;
+      },{timeout:20000}),e=>{if(e!==rollback)throw e;return true;});
+      console.log('PASS 7/30-day coverage, exact totals above MAX_SAFE_INTEGER, full export past 100 rows');
       await pg.capture('receipt');
       await pg.restored('receipt',async restored=>{
         const copied=controller(restored);

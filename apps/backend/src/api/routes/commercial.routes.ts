@@ -545,7 +545,7 @@ export class CommercialRoutes {
         FROM postral.delivery a JOIN postral.dispatch d USING(org,post,revision)
         JOIN postral.owner_channel c ON (c.org,c.space,c.brand,c.channel)=(d.org,d.space,d.brand,d.channel)
         JOIN "Post" p ON (p."organizationId",p.id,p."integrationId")=(d.org,d.post,d.channel)
-        LEFT JOIN postral.delivery_snapshot s ON s.job=a.job
+        LEFT JOIN postral.visible_snapshot s ON s.job=a.job
         WHERE d.org=${org.id} AND c.actor=${user.id} AND p."deletedAt" IS NULL
         HAVING count(*)>0
       ),'{}'::jsonb) AS result
@@ -585,7 +585,7 @@ export class CommercialRoutes {
       ), scheduled AS (
         SELECT d.post,d.revision,d.brand,d.channel,d.publish_at,d.created_at,
           a.job,CASE WHEN a.status='consented' AND a.instance IS DISTINCT FROM postral.instance_id()
-            THEN 'restore_review' ELSE a.status END AS status,a.finished_at,a.remote_id,a.account
+            THEN 'restore_review' ELSE a.status END AS status,a.finished_at,a.remote_id
         FROM scope s JOIN postral.dispatch d USING(org,space)
         LEFT JOIN postral.delivery a ON (a.org,a.post,a.revision)=(d.org,d.post,d.revision)
       ), content AS (
@@ -618,19 +618,9 @@ export class CommercialRoutes {
         'deliveries',coalesce((SELECT jsonb_agg(jsonb_build_object('post',d.post,'revision',d.revision,
           'brand',d.brand,'channel',d.channel,'scheduledAt',d.publish_at,'createdAt',d.created_at,
           'status',coalesce(d.status,'held'),'finishedAt',d.finished_at,'remoteId',d.remote_id,
-          'observedAt',x.observed_at,'counts',CASE WHEN x.job IS NOT NULL THEN (
-            SELECT coalesce(jsonb_object_agg(key,value),'{}'::jsonb) FROM jsonb_each(x.counts)
-            WHERE key IN ('Favorites','Boosts','Replies','Quotes') AND jsonb_typeof(value)='number'
-            AND CASE WHEN jsonb_typeof(value)='number' THEN
-              value::numeric BETWEEN 0 AND 9007199254740991 AND trunc(value::numeric)=value::numeric END
-          ) END) ORDER BY d.publish_at,d.post)
+          'observedAt',x.observed_at,'counts',x.counts) ORDER BY d.publish_at,d.post)
           FROM scheduled d
-          LEFT JOIN postral.delivery_snapshot x ON d.job=x.job AND d.status='confirmed'
-            AND x.observed_at<=statement_timestamp() AND postral.capacity(s.org,'channels')>0
-            AND EXISTS(SELECT FROM "Integration" i WHERE (i.id,i."organizationId",i."internalId")=
-              (d.channel,s.org,d.account) AND i."providerIdentifier"='mastodon' AND i.type='social'
-              AND i."deletedAt" IS NULL AND NOT i.disabled AND NOT i."refreshNeeded" AND NOT i."inBetweenSteps"
-              AND (i."tokenExpiration" IS NULL OR i."tokenExpiration">statement_timestamp() AT TIME ZONE 'UTC'))
+          LEFT JOIN postral.visible_snapshot x ON d.job=x.job
         ),'[]'::jsonb),
         'archivedAttempts',coalesce((SELECT jsonb_agg(jsonb_build_object('post',h.post,'revision',h.revision,
           'brand',h.brand,'channel',h.channel,'scheduledAt',h.publish_at,'status',h.status,
@@ -680,12 +670,7 @@ export class CommercialRoutes {
       ), receipts AS (
         SELECT a.post AS id,c.brand_name AS brand,c.channel_name AS channel,
           a.finished_at AS "publishedAt",x.observed_at AS "observedAt",
-          CASE WHEN x.job IS NOT NULL THEN coalesce((
-            SELECT jsonb_object_agg(key,value) FROM jsonb_each(x.counts)
-            WHERE key IN ('Favorites','Boosts','Replies','Quotes') AND jsonb_typeof(value)='number'
-              AND CASE WHEN jsonb_typeof(value)='number' THEN
-                value::numeric BETWEEN 0 AND 9007199254740991 AND trunc(value::numeric)=value::numeric END
-          ),'{}'::jsonb) END AS counts
+          x.counts
         FROM scope s JOIN postral.dispatch d USING(org,space)
         JOIN postral.delivery a ON (a.org,a.post,a.revision)=(d.org,d.post,d.revision)
         JOIN postral.owner_channel c ON (c.org,c.space,c.brand,c.channel,c.actor)=
@@ -694,9 +679,7 @@ export class CommercialRoutes {
           (a.org,a.post,d.channel,a.remote_id)
         JOIN "Integration" i ON (i."organizationId",i.id,i."internalId")=(a.org,d.channel,a.account)
           AND i."providerIdentifier"='mastodon' AND i."deletedAt" IS NULL
-        LEFT JOIN postral.delivery_snapshot x ON x.job=a.job AND x.observed_at<=s.until
-          AND c.available AND (i."tokenExpiration" IS NULL OR i."tokenExpiration">s.until AT TIME ZONE 'UTC')
-          AND postral.capacity(s.org,'channels')>0
+        LEFT JOIN postral.visible_snapshot x ON x.job=a.job
         WHERE a.status='confirmed' AND a.finished_at>=s.since AND a.finished_at<s.until
           AND p.state='PUBLISHED' AND p."publishedAt" IS NOT NULL AND p."deletedAt" IS NULL
       ), totals AS (
