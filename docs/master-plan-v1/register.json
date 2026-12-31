@@ -10426,7 +10426,7 @@
       "need": "Use optional assistance",
       "implementation": "native/src",
       "verification": "Verify disabled path and synthetic inference, offline fallback retains draft",
-      "evidence": "evidence/P16",
+      "evidence": "docs/commercial/verification.md",
       "source": [
         "apps/backend/src/api/routes/copilot.controller.ts"
       ],
@@ -10437,7 +10437,8 @@
       "dependencies": [
         "P14"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Studio content generation and rewrite protocol with metering. Bilingual campaign prompt to edited workspace draft. Deterministic test responses only. Inference quality and campaign orchestration remain open.",
       "scenario": "P16"
     },
     {
@@ -10449,7 +10450,7 @@
       "need": "Use optional assistance",
       "implementation": "native/src",
       "verification": "Verify disabled path and synthetic inference, offline fallback retains draft",
-      "evidence": "evidence/P16",
+      "evidence": "docs/commercial/verification.md",
       "source": [
         "apps/backend/src/api/routes/copilot.controller.ts"
       ],
@@ -10460,7 +10461,8 @@
       "dependencies": [
         "P14"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Studio content generation and rewrite protocol with metering. Bilingual campaign prompt to edited workspace draft. Deterministic test responses only. Inference quality and campaign orchestration remain open.",
       "scenario": "P16"
     },
     {
@@ -10656,7 +10658,7 @@
       "need": "Use optional assistance",
       "implementation": "native/src",
       "verification": "Verify disabled path and synthetic inference, offline fallback retains draft",
-      "evidence": "evidence/P16",
+      "evidence": "docs/commercial/verification.md",
       "source": [
         "apps/backend/src/api/routes/copilot.controller.ts"
       ],
@@ -10667,7 +10669,8 @@
       "dependencies": [
         "P14"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Studio content generation and rewrite protocol with metering. Bilingual campaign prompt to edited workspace draft. Deterministic test responses only. Inference quality and campaign orchestration remain open.",
       "scenario": "P16"
     },
     {

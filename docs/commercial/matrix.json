@@ -4696,8 +4696,8 @@
         "apps/frontend/src/components/agents",
         "libraries/nestjs-libraries/src/chat"
       ],
-      "implementation": "Local model task and voice inputs with per-attempt consent, owner authorization and a UTC daily meter. No inference quality or paid service approval.",
-      "gap": "Complete end-to-end verification and close differences for Campaign generation.",
+      "implementation": "Opt-in offline Studio with a durable reservation per request. A reviewed edit can create one workspace draft. A failed generation preserves the prior edit. No automatic scheduling or approval.",
+      "gap": "Local draft meter only. No paid provider, generation quality or full autonomous campaign qualification.",
       "dependencies": [
         "CW04",
         "CW07"
@@ -4705,9 +4705,19 @@
       "order": "CW08",
       "acceptance": "Campaign generation — Require transfer consent, meter a request once and retain the prior draft on failure. Never auto-publish.",
       "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
         "apps/backend/src/api/routes/studio.routes.ts",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/studio.tsx",
         "commercial/studio/test.cjs",
-        "commercial/db/results.txt"
+        "commercial/db/console-test.cjs",
+        "commercial/db/clients-test.cjs",
+        "commercial/db/ai.sql",
+        "commercial/db/restore.sh",
+        "commercial/stack/browser.py"
       ],
       "readiness": "PARTIAL"
     },
@@ -7069,8 +7079,8 @@
         "apps/frontend/src/components/agents",
         "libraries/nestjs-libraries/src/chat"
       ],
-      "implementation": "Local model task and voice inputs with per-attempt consent, owner authorization and a UTC daily meter. No inference quality or paid service approval.",
-      "gap": "Complete end-to-end verification and close differences for Metering and quota reservations.",
+      "implementation": "Opt-in offline Studio with a durable reservation per request. A reviewed edit can create one workspace draft. A failed generation preserves the prior edit. No automatic scheduling or approval.",
+      "gap": "Local draft meter only. No paid provider, generation quality or full autonomous campaign qualification.",
       "dependencies": [
         "CW04",
         "CW07"
@@ -7078,11 +7088,21 @@
       "order": "CW08",
       "acceptance": "Metering and quota reservations — Require transfer consent, meter a request once and retain the prior draft on failure. Never auto-publish.",
       "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
         "apps/backend/src/api/routes/studio.routes.ts",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/studio.tsx",
         "commercial/studio/test.cjs",
-        "commercial/db/results.txt"
+        "commercial/db/console-test.cjs",
+        "commercial/db/clients-test.cjs",
+        "commercial/db/ai.sql",
+        "commercial/db/restore.sh",
+        "commercial/stack/browser.py"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-15-X02",
@@ -7117,16 +7137,30 @@
         "apps/frontend/src/components/agents",
         "libraries/nestjs-libraries/src/chat"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Publish only approved content.",
+      "implementation": "Opt-in offline Studio with a durable reservation per request. A reviewed edit can create one workspace draft. A failed generation preserves the prior edit. No automatic scheduling or approval.",
+      "gap": "Local draft meter only. No paid provider, generation quality or full autonomous campaign qualification.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "Publish only approved content — Require transfer consent, meter a request once and retain the prior draft on failure. Never auto-publish.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/studio.routes.ts",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/studio.tsx",
+        "commercial/studio/test.cjs",
+        "commercial/db/console-test.cjs",
+        "commercial/db/clients-test.cjs",
+        "commercial/db/ai.sql",
+        "commercial/db/restore.sh",
+        "commercial/stack/browser.py"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-16-X01",
@@ -10918,8 +10952,12 @@
     {
       "id": "CG17",
       "name": "AI functionality",
-      "status": "OPEN",
-      "proof": "Prove consent, metering and human approval"
+      "status": "VERIFIED",
+      "proof": "Prove consent, metering and human approval · Local model protocol, per-request consent and metering, explicit review and one unapproved draft. No inference quality claim. See the linked run records in verification.md.",
+      "acceptance": "Prove consent, metering and human approval",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CG18",

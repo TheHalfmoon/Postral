@@ -323,6 +323,13 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
             implementation='Public runners checked the commit, recovered a fresh SQLite backup, verified archive member hashes and produced three expiring unsigned kits. Two separate PostgreSQL restores recovered private images and preserved receipt safety.'
             evidence=['tools/ci-kit.py','.github/workflows/engineering.yml','commercial/db/worker-test.cjs',proof]
             gap='One-day expiration recorded in the GitHub API. No signed install, physical clone test, or claim of observed deletion.'
+        if key in ('CP-15-10','CP-15-X01','CP-15-X03'):
+            status='VERIFIED' if key=='CP-15-X01' else 'PARTIAL'
+            implementation='Opt-in offline Studio with a durable reservation per request. A reviewed edit can create one workspace draft. A failed generation preserves the prior edit. No automatic scheduling or approval.'
+            gap='Local draft meter only. No paid provider, generation quality or full autonomous campaign qualification.'
+            evidence=hosted+[routes+'studio.routes.ts',routes+'commercial.routes.ts',ui+'commercial/studio.tsx',
+                'commercial/studio/test.cjs','commercial/db/console-test.cjs','commercial/db/clients-test.cjs',
+                'commercial/db/ai.sql','commercial/db/restore.sh','commercial/stack/browser.py']
         if key in ('CP-16-03','CP-16-07','CP-16-16','CP-16-X01','CP-17-13','CP-08-16','CP-19-17'):
             evidence=hosted+[routes+'commercial.routes.ts',ui+'commercial/clients.tsx','commercial/db/018.sql',
                 'commercial/db/clients-test.cjs','commercial/db/worker-test.cjs','commercial/stack/browser.py']
@@ -377,6 +384,7 @@ journey_proofs=['Follow a working public link in both languages','Compare plan p
 accepted={
  'CJ21':'Downloaded both Cloud workspace archives and verified scoped records, image bytes and access denials.',
  'CJ23':'Switched between two clients in one organization, including separate drafts and measured, missing and zero counts.',
+ 'CG17':'Local model protocol, per-request consent and metering, explicit review and one unapproved draft. No inference quality claim.',
  'CG16':'Reconciled the confirmed-post cohort with seeded receipts and isolated worker observations. No vendor period attestation.',
  'CG03':'All three builds and services started on a clean hosted runner.',
  'CG04':'Two verified owners, single-use activation and duplicate registration denial.',

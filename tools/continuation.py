@@ -109,6 +109,8 @@ def assess(read, mark):
          'Local client with explicit grants and versioned approval, edits and schedule commands. No hosted role policy.')
     mark('2203 2207 2210 2223', 'PARTIAL', 'docs/commercial/verification.md',
          'Hosted Cloud owner and second-tenant checks, held UTC queue and isolated PostgreSQL restore. Full server upgrade and cross-client recovery still require qualification.')
+    mark('2701 2702 2711', 'PARTIAL', 'docs/commercial/verification.md',
+         'Studio content generation and rewrite protocol with metering. Bilingual campaign prompt to edited workspace draft. Deterministic test responses only. Inference quality and campaign orchestration remain open.')
     mark('2412', 'PARTIAL', 'docs/commercial/verification.md',
          'Client engagement reports at desktop and mobile widths in both locales. Keyboard, contrast and system theme remain open.')
     mark('2413 2516', 'PARTIAL', 'docs/commercial/verification.md',

@@ -979,6 +979,18 @@
     "evidence": "docs/commercial/verification.md",
     "scope": "Hosted Cloud owner and second-tenant checks, held UTC queue and isolated PostgreSQL restore. Full server upgrade and cross-client recovery still require qualification."
   },
+  "PR-AI-2701": {
+    "evidence": "docs/commercial/verification.md",
+    "scope": "Studio content generation and rewrite protocol with metering. Bilingual campaign prompt to edited workspace draft. Deterministic test responses only. Inference quality and campaign orchestration remain open."
+  },
+  "PR-AI-2702": {
+    "evidence": "docs/commercial/verification.md",
+    "scope": "Studio content generation and rewrite protocol with metering. Bilingual campaign prompt to edited workspace draft. Deterministic test responses only. Inference quality and campaign orchestration remain open."
+  },
+  "PR-AI-2711": {
+    "evidence": "docs/commercial/verification.md",
+    "scope": "Studio content generation and rewrite protocol with metering. Bilingual campaign prompt to edited workspace draft. Deterministic test responses only. Inference quality and campaign orchestration remain open."
+  },
   "PR-UX-2412": {
     "evidence": "docs/commercial/verification.md",
     "scope": "Client engagement reports at desktop and mobile widths in both locales. Keyboard, contrast and system theme remain open."

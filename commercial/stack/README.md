@@ -10,6 +10,12 @@ On `/billing`, open Client reports and select the workspace. Choose seven or thi
 
 Use the workflow above to start the isolated qualification environment from a clean checkout. The lab owns the loopback addresses and is destroyed after testing. There is no public deployment. The marketing server uses port 4300, Next uses 4200, Nest uses 3000 and the worker health endpoint uses 3002. The site starts at `/en/` or `/ar/`. Choose pricing, register at `/auth` and activate through the lab inbox. Sign-in is at `/auth/login`. In Cloud preview, `/billing` opens the organization console with the trial, subscription, workspace, drafts, review decisions, schedule, publishing history, private image library and workspace invitations. The acquired calendar is at `/launches`. The operator needs a separate platform grant at `/admin/operations`. Studio at `/studio` is disabled without an approved local model.
 
+### Review a Studio proposal
+
+The HTTP check first verifies that Studio is disabled without configuration. Inside the isolated namespace the supervisor then starts a test service on loopback port 11434 and enables the offline model protocol for Nest only. The fixture validates the campaign request and returns fixed text in the requested language. It cannot test inference quality. No model download is required.
+
+In `/studio`, select an owner workspace, give consent for a request, edit the result, then choose the destination and proposed UTC time. Review the text before saving. The draft appears in the review queue on `/billing`. A saved proposal has no approval, schedule or permission to publish. If the save acknowledgement is lost, retry the same request. Clear the proposal before switching clients.
+
 ### Invite a contributor
 
 Open **Manage invitations** under the organization account. Both people need activated Postral accounts. The recipient shares their invitation address privately. The owner chooses the workspace, enters the address and a private label, and sends the invitation. Refresh the recipient inbox to accept. Pending invitations reserve one seat for seven days. Revocation removes a pending invitation or ends accepted access. Contributors see the workspace’s brands without an organization role. They have no access to the owner’s drafts or billing. The Creator trial includes only the owner seat.
