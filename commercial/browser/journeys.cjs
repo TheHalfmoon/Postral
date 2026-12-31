@@ -739,8 +739,21 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     assert.equal((await current.json()).orgId,account.orgId);
     await field('close-account-password').fill(pass);
     await field('close-account-confirmation').fill('DELETE');
-    const response=await submitClose(201);
-    assert.deepEqual(await response.json(),{deleted:true});
+    // The console immediately replaces its document. Keep the outgoing
+    // document alive until Chromium has handed Playwright the response body.
+    // Only pause the next document request, never intercept the mutation.
+    const receipt=tab.waitForResponse(r=>r.url()===api+'/commercial/close-account' &&
+      r.request().method()==='POST').then(async response=>{
+      status=response.status();
+      assert.equal(status,201);
+      assert.deepEqual(await response.json(),{deleted:true});
+    });
+    await tab.route(web+'/auth/login**',async route=>{
+      await receipt.catch(()=>{});
+      await route.continue();
+    },{times:1});
+    await Promise.all([receipt,field('close-account-submit').click()]);
+    mark('close-login');
     await tab.waitForURL(url=>url.origin===web && url.pathname==='/auth/login');
     await field('email').waitFor();
     assert(!(await personal.cookies()).some(cookie=>cookie.name==='auth' && cookie.value));
