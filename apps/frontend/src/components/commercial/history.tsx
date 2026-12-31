@@ -26,6 +26,14 @@ type Entry = {
   attemptedAt: string | null;
   confirmedAt: string | null;
 };
+type Review = {
+  post: string;
+  channel: string;
+  brand: string;
+  revision: string;
+  decision: boolean;
+  at: string;
+};
 type Props = { orgId: string; ar: boolean; activity?: number };
 
 function isInstant(value: unknown): value is string {
@@ -61,6 +69,7 @@ export function PublishingHistory({ orgId, ar, activity }: Props) {
   const [result, setResult] = useState<{
     orgId: string;
     items: Entry[] | null;
+    reviews?: Review[];
   }>();
   const t = (en: string, arabic: string) => (ar ? arabic : en);
   const labels = {
@@ -89,10 +98,15 @@ export function PublishingHistory({ orgId, ar, activity }: Props) {
       if (
         body?.orgId !== orgId ||
         !Array.isArray(body.items) ||
-        !body.items.every(validRow)
+        !body.items.every(validRow) ||
+        !Array.isArray(body.reviews) ||
+        !body.reviews.every((item: Review) =>
+          item && typeof item.decision === 'boolean' &&
+          [item.post, item.channel, item.brand].every(s => typeof s === 'string' && s.trim()) &&
+          isInstant(item.revision) && isInstant(item.at))
       )
         throw Error();
-      if (!signal.aborted) setResult({ orgId, items: body.items });
+      if (!signal.aborted) setResult({ orgId, items: body.items, reviews: body.reviews });
     }
     load().catch(() => {
       if (!signal.aborted) setResult({ orgId, items: null });
@@ -224,6 +238,37 @@ export function PublishingHistory({ orgId, ar, activity }: Props) {
             </li>
           ))}
         </ol>
+      )}
+      {items && result?.reviews && result.reviews.length > 0 && (
+        <details>
+          <summary data-testid="review-timeline">{t('Recent approval decisions', 'قرارات المراجعة الأخيرة')}</summary>
+          <ol className={styles.list}>
+            {result.reviews.map((review) => (
+              <li key={review.post + ':' + review.revision}
+                  data-testid="review-record" data-post-id={review.post}>
+                <div className={styles.top}>
+                  <strong><bdi>{review.brand}</bdi> · <bdi>{review.channel}</bdi></strong>
+                  <span className={styles.badge}>
+                    {review.decision ? t('Approved', 'معتمد') : t('Returned', 'معاد للتعديل')}
+                  </span>
+                </div>
+                <dl className={styles.timeline}>
+                  <div>
+                    <dt>{t('Revision reviewed', 'النسخة المراجعة')}</dt>
+                    <dd>{stamp(review.revision, 'review-revision')}</dd>
+                  </div>
+                  <div>
+                    <dt>{t('Decision recorded', 'وقت القرار')}</dt>
+                    <dd>{stamp(review.at, 'review-time')}</dd>
+                  </div>
+                </dl>
+                <div className={styles.reference}>
+                  {t('Post', 'المنشور')} <code dir="ltr">{review.post}</code>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </details>
       )}
     </section>
   );

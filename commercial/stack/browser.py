@@ -10,8 +10,9 @@ TAGS = [f'{lang}-{width}' for lang in ('en', 'ar') for width in (1366, 375)]
 PROGRESS = {
     'discovery': 'public links, prices, trial and limits',
     'account': 'registration, duplicate refusal, SMTP activation, trial replay and workspace reload',
-    'revision': 'two tabs, edited text and stale approval denial',
-    'persistence': 'approval, held UTC schedule, media digest, cookies and restart',
+    'revision': 'paired channels, two tabs, isolated edit and stale approval denial',
+    'membership': 'revoked membership, refused cross-tenant enrollment and single audit',
+    'persistence': 'two separate approvals and UTC holds, media digest, cookies and restart',
     'operator': 'persisted history, redacted diagnosis, single audit, revoked access and no retry',
     'returning': 'returning login and trial expiry',
 }
@@ -69,6 +70,22 @@ def control(op, tag, messages, other, sql, restart):
         html = message.get_body(preferencelist=('html',)).get_content()
         link, = re.findall(re.escape(WEB) + r'/auth/activate/[^"]+', html)
         return link
+    if op in ('suspend','reactivate'):
+        # One synthetic owner. Membership is read again by the retained
+        # authorization middleware even when a valid cookie predates revocation.
+        disabled='true' if op=='suspend' else 'false'
+        tenant, = sql("""UPDATE "UserOrganization" uo SET disabled=:'disabled'::boolean
+          FROM "User" u WHERE u.id=uo."userId" AND u.email=:'email' AND uo.role='SUPERADMIN'
+            AND uo.disabled<>:'disabled'::boolean RETURNING uo."organizationId";""",
+            email=email,disabled=disabled).splitlines()
+        assert tenant and tenant!=other[1]
+        if op=='reactivate':
+            request('/commercial/trial',cookie=other[0],action='trial',
+                    body={'name':'Wrong workspace','expectedOrg':tenant},status=409)
+            assert sql("SELECT count(*) FROM postral.space WHERE org=:'org';",org=tenant)=='1'
+            assert sql("SELECT count(*) FROM postral.audit WHERE org=:'org' AND action='trial';",org=tenant)=='1'
+            assert not api('/commercial/overview',cookie=other[0])['spaces']
+        return True
     org, = sql("""SELECT uo."organizationId" FROM "UserOrganization" uo
         JOIN "User" u ON u.id=uo."userId" WHERE u.email=:'email' AND u.activated
         AND NOT uo.disabled AND uo.role='SUPERADMIN';""", email=email).splitlines()
@@ -124,16 +141,21 @@ def control(op, tag, messages, other, sql, restart):
                "providerIdentifier",type,token,disabled,"refreshNeeded","inBetweenSteps")
                VALUES (:'channel',:'channel',:'org','Offline channel','threads','social','',false,false,false);""",
             channel=channel, org=org)
-        return channel
+        second = 'second-' + tag
+        sql("""INSERT INTO "Integration"(id,"internalId","organizationId",name,
+               "providerIdentifier",type,token,disabled,"refreshNeeded","inBetweenSteps")
+               VALUES (:'second',:'second',:'org','Second channel','mastodon','social','',false,false,false);""",
+            second=second, org=org)
+        return [channel,second]
     if op == 'restart':
         restart()
         assert sql("""SELECT count(*) FROM postral.dispatch d
           JOIN "Post" p ON p.id=d.post AND p."organizationId"=d.org AND p."integrationId"=d.channel
           JOIN postral.review r USING(org,space,brand,channel,post,revision)
-          WHERE d.org=:'org' AND d.channel=:'channel' AND r.decision AND d.status='held'
+          WHERE d.org=:'org' AND d.channel IN (:'channel',:'second') AND r.decision AND d.status='held'
             AND d.publish_at=(p."publishDate" AT TIME ZONE 'UTC') AND p.state='QUEUE'
             AND p."releaseId" IS NULL AND p."releaseURL" IS NULL AND p."publishedAt" IS NULL;""",
-                   org=org, channel=channel) == '1'
+                   org=org, channel=channel, second='second-'+tag) == '2'
         return True
     assert op == 'expire'
     assert sql("""UPDATE postral.contract SET ends=starts WHERE org=:'org' AND state='trial'

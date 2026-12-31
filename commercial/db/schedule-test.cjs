@@ -171,11 +171,40 @@ module.exports = async function scheduleChecks(db, routes, org, owner, member, s
   assert.equal((await routes.reviews(org,owner)).items[0].decision,null);
   await review({...key,revision:fresh.revision});
   assert.equal((await routes.reviews(org,owner)).items[0].decision,true);
+  const approvals=(await routes.history(org,owner)).reviews.filter(r=>r.post===source.id);
+  assert.deepEqual(approvals.map(r=>r.revision),[fresh.revision,source.revision]);
+  assert(approvals.every(r=>r.decision));
+  assert.deepEqual((await routes.history(other,owner)).reviews,[]);
   console.log('PASS concurrent edit, stale review denial, fresh approval, revoked membership');
   await db.post.delete({where:{id:draftCreated.id}});
   await denied(409, () => create());
   await db.$executeRaw`DELETE FROM postral.audit WHERE org=${org.id} AND target=${draftCreated.id}`;
   console.log('PASS draft controller + Prisma · race, replay, deleted key, tenant, actor, workspace, content and date');
+  const additional='second-target';
+  const batch={requestId:randomUUID(),alsoChannelId:additional};
+  await denied(400,()=>create({...batch,alsoChannelId:channelId}));
+  await denied(403,()=>create(batch));
+  assert.equal(await db.post.count({where:{group:batch.requestId}}),0);
+  await db.integration.create({data:{
+    id:additional,internalId:additional,organizationId:org.id,type:'social',
+    name:'Second destination',providerIdentifier:'mastodon',token:'',
+  }});
+  const [pair,replayed]=await Promise.all([create(batch),create(batch)]);
+  assert.deepEqual(pair,replayed);
+  assert(pair.id && pair.alsoId && pair.id!==pair.alsoId);
+  await denied(409,()=>create({requestId:batch.requestId}));
+  await denied(409,()=>create({...batch,channelId:additional,alsoChannelId:channelId}));
+  const both=(await routes.reviews(org,owner)).items;
+  assert.equal(both.length,2);
+  const primary=both.find(r=>r.id===pair.id), secondary=both.find(r=>r.id===pair.alsoId);
+  assert.equal(secondary.channelId,additional);
+  assert.notEqual(primary.group,secondary.group);
+  await save({...change,postId:primary.id,group:primary.group,revision:primary.revision});
+  await denied(409,()=>create(batch));
+  assert.deepEqual((await routes.reviews(org,owner)).items.find(r=>r.id===pair.alsoId),secondary);
+  await db.post.deleteMany({where:{organizationId:org.id,id:{in:[pair.id,pair.alsoId]}}});
+  await db.integration.deleteMany({where:{organizationId:org.id,id:additional}});
+  console.log('PASS paired draft · atomic scope, one concurrent replay, independent edits and changed payload denial');
   await db.integration.deleteMany({where: {id: channelId, organizationId: org.id}});
   await db.$executeRaw`DELETE FROM postral.audit WHERE org=${org.id} AND target=${postId}`;
   assert.deepEqual(await db.$queryRaw`SELECT post FROM postral.dispatch WHERE org=${org.id}`, []);

@@ -245,10 +245,11 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
 
   mark('target');
   assert.deepEqual((await call('targets')).items,[]);
-  const channel = await control('target',tag);
+  const [channel,second] = await control('target',tag);
   await page.reload();
   await locale('planner-target');
   await test('planner-target').selectOption(channel);
+  await test('planner-additional').selectOption(second);
   mark('draft');
   const instant = new Date(Math.ceil(Date.now()/60000)*60000+86400000).toISOString();
   await test('planner-time').fill(instant.slice(0,16));
@@ -257,14 +258,26 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await click('planner-save');
   const draft = (await sent).postDataJSON();
   await visible('planner-saved');
-  const {id}=await call('drafts',201,'draft',draft);
+  assert.equal(draft.alsoChannelId,second);
+  const {id,alsoId}=await call('drafts',201,'draft',draft);
+  assert(id && alsoId && id!==alsoId);
+  const {alsoChannelId,...single}=draft;
+  await call('drafts',409,'draft',single);
   await call('drafts',409,'draft',{...draft,content:'Different'});
   await page.reload();
   mark('recover-draft');
   await visible('review-approve');
   const drafts=(await call('reviews')).items;
-  assert.equal(drafts.length,1);
-  let [row]=drafts;
+  assert.equal(drafts.length,2);
+  const selected=String(drafts.findIndex(d=>d.id===id));
+  await test('review-draft').selectOption(selected);
+  let row=drafts.find(d=>d.id===id);
+  const other=drafts.find(d=>d.id===alsoId);
+  assert.equal(other.content,text);
+  assert.equal(other.publishDate,instant);
+  assert.equal(other.channelId,second);
+  assert.equal(other.decision,null);
+  assert.notEqual(other.group,row.group);
   assert.equal(row.id,id);
   assert.equal(row.channelId,channel);
   assert.equal(row.content,text);
@@ -276,6 +289,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   const editor=await ctx.newPage();
   try {
     await editor.goto(web+'/billing');
+    await editor.getByTestId('review-draft').selectOption(selected);
     await editor.getByTestId('review-edit').click();
     await editor.getByTestId('review-edit-text').fill(text+' · edited');
     await size(editor);
@@ -286,12 +300,15 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   const stale=page.waitForResponse(r=>r.url()===api+'/commercial/reviews' && r.request().method()==='POST');
   await click('review-confirm');
   assert.equal((await stale).status(),409);
-  const [changed]=(await call('reviews')).items;
+  const afterEdit=(await call('reviews')).items;
+  const changed=afterEdit.find(d=>d.id===id);
+  assert.deepEqual(afterEdit.find(d=>d.id===alsoId),other);
   assert(changed.revision>row.revision);
   assert.deepEqual(changed,{...row,revision:changed.revision,content:text+' · edited',decision:null});
   row=changed;
   await page.reload();
   await visible('review-approve');
+  await test('review-draft').selectOption(String(afterEdit.findIndex(d=>d.id===id)));
   report('revision',lang,width);
   mark('approve');
   await click('review-approve');
@@ -301,16 +318,26 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await click('review-schedule');
   await click('schedule-confirm');
   await visible('planner-held-item');
+  mark('second-channel');
+  assert.deepEqual((await call('reviews')).items,[other]);
+  await page.reload();
+  await click('review-approve');
+  await click('review-confirm');
+  await click('review-schedule');
+  await click('schedule-confirm');
   const checkHold=async()=>{
-    await visible('planner-held-item');
-    assert.equal(await test('planner-held-item').getAttribute('data-post-id'),id);
+    await test('planner-held-item').nth(1).waitFor();
+    const ids=await test('planner-held-item').evaluateAll(nodes=>nodes.map(el=>el.dataset.postId));
+    assert.deepEqual(ids.sort(),[id,alsoId].sort());
     const {items}=await call('calendar');
-    assert.equal(items.length,1);
-    const [hold]=items;
-    for(const field of ['id','content','spaceId','brandId','channelId','revision','publishDate'])
-      assert.equal(hold[field],row[field]);
-    assert.equal(hold.state,'QUEUE');
-    assert.equal(hold.dispatch,'held');
+    assert.equal(items.length,2);
+    for (const expected of [row,other]) {
+      const hold=items.find(item=>item.id===expected.id);
+      for(const field of ['id','content','spaceId','brandId','channelId','revision','publishDate'])
+        assert.equal(hold[field],expected[field]);
+      assert.equal(hold.state,'QUEUE');
+      assert.equal(hold.dispatch,'held');
+    }
   };
   await checkHold();
   await size(page);
@@ -319,19 +346,32 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   const reviewHistory=async()=>{
     const held=page.locator('[data-testid="history-item"][data-status="held"]');
     const rejected=page.locator('[data-testid="history-item"][data-status="rejected"]');
-    await held.waitFor();
+    await held.nth(1).waitFor();
     await rejected.waitFor();
-    assert.equal(await held.getByTestId('history-id').textContent(),id);
+    assert.deepEqual((await held.getByTestId('history-id').allTextContents()).sort(),[id,alsoId].sort());
     assert.equal(await rejected.getByTestId('history-id').textContent(),failure);
-    assert.equal(await test('history-item').count(),2);
+    assert.equal(await test('history-item').count(),3);
     assert.equal(await test('history-confirmed-at').count(),0);
     await size(page);
-    return (await call('history')).items;
+    const history=await call('history');
+    assert.equal(history.reviews.length,2);
+    await click('review-timeline');
+    for (const expected of [row,other]) {
+      const decision=history.reviews.find(r=>r.post===expected.id);
+      assert.equal(decision.decision,true);
+      assert.equal(decision.revision,expected.revision);
+      const record=page.locator('[data-testid="review-record"][data-post-id="'+expected.id+'"]');
+      await record.waitFor();
+      assert.equal(await record.getByTestId('review-revision').getAttribute('datetime'),expected.revision);
+    }
+    await size(page);
+    await click('review-timeline');
+    return history;
   };
   await click('history-refresh');
   const snapshot=await reviewHistory();
-  assert.deepEqual(snapshot.map(item=>item.status),['rejected','held']);
-  assert(snapshot.every(item=>item.confirmedAt===null));
+  assert.deepEqual(snapshot.items.map(item=>item.status),['rejected','held','held']);
+  assert(snapshot.items.every(item=>item.confirmedAt===null));
   await call('diagnosis',404,'diagnosis',{reference:failure});
   mark('isolation');
   const visitor=await browser.newContext(settings);
@@ -339,8 +379,29 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     assert.equal((await visitor.request.get(api+'/commercial/overview')).status(),401);
     assert.equal((await visitor.request.get(api+'/commercial/media/'+mediaId)).status(),401);
   }finally{await visitor.close();}
-  mark('restart');
+  mark('revocation');
+  const prior=await browser.newContext({...settings,storageState:await ctx.storageState()});
   await page.goto('about:blank');
+  try{
+    await prior.route('**/*',r=>[web,api].includes(new URL(r.request().url()).origin)?
+      r.continue():r.abort());
+    const probe=await prior.newPage();
+    await probe.goto(web+'/billing');
+    await probe.getByTestId('media-workspace').waitFor();
+    assert.equal(await control('suspend',tag),true);
+    const denied=await probe.evaluate(async ({api,org,workspace})=>{
+      const response=await fetch(api+'/commercial/trial',{
+        method:'POST',credentials:'include',
+        headers:{'Content-Type':'application/json','x-postral-action':'trial'},
+        body:JSON.stringify({expectedOrg:org,name:workspace}),
+      });
+      return response.status;
+    },{api,org,workspace});
+    assert.equal(denied,401);
+    assert.equal(await control('reactivate',tag),true);
+  }finally{await prior.close();}
+  report('membership',lang,width);
+  mark('restart');
   assert.equal(await control('restart',tag),true);
   await page.goto(web+'/billing');
   await locale('media-workspace');
@@ -352,8 +413,8 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   assert.equal(await test('media-item').getAttribute('data-media-id'),mediaId);
   assert.equal(await checkImage(),digest);
   const usage=await call('subscription');
-  assert.equal(usage.quota.channels.used,1);
-  assert.equal(usage.quota.scheduled.used,1);
+  assert.equal(usage.quota.channels.used,2);
+  assert.equal(usage.quota.scheduled.used,2);
   assert(usage.quota.storageBytes.used>0);
   assert.deepEqual(await reviewHistory(),snapshot);
   report('persistence',lang,width);
@@ -403,7 +464,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   const expired=await call('subscription');
   assert.equal(expired.contract.state,'expired');
   assert.equal(expired.quota.channels.limit,0);
-  assert.equal(expired.quota.scheduled.used,1);
+  assert.equal(expired.quota.scheduled.used,2);
   assert.deepEqual((await call('targets')).items,[]);
   await call('drafts',403,'draft',{...draft,requestId:randomUUID()});
   report('returning',lang,width);

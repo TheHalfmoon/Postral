@@ -752,6 +752,144 @@ test('scoped Arabic draft, exact approval, separate scheduling and a persisted h
   assert.equal(window.localStorage.length + window.sessionStorage.length, 0);
 });
 
+const additional = {
+  ...target,
+  channelId: 'channel-2',
+  channel: 'Evening',
+  provider: 'mastodon',
+};
+
+test('second destination is optional, tied to workspace and brand, and cleared when switching targets', async () => {
+  const { writes } = mountPlanner({
+    destinations: [
+      target,
+      additional,
+      { ...target, channelId: 'other-brand', brandId: 'elsewhere' },
+      { ...target, channelId: 'other-workspace', spaceId: 'elsewhere' },
+    ],
+  });
+  await screen.findByTestId('planner-target');
+  assert.equal(screen.queryByTestId('planner-additional'), null);
+  await typeDraft();
+  assert.equal(byId('planner-additional').value, '');
+  assert.deepEqual(
+    Array.from(byId('planner-additional').options, (option) => option.value),
+    ['', additional.channelId]
+  );
+  fill('planner-additional', additional.channelId);
+  assert.ok(button('Save two drafts'));
+  fill('planner-target', additional.channelId);
+  assert.equal(byId('planner-additional').value, '');
+  fill('planner-additional', target.channelId);
+  fill('planner-target', 'other-brand');
+  assert.equal(screen.queryByTestId('planner-additional'), null);
+  fill('planner-target', '');
+  assert.ok(byId('planner-save').disabled);
+  fill('planner-target', target.channelId);
+  assert.equal(byId('planner-additional').value, '');
+  clickId('planner-save');
+  await screen.findByTestId('planner-error');
+  assert.equal(writes.length, 1);
+  assert.equal('alsoChannelId' in writes[0].body, false);
+});
+
+test('two-channel drafts require both IDs, preserve the retry key and keep approval and scheduling independent', async () => {
+  const reviewRows = [];
+  const other = { ...proposed, ...additional, id: 'second-draft' };
+  const queue = [];
+  const { writes } = mountPlanner({
+    destinations: [target, additional],
+    reviewRows,
+    queue,
+    write({ url }, n) {
+      if (url === '/commercial/drafts') {
+        if (n === 1) return error(500);
+        if (n === 2) return created({ id: proposed.id });
+        if (n === 3) return created({ id: proposed.id, alsoId: proposed.id });
+        reviewRows.push(other, proposed);
+        return created({ id: proposed.id, alsoId: other.id });
+      }
+      if (url === '/commercial/reviews') return created({ decision: true });
+      if (url === '/commercial/schedule') {
+        reviewRows.pop();
+        queue.push(held);
+        return created(held);
+      }
+    },
+  });
+  await typeDraft();
+  fill('planner-additional', additional.channelId);
+  for (let n = 0; n < 3; n++) {
+    clickId('planner-save');
+    await screen.findByTestId('planner-error');
+    assert.equal(screen.queryByTestId('planner-saved'), null);
+    assert.equal(byId('planner-additional').value, additional.channelId);
+    assert.equal(byId('planner-draft').value, proposed.content);
+  }
+  fireEvent.click(button('العربية'));
+  fireEvent.click(button('حفظ المسودتين'));
+  const saved = await screen.findByTestId('planner-saved');
+  assert.equal(saved.dataset.count, '2');
+  assert.match(saved.textContent, /حُفظت المسودتان/);
+  assert.equal(byId('planner-additional').value, '');
+  assert.equal(writes.length, 4);
+  const { requestId } = writes[0].body;
+  assert.match(requestId, /^[0-9a-f-]{36}$/);
+  for (const call of writes) {
+    assert.equal(call.url, '/commercial/drafts');
+    assert.deepEqual(call.body, {
+      requestId,
+      expectedOrg: enrolled.orgId,
+      spaceId: target.spaceId,
+      brandId: target.brandId,
+      channelId: target.channelId,
+      alsoChannelId: additional.channelId,
+      content: proposed.content,
+      publishDate: proposed.publishDate,
+    });
+  }
+  await screen.findByTestId('review-approve');
+  assert.equal(byId('review-draft').value, '1');
+  clickId('review-approve');
+  clickId('review-confirm');
+  await screen.findByTestId('review-schedule');
+  fill('review-draft', '0');
+  assert.equal(screen.queryByTestId('review-schedule'), null);
+  assert.ok(byId('review-approve'));
+  fill('review-draft', '1');
+  clickId('review-schedule');
+  clickId('schedule-confirm');
+  const row = await screen.findByTestId('planner-held-item');
+  assert.equal(row.dataset.postId, proposed.id);
+  await screen.findByTestId('review-approve');
+  assert.equal(writes.length, 6);
+  for (const call of writes.slice(4)) {
+    assert.equal(call.body.channelId, target.channelId);
+    assert.equal(call.body.postId, proposed.id);
+    assert.equal('alsoChannelId' in call.body, false);
+  }
+});
+
+test('changing the second destination rotates the key and access conflicts clear both selections', async () => {
+  const { writes } = mountPlanner({
+    destinations: [target, additional],
+    write: (_, n) => error(n === 1 ? 500 : 409),
+  });
+  await typeDraft();
+  clickId('planner-save');
+  await screen.findByTestId('planner-error');
+  fill('planner-additional', additional.channelId);
+  clickId('planner-save');
+  await screen.findByTestId('planner-error');
+  await screen.findByTestId('planner-target');
+  assert.equal(byId('planner-target').value, '');
+  assert.equal(screen.queryByTestId('planner-additional'), null);
+  fill('planner-target', target.channelId);
+  assert.equal(byId('planner-additional').value, '');
+  assert.equal(writes.length, 2);
+  assert.notEqual(writes[0].body.requestId, writes[1].body.requestId);
+});
+
 test('draft guard rejects markup and past dates, suppresses double submission and retains an ambiguous request ID', async () => {
   let finish;
   const first = new Promise((resolve) => {

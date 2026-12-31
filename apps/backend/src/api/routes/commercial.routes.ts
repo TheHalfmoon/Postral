@@ -2,6 +2,7 @@ import {
   BadRequestException, Body, ConflictException, Controller, ForbiddenException,
   Get, Header, Headers, NotFoundException, Post, UseGuards, type ExecutionContext,
 } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { mastodonEnabled } from '@postral/helpers/commercial/delivery';
 import type { Organization, User } from '@prisma/client';
@@ -122,6 +123,7 @@ export class CommercialRoutes {
     if (action !== 'draft') throw new ForbiddenException();
     const parsed = draftIdentity.omit({ postId: true, revision: true }).extend({
       requestId: z.string().uuid(),
+      alsoChannelId: z.string().min(1).max(128).optional(),
       content: z.string().trim().min(1).max(2000).regex(/^[^<>\u0000]+$/),
       publishDate: z.string().datetime({ precision: 3 }),
     }).strict().safeParse(input);
@@ -132,48 +134,66 @@ export class CommercialRoutes {
     if (!Number.isFinite(publishDate.getTime()) || publishDate.toISOString() !== data.publishDate) {
       throw new BadRequestException('Use an exact UTC date');
     }
+    if (data.alsoChannelId===data.channelId) throw new BadRequestException('Choose distinct channels');
+    const channels=data.alsoChannelId ? [data.channelId,data.alsoChannelId] : [data.channelId];
     return this.db.$transaction(async tx => {
-      // Match the schedule lock order. The organization lock serializes a browser
-      // retry against the first insert, even when the first response was lost.
-      const [target] = await tx.$queryRaw<{provider:string}[]>`
-        SELECT c.provider FROM postral.owner_channel c
+      // Lock destinations in a fixed order regardless of which one is primary.
+      // Both must belong to this one workspace and brand.
+      const targets = await tx.$queryRaw<{channel:string,provider:string}[]>`
+        SELECT c.channel,c.provider FROM postral.owner_channel c
         JOIN "Integration" i ON i.id=c.channel
-        WHERE c.org=${org.id} AND c.actor=${user.id} AND c.channel=${data.channelId}
+        WHERE c.org=${org.id} AND c.actor=${user.id}
+          AND c.channel IN (${data.channelId},${data.alsoChannelId ?? data.channelId})
           AND c.space=${data.spaceId}::uuid AND c.brand=${data.brandId}::uuid AND c.available
-        FOR SHARE OF i,c`;
-      if (!target) throw new ForbiddenException();
+        ORDER BY i.id FOR SHARE OF i,c`;
+      if (targets.length!==channels.length) throw new ForbiddenException();
       await tx.$queryRaw`SELECT id FROM "Organization" WHERE id=${org.id} FOR NO KEY UPDATE`;
       const [scope] = await tx.$queryRaw<{allowed:boolean,active:boolean}[]>`
         SELECT postral.owner_at(${org.id},${user.id},${data.spaceId}::uuid) AS allowed,
                postral.capacity(${org.id},'scheduled') > 0 AS active`;
       if (!scope?.allowed || !scope.active) throw new ForbiddenException();
-      const [previous] = await tx.$queryRaw<{id:string,same:boolean}[]>`
-        SELECT r.post AS id,
+      const [previous] = await tx.$queryRaw<{id:string,alsoId:string|null,same:boolean}[]>`
+        SELECT r.post AS id,a.post AS "alsoId",
           (r.actor=${user.id} AND r.space=${data.spaceId}::uuid AND r.brand=${data.brandId}::uuid
             AND r.channel=${data.channelId} AND p."integrationId"=r.channel AND p."deletedAt" IS NULL
-            AND p.content=${data.content}
-            AND p."publishDate"=(${data.publishDate}::timestamptz AT TIME ZONE 'UTC')) AS same
+            AND p.content=${data.content} AND p."group"=r.request::text
+            AND p."publishDate"=(${data.publishDate}::timestamptz AT TIME ZONE 'UTC')
+            AND a.channel IS NOT DISTINCT FROM ${data.alsoChannelId ?? null}::text
+            AND (r.paired_with IS NULL OR (
+              (a.actor,a.space,a.brand)=(r.actor,r.space,r.brand)
+              AND q."integrationId"=a.channel AND q."deletedAt" IS NULL
+              AND q.content=p.content AND q."publishDate"=p."publishDate" AND q."group"=a.request::text
+            ))) AS same
         FROM postral.draft_request r LEFT JOIN "Post" p ON p.id=r.post AND p."organizationId"=r.org
+        LEFT JOIN postral.draft_request a ON (a.org,a.request)=(r.org,r.paired_with)
+        LEFT JOIN "Post" q ON q.id=a.post AND q."organizationId"=a.org
         WHERE r.org=${org.id} AND r.request=${data.requestId}::uuid`;
       if (previous) {
         if (!previous.same) throw new ConflictException('Review the existing draft');
-        return { id: previous.id };
+        return previous.alsoId ? { id:previous.id,alsoId:previous.alsoId } : { id:previous.id };
       }
       if (publishDate.getTime() <= Date.now()) throw new BadRequestException('Select a future time');
-      // Use the same Post model and serialized fields as the retained composer.
-      // No workflow is started by a draft. Review and schedule are separate acts.
-      const post = await tx.post.create({
-        data: {
-          organizationId: org.id, integrationId: data.channelId, group: data.requestId,
-          creationMethod: 'WEB', state: 'DRAFT', content: data.content, publishDate,
-          image: '[]', settings: JSON.stringify({ __type: target.provider }),
-        }, select: { id:true },
-      });
-      await tx.$executeRaw`INSERT INTO postral.draft_request(org,request,actor,space,brand,channel,post)
-        VALUES(${org.id},${data.requestId}::uuid,${user.id},${data.spaceId}::uuid,${data.brandId}::uuid,${data.channelId},${post.id})`;
-      await tx.$executeRaw`INSERT INTO postral.audit(org,actor,action,target)
-        VALUES(${org.id},${user.id},'draft-created',${post.id})`;
-      return post;
+      const paired=data.alsoChannelId ? randomUUID() : null;
+      const ids:string[]=[];
+      for (const channel of channels) {
+        const target=targets.find(t=>t.channel===channel);
+        if (!target) throw new ForbiddenException();
+        const group=channel===data.channelId ? data.requestId.toLowerCase() : paired!;
+        const post = await tx.post.create({
+          data: {
+            organizationId: org.id, integrationId: channel, group,
+            creationMethod: 'WEB', state: 'DRAFT', content: data.content, publishDate,
+            image: '[]', settings: JSON.stringify({ __type: target.provider }),
+          }, select: { id:true },
+        });
+        await tx.$executeRaw`INSERT INTO postral.draft_request(org,request,actor,space,brand,channel,post,paired_with)
+          VALUES(${org.id},${group}::uuid,${user.id},${data.spaceId}::uuid,${data.brandId}::uuid,
+            ${channel},${post.id},${channel===data.channelId ? paired : null}::uuid)`;
+        await tx.$executeRaw`INSERT INTO postral.audit(org,actor,action,target)
+          VALUES(${org.id},${user.id},'draft-created',${post.id})`;
+        ids.push(post.id);
+      }
+      return paired ? {id:ids[0],alsoId:ids[1]} : {id:ids[0]};
     });
   }
 
@@ -428,6 +448,19 @@ export class CommercialRoutes {
           (e.org,e.space,e.brand,e.channel,${user.id})
           AND e.status NOT IN ('blocked','rejected','withdrawn')
         WHERE e.status<>'held' OR c.channel IS NOT NULL
+      ),'[]'::jsonb),'reviews',coalesce((
+        SELECT jsonb_agg(jsonb_build_object(
+          'post',r.post,'channel',r.channel_name,'brand',r.brand_name,
+          'revision',to_char(r.revision,'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+          'decision',r.decision,'at',r.at) ORDER BY r.at DESC,r.post DESC)
+        FROM (
+          SELECT a.post,c.channel_name,c.brand_name,a.revision,a.decision,a.at
+          FROM postral.review a JOIN postral.owner_channel c
+            ON (c.org,c.space,c.brand,c.channel,c.actor)=(a.org,a.space,a.brand,a.channel,${user.id})
+          JOIN "Post" p ON (p."organizationId",p.id,p."integrationId")=(a.org,a.post,a.channel)
+          WHERE a.org=${org.id} AND p."deletedAt" IS NULL
+          ORDER BY a.at DESC,a.post DESC LIMIT 30
+        ) r
       ),'[]'::jsonb)) AS result
       WHERE postral.member_role(${org.id},${user.id})='SUPERADMIN'`;
     if (!row) throw new ForbiddenException();

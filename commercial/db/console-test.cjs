@@ -34,6 +34,7 @@ function controllerClass(name='commercial', transport) {
   const decorator = () => () => {};
   const modules = new Map([
     ['zod', require('zod')],
+    ['node:crypto', require('node:crypto')],
     ['@postral/helpers/commercial/delivery', { mastodonEnabled: () => false }],
     ['@nestjs/common', {
       ...require('@nestjs/common/exceptions/http.exception'),

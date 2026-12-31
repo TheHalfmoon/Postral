@@ -276,11 +276,12 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
   const targets = useRows(orgId, '/commercial/targets', targetKey);
   const calendar = useRows(orgId, '/commercial/calendar', heldKey);
   const [channel, setChannel] = useState('');
+  const [additional, setAdditional] = useState('');
   const [content, setContent] = useState('');
   const [time, setTime] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<string>();
-  const [notice, setNotice] = useState<'saved' | 'held'>();
+  const [notice, setNotice] = useState<'saved' | 'pair' | 'held'>();
   const [problem, setProblem] = useState<'access' | 'unknown' | 'invalid'>();
   const pending = useRef<AbortController | null>(null);
   const [intent, setIntent] = useState<Held>();
@@ -289,12 +290,17 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
   const consentPending = useRef<AbortController | null>(null);
   const retry = useRef<{ payload: string; id: string } | null>(null);
   const target = targets.items?.find((item) => item.channelId === channel);
+  const alternatives = targets.items?.filter((item) =>
+    target && item.channelId !== target.channelId &&
+    item.spaceId === target.spaceId && item.brandId === target.brandId
+  ) ?? [];
+  const second = alternatives.find((item) => item.channelId === additional);
   const plain =
     content.length <= 2000 && !/[<>]/.test(content) && !content.includes('\0');
   // datetime-local provides wall-clock text. The label specifies UTC in every locale.
   const instant = Date.parse(time + 'Z');
   const future = Number.isFinite(instant) && instant > Date.now();
-  const ready = target && plain && content.trim() && future && !saving;
+  const ready = target && (!additional || second) && plain && content.trim() && future && !saving;
   useEffect(
     () => () => {
       pending.current?.abort();
@@ -372,6 +378,7 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
         spaceId: target.spaceId,
         brandId: target.brandId,
         channelId: target.channelId,
+        ...(second ? { alsoChannelId: second.channelId } : {}),
         content: content.trim(),
         publishDate: new Date(instant).toISOString(),
       };
@@ -394,6 +401,7 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
       if (response.status === 403 || response.status === 409) {
         setProblem('access');
         setChannel('');
+        setAdditional('');
         targets.refresh();
         return;
       }
@@ -404,12 +412,18 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
       if (response.status !== 201) throw Error();
       const result = await response.json();
       if (controller.signal.aborted) return;
-      if (!present(result?.id)) throw Error();
+      if (
+        !present(result?.id) ||
+        (second
+          ? !present(result.alsoId) || result.id === result.alsoId
+          : result.alsoId !== undefined)
+      ) throw Error();
       retry.current = null;
+      setAdditional('');
       setContent('');
       setTime('');
       setSaved(result.id);
-      setNotice('saved');
+      setNotice(second ? 'pair' : 'saved');
       onChange();
     } catch {
       if (!controller.signal.aborted) setProblem('unknown');
@@ -486,7 +500,10 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
                 data-testid="planner-target"
                 value={channel}
                 disabled={saving}
-                onChange={(e) => setChannel(e.target.value)}
+                onChange={(e) => {
+                  setChannel(e.target.value);
+                  setAdditional('');
+                }}
               >
                 <option value="">
                   {t('Choose a destination', 'اختر وجهة')}
@@ -512,6 +529,26 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
                 aria-invalid={!!time && !future}
               />
             </label>
+            {alternatives.length > 0 && (
+              <label className={styles.wide}>
+                {t('Second channel (optional)', 'قناة ثانية (اختياري)')}
+                <select
+                  data-testid="planner-additional"
+                  value={additional}
+                  disabled={saving}
+                  onChange={(e) => setAdditional(e.target.value)}
+                >
+                  <option value="">
+                    {t('First channel only', 'القناة الأولى فقط')}
+                  </option>
+                  {alternatives.map((item) => (
+                    <option key={item.channelId} value={item.channelId}>
+                      {item.channel} · {item.provider}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label className={styles.wide}>
               <span className={styles.heading}>
                 {t('Post text', 'نص المنشور')}
@@ -542,10 +579,15 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
             )}
             <div className={styles.heading + ' ' + styles.wide}>
               <span>
-                {t(
-                  'Save for review before reserving a time.',
-                  'احفظ المسودة للمراجعة قبل حجز الموعد.'
-                )}
+                {second
+                  ? t(
+                      'Both drafts start with the same text and time. Review and schedule each separately.',
+                      'تبدأ المسودتان بالنص والموعد نفسيهما. راجع كل مسودة وجدولها على حدة.'
+                    )
+                  : t(
+                      'Save for review before reserving a time.',
+                      'احفظ المسودة للمراجعة قبل حجز الموعد.'
+                    )}
               </span>
               <button
                 type="submit"
@@ -554,6 +596,8 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
               >
                 {saving
                   ? t('Saving…', 'جارٍ الحفظ…')
+                  : second
+                  ? t('Save two drafts', 'حفظ المسودتين')
                   : t('Save draft', 'حفظ المسودة')}
               </button>
             </div>
@@ -564,16 +608,22 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
             {messages[problem]}
           </p>
         )}
-        {notice === 'saved' && (
+        {(notice === 'saved' || notice === 'pair') && (
           <p
             role="status"
             data-testid="planner-saved"
+            data-count={notice === 'pair' ? 2 : 1}
             className={styles.success}
           >
-            {t(
-              'Draft saved. Check the destination, text and time below.',
-              'حُفظت المسودة. راجع الوجهة والنص والموعد أدناه.'
-            )}
+            {notice === 'pair'
+              ? t(
+                  'Two drafts saved. Select each channel below to review and schedule its draft separately.',
+                  'حُفظت المسودتان. اختر كل قناة أدناه لمراجعة مسودتها وجدولتها على حدة.'
+                )
+              : t(
+                  'Draft saved. Check the destination, text and time below.',
+                  'حُفظت المسودة. راجع الوجهة والنص والموعد أدناه.'
+                )}
           </p>
         )}
       </section>

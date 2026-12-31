@@ -56,7 +56,7 @@ const entry = {
 };
 const reply = (items, orgId = 'A') => ({
   ok: true,
-  json: async () => ({ orgId, items }),
+  json: async () => ({ orgId, items, reviews: [] }),
 });
 function mount(steps, ar = false) {
   const calls = [];
@@ -238,4 +238,18 @@ test('a mismatch, inconsistent receipt, invalid date or unavailable API fails cl
     );
   }
   assert.equal(calls.length, invalid.length);
+});
+
+test('review decisions preserve separate revisions and exclude unrecognized fields',async()=>{
+  const common={post:'draft-post',channel:'Destination',brand:'Studio',at:'2030-01-01T10:00:00Z',secret:'hidden'};
+  const reviews=[
+    {...common,revision:'2029-12-14T11:00:00Z',decision:true},
+    {...common,revision:'2029-12-14T09:00:00Z',decision:false},
+  ];
+  mount([{ok:true,json:async()=>({orgId:'A',items:[],reviews})}]);
+  fireEvent.click(await screen.findByTestId('review-timeline'));
+  assert.equal(screen.getAllByTestId('review-record').length,2);
+  assert.ok(screen.getByText('Approved'));
+  assert.ok(screen.getByText('Returned'));
+  assert.equal(screen.queryByText('hidden'),null);
 });
