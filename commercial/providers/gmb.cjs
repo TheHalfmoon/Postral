@@ -139,7 +139,10 @@ module.exports = async ({check, fake, item, reply, eq, route, bearer, BadBody, R
   const series = Object.keys(labels).map((dailyMetric,i) => ({dailyMetric,
     timeSeries:{datedValues:[{date:{year:2030,month:4,day:9},value:String(i)}]}}));
   await test('location performance maps all requested metrics including explicit zero', [
-    reply({multiDailyMetricTimeSeries:[{dailyMetricTimeSeries:series}]}),
+    reply({multiDailyMetricTimeSeries:[
+      {dailyMetricTimeSeries:series.slice(0,2)},
+      {dailyMetricTimeSeries:[...series.slice(2),{...series[0],dailySubEntityType:{dayOfWeek:'MONDAY'}}]},
+    ]}),
   ], async (p,calls) => {
     eq(p.analyticsDays(), [7,30,90]);
     eq(await p.analytics(id,fake,30), Object.values(labels).map((label,i) => ({
@@ -167,7 +170,7 @@ module.exports = async ({check, fake, item, reply, eq, route, bearer, BadBody, R
   await test('prior week excludes overlap, gaps, duplicates and malformed counts', [reply(sparse)], async (p,calls)=>{
     const [row]=await p.analytics(id,fake,7,7);
     eq(row.data,Array.from({length:7},(_,i)=>({
-      date:'2030-04-'+String(5+i).padStart(2,'0'),total:i===4?'0':i===6?'2':'',
+      date:'2030-04-'+String(5+i).padStart(2,'0'),total:i===0||i===4?'0':i===6?'2':'',
     })));
     assert.equal(calls[0].url.searchParams.get('dailyRange.startDate.day'),'5');
     assert.equal(calls[0].url.searchParams.get('dailyRange.endDate.day'),'11');

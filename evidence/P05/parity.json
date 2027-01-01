@@ -7,7 +7,7 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "c7e769e8433221d3e1e986ee3482455232b700ca8bfe87c5dc1766362c5e61f3",
+  "inventorySha256": "744662b42f3342cfd87d05a591df3531cddb50e78f7dd7039b457b7dccb397b0",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
@@ -10051,7 +10051,7 @@
     "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts": {
       "result": "changed",
       "reference": "05830c83d1bc1788929ef50f1b731caedc222d2734f1959dac960e3f98db9f00",
-      "current": "13e1ce01c98720fc9d8d426a88b89e4c01b2fe05cad22159b48fb059d81daa0c"
+      "current": "769968715f6590e619bed92b99f31d1b26dab53b646c314dedb5c177cb107120"
     },
     "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts": {
       "result": "namespaceOnly",

@@ -47,7 +47,7 @@ After an intentional source change, inspect the affected scenarios and refresh t
 
 ## Google Business Profile
 
-[Google Business Profile](gmb.cjs) exercises account and location pagination, including failures during photo lookup. The harness removes the dashboard decorator before executing the discovery method. Creation requires a local post resource under the requested account and location. A missing or malformed optional link falls back to the business location. A receipt alone cannot establish public visibility. Check the location before retrying an ambiguous submission. Performance data covers the whole location. The adapter returns no individual post metrics.
+[Google Business Profile](gmb.cjs) exercises account and location pagination, including failures during photo lookup. The harness removes the dashboard decorator before executing the discovery method. Creation requires a local post resource under the requested account and location. A missing or malformed optional link falls back to the business location. A receipt alone cannot establish public visibility. Check the location before retrying an ambiguous submission. Performance data covers the whole location. The [Google Performance v1 schema](https://businessprofileperformance.googleapis.com/$discovery/rest?version=v1) defines an omitted value on a dated row as zero. An absent row or malformed count remains unavailable. Daily windows include both endpoints. The adapter returns no individual post metrics.
 
 ## Method
 

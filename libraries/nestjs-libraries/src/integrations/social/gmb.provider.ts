@@ -650,11 +650,10 @@ export class GmbProvider extends SocialAbstract implements SocialProvider {
 
       // Response structure: { multiDailyMetricTimeSeries: [{ dailyMetricTimeSeries: [...] }] }
       const dailyMetricTimeSeries =
-        data.multiDailyMetricTimeSeries?.[0]?.dailyMetricTimeSeries;
-
-      if (!dailyMetricTimeSeries || dailyMetricTimeSeries.length === 0) {
-        return [];
-      }
+        Array.isArray(data.multiDailyMetricTimeSeries)
+          ? data.multiDailyMetricTimeSeries.flatMap((group: any) =>
+              Array.isArray(group?.dailyMetricTimeSeries) ? group.dailyMetricTimeSeries : [])
+          : [];
 
       const metricLabels: { [key: string]: string } = {
         WEBSITE_CLICKS: 'Website Clicks',
@@ -666,26 +665,32 @@ export class GmbProvider extends SocialAbstract implements SocialProvider {
 
       const analytics: AnalyticsData[] = [];
 
+      const samples = new Map<string, Map<string, string>>();
       for (const series of dailyMetricTimeSeries) {
-        const metricName = series.dailyMetric;
-        const label = metricLabels[metricName] || metricName;
-
-        const datedValues = series.timeSeries?.datedValues || [];
-
+        const metricName = series?.dailyMetric;
+        // A sub-entity breakdown is not the whole location's daily total.
+        if (!Object.prototype.hasOwnProperty.call(metricLabels, metricName) ||
+            series.dailySubEntityType) continue;
+        const datedValues = series.timeSeries?.datedValues;
         if (!Array.isArray(datedValues) || !datedValues.length) continue;
-        const daily = new Map<string, string>();
+        const daily = samples.get(metricName) ?? new Map<string, string>();
+        samples.set(metricName, daily);
         for (const point of datedValues) {
           const day = point?.date;
           if (!day) continue;
           const key = [day.year, String(day.month).padStart(2, '0'),
             String(day.day).padStart(2, '0')].join('-');
-          const raw = point.value;
-          // Delayed days, malformed counts and conflicting duplicate samples
-          // stay unavailable. Only an explicit zero is a measured zero.
+          // Performance v1 DatedValue omits the value field for zero.
+          // An absent day, explicit null or duplicate is still unavailable.
+          const raw = Object.prototype.hasOwnProperty.call(point, 'value')
+            ? point.value : '0';
           const valid = (typeof raw === 'string' || typeof raw === 'number') &&
             /^\d+$/.test(String(raw)) && Number.isSafeInteger(Number(raw));
           daily.set(key, !daily.has(key) && valid ? String(raw) : '');
         }
+      }
+      for (const [metricName, daily] of samples) {
+        const label = metricLabels[metricName];
         const dataPoints = Array.from({ length: date }, (_, i) => {
           const key = end.subtract(date - 1 - i, 'day').format('YYYY-MM-DD');
           return { date: key, total: daily.get(key) ?? '' };

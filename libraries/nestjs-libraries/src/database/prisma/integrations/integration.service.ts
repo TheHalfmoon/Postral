@@ -1003,7 +1003,7 @@ export class IntegrationService {
     // Scope cache entries to the account and receipt. A reconnected channel
     // may retain its integration ID while pointing at a different account.
     const cacheKey = 'analytics:channel:' + createHash('sha256').update(JSON.stringify([
-      org.id, integration, days, getIntegration.id, getIntegration.providerIdentifier,
+      'complete-comparisons-v2', org.id, integration, days, getIntegration.id, getIntegration.providerIdentifier,
       getIntegration.internalId, getIntegration.updatedAt, dayjs().format('YYYY-MM-DD'),
     ])).digest('hex');
     const cached = !forceRefresh && !(getIntegration.tokenExpiration &&
@@ -1072,23 +1072,25 @@ export class IntegrationService {
       const total = this.periodTotal(metric);
       const earlier = previous.find((p) => p.label === metric.label);
 
-      // Platforms that report days late (YouTube, LinkedIn followers) return
-      // fewer days for the current period: compare the same number of days
-      // from the start of each period, not a full period with a partial one
-      const comparable =
-        earlier &&
-        metric.data?.length > 1 &&
-        earlier.data?.length > metric.data.length
-          ? { ...earlier, data: earlier.data.slice(0, metric.data.length) }
-          : earlier;
-
-      const before = days ? this.periodTotal(comparable) : undefined;
-      // A delayed daily report may cover fewer days than the request. Show
-      // the actual range used for the comparison, including both endpoints.
-      const dates = !comparable?.notDaily && comparable?.data?.length > 1
-        ? comparable.data.map(point => point.date).sort() : [];
-      const dated = dates.length > 0 && dates.every(date =>
-        /^\d{4}-\d{2}-\d{2}$/.test(date) && dayjs(date).format('YYYY-MM-DD') === date);
+      // Providers can report the most recent days late. Compare a prefix
+      // only if both series are consecutive and in chronological order.
+      const consecutive = (points: AnalyticsData['data']) =>
+        points?.length > 0 && points.every(({ date }, i) =>
+          /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+          dayjs(points[0].date).add(i, 'day').format('YYYY-MM-DD') === date
+        );
+      const dated = earlier && !metric.notDaily && !earlier.notDaily;
+      const aligned = earlier && (!dated || (
+        consecutive(metric.data) && consecutive(earlier.data) &&
+        earlier.data.length >= metric.data.length
+      ));
+      const comparable = aligned && dated
+        ? { ...earlier, data: earlier.data.slice(0, metric.data.length) }
+        : earlier;
+      const dates = dated && aligned ? comparable.data.map(point => point.date) : [];
+      // A partial prior total makes the change look larger than it was.
+      const before = days && aligned && this.periodTotal(metric, true) !== undefined
+        ? this.periodTotal(comparable, true) : undefined;
       const end = dayjs().subtract(days, 'day');
 
       return {
@@ -1107,7 +1109,7 @@ export class IntegrationService {
     });
   }
 
-  private periodTotal(metric?: AnalyticsData): string | undefined {
+  private periodTotal(metric?: AnalyticsData, requireComplete = false): string | undefined {
     const samples = (metric?.data || []).map(point => {
       const value: unknown = point?.total;
       if (typeof value === 'number')
@@ -1118,7 +1120,7 @@ export class IntegrationService {
       if (n === 0 && /[1-9]/.test(value.split(/[eE]/)[0])) return NaN;
       return Math.abs(n) <= Number.MAX_SAFE_INTEGER ? n : NaN;
     });
-    if (!metric || !samples.length) return undefined;
+    if (!metric || !samples.length || (requireComplete && !samples.every(Number.isFinite))) return undefined;
     if (metric.aggregation === 'latest') {
       const latest = samples[samples.length - 1];
       return Number.isFinite(latest) ? String(latest) : undefined;

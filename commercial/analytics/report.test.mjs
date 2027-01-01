@@ -314,13 +314,31 @@ test('service totals preserve missing values, measured zeros and exact compariso
   ],[],7).map(m=>m.total),[undefined,undefined,undefined,'0','0']);
   assert.deepEqual(daily.previous,{total:'11',from:'2026-12-10',to:'2026-12-11'});
   assert.equal(average.total,'4');
+  for (const [current, prior] of [
+    [[1,2],[1,'']], [[0,2],[0,null]], [[1,2],[1]], [[1,''],[1,2]],
+    [[1,2],['9007199254740993',2]],
+  ]) {
+    const [result]=api.withPeriodTotals([metric(current)],[metric(prior)],7);
+    assert.equal(result.previous,undefined);
+    assert.equal(result.total,String(current.reduce((sum,v)=>sum+Number(v),0)));
+  }
   assert.equal(zero.total,'0');
   for (const m of [absent,latest,overflow]) assert.equal(m.total,undefined);
+  for (const dates of [
+    ['2026-12-10','2026-12-10'], ['2026-12-10','2026-12-12'],
+    ['2026-12-11','2026-12-10'], ['2026-02-29','2026-03-01'],
+  ]) {
+    const broken={label:'Views',data:dates.map(date=>({date,total:5}))};
+    assert.equal(api.withPeriodTotals([metric([1,2])],[broken],7)[0].previous,undefined);
+    assert.equal(api.withPeriodTotals([broken],[metric([1,2])],7)[0].previous,undefined);
+  }
+  const [single]=api.withPeriodTotals([metric([1])],[metric([3,8])],7);
+  assert.deepEqual(single.previous,{total:'3',from:'2026-12-10',to:'2026-12-10'});
   const [aggregate]=api.withPeriodTotals([metric([1])],[metric([0],{notDaily:true})],7);
   assert.deepEqual(aggregate.previous,{total:'0',from:'2025-12-23',to:'2025-12-29'});
 });
 
-test('channel and post reads bind cache to the current grant, window and receipt and stop after one refresh', async () => {
+function analyticsServices() {
   const ts = require('typescript');
   const dayjs = require('dayjs');
   const { createHash } = require('node:crypto');
@@ -344,6 +362,58 @@ test('channel and post reads bind cache to the current grant, window and receipt
   }
   const channels=service('integrations/integration',['checkAnalytics','withPeriodTotals','periodTotal']);
   const posts=service('posts/posts',['checkPostAnalytics','resolveRelease']);
+  return {channels,posts,reads,RefreshToken};
+}
+
+test('Google Business Profile account to bilingual exports preserves a sparse measured week',async()=>{
+  const {fixture}=require('../providers/adapters.cjs');
+  const {channels,reads}=analyticsServices();
+  const account={organizationId:'org',id:'location',internalId:'accounts/17/locations/23',
+    type:'social',providerIdentifier:'gmb',token:'fixture-only',tokenExpiration:null};
+  const datedValues=[ [17,'9'],[13,'0'],[12,'3'],[16,'bad'],[14],[15,null] ].map(([day,value])=>
+    ({date:{year:2030,month:4,day},value}));
+  const response=values=>({body:{multiDailyMetricTimeSeries:[{dailyMetricTimeSeries:[
+    {dailyMetric:'CALL_CLICKS',timeSeries:{datedValues:values}},
+  ]}]}});
+  const prior=Array.from({length:7},(_,i)=>({date:{year:2030,month:4,day:i+5},value:'1'}));
+  const provider=fixture('gmb',[response(datedValues),response(prior)]);
+  // Opt in only for this offline test. The live delay policy remains unqualified.
+  provider.adapter.analyticsPreviousPeriod=true;
+  channels.getIntegrationById=async()=>account;
+  channels._integrationManager={getSocialIntegration:()=>provider.adapter};
+  const load=()=>channels.checkAnalytics({id:'org'},account.id,'7');
+  const fresh=JSON.parse(JSON.stringify(await load()));
+  const cached=await load();
+  assert.deepEqual(cached,fresh);
+  assert.equal(reads.length,2);
+  provider.done();
+  assert.equal(provider.calls[1].url.searchParams.get('dailyRange.endDate.day'),'11');
+  assert.equal(fresh[0].total,'12');
+  assert.equal(fresh[0].previous,undefined);
+  const chart=chartSeries(fresh[0].data);
+  assert.deepEqual(chart.points.map(p=>p.value),[3,0,0,null,null,9,null]);
+  assert.equal(chart.average,3);
+  for (const language of ['en','ar']) {
+    const report=channelReport('Team',7,cached,language);
+    const {rows,labels}=report;
+    assert.equal(rows.length,8);
+    assert.equal(rows[0][6],12);
+    assert.equal(rows[0][8],labels.partial);
+    assert.equal(rows[2][6],0);
+    assert.equal(rows[2][8],labels.available);
+    assert.equal(rows[7][4],'2030-04-18');
+    assert.equal(rows[7][6],'');
+    assert.equal(rows[7][8],labels.missing);
+    assert.ok(csvText(report).includes(labels.partial));
+  }
+  account.disabled=true;
+  assert.deepEqual(await load(),[]);
+  assert.equal(reads.length,2);
+  provider.done();
+});
+
+test('channel and post reads bind cache to the current grant, window and receipt and stop after one refresh', async () => {
+  const {channels,posts,reads,RefreshToken}=analyticsServices();
   const org={id:'org-a'};
   const connection={organizationId:org.id,id:'channel-a',internalId:'profile-private',type:'social',
     providerIdentifier:'fixture',token:'fixture-only',tokenExpiration:null};

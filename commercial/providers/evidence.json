@@ -25,7 +25,7 @@
     },
     {
       "path": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts",
-      "sha256LF": "13e1ce01c98720fc9d8d426a88b89e4c01b2fe05cad22159b48fb059d81daa0c"
+      "sha256LF": "769968715f6590e619bed92b99f31d1b26dab53b646c314dedb5c177cb107120"
     },
     {
       "path": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts",
