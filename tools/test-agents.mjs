@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
-  mkdirSync, mkdtempSync, readFileSync, readdirSync, rmdirSync, unlinkSync, writeFileSync,
+  mkdirSync, mkdtempSync, readFileSync, readdirSync, rmdirSync, truncateSync, unlinkSync, writeFileSync,
 } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { localClient } from '../packages/local-sdk/index.ts';
@@ -143,21 +143,50 @@ function testMedia(dir) {
       ['-v','error','-count_frames','-show_streams','-of','json',path],{timeout:10000,encoding:'utf8'})));
     return info.streams;
   };
+  for(const output of [small,thumbnail(movie)]){
+    const [png]=inspect(output);
+    assert.deepEqual([png.codec_name,png.width,png.height,png.nb_read_frames],['png',640,320,'1']);
+  }
+  function timeline(output,expectedSeconds){
+    const values=JSON.parse(success(spawnSync(binary('ffprobe'),['-v','error','-select_streams','v:0',
+      '-show_frames','-show_entries','frame=best_effort_timestamp_time','-of','json',output],
+      {timeout:10000,encoding:'utf8'}))).frames.map(f=>Number(f.best_effort_timestamp_time));
+    assert.equal(values.length,15*expectedSeconds);
+    for(let i=0;i<values.length;i++)assert(Math.abs(values[i]-i/15)<.025);
+  }
   const sha=digest(sound);
   const preview=command(['media','preview',sound]).output;
   const [video,voice]=inspect(preview);
+  assert.equal(video.r_frame_rate,'15/1');
+  timeline(preview,10);
   assert.deepEqual([video.codec_name,video.width,video.height,Number(video.nb_read_frames)],['vp8',640,320,150]);
   assert.deepEqual([voice.codec_name,voice.channels],['opus',1]);
   const [track]=inspect(command(['media','audio',sound]).output);
   assert.deepEqual([track.codec_name,track.channels,Number(track.sample_rate)],['opus',1,48000]);
   assert(Math.abs(Number(track.duration)-12)<0.1);
   assert.equal(digest(sound),sha);
-  assert.equal(inspect(command(['media','preview',movie]).output).length,1);
+  const silent=command(['media','preview',movie]).output;
+  const streams=inspect(silent);
+  assert.equal(streams.length,1);
+  assert.deepEqual([streams[0].codec_name,streams[0].width,streams[0].height],['vp8',640,320]);
+  timeline(silent,2);
   const broken=join(root,'invalid.mp4');
   writeFileSync(broken,'not video');
   const bad = join(root, 'bad.png');
   writeFileSync(bad, 'not a media file');
+  const tooLarge=join(root,'oversize.mp4');
+  writeFileSync(tooLarge,readFileSync(movie));
+  truncateSync(tooLarge,64*1024*1024+1);
+  const mislabeled=join(root,'mismatch.mp4');
+  writeFileSync(mislabeled,readFileSync(image));
   const before = readdirSync(root);
+  const originals=[image,movie,sound,broken,bad,tooLarge,mislabeled];
+  const hashes=originals.map(digest);
+  for(const action of ['thumbnail','audio','preview','probe']){
+    for(const path of [broken,bad,tooLarge,mislabeled])
+      assert.equal(run(['media',action,path]).status,1);
+  }
+  assert.deepEqual(originals.map(digest),hashes);
   for(const action of ['audio','preview']){
     for(const path of [broken,image])assert.equal(run(['media',action,path]).status,1);
   }
