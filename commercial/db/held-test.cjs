@@ -9,6 +9,94 @@ const {test} = require('node:test');
 const vm = require('node:vm');
 const ts = require('typescript');
 
+// Exercise the complete V113 decision loop locally. A marker stub selects
+// recorded vs new decisions. This is not a Temporal history replay service.
+const workflowPath = 'apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts';
+const workflowSource = new vm.Script(ts.transpileModule(readFileSync(workflowPath,'utf8'), {
+  compilerOptions: {target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS},
+}).outputText, {filename:workflowPath});
+
+async function publicationFailure(step, kind, marker=true) {
+  class ActivityFailure extends Error {}
+  class ApplicationFailure extends Error {}
+  class TimeoutFailure extends Error {}
+  const events=[];
+  const markers=[];
+  const post={id:'main',organizationId:'fixture',settings:'{}',
+    integration:{providerIdentifier:'slack',organizationId:'fixture',name:'Channel'}};
+  const receipt={postId:'remote',status:'completed',releaseURL:'https://example.invalid'};
+  const pending=step==='finalize' || step==='read';
+  let failed=false;
+  function activity(name,result) {
+    events.push(name);
+    if (name===step && !failed) {
+      failed=true;
+      const cause=kind==='unknown' ? new Error('Connection lost') :
+        kind==='refresh' ? Object.assign(new ApplicationFailure(),{type:'refresh_token'}) :
+        Object.assign(new TimeoutFailure(),{
+          timeoutType:kind==='deadline'?'START_TO_CLOSE':'HEARTBEAT',
+          lastHeartbeatDetails:kind==='late'?'activity: publishing':undefined,
+        });
+      throw new ActivityFailure('activity failed',{cause});
+    }
+    return result;
+  }
+  const activities={
+    getPost:()=>post,
+    getPostsList:()=>step==='reply'?[post,{...post,id:'reply'}]:[post],
+    isCommentable:()=>true,
+    postSocialPending:()=>[activity('publish',pending?{status:'pending',pendingData:{}}:receipt)],
+    postComment:()=>[activity('reply',receipt)],
+    checkPostStatus:()=>activity('read',{status:'ready',pendingData:{}}),
+    finalizePost:()=>activity('finalize',receipt),
+    refreshTokenWithCause:()=>activity('refresh',{accessToken:'fixture'}),
+    updatePost:id=>events.push('stored '+id),
+    changeState:(id,state)=>events.push(state+' '+id),
+    inAppNotification:(_,subject)=>events.push(subject.includes("couldn't confirm")?'unconfirmed':'notice'),
+    sendWebhooks:()=>events.push('webhooks'),
+    internalPlugs:()=>[],globalPlugs:()=>[],
+  };
+  const modules={
+    '@temporalio/workflow':{ActivityFailure,ApplicationFailure,
+      proxyActivities:()=>activities,defineSignal:()=>{},setHandler:()=>{},sleep:async()=>{},
+      patched:name=>{markers.push(name);return marker;}},
+    '@temporalio/common':{TimeoutFailure,TimeoutType:{HEARTBEAT:'HEARTBEAT'}},
+    lodash:{capitalize:s=>s,sortBy:items=>items},
+    dayjs:{},
+    '@postral/nestjs-libraries/services/make.is':{},
+    '@postral/nestjs-libraries/temporal/temporal.search.attribute':{},
+  };
+  const exports={};
+  workflowSource.runInNewContext({exports,require(name) {
+    assert(Object.hasOwn(modules,name),name);
+    return modules[name];
+  }});
+  await exports.postWorkflowV113({postNow:true,taskQueue:'fixture',postId:'main',organizationId:'fixture'});
+  assert.equal(failed,true);
+  assert.deepEqual(markers,step==='read'?[]:['post-v113-uncertain-mutations']);
+  return events;
+}
+
+for (const step of ['publish','reply','finalize']) {
+  test('V113 ambiguous '+step+' stops after a single write, even before the first heartbeat',async()=>{
+    for (const kind of ['missing','late','deadline','unknown']) {
+      const events=await publicationFailure(step,kind);
+      assert.equal(events.filter(name=>name===step).length,1);
+      assert.deepEqual(events.slice(-2),['ERROR main','unconfirmed']);
+      assert(!events.includes('webhooks'));
+    }
+    const replay=await publicationFailure(step,'missing',false);
+    assert.equal(replay.filter(name=>name===step).length,2);
+    assert.equal(replay.at(-1),'webhooks');
+  });
+}
+test('V113 retains safe status reads and explicit refresh handling',async()=>{
+  assert.deepEqual(await publicationFailure('read','missing'),
+    ['publish','read','read','finalize','stored main','notice','webhooks']);
+  assert.deepEqual(await publicationFailure('publish','refresh'),
+    ['publish','refresh','publish','stored main','notice','webhooks']);
+});
+
 class BadBody extends Error {
   constructor(provider, json, body, message) {
     super(message);

@@ -22,6 +22,7 @@
     "../apps/backend/src/api/routes/commercial-media.routes.ts",
     "../apps/frontend/src/components/commercial/access.tsx",
     "../apps/backend/src/api/routes/commercial-billing.routes.ts",
+    "../apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts",
     "../apps/orchestrator/src/cloud-delivery.ts"
   ]
 }

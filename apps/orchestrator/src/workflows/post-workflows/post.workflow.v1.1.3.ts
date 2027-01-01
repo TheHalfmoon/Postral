@@ -2,6 +2,7 @@ import { PostActivity } from '@postral/orchestrator/activities/post.activity';
 import {
   ActivityFailure,
   ApplicationFailure,
+  patched,
   startChild,
   proxyActivities,
   sleep,
@@ -20,10 +21,8 @@ import {
 } from '@temporalio/common';
 import { postId as postIdSearchParam } from '@postral/nestjs-libraries/temporal/temporal.search.attribute';
 
-// The publishing activities heartbeat every 15s (withHeartbeat sends its first
-// heartbeat at the first interval tick, not at entry), so a heartbeat timeout
-// whose failure carries no heartbeat details means the server never received
-// one: the worker never ran the activity, or it died within its first seconds.
+// The first heartbeat follows a 15s interval. A provider may have accepted a
+// write before the first heartbeat reaches Temporal.
 const HEARTBEAT_TIMEOUT = 3 * 60 * 1000;
 
 const proxyTaskQueue = (taskQueue: string) => {
@@ -40,9 +39,7 @@ const proxyTaskQueue = (taskQueue: string) => {
 
 // postComment publishes through providers that can legitimately run long
 // (media conversion + upload), so it gets a large time budget. The
-// heartbeatTimeout exists to detect an activity that was never started: the
-// activity heartbeats every 15s, so no heartbeat at all means the worker never
-// ran it and nothing was published. No SDK retries: an
+// heartbeat timeout detects a stalled worker. No SDK retries: an
 // automatic retry of a heartbeat timeout would run again even when the first
 // attempt did publish, duplicating the comment. The workflow decides whether
 // a failure is safe to retry (see handleActivityError).
@@ -75,11 +72,7 @@ const proxyCheckTaskQueue = (taskQueue: string) => {
 // automatic retries - a retried activity whose previous (timed-out) attempt
 // still completed in the background would publish twice. The workflow retries
 // deliberately, and treats timeouts as "outcome unknown".
-// The heartbeatTimeout exists to detect an activity that was never started:
-// both activities heartbeat every 15s, so no heartbeat at all means the
-// worker never ran them and nothing was published. The workflow
-// decides whether that is safe to retry (see handleActivityError); every
-// other timeout still marks the post as unconfirmed.
+// Even a heartbeat timeout without details can follow a successful write.
 const proxyMutationTaskQueue = (taskQueue: string) => {
   return proxyActivities<PostActivity>({
     startToCloseTimeout: '30 minute',
@@ -242,8 +235,8 @@ export async function postWorkflowV113({
   // Every catch block below used to repeat the same failure classification, so
   // it is centralized here: detect the failure type, refresh the token when
   // needed, and tell the caller what to do.
-  // 'retry' - the token was refreshed, or the activity never started (heartbeat
-  //           timeout with no heartbeat), run the action again
+  // 'retry' - the token was refreshed, or a historical retry is being replayed
+  // 'unconfirmed' - a publishing mutation may have reached the provider
   // 'stop' - the token could not be refreshed
   // 'bad-body' - the platform rejected the action
   // 'timeout' - the activity timed out, its outcome is unknown
@@ -251,26 +244,21 @@ export async function postWorkflowV113({
   const handleActivityError = async (
     err: unknown,
     getIntegration?: () => Promise<any>,
-    heartbeats?: boolean
+    mutation?: boolean
   ): Promise<{
-    type: 'retry' | 'stop' | 'bad-body' | 'timeout' | 'unknown';
+    type: 'retry' | 'stop' | 'bad-body' | 'timeout' | 'unknown' | 'unconfirmed';
     message: string;
   }> => {
+    // Keep the former commands when replaying histories without this marker.
+    // New decisions must never use missing heartbeats as proof of non-delivery.
+    const protectWrite = mutation && patched('post-v113-uncertain-mutations');
     if (
       err instanceof ActivityFailure &&
       err.cause instanceof TimeoutFailure
     ) {
-      // The server copies the last heartbeat details it received into the
-      // timeout failure. None at all (undefined) means it never received a
-      // heartbeat: the worker never ran the activity, so nothing was published
-      // and it is safe to run again. Any details mean the activity ran and
-      // then stalled, so its outcome is unknown. This relies on withHeartbeat
-      // always sending a non-empty string ("<activityType>: entered" at least):
-      // a heartbeat sent with undefined details also leaves the failure
-      // without details. Only the callers of heartbeating activities opt in;
-      // no time window, so activity dispatch delay cannot skew the decision.
+      if (protectWrite) return { type: 'unconfirmed', message: '' };
       if (
-        heartbeats &&
+        mutation &&
         err.cause.timeoutType === TimeoutType.HEARTBEAT &&
         !err.cause.lastHeartbeatDetails
       ) {
@@ -304,7 +292,7 @@ export async function postWorkflowV113({
       return { type: 'bad-body', message: cause.message || '' };
     }
 
-    return { type: 'unknown', message: '' };
+    return { type: protectWrite ? 'unconfirmed' : 'unknown', message: '' };
   };
 
   // The platform may have accepted the post but we can't confirm it was
@@ -337,12 +325,9 @@ export async function postWorkflowV113({
   ): Promise<PostResponse | false> => {
     let pendingData = pending.pendingData;
     let errorAttempts = 0;
-    let heartbeats = false;
-
     for (let check = 0; check < maxPendingChecks; check++) {
-      // only finalizePost heartbeats, so a checkPostStatus failure must never
-      // be classified as never started
-      heartbeats = false;
+      // Only the status read can be repeated after an ambiguous failure.
+      let finalizing = false;
       try {
         let result = await checkPostStatus(post.integration, pendingData);
 
@@ -356,7 +341,7 @@ export async function postWorkflowV113({
 
         // polling is done, run the remaining provider mutations
         if (result.status === 'ready') {
-          heartbeats = true;
+          finalizing = true;
           result = await finalizePost(post.integration, result.pendingData);
         }
 
@@ -377,16 +362,16 @@ export async function postWorkflowV113({
         // a long upload
         errorAttempts = 0;
       } catch (err) {
-        const handle = await handleActivityError(err, undefined, heartbeats);
+        const handle = await handleActivityError(err, undefined, finalizing);
 
-        // token refreshed, or finalize never started, check again right away
+        // Check again after a successful token refresh.
         if (handle.type === 'retry') {
           continue;
         }
 
         // the token could not be refreshed while checking, but the platform
         // already accepted the post - warn about a possible live post
-        if (handle.type === 'stop') {
+        if (handle.type === 'stop' || handle.type === 'unconfirmed') {
           await markUnconfirmed(err);
           return false;
         }
@@ -433,13 +418,11 @@ export async function postWorkflowV113({
     let updated = false;
     // this is a small trick to repeat an action in case of token refresh
     for (const _ of iterate) {
-      // both publish calls run heartbeating activities, but the timed-out
-      // status checks below must never be mistaken for never-started
-      let heartbeats = false;
+      let publishing = false;
       try {
         // first post the main post
         if (i === 0) {
-          heartbeats = true;
+          publishing = true;
           postsResults.push(
             ...(await postSocialPending(post.integration as Integration, [
               postsList[i],
@@ -452,7 +435,7 @@ export async function postWorkflowV113({
             await sleep(60000 * Math.max(0, Number(postsList[i].delay ?? 0)));
           }
 
-          heartbeats = true;
+          publishing = true;
           postsResults.push(
             ...(await postComment(
               postsResults[0].postId,
@@ -554,16 +537,16 @@ export async function postWorkflowV113({
           break;
         }
 
-        const handle = await handleActivityError(err, undefined, heartbeats);
+        const handle = await handleActivityError(err, undefined, publishing);
 
-        // token refreshed, or the publish never started, repeat the action
+        // Token refresh or an older replay decision.
         if (handle.type === 'retry') {
           continue;
         }
 
         // the activity timed out: the platform may still complete the publish
         // in the background, so never retry it
-        if (handle.type === 'timeout') {
+        if (handle.type === 'timeout' || handle.type === 'unconfirmed') {
           try {
             await markUnconfirmed(err);
           } catch (e) {
