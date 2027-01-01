@@ -408,6 +408,28 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
             status='BLOCKED_EXTERNAL';gap='Authorized persistent execution host required for an actual offline-client run.'
         if key.startswith('CP-05-X04'):
             status='BLOCKED_EXTERNAL';gap='Confirm mobile source rights and device testing.'
+    delivery_checks={
+        'CP-19-01':'A committed Cloud claim survived a restart. Late work returned to draft and a restored pre-send claim required review.',
+        'CP-19-02':'The real worker timer processed an authorized test attempt without an open browser. A stalled analytics read did not block the bounded drain.',
+        'CP-19-04':'Two claimants produced one winner. The worker did not resubmit an unacknowledged send. Retained Temporal V113 decisions also stop after an ambiguous mutation.',
+        'CP-19-05':'The worker compares the verified account and returned status ID. Missing or restored receipts stay fenced for manual review.',
+    }
+    if key in delivery_checks:
+        status='PARTIAL'
+        implementation=delivery_checks[key]
+        gap='Isolated database and synthetic transport. A live second host, provider lookup and reconciliation drill remain open.'
+        evidence=['apps/orchestrator/src/cloud-delivery.ts','commercial/db/worker-test.cjs','commercial/db/held-test.cjs','commercial/db/delivery-test.cjs','docs/commercial/verification.md']
+    desktop_checks={
+        'CP-20-01':'The installed Rust scheduler processed an approved due job once using a synthetic local outcome.',
+        'CP-20-03':'The installed host stayed active after its hidden window closed and processed a later scheduled job.',
+        'CP-20-04':'The packaged Windows host started WebView2, survived a forced stop and exited normally after restart.',
+        'CP-20-05':'A real SQLite profile retained its Arabic draft after restart. Removal preserved the separate user database and its integrity.',
+    }
+    if key in desktop_checks:
+        status='PARTIAL'
+        implementation=desktop_checks[key]
+        evidence=['native/src/bin/desktop.rs','native/src/lib.rs','tools/windows-lifecycle.ps1','tools/desktop-check.cjs','docs/desktop.md']
+        gap='Windows engineering kit only. Paired recovery with the original service, real delivery and cross-platform qualification remain open.'
     if key=='CP-19-03':
         status='PARTIAL'
         implementation='The Cloud worker polls in bounded batches, respects a shared per-account pause after HTTP 429, and separates metrics reads. Unconfirmed sends remain fenced. Restored pending claims require review.'

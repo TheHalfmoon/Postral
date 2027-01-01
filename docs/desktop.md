@@ -55,4 +55,14 @@ The [build-runner lifecycle](https://github.com/TheHalfmoon/Postral/actions/runs
 
 [First UI attempt](https://github.com/TheHalfmoon/Postral/actions/runs/53141943846) and [explicit loopback check](https://github.com/TheHalfmoon/Postral/actions/runs/53142821402) failed because no debugging endpoint was observable. The process check is separate. Rendered UI and tray interaction on this host remain unverified. No browser policy was changed.
 
+### Independent installation
+
+[Windows Server 2025 x64 run](https://github.com/TheHalfmoon/Postral/actions/runs/53145445630) · [Independent job](https://github.com/TheHalfmoon/Postral/actions/runs/53145445630/job/164573956012) · [Driver](../tools/windows-clean.py)
+
+A second hosted machine checked out only the test driver. It downloaded the kit from the build job, verified the revision and every file against the manifest, checked for prior installation and user data, and installed in the current user profile. The [first attempt](https://github.com/TheHalfmoon/Postral/actions/runs/53144808980) found Docker on the Windows system search path and stopped before installation. The successful test used an empty directory for the child process search path and an unused Docker pipe. The VM itself still had development tooling installed.
+
+The desktop created its default database and a WebView2 child. The CLI wrote Arabic content and scheduled a synthetic job. The installed background worker processed it. The test observed two normal exits, identical application state after restart, removal of the installed directory, shortcut and uninstall entry, and database integrity and content after removal. The unsigned installer SHA-256 was `124617d7432bf43a702f6d42c1c54a36c349ba60d8006cbb29e7b12a3570301d` from source `ade08baa7182132f1e83da432d18be4bf5b670f7`. The artifact expires after one day.
+
+This covers the clean-host sequence for PR-UX-2105 and PR-UX-2123 on this package only. The separate operating system and release gates remain open. PR-UX-2124 and PR-UX-2125 still need a machine without preinstalled tooling.
+
 Before release, test a real previous release and database, missing-runtime behavior, offline installation, launch, restart and tray controls in a clean Windows client guest. Still open are code signing, release-profile performance and memory, assisted accessibility review, native notifications, login startup integration, media picker and preview, desktop backup and restore controls, update delivery and macOS/Linux qualification. No public distribution or provider acceptance is implied.

@@ -449,27 +449,27 @@
   },
   "PR-UX-2105": {
     "evidence": "docs/desktop.md",
-    "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open."
+    "scope": "Independent Windows Server 2025 x64 installation of the unsigned kit, two normal exits, restart, removal and retained database checks. Windows 11 and other platforms remain open."
   },
   "PR-UX-2123": {
     "evidence": "docs/desktop.md",
-    "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open."
+    "scope": "Independent Windows Server 2025 x64 installation of the unsigned kit, two normal exits, restart, removal and retained database checks. Windows 11 and other platforms remain open."
   },
   "PR-REL-3410": {
     "evidence": "docs/desktop.md",
-    "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open."
+    "scope": "Windows x64 independent install and removal preserved SQLite. The build job rehearsed a same-binary upgrade. Prior release upgrade and other architectures remain open."
   },
   "PR-REL-3411": {
     "evidence": "docs/desktop.md",
-    "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open."
+    "scope": "Windows x64 independent install and removal preserved SQLite. The build job rehearsed a same-binary upgrade. Prior release upgrade and other architectures remain open."
   },
   "PR-REL-3412": {
     "evidence": "docs/desktop.md",
-    "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open."
+    "scope": "Windows x64 independent install and removal preserved SQLite. The build job rehearsed a same-binary upgrade. Prior release upgrade and other architectures remain open."
   },
   "PR-REL-3413": {
     "evidence": "docs/desktop.md",
-    "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open."
+    "scope": "Windows x64 independent install and removal preserved SQLite. The build job rehearsed a same-binary upgrade. Prior release upgrade and other architectures remain open."
   },
   "PR-REL-3403": {
     "evidence": "evidence/P05/reference.txt",

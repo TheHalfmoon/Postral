@@ -80,7 +80,8 @@ mark('1634 2005 2006 2007 2118 3406','PARTIAL','evidence/P08/migration.json','Mi
 mark('1630 1631 1629 2801 2802 2804 2807 2808 2810 2812 3418 3420 3421 3422','PARTIAL','evidence/P17/release.txt','Local client and restricted tool scope, selected test fixtures.')
 mark('1632','PARTIAL','evidence/P17-extension/qualification.md','Offline handoff only. No connection to browser accounts.')
 mark('1602 1628 1635 2803 3419','PARTIAL','evidence/P12/loopback.tap','One owner on loopback, no shared account or remote access.')
-mark('2105 2123 3410 3411 3412 3413','PARTIAL','docs/desktop.md','Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open.')
+mark('2105 2123','VERIFIED','docs/desktop.md','Independent Windows Server 2025 x64 installation of the unsigned kit, two normal exits, restart, removal and retained database checks. Windows 11 and other platforms remain open.')
+mark('3410 3411 3412 3413','PARTIAL','docs/desktop.md','Windows x64 independent install and removal preserved SQLite. The build job rehearsed a same-binary upgrade. Prior release upgrade and other architectures remain open.')
 mark('3403','PARTIAL','evidence/P05/reference.txt','Source counter and link parsing only.')
 mark('3404','PARTIAL','evidence/providers/contracts.json','Selected static and synthetic contracts only.')
 mark('3408 3423','PARTIAL','evidence/P18/browser.json','Browser and automated accessibility subset.')
@@ -112,7 +113,7 @@ q['gates']=[dict(id=k,name=name,status=status,reason=why) for k,name,status,why 
 ('C','Identity independence','PARTIAL','Seven static checks passed, local assets reviewed. Legacy surfaces, rendered app and runtime traffic still open.'),
 ('D','Functional parity','PARTIAL','68 comparisons, 275 HTTP declarations and paired draft persistence. Full authenticated service flows remain open.'),
 ('E','Native engineering','PARTIAL','25 Windows Rust tests passed. The local scheduler uses simulated receipts. Server migration and delivery integration remain open.'),
-('F','Desktop','PARTIAL','Real WebView2 and close/restart passed. Unsigned development binary, no clean-host install or upgrade.'),
+('F','Desktop','PARTIAL','Independent Windows x64 install, restart and removal passed. Unsigned development binary. Prior release upgrade and interactive target OS checks remain open.'),
 ('G','Server','PARTIAL','One owner on loopback verified. Multi-user deployment and PostgreSQL service parity open.'),
 ('H','Provider qualification','BLOCKED','Mastodon text and metrics passed synthetic checks. No live developer credentials or approved test accounts used.'),
 ('I','Mobile','BLOCKED','Mobile-width web test only. Native app rights, pairing and device verification open.'),

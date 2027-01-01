@@ -6263,15 +6263,21 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Durable scheduling.",
+      "implementation": "A committed Cloud claim survived a restart. Late work returned to draft and a restored pre-send claim required review.",
+      "gap": "Isolated database and synthetic transport. A live second host, provider lookup and reconciliation drill remain open.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW10",
       "acceptance": "Durable scheduling — Fail a service during a job. Recover on another host with the browser closed and reconcile effects.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/db/worker-test.cjs",
+        "commercial/db/held-test.cjs",
+        "commercial/db/delivery-test.cjs",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-19-02",
@@ -6282,15 +6288,21 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Background workers.",
+      "implementation": "The real worker timer processed an authorized test attempt without an open browser. A stalled analytics read did not block the bounded drain.",
+      "gap": "Isolated database and synthetic transport. A live second host, provider lookup and reconciliation drill remain open.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW10",
       "acceptance": "Background workers — Fail a service during a job. Recover on another host with the browser closed and reconcile effects.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/db/worker-test.cjs",
+        "commercial/db/held-test.cjs",
+        "commercial/db/delivery-test.cjs",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-19-03",
@@ -6326,15 +6338,21 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Duplicate prevention.",
+      "implementation": "Two claimants produced one winner. The worker did not resubmit an unacknowledged send. Retained Temporal V113 decisions also stop after an ambiguous mutation.",
+      "gap": "Isolated database and synthetic transport. A live second host, provider lookup and reconciliation drill remain open.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW10",
       "acceptance": "Duplicate prevention — Fail a service during a job. Recover on another host with the browser closed and reconcile effects.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/db/worker-test.cjs",
+        "commercial/db/held-test.cjs",
+        "commercial/db/delivery-test.cjs",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-19-05",
@@ -6345,15 +6363,21 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Provider reconciliation.",
+      "implementation": "The worker compares the verified account and returned status ID. Missing or restored receipts stay fenced for manual review.",
+      "gap": "Isolated database and synthetic transport. A live second host, provider lookup and reconciliation drill remain open.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW10",
       "acceptance": "Provider reconciliation — Fail a service during a job. Recover on another host with the browser closed and reconcile effects.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/db/worker-test.cjs",
+        "commercial/db/held-test.cjs",
+        "commercial/db/delivery-test.cjs",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-19-06",
@@ -6645,16 +6669,22 @@
       "reference": "Postral target for Native scheduling. Compare the same request and recovery on original and native implementations before cutover.",
       "url": "https://docs.postiz.com/self-host/architecture.md",
       "source": [],
-      "implementation": "Additional Postral requirement. No acquired implementation assumed.",
-      "gap": "Complete end-to-end verification and close differences for Native scheduling.",
+      "implementation": "The installed Rust scheduler processed an approved due job once using a synthetic local outcome.",
+      "gap": "Windows engineering kit only. Paired recovery with the original service, real delivery and cross-platform qualification remain open.",
       "dependencies": [
         "CW02",
         "CW06"
       ],
       "order": "CW09",
       "acceptance": "Native scheduling — Compare the same request and recovery on original and native implementations before cutover.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "native/src/bin/desktop.rs",
+        "native/src/lib.rs",
+        "tools/windows-lifecycle.ps1",
+        "tools/desktop-check.cjs",
+        "docs/desktop.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-20-02",
@@ -6679,16 +6709,22 @@
       "reference": "Postral target for Background execution. Compare the same request and recovery on original and native implementations before cutover.",
       "url": "https://docs.postiz.com/self-host/architecture.md",
       "source": [],
-      "implementation": "Additional Postral requirement. No acquired implementation assumed.",
-      "gap": "Complete end-to-end verification and close differences for Background execution.",
+      "implementation": "The installed host stayed active after its hidden window closed and processed a later scheduled job.",
+      "gap": "Windows engineering kit only. Paired recovery with the original service, real delivery and cross-platform qualification remain open.",
       "dependencies": [
         "CW02",
         "CW06"
       ],
       "order": "CW09",
       "acceptance": "Background execution — Compare the same request and recovery on original and native implementations before cutover.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "native/src/bin/desktop.rs",
+        "native/src/lib.rs",
+        "tools/windows-lifecycle.ps1",
+        "tools/desktop-check.cjs",
+        "docs/desktop.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-20-04",
@@ -6696,16 +6732,22 @@
       "reference": "Postral target for Desktop integration. Compare the same request and recovery on original and native implementations before cutover.",
       "url": "https://docs.postiz.com/self-host/architecture.md",
       "source": [],
-      "implementation": "Additional Postral requirement. No acquired implementation assumed.",
-      "gap": "Complete end-to-end verification and close differences for Desktop integration.",
+      "implementation": "The packaged Windows host started WebView2, survived a forced stop and exited normally after restart.",
+      "gap": "Windows engineering kit only. Paired recovery with the original service, real delivery and cross-platform qualification remain open.",
       "dependencies": [
         "CW02",
         "CW06"
       ],
       "order": "CW09",
       "acceptance": "Desktop integration — Compare the same request and recovery on original and native implementations before cutover.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "native/src/bin/desktop.rs",
+        "native/src/lib.rs",
+        "tools/windows-lifecycle.ps1",
+        "tools/desktop-check.cjs",
+        "docs/desktop.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-20-05",
@@ -6713,16 +6755,22 @@
       "reference": "Postral target for Local storage. Compare the same request and recovery on original and native implementations before cutover.",
       "url": "https://docs.postiz.com/self-host/architecture.md",
       "source": [],
-      "implementation": "Additional Postral requirement. No acquired implementation assumed.",
-      "gap": "Complete end-to-end verification and close differences for Local storage.",
+      "implementation": "A real SQLite profile retained its Arabic draft after restart. Removal preserved the separate user database and its integrity.",
+      "gap": "Windows engineering kit only. Paired recovery with the original service, real delivery and cross-platform qualification remain open.",
       "dependencies": [
         "CW02",
         "CW06"
       ],
       "order": "CW09",
       "acceptance": "Local storage — Compare the same request and recovery on original and native implementations before cutover.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "native/src/bin/desktop.rs",
+        "native/src/lib.rs",
+        "tools/windows-lifecycle.ps1",
+        "tools/desktop-check.cjs",
+        "docs/desktop.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-20-06",

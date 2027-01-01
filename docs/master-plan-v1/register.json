@@ -7036,8 +7036,8 @@
         "P07",
         "P13"
       ],
-      "status": "PARTIAL",
-      "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open.",
+      "status": "VERIFIED",
+      "scope": "Independent Windows Server 2025 x64 installation of the unsigned kit, two normal exits, restart, removal and retained database checks. Windows 11 and other platforms remain open.",
       "scenario": "P11"
     },
     {
@@ -7478,8 +7478,8 @@
         "P07",
         "P13"
       ],
-      "status": "PARTIAL",
-      "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open.",
+      "status": "VERIFIED",
+      "scope": "Independent Windows Server 2025 x64 installation of the unsigned kit, two normal exits, restart, removal and retained database checks. Windows 11 and other platforms remain open.",
       "scenario": "P11"
     },
     {
@@ -13520,7 +13520,7 @@
         "P18"
       ],
       "status": "PARTIAL",
-      "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open.",
+      "scope": "Windows x64 independent install and removal preserved SQLite. The build job rehearsed a same-binary upgrade. Prior release upgrade and other architectures remain open.",
       "scenario": "P21"
     },
     {
@@ -13546,7 +13546,7 @@
         "P18"
       ],
       "status": "PARTIAL",
-      "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open.",
+      "scope": "Windows x64 independent install and removal preserved SQLite. The build job rehearsed a same-binary upgrade. Prior release upgrade and other architectures remain open.",
       "scenario": "P21"
     },
     {
@@ -13572,7 +13572,7 @@
         "P18"
       ],
       "status": "PARTIAL",
-      "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open.",
+      "scope": "Windows x64 independent install and removal preserved SQLite. The build job rehearsed a same-binary upgrade. Prior release upgrade and other architectures remain open.",
       "scenario": "P21"
     },
     {
@@ -13598,7 +13598,7 @@
         "P18"
       ],
       "status": "PARTIAL",
-      "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open.",
+      "scope": "Windows x64 independent install and removal preserved SQLite. The build job rehearsed a same-binary upgrade. Prior release upgrade and other architectures remain open.",
       "scenario": "P21"
     },
     {

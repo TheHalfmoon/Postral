@@ -39,7 +39,7 @@
       "id": "F",
       "name": "Desktop",
       "status": "PARTIAL",
-      "reason": "Real WebView2 and close/restart passed. Unsigned development binary, no clean-host install or upgrade.",
+      "reason": "Independent Windows x64 install, restart and removal passed. Unsigned development binary. Prior release upgrade and interactive target OS checks remain open.",
       "reasonAr": "نجح اختبار الواجهة وإعادة التشغيل. الحزمة التجريبية غير موقعة ولم تُختبر على جهاز نظيف."
     },
     {

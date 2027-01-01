@@ -16,11 +16,11 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 17 | 0 | 4 | 11 |
 | Customer journeys | 25 | 18 | 0 | 6 | 1 |
-| Capabilities | 516 | 76 | 142 | 2 | 296 |
+| Capabilities | 516 | 76 | 150 | 2 | 288 |
 
 ## Preserved V1 records
 
-The [original report](../progress.md#requirements) records 24 verified requirements out of 455. The [comparison register](../parity.md) has 0 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
+The [original report](../progress.md#requirements) records 26 verified requirements out of 455. The [comparison register](../parity.md) has 0 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
 
 ## Release gates
 
@@ -101,8 +101,8 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | CW06 · Content, media and approvals | 66 | 14 | 5 | 0 | 47 |
 | CW07 · Channels and publishing | 66 | 0 | 30 | 0 | 36 |
 | CW08 · Analytics, AI and developer tools | 124 | 2 | 18 | 0 | 104 |
-| CW09 · Community and native clients | 15 | 0 | 0 | 1 | 14 |
-| CW10 · Operations, costs and privacy | 77 | 2 | 38 | 1 | 36 |
+| CW09 · Community and native clients | 15 | 0 | 4 | 1 | 10 |
+| CW10 · Operations, costs and privacy | 77 | 2 | 42 | 1 | 32 |
 
 Expand a work order to look up a capability. The [matrix](matrix.json) records the source files, reference behavior, dependencies, acceptance test and available evidence for each ID.
 
@@ -599,11 +599,11 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 | ID | Capability | Status | Remaining work |
 | --- | --- | --- | --- |
-| CP-20-01 | Native scheduling | OPEN | Complete end-to-end verification and close differences for Native scheduling. |
+| CP-20-01 | Native scheduling | PARTIAL | Windows engineering kit only. Paired recovery with the original service, real delivery and cross-platform qualification remain open. |
 | CP-20-02 | Media processing | OPEN | Complete end-to-end verification and close differences for Media processing. |
-| CP-20-03 | Background execution | OPEN | Complete end-to-end verification and close differences for Background execution. |
-| CP-20-04 | Desktop integration | OPEN | Complete end-to-end verification and close differences for Desktop integration. |
-| CP-20-05 | Local storage | OPEN | Complete end-to-end verification and close differences for Local storage. |
+| CP-20-03 | Background execution | PARTIAL | Windows engineering kit only. Paired recovery with the original service, real delivery and cross-platform qualification remain open. |
+| CP-20-04 | Desktop integration | PARTIAL | Windows engineering kit only. Paired recovery with the original service, real delivery and cross-platform qualification remain open. |
+| CP-20-05 | Local storage | PARTIAL | Windows engineering kit only. Paired recovery with the original service, real delivery and cross-platform qualification remain open. |
 | CP-20-06 | Performance-sensitive components | OPEN | Complete end-to-end verification and close differences for Performance-sensitive components. |
 | CP-20-07 | CLI | OPEN | Complete end-to-end verification and close differences for CLI. |
 | CP-20-08 | MCP | OPEN | Complete end-to-end verification and close differences for MCP. |
@@ -649,11 +649,11 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-11-25 | Infrastructure scaling thresholds | PARTIAL | Validate assumptions against quotes and operating measurements. |
 | CP-11-26 | Expensive customer behavior | PARTIAL | Validate assumptions against quotes and operating measurements. |
 | CP-11-27 | Free trial exposure | PARTIAL | Validate assumptions against quotes and operating measurements. |
-| CP-19-01 | Durable scheduling | OPEN | Complete end-to-end verification and close differences for Durable scheduling. |
-| CP-19-02 | Background workers | OPEN | Complete end-to-end verification and close differences for Background workers. |
+| CP-19-01 | Durable scheduling | PARTIAL | Isolated database and synthetic transport. A live second host, provider lookup and reconciliation drill remain open. |
+| CP-19-02 | Background workers | PARTIAL | Isolated database and synthetic transport. A live second host, provider lookup and reconciliation drill remain open. |
 | CP-19-03 | Retry policies | PARTIAL | A standby service on an independent host and production recovery measurements remain open. |
-| CP-19-04 | Duplicate prevention | OPEN | Complete end-to-end verification and close differences for Duplicate prevention. |
-| CP-19-05 | Provider reconciliation | OPEN | Complete end-to-end verification and close differences for Provider reconciliation. |
+| CP-19-04 | Duplicate prevention | PARTIAL | Isolated database and synthetic transport. A live second host, provider lookup and reconciliation drill remain open. |
+| CP-19-05 | Provider reconciliation | PARTIAL | Isolated database and synthetic transport. A live second host, provider lookup and reconciliation drill remain open. |
 | CP-19-06 | Database backups | PARTIAL | Complete end-to-end verification and close differences for Database backups. |
 | CP-19-07 | Restore verification | PARTIAL | Complete end-to-end verification and close differences for Restore verification. |
 | CP-19-08 | Media durability | OPEN | Complete end-to-end verification and close differences for Media durability. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `48e22aca282b`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `b6069e9a064b`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

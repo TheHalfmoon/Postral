@@ -27,7 +27,7 @@ The Mastodon adapter requires explicit approval. Only isolated tests have run. T
 | C · Identity independence | PARTIAL | Seven static checks passed, local assets reviewed. Legacy surfaces, rendered app and runtime traffic still open. |
 | D · Functional parity | PARTIAL | 68 comparisons, 275 HTTP declarations and paired draft persistence. Full authenticated service flows remain open. |
 | E · Native engineering | PARTIAL | 25 Windows Rust tests passed. The local scheduler uses simulated receipts. Server migration and delivery integration remain open. |
-| F · Desktop | PARTIAL | Real WebView2 and close/restart passed. Unsigned development binary, no clean-host install or upgrade. |
+| F · Desktop | PARTIAL | Independent Windows x64 install, restart and removal passed. Unsigned development binary. Prior release upgrade and interactive target OS checks remain open. |
 | G · Server | PARTIAL | One owner on loopback verified. Multi-user deployment and PostgreSQL service parity open. |
 | H · Provider qualification | BLOCKED | Mastodon text and metrics passed synthetic checks. No live developer credentials or approved test accounts used. |
 | I · Mobile | BLOCKED | Mobile-width web test only. Native app rights, pairing and device verification open. |
@@ -41,8 +41,8 @@ The [register](master-plan-v1/register.json) covers 455 requirements and 68 pari
 | --- | --- |
 | BLOCKED_EXTERNAL | 7 |
 | NOT_STARTED | 178 |
-| PARTIAL | 246 |
-| VERIFIED | 24 |
+| PARTIAL | 244 |
+| VERIFIED | 26 |
 
 ## Work orders
 
@@ -166,8 +166,8 @@ This table keeps earlier failures and later reruns together. The [build history]
 | --- | --- |
 | BLOCKED_EXTERNAL | 7 |
 | NOT_STARTED | 178 |
-| PARTIAL | 246 |
-| VERIFIED | 24 |
+| PARTIAL | 244 |
+| VERIFIED | 26 |
 
 تشمل المقارنة 68 بندًا، منها 68 بندًا بأمثلة منفذة. تطابق 164 مثالًا واختلف 12. تطابق تعريف 274 مسارًا من أصل 275، وأُضيف التحقق من صلاحية المسؤول إلى `POST /billing/sync`. لم يكتمل اختبار مسار كامل بعد.
 

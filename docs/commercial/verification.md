@@ -18,6 +18,14 @@
 
 [The retained Temporal workflow](https://github.com/TheHalfmoon/Postral/commit/215c5246a99cf79abcd55e4f56ed19066b8dc80a) treats missing heartbeat details after an irreversible operation as an unconfirmed delivery. Older recorded decisions retain their previous branch through a patch marker. Eight offline tests with recorded activity calls and simulated marker decisions passed locally. Replaying archived service histories against an actual Temporal deployment remains open.
 
+The [next browser check](https://github.com/TheHalfmoon/Postral/actions/runs/53144335942) reached subscription expiry after checking cancellation and copying. The earlier expectation still counted a withdrawn post against the scheduled quota. The corrected assertions require two occupied slots before cancellation and one immediately after cancellation, after saving a copy, and at expiry.
+
+The [comparison guard](https://github.com/TheHalfmoon/Postral/actions/runs/53144869291) detected a stale digest after the Temporal update. Regenerating the source comparison exposed [three missing TypeScript annotations](https://github.com/TheHalfmoon/Postral/actions/runs/53145086718) in shared workflow dependencies under the stricter commercial type check. The updated workflow retains this check and gives explicit types to all three empty arrays.
+
+[Four-profile Cloud acceptance](https://github.com/TheHalfmoon/Postral/actions/runs/53145083196) at [22dead7d](https://github.com/TheHalfmoon/Postral/commit/22dead7dca2f701c5b6105a04872750e7d3168b2) passed in English and Arabic at 1366 and 375 pixels. Each browser kept an original schedule, dismissed and then confirmed a separate withdrawal, reloaded an independently saved copy and checked the new draft had no decision. One schedule remained in use at expiry. Tests used emulated phone widths and isolated local destinations.
+
+[Application replay](https://github.com/TheHalfmoon/Postral/actions/runs/53145602146) at [11ebf805](https://github.com/TheHalfmoon/Postral/commit/11ebf8052462dbde7feb75c73598aa64865e143d) passed the strict type check, Temporal decision fixtures, SDK HTTP comparison, offline provider tests, dashboard screens and 115-table PostgreSQL restore. The SDK comparison used the same explicit origin on both sides and recorded 16 local requests per version. The test receiver cannot establish original server compatibility or release qualification.
+
 ## Publication support
 
 [Support workflow](https://github.com/TheHalfmoon/Postral/commit/4a290cd02df25f1e87c141a753c811fcd3c9ef05) · [PostgreSQL and handler checks](https://github.com/TheHalfmoon/Postral/actions/runs/53083551304) · [Operator procedure](operations.md#keep-the-owner-informed)
