@@ -167,6 +167,34 @@ module.exports = async function deliveryChecks(db, routes, org, owner, member, s
     AND target=${late.id} AND action='publication-late'`).length, 1);
   await due(date);
   await denied(() => consent(held));
+  // Shrink a single fixture limit after authorization, then roll back every
+  // claim, audit and catalog edit before exercising normal competition.
+  for (const resource of ['channels','scheduled']) {
+    const rollback=new Error('end downgrade check');
+    await assert.rejects(db.$transaction(async tx=>{
+      const [usage]=await tx.$queryRaw`SELECT
+        (SELECT count(*)::int FROM "Integration" WHERE "organizationId"=${org.id}
+          AND NOT disabled AND "deletedAt" IS NULL) AS channels,
+        (SELECT count(*)::int FROM "Post" WHERE "organizationId"=${org.id}
+          AND state='QUEUE' AND "parentPostId" IS NULL AND "deletedAt" IS NULL) AS scheduled`;
+      assert(usage[resource]>1);
+      const limit=value=>tx.$executeRaw`UPDATE postral.catalog c SET body=jsonb_set(c.body,
+        ARRAY['plans',s.plan,'limits',${resource}::text],to_jsonb(${value}::int),false)
+        FROM postral.contract s WHERE s.version=c.version AND s.org=${org.id}`;
+      const eligible=()=>tx.$queryRaw`SELECT 1 AS ok FROM postral.checked_text(
+        ${org.id},${owner.id},${one.id},${one.revision})`;
+      assert.equal(await limit(usage[resource]),1);
+      assert.deepEqual(await eligible(),[{ok:1}]);
+      assert.equal(await limit(1),1);
+      assert.deepEqual(await eligible(),[]);
+      assert.deepEqual(await tx.$queryRaw`SELECT job FROM postral.take_text()`,[]);
+      assert.deepEqual(await tx.$queryRaw`SELECT status FROM postral.delivery_archive
+        WHERE job=${first}::uuid`,[{status:'blocked'}]);
+      assert.equal((await tx.post.findUniqueOrThrow({where:{id:one.id},select:{state:true}})).state,'DRAFT');
+      throw rollback;
+    }),e=>e===rollback);
+  }
+  console.log('PASS worker downgrade checks for channels and scheduled slots, exact limits and blocked returns to draft');
   const batches = await Promise.all(Array.from({ length: 6 }, take));
   assert.ok(batches.every(batch => batch.length <= 1));
   const jobs = batches.flat();
