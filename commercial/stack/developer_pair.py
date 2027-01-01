@@ -1,0 +1,81 @@
+"""Isolated developer clients. No bearer, cookie, prompt or raw diagnostic is exported."""
+import json
+from http.client import HTTPConnection
+from pathlib import Path
+import subprocess
+import check as app
+
+
+def commands(capture, diagnostics):
+    cwd = app.ROOT/'apps/commands'
+    app.run('build-commands',[app.BIN/'nest','build'],cwd=cwd,timeout=360)
+    main = 'dist/apps/commands/src/main.js'
+    def run(command):
+        result=subprocess.run(['node','--experimental-require-module',main,command],
+                              capture_output=True,cwd=cwd,timeout=75)
+        output=(result.stdout+result.stderr).decode(errors='replace')
+        print('command',command,'exit',result.returncode,'lines',len(output.splitlines()))
+        return result.returncode, output
+    status, help_text=run('--help')
+    names=['config:check','refresh','run:agent']
+    assert status==0 and all(name in help_text for name in names)
+    status, output=run('config:check')
+    issues=output.count('Configuration issue:')
+    assert status==0 and 'Configuration check complete' in output
+    assert ('no issues found' in output) == (issues==0)
+    # The historical demo executes a graph without asking. Never start it.
+    if (Path(__file__).parent/'revision').read_text().strip()!='b951c4a4d88371733c160b680253590bb045d373':
+        code, output=run('run:agent')
+        assert code==1 and 'Remote research requires explicit consent' in output
+        diagnostics['researchRefused']=True
+    capture('PR-FUNC-1630',commands=names,configurationExit=status,issueCount=issues)
+
+
+def mcp(token):
+    headers={'Content-Type':'application/json','Accept':'application/json, text/event-stream',
+             'Authorization':'Bearer '+token}
+    def rpc(method,params,i,expected=200):
+        request={'jsonrpc':'2.0','method':method,'params':params}
+        if i is not None:
+            request['id']=i
+        conn=HTTPConnection('127.0.0.1',3000,timeout=20)
+        try:
+            conn.request('POST','/mcp',json.dumps(request),headers)
+            response=conn.getresponse()
+            print('MCP',method,response.status)
+            assert response.status==expected
+            if expected!=200:
+                return
+            session=response.getheader('Mcp-Session-Id')
+            if session:
+                headers['Mcp-Session-Id']=session
+            if 'text/event-stream' in response.getheader('Content-Type',''):
+                for line in response:
+                    if line.startswith(b'data:'):
+                        value=json.loads(line[5:])
+                        if value.get('id')==i:
+                            return value['result']
+                raise ValueError('MCP result missing')
+            value=json.loads(response.read())
+            assert value['id']==i
+            return value['result']
+        finally:
+            conn.close()
+    init=rpc('initialize',dict(protocolVersion='2025-03-26',capabilities={},
+                              clientInfo=dict(name='isolated',version='1.0')),1)
+    assert 'tools' in init['capabilities']
+    headers['MCP-Protocol-Version']=init['protocolVersion']
+    rpc('notifications/initialized',{},None,202)
+    tools=rpc('tools/list',{},2)['tools']
+    names=sorted(t['name'] for t in tools)
+    assert 'integrationList' in names
+    args=dict(name='integrationList',arguments={})
+    result=rpc('tools/call',args,3)
+    assert not result.get('isError')
+    body=result.get('structuredContent') or json.loads(result['content'][0]['text'])
+    assert body['output']==[]
+    def revoked(capture):
+        rpc('tools/call',args,4,401)
+        capture('PR-FUNC-1631',protocol=init['protocolVersion'],tools=names,
+                scopedChannels=body['output'],revoked=401)
+    return revoked

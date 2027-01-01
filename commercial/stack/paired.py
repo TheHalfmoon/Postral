@@ -301,6 +301,8 @@ def consent(a,b,client):
             return json.loads(response.read())
         finally:
             conn.close()
+    import developer_pair
+    check_revocation=developer_pair.mcp(token['access_token'])
     active=profile(200)
     assert active['email']=='cw02-b@example.invalid' and active['email_verified'] is True
     assert active['sub']==app.sql("""SELECT id FROM "User" WHERE email='cw02-b@example.invalid'""")
@@ -311,6 +313,7 @@ def consent(a,b,client):
     assert api(authorized,cookie=b[0])==[]
     capture('SRC-4632256eae',grantCounts=[0,1,0],name=grant['oauthApp']['name'],foreignCount=0)
     assert profile(401)['error']=='invalid_token'
+    check_revocation(capture)
     capture('SRC-5b16120d95',deny=denial['error'],state=screen['state'],subjectMatched=True,
             verified=active['email_verified'],profileStatuses=[200,401])
     assert change('DELETE',path,a[0])=={'success':True}
@@ -499,6 +502,100 @@ def aggregates(a):
             media=status['status'],views=weekly['total'],empty=[])
 
 
+def portfolios(a,b):
+    from journey import MARKER
+    app.sql("""INSERT INTO "Customer" (id,name,"orgId","updatedAt")
+               VALUES ('features-group','Features',:'org',now())""",org=a[1])
+    cookie=a[0]
+    customers='/integrations/customers'
+    for channel,group in (('cw02-disconnected','news-group'),('newsroom','features-group')):
+        change('PUT','/integrations/'+channel+'/group',cookie,{'group':group})
+    assert change('PUT',customers+'/news-group',cookie,{'name':'Daily'})['name']=='Daily'
+    assert sorted(row['name'] for row in api(customers,cookie=cookie))==['Daily','Features']
+    assert not api(customers,cookie=b[0])
+    query='/posts?startDate=2030-02-01T00:00:00Z&endDate=2030-02-02T00:00:00Z&customer='
+    seen=[]
+    for key in ('news-group','features-group','news-group'):
+        accounts=api('/integrations/list',cookie=cookie)['integrations']
+        account,=[row for row in accounts if row['customer'] and row['customer']['id']==key]
+        posts=api(query+key,cookie=cookie)['p']
+        assert all(row['n']['i']==account['id'] and row['c']==MARKER for row in posts)
+        seen.append([account['customer']['name'],account['id'],len(posts)])
+    assert seen==[['Daily','cw02-disconnected',1],['Features','newsroom',0],['Daily','cw02-disconnected',1]]
+    assert api(query+'news-group',cookie=b[0])['p']==[]
+    capture('PR-FUNC-1607',portfolios=seen,foreignCount=0)
+
+
+def linked_drafts(a):
+    from journey import calendar
+    cookie=a[0]
+    channel='cw02-disconnected'
+    other='report-channel'
+    image=json.loads(app.sql("""SELECT json_build_object('id',id,'path',path,'thumbnail',thumbnail)
+               FROM "Media" WHERE "organizationId"=:'org' AND "deletedAt" IS NULL
+               ORDER BY "createdAt" LIMIT 1""",org=a[1]))
+    assert image.pop('thumbnail') is None
+    image['alt']='Sample image'
+    values=[{'content':'Review this','image':[image]}]
+    body={'type':'draft','shortLink':False,'date':'2030-02-08T23:50:00.000Z','tags':[],
+          'posts':[{'integration':{'id':ch},'settings':{'__type':'threads'},'value':values}
+                   for ch in (channel,other)]}
+    first,second=api('/posts',body=body,cookie=cookie,status=201)
+    key=first['postId']
+    assert {p['i'] for p in calendar(cookie,'08')}=={key,second['postId']}
+    route='/posts/'+key
+    group=api(route,cookie=cookie)['group']
+    loaded=api('/posts/group/'+group,cookie=cookie)
+    sibling,=loaded['siblings']
+    assert sibling['integration']==other and sibling['posts'][0]['id']==second['postId']
+    moved='2030-02-09T00:10:00.000Z'
+    result=change('PUT',route+'/date',cookie,{'date':moved,'action':'update'})
+    assert result['state']=='DRAFT' and result['publishDate']==moved
+    assert [p['i'] for p in calendar(cookie,'08')]==[second['postId']]
+    assert [p['i'] for p in calendar(cookie,'09')]==[key]
+    note=api(route+'/comments',body={'content':'Recheck date'},cookie=cookie,status=201)
+    assert note['postId']==key
+    export='/posts/group/'+group+'/debug-export'
+    request(export,cookie=cookie,status=403)
+    app.sql("""UPDATE "User" SET "isSuperAdmin"=true WHERE email='cw02-a@example.invalid'""")
+    try:
+        payload=api(export,cookie=cookie)
+    finally:
+        app.sql("""UPDATE "User" SET "isSuperAdmin"=false WHERE email='cw02-a@example.invalid'""")
+    exported,=payload['posts']
+    assert payload['date']==moved and exported['group']==group
+    assert exported['integration']['id']=='REPLACE_WITH_LOCAL_INTEGRATION_ID'
+    assert exported['value'][0]['image']==[image]
+    request('/posts',body=payload,cookie=cookie,status=400)
+    assert len(calendar(cookie,'09'))==1
+    # Reassign the channel and remove the source group to import a new copy.
+    exported['integration']['id']=other
+    del exported['group'],payload['_debug']
+    clone,=api('/posts',cookie=cookie,body=payload,status=201)
+    copy=api('/posts/'+clone['postId'],cookie=cookie)
+    assert clone['postId']!=key and copy['group']!=group
+    assert copy['posts'][0]['publishDate']==moved and copy['posts'][0]['image'][0]['id']==image['id']
+    capture('PR-FUNC-1634',exportDate=moved,memberDenied=403,unresolved=400,remapped=True,
+            newPost=True,newGroup=True,retainedImage=True)
+    deleted=change('DELETE','/media/'+image['id'],cookie)
+    assert deleted['deletedAt'] and deleted['thumbnail'] is None
+    request('/media/'+image['id']+'/status',cookie=cookie,status=404)
+    for entry in (first,second,clone):
+        post,=api('/posts/'+entry['postId'],cookie=cookie)['posts']
+        attached,=post['image']
+        assert all(attached[k]==v for k,v in image.items()) and not attached.get('thumbnail')
+    capture('PR-FUNC-1618',referencesAfterDeletion=3,alt=image['alt'],thumbnail=None,libraryStatus=404)
+    assert change('DELETE','/posts/'+group,cookie)=={'id':key}
+    request(route,cookie=cookie,status=404)
+    assert [p['i'] for p in calendar(cookie,'09')]==[clone['postId']]
+    assert [p['i'] for p in calendar(cookie,'08')]==[second['postId']]
+    assert app.sql("""SELECT count(*) FROM "Post" p JOIN "Comments" c ON c."postId"=p.id
+                      WHERE p.id=:'key' AND p."deletedAt" IS NOT NULL AND p.state='DRAFT'
+                      AND p."releaseId" IS NULL AND c.content='Recheck date'""",key=key)=='1'
+    capture('SRC-221421dfb0',channels=2,siblings=1,moved=moved,commentRetained=True,
+            deletedStatus=404,otherUnaffected=True,receipt=None)
+
+
 def browser():
     app.start('web', [app.BIN/'next','dev','--webpack','-H',HOST,'-p','4200'],
               lambda: request('/auth/login',port=4200)[0],cwd=app.ROOT/'apps/frontend',timeout=200,
@@ -520,6 +617,8 @@ def main():
     app.database(commercial=False)
     app.redis()
     app.temporal()
+    from developer_pair import commands
+    app.stage('commands',lambda:commands(capture,diagnostics))
     with mailbox() as messages:
         service('backend')
         service('orchestrator')
@@ -575,8 +674,10 @@ def main():
         app.stage('channel lifecycle',lambda:channels(a,b))
         app.stage('multipart library lifecycle',lambda:media(a,b))
         app.stage('post analytics windows',lambda:metrics(a,b,capture))
+        app.stage('portfolio scope',lambda:portfolios(a,b))
         app.stage('membership and password recovery',lambda:membership(a,b,messages))
         app.stage('dated channel totals and public v1',lambda:aggregates(a))
+        app.stage('draft export and media reuse',lambda:linked_drafts(a))
         app.stage('paginated publishing history',lambda:history(a))
         assert api('/health/status',port=3002)=={'status':'ok'}
         app.stop('temporal')
