@@ -41,13 +41,22 @@ const files = {}, sources = {};
 for (const [name, file] of Object.entries(paths)) {
   const reference = execFileSync('git', ['cat-file', 'blob', referenceTree + ':' + file],
     { cwd: root, encoding: 'utf8' });
+  if (name === 'schema') {
+    // Only the feed poll interval may differ. Both databases still exercise
+    // their own draft tables and contracts from their exact source trees.
+    const anchor = '  syncLast        Boolean\n';
+    assert.equal(reference.split(anchor).length, 2);
+    reviewed.schema = sha(reference.replace(anchor, anchor + '  intervalMinutes Int          @default(60)\n'));
+  }
   const current = fs.readFileSync(root + '/' + file, 'utf8').replace(/\r\n/g, '\n');
   assert.equal(reviewed[name] || sha(reference.replace(/(['"])@gitroom\//g, '$1@postral/')), sha(current),
     'Review changed source before running ' + file);
   files[name] = { reference, current };
   sources[file] = { reference: sha(reference), current: sha(current) };
 }
-assert.equal(sha(fs.readFileSync('schema.prisma')), sha(files.schema.reference));
+for (const side of ['reference', 'current']) {
+  assert.equal(sha(fs.readFileSync(side + '.prisma')), sha(files.schema[side]));
+}
 
 // Keep executable bodies, including defaults. Exclude framework metadata, module
 // initializers and unused services. Each side gets its own transpilation.
@@ -88,6 +97,10 @@ async function run(side) {
     assert.equal(server.dir, lab + '/db');
     assert.equal(server.db, side);
     assert(server.local);
+    const intervals = await db.$queryRawUnsafe(
+      "SELECT column_default FROM information_schema.columns WHERE table_schema='public' " +
+      "AND table_name='AutoPost' AND column_name='intervalMinutes' AND is_nullable='NO'");
+    assert.deepEqual(intervals, side === 'current' ? [{column_default: '60'}] : []);
     const events = { workflowLists: 0, workflowStarts: 0, createdMetrics: 0 };
     const workflow = {
       list() { events.workflowLists++; return []; },

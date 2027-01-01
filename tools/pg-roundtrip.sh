@@ -25,7 +25,8 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
-cp "$schema" "$lab/schema.prisma"
+git cat-file blob "6f77abbb596cc4581063bd4926987b94f358d8b0:$schema" > "$lab/reference.prisma"
+cp "$schema" "$lab/current.prisma"
 cp "$cache/libquery-engine" "$lab/query.node"
 # No ambient application or database settings. Prisma runs in a clean directory.
 cd "$lab"
@@ -36,11 +37,11 @@ run() { "${clean[@]}" "$@"; }
 run initdb --auth-local=peer --auth-host=reject --encoding=UTF8 --locale=C -D db >init.log
 start() { run pg_ctl -D db -l run.log -o "-k $lab -h '' -p 59462" -w start; }
 start
-run env DATABASE_URL=postgresql://localhost/unused node "$repo/node_modules/prisma/build/index.js" \
-  migrate diff --from-empty --to-schema-datamodel schema.prisma --script --output schema.sql
 for side in reference current; do
+  run env DATABASE_URL=postgresql://localhost/unused node "$repo/node_modules/prisma/build/index.js" \
+    migrate diff --from-empty --to-schema-datamodel "$side.prisma" --script --output "$side.sql"
   run createdb "$side"
-  run psql -Xq -v ON_ERROR_STOP=1 -d "$side" -f schema.sql
+  run psql -Xq -v ON_ERROR_STOP=1 -d "$side" -f "$side.sql"
 done
 run node "$repo/tools/pg-roundtrip.cjs" create
 run pg_ctl -D db -m fast -w stop

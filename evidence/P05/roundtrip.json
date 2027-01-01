@@ -161,7 +161,7 @@
   "sources": {
     "libraries/nestjs-libraries/src/database/prisma/schema.prisma": {
       "reference": "ac0e919367f7986e47e26662640b0a4758b6a4d533719a5e77c521de5a841187",
-      "current": "ac0e919367f7986e47e26662640b0a4758b6a4d533719a5e77c521de5a841187"
+      "current": "83fc4a44e3af3b8fd759977f6ddbb4ab776d01dfc1942177330436923eee6c21"
     },
     "libraries/nestjs-libraries/src/database/prisma/prisma.service.ts": {
       "reference": "ae3a387e6c1e93f7a0bae67262ed425949d5d379dab793d3ff6bdfe1cb375123",

@@ -79,7 +79,8 @@ tool versions and source hashes. A different tool version can cause a diff.
 
 The [shell runner](../tools/pg-roundtrip.sh) creates a private temporary cluster
 with peer authentication, Unix socket only and separate empty databases. It builds
-SQL with Prisma's empty-schema diff, applies it to both databases, runs the create
+separate SQL from each revision's Prisma schema and verifies the candidate's
+additional feed interval column with its one-hour default. Both databases run the create
 phase, stops and restarts PostgreSQL, then runs the read phase in a new Node process.
 An exit trap stops this cluster and deletes its directory. The runner does not accept
 a database URL. Prisma verifies the server's data directory and socket before writes.
