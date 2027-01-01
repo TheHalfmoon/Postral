@@ -33,6 +33,7 @@ jobs:
           package-manager-cache: false
       - name: Install frozen dependencies and generate Prisma without postinstall hooks
         run: |
+          node --check commercial/browser/journeys.cjs
           npm install --prefix "$RUNNER_TEMP/pm" --no-fund --no-audit --ignore-scripts pnpm@10.6.1
           "$RUNNER_TEMP/pm/node_modules/.bin/pnpm" install --frozen-lockfile --ignore-scripts
           node node_modules/prisma/build/index.js generate --schema libraries/nestjs-libraries/src/database/prisma/schema.prisma

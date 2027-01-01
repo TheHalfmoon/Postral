@@ -638,9 +638,9 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await click('review-confirm');
   await visible('review-schedule');
   // A global RTL rule previously reordered the date, time and zone on Arabic review cards.
-  const proposed=page.locator('time[datetime]').filter({hasText:'UTC'});
-  assert(await proposed.count()>0);
-  assert(await proposed.evaluateAll(nodes=>nodes.every(time=>getComputedStyle(time).direction==='ltr')));
+  const proposedTimes=page.locator('time[datetime]').filter({hasText:'UTC'});
+  assert(await proposedTimes.count()>0);
+  assert(await proposedTimes.evaluateAll(nodes=>nodes.every(time=>getComputedStyle(time).direction==='ltr')));
   await capture(page,lang,width,'approval');
   mark('schedule');
   await click('review-schedule');
