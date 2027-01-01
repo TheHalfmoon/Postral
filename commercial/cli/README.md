@@ -7,6 +7,7 @@ Set POSTRAL_API_ORIGIN to the trusted backend origin (HTTPS or HTTP loopback). S
 - `postral channels` returns the connected channel identifiers and disabled flags.
 - `postral analytics CHANNEL_ID 7` reads channel metrics for 1, 7, 30 or 90 days. An empty list means there were no readings available. It does not establish zero activity.
 - `postral posts 2030-02-03T00:00:00Z 2030-02-04T00:00:00Z` reads the selected UTC window.
+- `postral clips 1` lists the first page of clipping jobs. `postral clip JOB_ID` reads the progress, output links and failure state for one job. These commands cannot start a paid job.
 - `postral upload image.png` stores a PNG in the authorized account.
 - `postral draft CHANNEL_ID threads 2030-02-03T08:15:00Z` reads draft text from standard input. Review in the workspace. It cannot schedule or publish.
 

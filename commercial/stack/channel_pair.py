@@ -1,5 +1,6 @@
 """Check scheduled posts against the actual retained adapters with no external network."""
 from datetime import datetime, timedelta, timezone
+import json
 import time
 import subprocess
 
@@ -18,6 +19,10 @@ CHANNELS = {
     'reddit': ('510','rc610','https://www.reddit.com/r/local/comments/rc610/'),
     'slack': ('511','1700000000.000611','https://local.slack.com/archives/C811/p1700000000000611'),
     'devto': ('512','6012','https://dev.to/local/test-6012'),
+    'x': ('513','6013','https://twitter.com/fixture/status/6013'),
+    'bluesky': ('did:plc:abcdefghijklmnopqrstuvwx',
+                'at://did:plc:abcdefghijklmnopqrstuvwx/app.bsky.feed.post/3kftjoqu4hl2u',
+                'https://bsky.app/profile/did:plc:abcdefghijklmnopqrstuvwx/post/3kftjoqu4hl2u'),
     'facebook': ('503','503_6003','https://www.facebook.com/503/posts/6003'),
     'mastodon': ('504','903','https://news.example.invalid/statuses/903'),
     'gmb': ('accounts/505/locations/705','accounts/505/locations/705/localPosts/6005',
@@ -31,11 +36,16 @@ def publish(a,b,await_workflow,capture,image):
     # Use the built application's own instance settings format and transient
     # secret. Neither a secret nor the sealed settings leave this namespace.
     script="""const {AuthService}=require('./dist/libraries/helpers/src/auth/auth.service.js');
-      process.stdout.write(AuthService.fixedEncryption(JSON.stringify({
-        url:'https://letters.example.invalid',username:'fixture',password:'offline'})));"""
+      const fixtures={
+        listmonk:{url:'https://letters.example.invalid',username:'fixture',password:'offline'},
+        bluesky:{service:'https://social.example.invalid',identifier:'local.example.invalid',password:'offline'}
+      };
+      process.stdout.write(JSON.stringify(Object.fromEntries(Object.entries(fixtures)
+          .map(([name,value])=>[name,AuthService.fixedEncryption(JSON.stringify(value))]))));"""
     sealed=subprocess.check_output(['node','--experimental-require-module','-e',script],
                                     cwd=app.ROOT/'apps/backend',text=True,timeout=10)
-    assert sealed
+    sealed=json.loads(sealed)
+    assert set(sealed)=={'listmonk','bluesky'}
     pending={}
     results={}
     calls=app.LAB/'paired-channels'
@@ -64,10 +74,17 @@ def publish(a,b,await_workflow,capture,image):
             settings.update(channel='C811')
         if provider=='pinterest':
             settings['board']='8008'
-        if provider=='listmonk':
+        if provider=='x':
+            settings.update(who_can_reply_post='everyone')
+            app.sql("""UPDATE "Integration" SET token='oauth2:recording-x',profile='fixture'
+                       WHERE id=:'channel' AND "organizationId"=:'org' """,channel=channel,org=a[1])
+        if provider=='bluesky':
+            text='Recording 514 اختبار'
+        if provider in sealed:
             app.sql("""UPDATE "Integration" SET "customInstanceDetails"=:'sealed'
                        WHERE id=:'channel' AND "organizationId"=:'org' """,
-                    sealed=sealed,channel=channel,org=a[1])
+                    sealed=sealed[provider],channel=channel,org=a[1])
+        if provider=='listmonk':
             settings.update(subject='Local news',preview='Local',list='8009')
             text='<p>'+text+'</p><img src="'+image['path']+'" alt="One pixel صورة">'
         post={'integration':{'id':channel},'settings':settings,'value':[{'content':text,'image':media}]}
@@ -131,6 +148,7 @@ def publish(a,b,await_workflow,capture,image):
             'pinterest':['owner','publish'],
             'listmonk':['create','start'],
             'reddit':['rate','publish'],
+            'bluesky':['session','publish'],
             'slack':['join','publish','link'],
         }.get(provider,['publish'])
         events=[row.split(':')[-1] if ':' in row else 'publish' for row in calls.read_text().splitlines()

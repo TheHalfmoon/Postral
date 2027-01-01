@@ -61,7 +61,7 @@ def compare(directory, candidate):
                 'PR-FUNC-1626','PR-FUNC-1624','PR-FUNC-1612','PR-FUNC-1611','PR-FUNC-1615','PR-FUNC-1623',
                 'SRC-f9c28788bf','SRC-81e1b460de','SRC-f556aad7b9',
                 'SRC-8b367d888b','SRC-e9bca5d376',
-                'SRC-467fddd76c','PR-FUNC-1627','PR-FUNC-1613','PR-FUNC-1609','controlledConnection','controlledContent','controlledDelivery','PR-FUNC-1620','controlledChannels','PR-FUNC-1614','controlledLimits','controlledWriting','SRC-7ba2cfab1a','SRC-e836a030de','controlledMedia','PR-FUNC-1619'}
+                'SRC-467fddd76c','PR-FUNC-1627','PR-FUNC-1613','PR-FUNC-1609','controlledConnection','controlledContent','controlledDelivery','PR-FUNC-1620','controlledChannels','PR-FUNC-1614','controlledLimits','controlledWriting','scopedClips','teamRestart','deliveryRestart','SRC-7ba2cfab1a','SRC-e836a030de','controlledMedia','PR-FUNC-1619'}
     for key in sorted(required & left.keys() & right.keys()):
         if key=='PR-FUNC-1609':
             before,after=left[key].copy(),right[key].copy()

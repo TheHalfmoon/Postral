@@ -4,7 +4,7 @@
 const {readFileSync} = require('node:fs');
 const [op,...params]=process.argv.slice(2);
 function usage(){
-  console.log('postral channels | analytics CHANNEL_ID DAYS | posts FROM_ISO TO_ISO | draft CHANNEL_ID PROVIDER DATE_ISO | upload FILE.png');
+  console.log('postral channels | clips PAGE | clip ID | analytics CHANNEL_ID DAYS | posts FROM_ISO TO_ISO | draft CHANNEL_ID PROVIDER DATE_ISO | upload FILE.png');
   console.log('Set POSTRAL_API_ORIGIN and POSTRAL_ACCESS_TOKEN privately. Pipe draft text on stdin.');
 }
 function time(s){
@@ -24,7 +24,11 @@ async function main(){
   const headers={Authorization:token,Accept:'application/json'};
   let path,body;
   if(op==='channels'&&!params.length)path='integrations';
-  else if(op==='analytics'&&params.length===2){
+  else if(op==='clips'&&params.length===1&&/^[1-9][0-9]{0,5}$/.test(params[0])){
+    path='clipping?page='+params[0];
+  }else if(op==='clip'&&params.length===1&&/^[a-zA-Z0-9_-]{1,128}$/.test(params[0])){
+    path='clipping/'+params[0];
+  }else if(op==='analytics'&&params.length===2){
     const [channel,days]=params;
     if(!/^[A-Za-z0-9_-]{1,128}$/.test(channel)||!['1','7','30','90'].includes(days))throw Error();
     path='analytics/'+channel+'?date='+days;

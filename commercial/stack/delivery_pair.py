@@ -138,6 +138,14 @@ def delivery(a,b,channel,service,await_workflow,capture):
         capture('controlledDelivery',transport='offline',provider='threads',calls=calls,states=['QUEUE','PUBLISHED'],
                 receipt=published['releaseId'],url=published['releaseURL'],foreign=404,workerRetries=0,
                 metrics=metrics,providerReads=1)
+        app.stop('orchestrator')
+        app.start('orchestrator',['node','--experimental-require-module','dist/apps/orchestrator/src/main.js'],
+                  lambda: api('/health/status',port=3002)['status']=='ok',cwd=app.ROOT/'apps/orchestrator',env=env)
+        assert api('/user/self',cookie=a[0])['orgId']==a[1]
+        assert api('/posts/'+key,cookie=a[0])['posts']==[published]
+        assert api(report,cookie=a[0])==[summary]
+        assert api(report,cookie=b[0])==[] and log.read_text().splitlines()==calls
+        capture('deliveryRestart',receipt=published['releaseId'],metrics=metrics,foreign=[],providerWrites=1)
         results={}
         for kind in ('image','video'):
             _,post,_,_,events=exercise(kind)

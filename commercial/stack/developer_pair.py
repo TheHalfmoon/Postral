@@ -89,6 +89,13 @@ def mcp(token,org):
     app.sql("""INSERT INTO "Integration"
         (id,name,"organizationId","internalId","providerIdentifier",type,token,disabled)
         VALUES ('cli-linked','Fixture',:'org','cli-test','threads','social','',true)""",org=org)
+    assert cli(token,'clips','1')['results']==[]
+    app.sql("""INSERT INTO "Clipping" (id,"organizationId",url,integrations,"updatedAt")
+               VALUES ('cli-clip',:'org','https://media.example.invalid/cli.mp4','[]',now())""",org=org)
+    listing,=cli(token,'clips','1')['results']
+    detail=cli(token,'clip','cli-clip')
+    assert listing['id']==detail['id']=='cli-clip' and not detail['clips']
+    assert listing['status']==detail['status']=='analysing'
     channels=cli(token,'channels')
     assert channels==[dict(id='cli-linked',identifier='threads',name='Fixture',disabled=True)]
     app.sql("""UPDATE "Integration" SET disabled=false,"internalId"='913',token='analytics-fixture'
@@ -168,6 +175,11 @@ def mcp(token,org):
         cli(token,'upload',str(fixture),expected=3)
         cli(token,'draft','cli-linked','threads','2030-03-15T12:00:00Z',stdin='Denied',expected=3)
         cli(token,*read,expected=3)
+        cli(token,'clips','1',expected=3)
+        cli(token,'clip','cli-clip',expected=3)
+        assert app.sql("""SELECT status FROM "Clipping" WHERE id='cli-clip' AND "organizationId"=:'org' """,org=org)=='analysing'
+        app.sql("""DELETE FROM "Clipping" WHERE id='cli-clip' AND "organizationId"=:'org' """,org=org)
+        capture('scopedClips',listCount=1,detail='analysing',changed=False,revoked=401)
         assert effects()==saved
         print('PASS scoped client grant, channel, media, draft and revocation with unchanged tenant counts')
         app.sql("""UPDATE "Post" SET "deletedAt"=now() WHERE id=:'post' AND "organizationId"=:'org';

@@ -384,6 +384,12 @@ def membership(a,b,messages):
     assert api(preference,cookie=a[0])=={'shortlink':'YES'}
     assert api(preference,cookie=home)=={'shortlink':'ASK'}
     capture('SRC-01ec385214',role=role(),preference=['ASK','YES'],other='ASK',writes=[402,201])
+    app.stop('orchestrator')
+    service('orchestrator')
+    assert role()=='ADMIN' and api('/user/self',cookie=visitor)['role']=='ADMIN'
+    assert api(preference,cookie=visitor)=={'shortlink':'YES'}
+    assert orgs(home)=={a[1],b[1]} and calendar(visitor,'01')==[item]
+    capture('teamRestart',membershipCount=2,role='ADMIN',shortlink='YES',drafts=1)
     app.stage('Temporal scheduling and member read state',lambda:schedules(a[0],visitor,home))
     app.stage('team editing and approvals',lambda:collaborate(a[0],visitor))
     calendar_snapshot=calendar(a[0],'01')

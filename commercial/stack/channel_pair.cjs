@@ -38,6 +38,34 @@ module.exports=(target,options,image,record)=>{
         return Response.json({permalink:'https://www.instagram.com/p/'+receipt+'/'});
     }
   }
+  if(target.href==='https://api.x.com/2/tweets'){
+    check('POST','x','publish');
+    assert.equal(token,'Bearer recording-x');
+    assert.deepEqual(JSON.parse(options.body),{text:'Recording 513 اختبار',made_with_ai:false,paid_partnership:false});
+    return Response.json({data:{id:'6013',text:'Recording 513 اختبار'}},{status:201});
+  }
+  if(target.origin==='https://social.example.invalid'){
+    const did='did:plc:abcdefghijklmnopqrstuvwx';
+    if(target.pathname==='/xrpc/com.atproto.server.createSession'){
+      check('POST','bluesky','session');
+      const data=JSON.parse(options.body);
+      assert.equal(data.identifier,'local.example.invalid');
+      assert.equal(data.password,'offline');
+      return Response.json({did,handle:'local.example.invalid',active:true,
+                            accessJwt:'recording-session',refreshJwt:'recording-refresh'});
+    }
+    assert.equal(target.pathname,'/xrpc/com.atproto.repo.createRecord');
+    check('POST','bluesky','publish');
+    assert.equal(token,'Bearer recording-session');
+    const body=JSON.parse(options.body);
+    assert.equal(body.repo,did);
+    assert.equal(body.collection,'app.bsky.feed.post');
+    assert.equal(body.record.$type,body.collection);
+    assert.equal(body.record.text,'Recording 514 اختبار');
+    assert(Number.isFinite(Date.parse(body.record.createdAt)));
+    return Response.json({uri:'at://'+did+'/app.bsky.feed.post/3kftjoqu4hl2u',
+                          cid:'bafyreiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'});
+  }
   if(target.href==='https://oauth.reddit.com/api/submit'){
     assert.equal(token,'Bearer recording-reddit');
     assert.equal(headers.get('Content-Type'),'application/x-www-form-urlencoded');
