@@ -288,18 +288,23 @@ function Diagnosis({ar}:{ar:boolean}) {
   };
   const valid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(reference.trim());
   const [incident,setIncident]=useState<string>();
-  async function recordIncident(){
+  const [phase,setPhase]=useState<'open'|'reviewing'|'closed'>('open');
+  async function recordIncident(to?:'reviewing'|'closed'){
     if(!result||busy||!valid) return;
     setBusy(true);
     try {
       const response=await request('/commercial/incident',{
         method:'POST',cache:'no-store',headers:{'x-postral-action':'incident','Content-Type':'application/json'},
-        body:JSON.stringify({reference:reference.trim().toLowerCase(),status:result.status}),
+        body:JSON.stringify({reference:reference.trim().toLowerCase(),status:result.status,
+          transition:to?{id:incident,to}:undefined}),
       });
       if(response.status!==201) throw Error();
       const row=await response.json();
       if(typeof row?.id!=='string'||!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(row.id)||
         typeof row.openedAt!=='string'||!Number.isFinite(Date.parse(row.openedAt))) throw Error();
+      if(!['open','reviewing','closed'].includes(row.phase) ||
+        (to && (row.phase!==to || row.id!==incident))) throw Error();
+      setPhase(row.phase);
       setIncident(row.id);
     } catch {setIncident('error');}
     finally {setBusy(false);}
@@ -345,8 +350,21 @@ function Diagnosis({ar}:{ar:boolean}) {
     </p>}
     {result && <div>
       {incident && incident!=='error' ?
-        <p role="status">{t('Incident reference','مرجع الحادثة')} <bdi data-testid="incident-id">{incident}</bdi></p> :
-        <button type="button" disabled={busy} data-testid="incident-record" onClick={recordIncident}>
+        <>
+        <p role="status">{t('Incident reference','مرجع الحادثة')} <bdi data-testid="incident-id">{incident}</bdi></p>
+        <p data-testid="incident-phase" data-phase={phase} role="status">
+          {phase==='closed'?t('Support case closed. Delivery unchanged.','أُغلقت حالة الدعم دون تغيير حالة النشر.'):
+            phase==='reviewing'?t('Under review','قيد المراجعة'):t('Open','مفتوحة')}
+        </p>
+        {phase==='open' && <button type="button" disabled={busy} data-testid="incident-review"
+          onClick={()=>recordIncident('reviewing')}>{t('Start review','بدء المراجعة')}</button>}
+        {phase==='reviewing' && ['blocked','rejected'].includes(result.status) &&
+          <button type="button" disabled={busy} data-testid="incident-close"
+            onClick={()=>recordIncident('closed')}>{t('Close support case','إغلاق حالة الدعم')}</button>}
+        <p>{t('The workspace owner sees the case status in publishing history.',
+          'تظهر حالة الدعم لمالك مساحة العمل في سجل النشر.')}</p>
+        </> :
+        <button type="button" disabled={busy} data-testid="incident-record" onClick={()=>recordIncident()}>
           {t('Record or retrieve incident','تسجيل الحادثة أو استرجاعها')}
         </button>}
       {incident==='error' && <p role="alert">{t('Unable to confirm the record. Check access and retry.',

@@ -968,6 +968,7 @@ export class CommercialRoutes {
           'id',e.ref,'space',e.name,'brand',b.name,'channel',coalesce(c.channel_name,'mastodon.social'),
           'provider',coalesce(c.provider,'mastodon'),'publishDate',e.publish_at,
           'status',e.status,'attemptedAt',e.sending_at,'confirmedAt',e.confirmed_at)
+          || CASE WHEN i.id IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('support',i.phase) END
           ORDER BY e.recorded DESC,e.ref DESC)
         FROM (SELECT events.*,owned.name FROM events JOIN owned USING(org,space)
           ORDER BY recorded DESC,ref DESC LIMIT 30) e
@@ -975,6 +976,8 @@ export class CommercialRoutes {
         LEFT JOIN postral.owner_channel c ON (c.org,c.space,c.brand,c.channel,c.actor)=
           (e.org,e.space,e.brand,e.channel,${user.id})
           AND e.status NOT IN ('blocked','rejected','withdrawn')
+        LEFT JOIN postral.publication_incident i ON i.org=e.org AND i.job::text=e.ref
+          AND e.status<>'held'
         WHERE e.status<>'held' OR c.channel IS NOT NULL
       ),'[]'::jsonb),'reviews',coalesce((
         SELECT jsonb_agg(jsonb_build_object(
@@ -1036,6 +1039,7 @@ export class CommercialRoutes {
     if (action !== 'incident') throw new ForbiddenException();
     const parsed=z.object({
       reference:z.string().uuid(),status:z.enum(['blocked','rejected','uncertain','restore_review']),
+      transition:z.object({id:z.string().uuid(),to:z.enum(['reviewing','closed'])}).strict().optional(),
     }).strict().safeParse(input);
     if (!parsed.success) throw new BadRequestException('Check the failure reference');
     const {reference,status}=parsed.data;
@@ -1058,10 +1062,26 @@ export class CommercialRoutes {
             AND a.org=f.org AND a.target=f.job::text)`;
       if (matches.length!==1) throw new NotFoundException();
       const tenant=matches[0].org;
+      const {transition}=parsed.data;
+      if (transition) {
+        // A missing receipt or a restored claim requires provider reconciliation.
+        // Support cannot mark those cases closed, even after escalation.
+        if (transition.to==='closed' && status!=='blocked' && status!=='rejected')
+          throw new ConflictException('Reconciliation required');
+        const [updated]=await tx.$queryRaw<{id:string,openedAt:Date,phase:string}[]>`
+          UPDATE postral.publication_incident SET phase=${transition.to}
+          WHERE job=${reference}::uuid AND id=${transition.id}::uuid AND org=${tenant}
+            AND observed=${status} AND phase=${transition.to==='reviewing'?'open':'reviewing'}
+          RETURNING id,opened_at AS "openedAt",phase`;
+        if (!updated) throw new ConflictException('Refresh the incident');
+        await tx.$executeRaw`INSERT INTO postral.audit(org,actor,action,target)
+          VALUES(${tenant},${user.id},${'incident-'+updated.phase},${updated.id}::text)`;
+        return updated;
+      }
       const inserted=await tx.$executeRaw`INSERT INTO postral.publication_incident(job,org,actor,observed)
         VALUES(${reference}::uuid,${tenant},${user.id},${status}) ON CONFLICT(job) DO NOTHING`;
-      const [record]=await tx.$queryRaw<{id:string,openedAt:Date}[]>`
-        SELECT id,opened_at AS "openedAt" FROM postral.publication_incident
+      const [record]=await tx.$queryRaw<{id:string,openedAt:Date,phase:string}[]>`
+        SELECT id,opened_at AS "openedAt",phase FROM postral.publication_incident
         WHERE job=${reference}::uuid AND org=${tenant} AND observed=${status}`;
       if (!record) throw new ConflictException('Inspect the current status');
       await tx.$executeRaw`INSERT INTO postral.audit(org,actor,action,target)

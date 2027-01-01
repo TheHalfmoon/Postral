@@ -25,6 +25,7 @@ type Entry = {
   publishDate: string;
   attemptedAt: string | null;
   confirmedAt: string | null;
+  support?: 'open' | 'reviewing' | 'closed';
 };
 type Review = {
   post: string;
@@ -55,6 +56,7 @@ function validRow(row: Entry) {
       (value) => typeof value === 'string' && value.trim()
     ) &&
     states.includes(row.status) &&
+    (row.support === undefined || ['open','reviewing','closed'].includes(row.support)) &&
     isInstant(row.publishDate) &&
     (row.attemptedAt === null || isInstant(row.attemptedAt)) &&
     (row.status === 'confirmed'
@@ -188,6 +190,13 @@ export function PublishingHistory({ orgId, ar, activity }: Props) {
                   {labels[row.status]}
                 </strong>
               </div>
+              {row.support && (
+                <p data-testid="history-support" data-phase={row.support}>
+                  {row.support === 'open' ? t('Support case opened', 'فُتحت حالة دعم') :
+                    row.support === 'reviewing' ? t('Support is reviewing this attempt', 'يراجع الدعم هذه المحاولة') :
+                    t('Support case closed. Delivery unchanged.', 'أُغلقت حالة الدعم دون تغيير حالة النشر.')}
+                </p>
+              )}
               {row.status === 'restore_review' && (
                 <p className={styles.caution}>
                   {t(

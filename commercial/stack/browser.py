@@ -188,7 +188,11 @@ def control(op, tag, messages, other, sql, restart, personal):
         assert sql("""SELECT count(*) FROM postral.publication_incident i JOIN postral.audit a
           ON a.org=i.org AND a.actor=i.actor AND a.target=i.id::text
           WHERE i.actor=:'actor' AND i.org=:'org' AND i.observed='rejected'
-            AND a.action='incident-opened';""",actor=actor,org=org)==expected
+            AND i.phase='closed' AND a.action='incident-opened'
+            AND (SELECT count(*) FROM postral.audit t WHERE t.org=i.org AND t.actor=i.actor
+              AND t.target=i.id::text AND t.action='incident-reviewing')=1
+            AND (SELECT count(*) FROM postral.audit t WHERE t.org=i.org AND t.actor=i.actor
+              AND t.target=i.id::text AND t.action='incident-closed')=1;""",actor=actor,org=org)==expected
         assert sql("""SELECT count(*) FROM postral.audit a JOIN postral.delivery_archive h
           ON h.org=a.org AND h.job::text=a.target WHERE a.org=:'org' AND a.actor=:'actor'
           AND a.action='inspect-publication' AND h.status='rejected';""",actor=actor,org=org) == expected

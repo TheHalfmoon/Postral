@@ -904,9 +904,15 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await visible('incident-id');
   const incidentPayload={reference:failure,status:'rejected'};
   const recordedIncident=await call('incident',201,'incident',incidentPayload);
-  assert.deepEqual(Object.keys(recordedIncident).sort(),['id','openedAt']);
+  assert.deepEqual(Object.keys(recordedIncident).sort(),['id','openedAt','phase']);
   assert.equal(recordedIncident.id,await test('incident-id').innerText());
   assert(Number.isFinite(Date.parse(recordedIncident.openedAt)));
+  assert.equal(recordedIncident.phase,'open');
+  await click('incident-review');
+  await visible('incident-close');
+  assert.equal((await call('history')).items[0].support,'reviewing');
+  await click('incident-close');
+  await page.locator('[data-testid="incident-phase"][data-phase="closed"]').waitFor();
   await size(page);
   assert.equal(await control('revoke',tag),true);
   await call('incident',404,'incident',incidentPayload);
@@ -914,7 +920,10 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await call('diagnosis',404,'diagnosis',{reference:failure});
   await page.goto(web+'/billing');
   await locale('media-workspace');
-  assert.deepEqual(await reviewHistory(),snapshot);
+  const afterSupport=await reviewHistory();
+  assert.equal(await test('history-support').getAttribute('data-phase'),'closed');
+  assert.deepEqual(afterSupport,{...snapshot,items:snapshot.items.map(item=>
+    item.id===failure?{...item,support:'closed'}:item)});
   report('operator',lang,width);
   mark('client-fixture');
   const clients=await control('client-fixture',tag);

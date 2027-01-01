@@ -33,7 +33,10 @@ module.exports = async function traceChecks(db,routes,org,owner) {
   assert.equal(await count(),0);
   const incident=()=>routes.incident(owner,'incident',{reference:failure.id,status:'rejected'});
   await denied(404,incident);
-  let seen=0;
+  let seen=0,reference;
+  const transition=(to,id=reference)=>routes.incident(owner,'incident',{
+    reference:failure.id,status:'rejected',transition:{id,to}
+  });
   await db.user.update({where:owner,data:{isSuperAdmin:true}});
   try {
     await denied(404,incident); // Review is mandatory even for an operator.
@@ -55,17 +58,35 @@ module.exports = async function traceChecks(db,routes,org,owner) {
     await denied(400,()=>routes.incident(owner,'incident',{reference:failure.id,status:'rejected',org:org.id}));
     const [a,b]=await Promise.all([incident(),incident()]);
     assert.deepEqual(a,b);
-    assert.deepEqual(Object.keys(a).sort(),['id','openedAt']);
+    assert.deepEqual(Object.keys(a).sort(),['id','openedAt','phase']);
     assert.deepEqual(await db.$queryRaw`SELECT action FROM postral.audit WHERE org=${org.id}
       AND actor=${owner.id} AND target=${a.id}::text ORDER BY action`,
       [{action:'incident-opened'},{action:'incident-read'}]);
+    reference=a.id;
+    assert.equal(a.phase,'open');
+    await denied(409,()=>transition('closed'));
+    await denied(409,()=>transition('reviewing',randomUUID()));
+    await denied(400,()=>transition('reopened'));
+    for(const phase of ['reviewing','closed']){
+      const attempts=await Promise.allSettled([transition(phase),transition(phase)]);
+      assert.equal(attempts.filter(r=>r.status==='fulfilled').length,1);
+      assert.equal(attempts.find(r=>r.status==='rejected').reason.getStatus(),409);
+      assert.equal((await incident()).phase,phase);
+      const visible=(await history()).items.find(r=>r.id===failure.id);
+      assert.equal(visible.support,phase);
+      assert.deepEqual(await db.$queryRaw`SELECT action FROM postral.audit WHERE org=${org.id}
+        AND actor=${owner.id} AND target=${a.id}::text AND action=${'incident-'+phase}`,
+        [{action:'incident-'+phase}]);
+    }
+    await denied(409,()=>transition('reviewing'));
   } finally {
     await db.user.update({where:owner,data:{isSuperAdmin:false}});
   }
   await denied(404,()=>inspect(failure.id));
   assert.equal(await count(),seen);
   await denied(404,incident);
-  assert.deepEqual((await history()).items,items);
+  await denied(404,()=>transition('closed'));
+  assert.deepEqual((await history()).items,items.map(r=>r.id===failure.id?{...r,support:'closed'}:r));
   console.log('PASS publication incident, concurrent open, inspection requirement, redacted audit and revocation');
   console.log('PASS scoped history, redacted per-reference diagnosis, grant revocation and audit with no job changes');
 };
