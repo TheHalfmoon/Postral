@@ -171,6 +171,29 @@ async function run(db) {
   process.env.POSTRAL_CLOUD_PREVIEW = '1';
   const profile = require('./profile-test.cjs')(db,org,owner);
   await profile(false);
+  const original = await routes.preferences(org,member);
+  const fromOwner = await routes.preferences(other,owner);
+  const save = data => routes.savePreferences(org,member,'preferences',data);
+  const change = {...original,expectedOrg:org.id,name:'New editor',bio:'وصف',success:false};
+  await rejected(403,()=>routes.preferences(other,member));
+  await rejected(403,()=>routes.savePreferences(org,member,'other',change));
+  await rejected(409,()=>save({...change,revision:fromOwner.revision}));
+  await rejected(409,()=>save({...change,expectedOrg:other.id}));
+  for (const invalid of [{name:'  '},{bio:'<b>'},{bio:'x'.repeat(501)},{success:1},{email:'no@example.invalid'}]) {
+    await rejected(400,()=>save({...change,...invalid}));
+  }
+  const attempts=await Promise.allSettled([save(change),save({...change,name:'Different editor'})]);
+  const [winner]=attempts.filter(x=>x.status==='fulfilled');
+  const [conflict]=attempts.filter(x=>x.status==='rejected');
+  assert.equal(conflict.reason.getStatus(),409);
+  assert.notEqual(winner.value.revision,original.revision);
+  assert.equal(winner.value.success,false);
+  assert.equal(winner.value.bio,change.bio);
+  assert.deepEqual(await routes.preferences(org,member),winner.value);
+  assert.deepEqual(await routes.preferences(org,owner),fromOwner);
+  const audits=()=>db.$queryRaw`SELECT target FROM postral.audit WHERE org='platform'
+    AND actor=${member.id} AND action='preferences-updated'`;
+  assert.deepEqual(await audits(),[{target:null}]);
   await rejected(403, () => routes.overview(other, member));
   await rejected(403, () => routes.trial(org, member, 'trial', title, org.id));
   await rejected(403, () => routes.trial(org, owner, 'wrong', title, org.id));
@@ -247,6 +270,10 @@ async function run(db) {
     where: { organizationId: org.id, userId: member.id }, data: { disabled: true },
   });
   await rejected(403, () => routes.overview(org, member));
+  await rejected(403,()=>routes.preferences(org,member));
+  await rejected(403,()=>save({...change,revision:winner.value.revision}));
+  assert.deepEqual(await audits(),[{target:null}]);
+  console.log('PASS profile and email preferences, two conflicting writes, independent owner and suspended member refusal');
   console.log('PASS Cloud controller + Prisma · concurrent trial replay, owner workspace and history, member revocation');
 
   const channel = { id: 'console-channel', internalId: 'local', organizationId: org.id,
