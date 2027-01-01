@@ -191,8 +191,8 @@ def mcp(token,org):
         cli(token,'upload',str(fixture),expected=3)
         cli(token,'draft','cli-linked','threads','2030-03-15T12:00:00Z',stdin='Denied',expected=3)
         cli(token,*read,expected=3)
-        for args in [('me',),('connected',),('groups',),('media','1'),('media-status',uploaded['id'])]:
-            cli(token,*args,expected=3)
+        for cli_args in [('me',),('connected',),('groups',),('media','1'),('media-status',uploaded['id'])]:
+            cli(token,*cli_args,expected=3)
         cli(token,'clips','1',expected=3)
         cli(token,'clip','cli-clip',expected=3)
         assert app.sql("""SELECT status FROM "Clipping" WHERE id='cli-clip' AND "organizationId"=:'org' """,org=org)=='analysing'

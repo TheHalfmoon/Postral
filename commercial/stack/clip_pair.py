@@ -36,6 +36,10 @@ def clip(a,b,service,capture):
         with patch.dict(os.environ,NODE_OPTIONS=options):
             boot()
         data={'url':asset['path'],'clips':1,'fit':'crop'}
+        def usage(owner):
+            return tuple(map(int,app.sql("""SELECT count(*),coalesce(sum(credits),0) FROM "Credits"
+                WHERE "organizationId"=:'org' AND type='clipping_minutes'""",org=owner[1]).split('|')))
+        before,foreign=usage(a),usage(b)
         request('/clipping',cookie=b[0],body=data,status=400)
         # Preserve the trial refusal, then exercise a nontrial synthetic
         # organization in this disposable PostgreSQL instance. No merchant.
@@ -43,8 +47,10 @@ def clip(a,b,service,capture):
         assert app.sql("""UPDATE "Organization" SET "isTrailing"=false WHERE id=:'org'
                 AND "isTrailing" AND name='Postral test a' RETURNING id""",org=a[1])==a[1]
         temporary=True
+        assert usage(a)==before and usage(b)==foreign
         key=api('/clipping',cookie=a[0],body=data,status=201)['id']
         uri='/clipping/'+key
+        request('/clipping',cookie=a[0],body=data,status=429)
         request(uri,cookie=b[0],status=404)
         seen=set()
         for _ in range(100):
@@ -64,8 +70,14 @@ def clip(a,b,service,capture):
         result,=item['clips']
         assert result['status']=='completed' and result['mediaId'] and item['duration']==15
         assert [result['start'],result['end']]==[1,13]
+        assert usage(a)==(before[0]+1,before[1]+1) and usage(b)==foreign
+        assert app.sql("""SELECT count(*) FROM "Clipping" c JOIN "Credits" u ON u.id=c."creditsId"
+                WHERE c.id=:'key' AND c."organizationId"=:'org' AND u."organizationId"=:'org'
+                AND u.id=c.id AND u.type='clipping_minutes' AND u.credits=1""",key=key,org=a[1])=='1'
         for key,codec in [('path','h264'),('thumbnail','mjpeg')]:
             file=lab/Path(result[key]).name
+            subprocess.run(['ffmpeg','-nostdin','-xerror','-loglevel','error','-i',file,
+                            '-map','0','-f','null','-'],check=True,timeout=25)
             stream=json.loads(subprocess.check_output(['ffprobe','-loglevel','error','-select_streams','v:0',
                     '-show_streams','-of','json',file],timeout=10))['streams'][0]
             assert (stream['codec_name'],stream['width'],stream['height'])==(codec,1080,1920)
@@ -79,7 +91,7 @@ def clip(a,b,service,capture):
                                                        'poll-clip','clip','poll-clip']
         capture('SRC-e836a030de',sourceSeconds=15,outputSeconds=12,size=[1080,1920],thumbnail='mjpeg',
                 states=['analysing','rendering','completed'],renderRetries=1,foreign=404,mediaRows=1,
-                failedStaleJob='clipRecovery')
+                failedStaleJob='clipRecovery',concurrent=429,trial=406,chargedMinutes=1,fullDecode=True)
     finally:
         if temporary:
             app.sql("""UPDATE "Organization" SET "isTrailing"=true WHERE id=:'org'
