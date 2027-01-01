@@ -179,20 +179,16 @@
         "apps/backend/src/main.ts",
         "apps/frontend/src/app"
       ],
-      "implementation": "One bilingual text draft, scoped approval, exact UTC hold and calendar recovery after restart.",
-      "gap": "Compare an edited two-channel revision and complete history with the acquired app.",
+      "implementation": "Two retained post IDs, old timer termination, replacement deadlines, outsider denial, post-restart snapshot and cancellation matched.",
+      "gap": "Full history across revisions and delivery outcomes remains open.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW02",
       "acceptance": "Original scheduling — Boot the full stack, persist a customer session and compare after a worker restart.",
       "evidence": [
-        "commercial/stack/check.py",
-        "commercial/stack/journey.py",
-        "commercial/browser/journeys.cjs",
-        "docs/commercial/verification.md",
-        "commercial/db/schedule-test.cjs",
-        "apps/frontend/src/components/commercial/planner.tsx"
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json"
       ],
       "readiness": "PARTIAL"
     },
@@ -3186,8 +3182,8 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts"
       ],
-      "implementation": "See the per-operation channel inventory. No provider is qualified.",
-      "gap": "Complete end-to-end verification and close differences for WordPress.",
+      "implementation": "Paired real workers with controlled transport and persisted receipt. WordPress type discovery and article submission.",
+      "gap": "Complete approved and revoked account, authorization, metrics, reconciliation and disconnection checks. Isolated posting is only one operation.",
       "dependencies": [
         "CW03",
         "CW04",
@@ -3196,9 +3192,12 @@
       "order": "CW07",
       "acceptance": "WordPress — Bind the selected site, author and publication state to the returned article. Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
-        "docs/commercial/channels.json"
+        "commercial/stack/channel_pair.py",
+        "commercial/stack/channel_pair.cjs",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
       ],
-      "readiness": "OPEN"
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-12-17",
@@ -3208,8 +3207,8 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts"
       ],
-      "implementation": "See the per-operation channel inventory. No provider is qualified.",
-      "gap": "Complete end-to-end verification and close differences for Medium.",
+      "implementation": "Paired real workers with controlled transport and persisted receipt. Medium author path and article submission.",
+      "gap": "Complete approved and revoked account, authorization, metrics, reconciliation and disconnection checks. Isolated posting is only one operation.",
       "dependencies": [
         "CW03",
         "CW04",
@@ -3218,9 +3217,12 @@
       "order": "CW07",
       "acceptance": "Medium — Check the author or publication destination and permitted publishing status. Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
-        "docs/commercial/channels.json"
+        "commercial/stack/channel_pair.py",
+        "commercial/stack/channel_pair.cjs",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
       ],
-      "readiness": "OPEN"
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-12-18",
@@ -3230,8 +3232,8 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts"
       ],
-      "implementation": "See the per-operation channel inventory. No provider is qualified.",
-      "gap": "Complete end-to-end verification and close differences for Hashnode.",
+      "implementation": "Paired real workers with controlled transport and persisted receipt. Hashnode GraphQL publication.",
+      "gap": "Complete approved and revoked account, authorization, metrics, reconciliation and disconnection checks. Isolated posting is only one operation.",
       "dependencies": [
         "CW03",
         "CW04",
@@ -3240,9 +3242,12 @@
       "order": "CW07",
       "acceptance": "Hashnode — Verify the publication identifier, article slug, cover and returned canonical URL. Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
-        "docs/commercial/channels.json"
+        "commercial/stack/channel_pair.py",
+        "commercial/stack/channel_pair.cjs",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
       ],
-      "readiness": "OPEN"
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-12-19",
@@ -3275,8 +3280,8 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/integration.manager.ts"
       ],
-      "implementation": "Scheduled worker requests and receipt history with seeded grants including Listmonk and Dev.to.",
-      "gap": "Qualify each account through consent, revocation, disconnection and real provider analytics.",
+      "implementation": "Paired real workers with controlled transport and persisted receipt. Thirty-two offline publishing pathways including a 400 by 300 Dribbble image and Wrapcast SDK call.",
+      "gap": "Complete approved and revoked account, authorization, metrics, reconciliation and disconnection checks. Isolated posting is only one operation.",
       "dependencies": [
         "CW03",
         "CW04",
@@ -3286,7 +3291,9 @@
       "acceptance": "Other discovered supported channels — Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
         "commercial/stack/channel_pair.py",
-        "evidence/P05/paired.json"
+        "commercial/stack/channel_pair.cjs",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
       ],
       "readiness": "PARTIAL"
     },

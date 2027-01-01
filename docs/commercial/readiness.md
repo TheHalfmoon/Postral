@@ -16,7 +16,7 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 19 | 0 | 4 | 9 |
 | Customer journeys | 25 | 19 | 0 | 6 | 0 |
-| Capabilities | 516 | 118 | 182 | 2 | 214 |
+| Capabilities | 516 | 118 | 185 | 2 | 211 |
 
 ## Preserved V1 records
 
@@ -99,7 +99,7 @@ The [original report](../progress.md#requirements) records 45 verified requireme
 | CW04 · Subscriptions and limits | 53 | 4 | 36 | 0 | 13 |
 | CW05 · Public pages, onboarding and consoles | 51 | 39 | 0 | 0 | 12 |
 | CW06 · Content, media and approvals | 66 | 16 | 19 | 0 | 31 |
-| CW07 · Channels and publishing | 66 | 0 | 33 | 0 | 33 |
+| CW07 · Channels and publishing | 66 | 0 | 36 | 0 | 30 |
 | CW08 · Analytics, AI and developer tools | 124 | 29 | 19 | 0 | 76 |
 | CW09 · Community and native clients | 15 | 0 | 7 | 1 | 7 |
 | CW10 · Operations, costs and privacy | 77 | 2 | 48 | 1 | 26 |
@@ -133,7 +133,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-06-05 | Original database | VERIFIED | Registered startup and restart behavior passed. Live services, longevity and release rights are separate gates. |
 | CP-06-06 | Original workflow orchestration | VERIFIED | Registered startup and restart behavior passed. Live services, longevity and release rights are separate gates. |
 | CP-06-07 | Original background workers | VERIFIED | Registered startup and restart behavior passed. Live services, longevity and release rights are separate gates. |
-| CP-06-08 | Original scheduling | PARTIAL | Compare an edited two-channel revision and complete history with the acquired app. |
+| CP-06-08 | Original scheduling | PARTIAL | Full history across revisions and delivery outcomes remains open. |
 | CP-06-09 | Original social providers | VERIFIED | Session persistence in the isolated stack only. External provider outcomes require separate qualification. |
 | CP-06-10 | Original analytics | VERIFIED | Session persistence in the isolated stack only. External provider outcomes require separate qualification. |
 | CP-06-11 | Original AI functionality | VERIFIED | Session persistence in the isolated stack only. External provider outcomes require separate qualification. |
@@ -408,11 +408,11 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-12-13 | Discord | PARTIAL | Complete end-to-end verification and close differences for Discord. |
 | CP-12-14 | Telegram | PARTIAL | Complete end-to-end verification and close differences for Telegram. |
 | CP-12-15 | Google Business Profile | PARTIAL | Complete end-to-end verification and close differences for Google Business Profile. |
-| CP-12-16 | WordPress | OPEN | Complete end-to-end verification and close differences for WordPress. |
-| CP-12-17 | Medium | OPEN | Complete end-to-end verification and close differences for Medium. |
-| CP-12-18 | Hashnode | OPEN | Complete end-to-end verification and close differences for Hashnode. |
+| CP-12-16 | WordPress | PARTIAL | Complete approved and revoked account, authorization, metrics, reconciliation and disconnection checks. Isolated posting is only one operation. |
+| CP-12-17 | Medium | PARTIAL | Complete approved and revoked account, authorization, metrics, reconciliation and disconnection checks. Isolated posting is only one operation. |
+| CP-12-18 | Hashnode | PARTIAL | Complete approved and revoked account, authorization, metrics, reconciliation and disconnection checks. Isolated posting is only one operation. |
 | CP-12-19 | Dev.to | PARTIAL | Complete end-to-end verification and close differences for Dev.to. |
-| CP-12-20 | Other discovered supported channels | PARTIAL | Qualify each account through consent, revocation, disconnection and real provider analytics. |
+| CP-12-20 | Other discovered supported channels | PARTIAL | Complete approved and revoked account, authorization, metrics, reconciliation and disconnection checks. Isolated posting is only one operation. |
 | CP-12-21 | Account connection | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
 | CP-12-22 | OAuth authorization | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
 | CP-12-23 | Account selection | PARTIAL | Complete end-to-end verification and close differences for Account selection. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `5b6fe5f208ac`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `1024a9d1a84e`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

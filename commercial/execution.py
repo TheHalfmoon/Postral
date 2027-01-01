@@ -92,6 +92,7 @@ def tasks(v1, commercial, paired):
 
 def classify(v1, paired):
     decisions = {
+        'SRC-89dfffe507':('VERIFIED_INTENTIONAL_IMPROVEMENT','Original timer stayed hourly. Postral changed the interval from 15 to 45 minutes and canceled the prior timer. Both paused and deleted the feed.'),
         'PR-FUNC-1609':('REFERENCE_DEFECT','Public preview failed twice on the original. Require successful RTL rendering in Postral.'),
         'PR-FUNC-1627':('VERIFIED_INTENTIONAL_IMPROVEMENT','Reject non-success and interrupted delivery instead of reporting an acknowledgement.'),
         'SRC-467fddd76c':('VERIFIED_INTENTIONAL_IMPROVEMENT','Check persistence, removal and failure acknowledgements with redirect refusal configured. Same underlying fix as PR-FUNC-1627.'),
@@ -109,7 +110,11 @@ def classify(v1, paired):
         if key in decisions and key!='PR-FUNC-1630':
             delta = paired['differences'][key]
             left,right = delta['reference'],delta['candidate']
-            if key=='PR-FUNC-1609':
+            if key=='SRC-89dfffe507':
+                common=dict(requestedMinutes=[15,45],paused='TERMINATED',deleted=True)
+                assert left==dict(common,timerSeconds=[3600,3600],replaced=0)
+                assert right==dict(common,timerSeconds=[900,2700],replaced=1)
+            elif key=='PR-FUNC-1609':
                 assert left['browser']['statuses']==[500,500] and right['browser']['statuses']==[200]
                 assert right['browser']['css']=='rtl'
             else:
@@ -118,7 +123,7 @@ def classify(v1, paired):
                 if field=='send':
                     assert right['redirect']=='error'
         result.append(dict(id=key,strict=status,classification=category,reason=reason,
-            evidence=r['evidence'] if key not in decisions else 'docs/commercial/rc3-review.md',
+            evidence=PAIRED if key=='SRC-89dfffe507' else r['evidence'] if key not in decisions else 'docs/commercial/rc3-review.md',
             run=paired['url'] if key in paired['cases'] or key in decisions else None))
     assert len(result)==len({r['id'] for r in result})==68
     vocabulary = 'VERIFIED_EQUIVALENT VERIFIED_INTENTIONAL_IMPROVEMENT VERIFIED_IDENTITY_DIFFERENCE PARTIAL_IMPLEMENTATION REFERENCE_DEFECT BLOCKED_EXTERNAL UNRESOLVED'.split()

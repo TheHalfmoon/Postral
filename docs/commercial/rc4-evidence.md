@@ -36,3 +36,11 @@ Two organizations, four concurrent readers and a writer ran for 240.67 seconds t
 ## Packaged recovery
 
 The earlier 0.1.0 and 0.1.1 kits passed the improved separate-host checks on [Apple Silicon](https://github.com/TheHalfmoon/Postral/actions/runs/53198112888) and [Intel](https://github.com/TheHalfmoon/Postral/actions/runs/53198296901). A damaged package was refused before replacement. The profile and installed binary matched their earlier hashes. The CLI was killed with uncommitted SQLite WAL frames in a migration and a bulk write. The recovered tables and schema matched exactly and both retries succeeded. Only disposable profile data was used. The tests cover the kit verifier and CLI. They do not establish GUI interruption during a write or trusted signing.
+
+[Windows x64](https://github.com/TheHalfmoon/Postral/actions/runs/53198096391) also passed both interruptions and the corrupt update check. The [three-platform receipt](../../evidence/P21/rc4-recovery.json) records the actual build and driver per architecture.
+
+## Paired publishing and scheduling
+
+[Paired execution 53197642395](https://github.com/TheHalfmoon/Postral/actions/runs/53197642395) preserved all 56 strict comparisons. The unchanged reference and Postral produced 32 matching worker paths including Threads. The [qualification table](rc4-providers.json) separates registration, implementation, recorded responses and authorized environments. Kick's reference discriminator fails, MeWe generates a local identifier, and Nostr needs a verified relay response. Custom Mastodon is unregistered. No sandbox or live posting is credited. The controlled 35-channel limits and image checks do not qualify every browser variation in PR-FUNC-1617.
+
+The [recorded observations](../../evidence/P05/paired.json) include two channel IDs on Threads. The edit preserved both posts, moved the time by three hours and replaced both timers. The previous runs terminated and scheduled deadlines matched within five seconds. Calendar reads, renewed outsider denial, restart and cancellation passed. Full historical revision browsing remains open. For SRC-89dfffe507 the identical 15 and 45 minute requests kept the hourly timer in the original. Postral replaced the 900-second timer with 2,700 seconds. Pause and deletion worked in both. This is a deliberate improvement outside the strict matches.

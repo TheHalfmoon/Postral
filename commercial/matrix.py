@@ -632,6 +632,20 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
         implementation='Owner and member sessions shared a draft and calendar through restart. Removal denied the former member and left the owner calendar, preferences and draft unchanged.'
         evidence=['commercial/stack/paired.py','evidence/P05/paired.json','docs/commercial/rc4-evidence.md']
         gap='Two authenticated clients in the retained organization. Separate commercial client portfolios have their own tests.'
+    if key in ('CP-12-16','CP-12-17','CP-12-18','CP-12-20'):
+        evidence=['commercial/stack/channel_pair.py','commercial/stack/channel_pair.cjs','evidence/P05/paired.json','docs/commercial/rc4-evidence.md']
+        status='PARTIAL'
+        implementation='Paired real workers with controlled transport and persisted receipt. '+{
+            'CP-12-16':'WordPress type discovery and article submission.',
+            'CP-12-17':'Medium author path and article submission.',
+            'CP-12-18':'Hashnode GraphQL publication.',
+            'CP-12-20':'Thirty-two offline publishing pathways including a 400 by 300 Dribbble image and Wrapcast SDK call.',
+        }[key]
+        gap='Complete approved and revoked account, authorization, metrics, reconciliation and disconnection checks. Isolated posting is only one operation.'
+    if key=='CP-06-08':
+        implementation='Two retained post IDs, old timer termination, replacement deadlines, outsider denial, post-restart snapshot and cancellation matched.'
+        gap='Full history across revisions and delivery outcomes remains open.'
+        evidence=['commercial/stack/paired.py','evidence/P05/paired.json']
     rc4_scope={
         'CP-08-X02':('commercial/db/clients-test.cjs','Two scoped brands with separate drafts and reports','Audit disabled members across the complete management lifecycle.'),
         'CP-09-15':('commercial/db/console-test.cjs','Time and tier restricted discount code with tamper rejection','Verify actual redemption and the merchant event history.'),

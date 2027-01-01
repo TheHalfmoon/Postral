@@ -1,11 +1,11 @@
 {
   "reference": "b951c4a4d88371733c160b680253590bb045d373",
-  "candidate": "7e2833a470fdd4d46d852288928e791cd5608946",
-  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53190142782",
+  "candidate": "afb37553830eac196fafa90c3b6c3e152aa8f0e2",
+  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53197642395",
   "jobs": {
-    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53190142782/job/164713383866",
-    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53190142782/job/164713384222",
-    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53190142782/job/164717541058"
+    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53197642395/job/164737248171",
+    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53197642395/job/164737248529",
+    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53197642395/job/164742209937"
   },
   "supporting": {
     "clipRecovery": {
@@ -32,10 +32,21 @@
         "devto": [
           "publish"
         ],
+        "discord": [
+          "guild",
+          "publish"
+        ],
+        "dribbble": [
+          "read",
+          "publish"
+        ],
         "facebook": [
           "publish"
         ],
         "gmb": [
+          "publish"
+        ],
+        "hashnode": [
           "publish"
         ],
         "instagram": [
@@ -50,6 +61,10 @@
           "publish",
           "link"
         ],
+        "lemmy": [
+          "login",
+          "publish"
+        ],
         "linkedin": [
           "publish"
         ],
@@ -63,6 +78,12 @@
         "mastodon": [
           "publish"
         ],
+        "medium": [
+          "publish"
+        ],
+        "moltbook": [
+          "publish"
+        ],
         "pinterest": [
           "owner",
           "publish"
@@ -71,10 +92,16 @@
           "rate",
           "publish"
         ],
+        "skool": [
+          "publish"
+        ],
         "slack": [
           "join",
           "publish",
           "link"
+        ],
+        "telegram": [
+          "publish"
         ],
         "tiktok": [
           "init",
@@ -85,6 +112,25 @@
           "create",
           "check",
           "check"
+        ],
+        "tumblr": [
+          "publish"
+        ],
+        "twitch": [
+          "publish"
+        ],
+        "vk": [
+          "publish"
+        ],
+        "whop": [
+          "publish"
+        ],
+        "wordpress": [
+          "types",
+          "publish"
+        ],
+        "wrapcast": [
+          "publish"
         ],
         "x": [
           "publish"
@@ -107,6 +153,20 @@
           "receipt": "6012",
           "url": "https://dev.to/local/test-6012"
         },
+        "discord": {
+          "media": "text",
+          "receipt": "6028",
+          "url": "https://discord.com/channels/528/8028/6028"
+        },
+        "dribbble": {
+          "dimensions": [
+            400,
+            300
+          ],
+          "media": "png",
+          "receipt": "6031",
+          "url": "https://dribbble.com/shots/6031"
+        },
         "facebook": {
           "media": "text",
           "receipt": "503_6003",
@@ -117,6 +177,11 @@
           "receipt": "accounts/505/locations/705/localPosts/6005",
           "url": "https://example.invalid/local/6005"
         },
+        "hashnode": {
+          "media": "text",
+          "receipt": "6020",
+          "url": "https://fixture.hashnode.dev/local-news"
+        },
         "instagram": {
           "media": "png",
           "receipt": "6006",
@@ -126,6 +191,11 @@
           "media": "png",
           "receipt": "6007",
           "url": "https://www.instagram.com/p/6007/"
+        },
+        "lemmy": {
+          "media": "text",
+          "receipt": "6023",
+          "url": "https://community.example.invalid/post/6023"
         },
         "linkedin": {
           "media": "text",
@@ -152,6 +222,16 @@
           "receipt": "903",
           "url": "https://news.example.invalid/statuses/903"
         },
+        "medium": {
+          "media": "text",
+          "receipt": "6018",
+          "url": "https://medium.com/@fixture/local-news-6018"
+        },
+        "moltbook": {
+          "media": "text",
+          "receipt": "6029",
+          "url": "https://www.moltbook.com/post/6029"
+        },
         "pinterest": {
           "media": "png",
           "receipt": "6008",
@@ -162,10 +242,20 @@
           "receipt": "rc610",
           "url": "https://www.reddit.com/r/local/comments/rc610/"
         },
+        "skool": {
+          "media": "text",
+          "receipt": "6026",
+          "url": "https://www.skool.com/group-local/local-news"
+        },
         "slack": {
           "media": "text",
           "receipt": "1700000000.000611",
           "url": "https://local.slack.com/archives/C811/p1700000000000611"
+        },
+        "telegram": {
+          "media": "text",
+          "receipt": "6027",
+          "url": "https://t.me/fixturechat/6027"
         },
         "tiktok": {
           "media": "h264",
@@ -176,6 +266,36 @@
           "media": "h264",
           "receipt": "9007199254741019",
           "url": "https://www.tiktok.com/@fixture/video/9007199254741019"
+        },
+        "tumblr": {
+          "media": "text",
+          "receipt": "9007199254741022",
+          "url": "https://www.tumblr.com/fixtureblog/9007199254741022"
+        },
+        "twitch": {
+          "media": "text",
+          "receipt": "chat-6025",
+          "url": "https://twitch.tv/fixture"
+        },
+        "vk": {
+          "media": "text",
+          "receipt": "6024",
+          "url": "https://vk.com/feed?w=wall524_6024"
+        },
+        "whop": {
+          "media": "text",
+          "receipt": "post_local",
+          "url": "https://whop.com/experiences/exp_local/post_local"
+        },
+        "wordpress": {
+          "media": "text",
+          "receipt": "6019",
+          "url": "https://blog.example.invalid/local-news/"
+        },
+        "wrapcast": {
+          "media": "text",
+          "receipt": "0xabababababababababababababababababababab",
+          "url": "https://warpcast.com/localnews/0xabababababababababababababababababababab"
         },
         "x": {
           "media": "text",
@@ -336,7 +456,33 @@
           ]
         },
         "dribbble": {
+          "adapterDimensions": [
+            [
+              400,
+              300,
+              true
+            ],
+            [
+              800,
+              600,
+              true
+            ],
+            [
+              399,
+              300,
+              false
+            ],
+            [
+              800,
+              601,
+              false
+            ]
+          ],
           "maximum": 40000,
+          "mediaErrors": [
+            "Requires one item",
+            "Does not support mp4 files"
+          ],
           "rejection": "Requires one item",
           "tooLong": [
             false,
@@ -416,6 +562,10 @@
           ]
         },
         "listmonk": {
+          "helperCounts": [
+            100000000,
+            100000001
+          ],
           "ingress": [
             413,
             413
@@ -644,6 +794,21 @@
       "paused": "TERMINATED",
       "timerSeconds": 3600,
       "timersAfterEdit": 1
+    },
+    "multiSchedule": {
+      "afterWorkerRestart": true,
+      "cancelled": 2,
+      "channels": [
+        "cw02-disconnected",
+        "report-channel"
+      ],
+      "deadlineToleranceSeconds": 5,
+      "edited": "2032-02-11T17:00:00.000Z",
+      "foreign": 404,
+      "original": "2032-02-11T14:00:00.000Z",
+      "replacedTimers": 2,
+      "retained": 2,
+      "terminatedRuns": 2
     },
     "passwordReset": {
       "accepted": [
@@ -1801,6 +1966,34 @@
           true
         ],
         "updated": true
+      }
+    },
+    "SRC-89dfffe507": {
+      "candidate": {
+        "deleted": true,
+        "paused": "TERMINATED",
+        "replaced": 1,
+        "requestedMinutes": [
+          15,
+          45
+        ],
+        "timerSeconds": [
+          900,
+          2700
+        ]
+      },
+      "reference": {
+        "deleted": true,
+        "paused": "TERMINATED",
+        "replaced": 0,
+        "requestedMinutes": [
+          15,
+          45
+        ],
+        "timerSeconds": [
+          3600,
+          3600
+        ]
       }
     }
   }

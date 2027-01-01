@@ -30,6 +30,12 @@ def exercise(browser, width, height):
             page.locator("#locale").click()
         assert page.locator("html").get_attribute("dir") == direction
         assert page.locator("html").get_attribute("lang") == lang
+        for key in ("PR-REL-3415","CP-16-01","DOC-71de4ba9aff4"):
+            page.locator("#both").fill(key.lower())
+            assert page.locator("#matches article").count()==1
+            assert key in page.locator("#matches article").inner_text()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.locator("#both").clear()
         for section in ("gates", "journeys", "rows"):
             button = page.locator("#group-" + section)
             button.click()

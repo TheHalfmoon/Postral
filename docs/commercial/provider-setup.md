@@ -32,7 +32,7 @@ Review of public documentation found [metered X access](https://docs.x.com/x-api
 
 ## discord
 
-[Guild bot application](https://discord.com/developers/applications) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/discord.provider.ts) · No paired worker receipt · Sandbox and live unqualified
+[Guild bot application](https://discord.com/developers/applications) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/discord.provider.ts) · Worker receipt verified offline · Sandbox and live unqualified
 
 - CP-12-13 · CP-12-21 · CP-12-25 · CG10 · CG14 · CG15. Required only to offer this channel.
 - Registered OAuth application and bot installed in a test server with access to the selected channel and attachment permissions. Check bot verification and privileged intents.
@@ -44,7 +44,7 @@ Review of public documentation found [metered X access](https://docs.x.com/x-api
 
 ## dribbble
 
-[Designer OAuth application](https://developer.dribbble.com/) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts) · No paired worker receipt · Sandbox and live unqualified
+[Designer OAuth application](https://developer.dribbble.com/) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts) · Worker receipt verified offline · Sandbox and live unqualified
 
 - CP-12-20 · CP-12-21 · CP-12-25 · CG10 · CG14 · CG15. Required only to offer this channel.
 - Approved OAuth upload client and test designer with shot upload rights. Verify the credentials used on the authorization and exchange paths agree. Confirm upload access.
@@ -80,7 +80,7 @@ Review of public documentation found [metered X access](https://docs.x.com/x-api
 
 ## hashnode
 
-[Publication author token](https://apidocs.hashnode.com/) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts) · No paired worker receipt · Sandbox and live unqualified
+[Publication author token](https://apidocs.hashnode.com/) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts) · Worker receipt verified offline · Sandbox and live unqualified
 
 - CP-12-18 · CP-12-21 · CP-12-25 · CG10 · CG14 · CG15. Required only to offer this channel.
 - Authorized test author API key and writable publication ID. Check cover image reachability. Confirm publication membership.
@@ -128,7 +128,7 @@ Review of public documentation found [metered X access](https://docs.x.com/x-api
 
 ## lemmy
 
-[Instance user](https://join-lemmy.org/docs/) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts) · No paired worker receipt · Sandbox and live unqualified
+[Instance user](https://join-lemmy.org/docs/) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts) · Worker receipt verified offline · Sandbox and live unqualified
 
 - CP-12-20 · CP-12-21 · CP-12-25 · CG10 · CG14 · CG15. Required only to offer this channel.
 - Approved instance, dedicated account and a test community accepting the requested submission type. Check community posting permissions.
@@ -200,7 +200,7 @@ Review of public documentation found [metered X access](https://docs.x.com/x-api
 
 ## medium
 
-[Existing author integration](https://github.com/Medium/medium-api-docs) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/medium.provider.ts) · No paired worker receipt · Sandbox and live unqualified
+[Existing author integration](https://github.com/Medium/medium-api-docs) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/medium.provider.ts) · Worker receipt verified offline · Sandbox and live unqualified
 
 - CP-12-17 · CP-12-21 · CP-12-25 · CG10 · CG14 · CG15. Required only to offer this channel.
 - Existing authorized integration token and author or publication rights. Verify current token availability before relying on this path. Confirm legacy access before offering connection.
@@ -224,7 +224,7 @@ Review of public documentation found [metered X access](https://docs.x.com/x-api
 
 ## moltbook
 
-[Registered agent](https://www.moltbook.com/skill.md) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts) · No paired worker receipt · Sandbox and live unqualified
+[Registered agent](https://www.moltbook.com/skill.md) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts) · Worker receipt verified offline · Sandbox and live unqualified
 
 - CP-12-20 · CP-12-21 · CP-12-25 · CG10 · CG14 · CG15. Required only to offer this channel.
 - Authorized agent API key, confirmed claim status and access to the chosen community. Confirm owner verification and automated posting policy.
@@ -272,7 +272,7 @@ Review of public documentation found [metered X access](https://docs.x.com/x-api
 
 ## skool
 
-[Community administrator](https://www.skool.com/) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/skool.provider.ts) · No paired worker receipt · Sandbox and live unqualified
+[Community administrator](https://www.skool.com/) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/skool.provider.ts) · Worker receipt verified offline · Sandbox and live unqualified
 
 - CP-12-20 · CP-12-21 · CP-12-25 · CG10 · CG14 · CG15. Required only to offer this channel.
 - Compatible browser extension, signed-in test member and a controlled community with posting rights. Confirm supported posting API and agreement.
@@ -296,7 +296,7 @@ Review of public documentation found [metered X access](https://docs.x.com/x-api
 
 ## telegram
 
-[Bot and channel administrator](https://core.telegram.org/bots/api) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts) · No paired worker receipt · Sandbox and live unqualified
+[Bot and channel administrator](https://core.telegram.org/bots/api) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts) · Worker receipt verified offline · Sandbox and live unqualified
 
 - CP-12-14 · CP-12-21 · CP-12-25 · CG10 · CG14 · CG15. Required only to offer this channel.
 - Authorized bot and a dedicated chat or channel accepting bot messages. Confirm channel administrator and media permissions. Authorize posting to isolated channel.
@@ -344,7 +344,7 @@ Review of public documentation found [metered X access](https://docs.x.com/x-api
 
 ## tumblr
 
-[Blog OAuth client](https://www.tumblr.com/oauth/apps) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts) · No paired worker receipt · Sandbox and live unqualified
+[Blog OAuth client](https://www.tumblr.com/oauth/apps) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts) · Worker receipt verified offline · Sandbox and live unqualified
 
 - CP-12-20 · CP-12-21 · CP-12-25 · CG10 · CG14 · CG15. Required only to offer this channel.
 - Registered OAuth client and a test blog writable by the selected identity. Confirm target blog rights.
@@ -356,7 +356,7 @@ Review of public documentation found [metered X access](https://docs.x.com/x-api
 
 ## twitch
 
-[Chat OAuth application](https://dev.twitch.tv/console/apps) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts) · No paired worker receipt · Sandbox and live unqualified
+[Chat OAuth application](https://dev.twitch.tv/console/apps) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts) · Worker receipt verified offline · Sandbox and live unqualified
 
 - CP-12-20 · CP-12-21 · CP-12-25 · CG10 · CG14 · CG15. Required only to offer this channel.
 - Registered application and test chat identity authorized for the selected broadcaster and requested moderation action. Confirm channel moderation and bot limits.
@@ -368,7 +368,7 @@ Review of public documentation found [metered X access](https://docs.x.com/x-api
 
 ## vk
 
-[VK ID application](https://dev.vk.com/) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/vk.provider.ts) · No paired worker receipt · Sandbox and live unqualified
+[VK ID application](https://dev.vk.com/) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/vk.provider.ts) · Worker receipt verified offline · Sandbox and live unqualified
 
 - CP-12-20 · CP-12-21 · CP-12-25 · CG10 · CG14 · CG15. Required only to offer this channel.
 - Registered VK ID application, authorized test wall and granted wall posting permissions. Confirm wall posting rights and app moderation.
@@ -380,7 +380,7 @@ Review of public documentation found [metered X access](https://docs.x.com/x-api
 
 ## whop
 
-[Whop application](https://dev.whop.com/) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/whop.provider.ts) · No paired worker receipt · Sandbox and live unqualified
+[Whop application](https://dev.whop.com/) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/whop.provider.ts) · Worker receipt verified offline · Sandbox and live unqualified
 
 - CP-12-20 · CP-12-21 · CP-12-25 · CG10 · CG14 · CG15. Required only to offer this channel.
 - Registered app and authorized test experience with writable forum access. Review company permissions and distribution terms.
@@ -392,7 +392,7 @@ Review of public documentation found [metered X access](https://docs.x.com/x-api
 
 ## wordpress
 
-[Site author application password](https://developer.wordpress.org/rest-api/) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts) · No paired worker receipt · Sandbox and live unqualified
+[Site author application password](https://developer.wordpress.org/rest-api/) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts) · Worker receipt verified offline · Sandbox and live unqualified
 
 - CP-12-16 · CP-12-21 · CP-12-25 · CG10 · CG14 · CG15. Required only to offer this channel.
 - Dedicated test site with REST enabled and an application password for a scoped author. Confirm media and post permissions. Confirm HTTPS and media capability.
@@ -404,7 +404,7 @@ Review of public documentation found [metered X access](https://docs.x.com/x-api
 
 ## wrapcast
 
-[Farcaster signer](https://docs.neynar.com/) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts) · No paired worker receipt · Sandbox and live unqualified
+[Farcaster signer](https://docs.neynar.com/) · [Registered adapter](../../libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts) · Worker receipt verified offline · Sandbox and live unqualified
 
 - CP-12-20 · CP-12-21 · CP-12-25 · CG10 · CG14 · CG15. Required only to offer this channel.
 - Approved Farcaster test identity, configured Neynar app and authorized signer. Leave paid sponsorship disabled. Verify signer custody and service pricing.

@@ -1,8 +1,8 @@
 {
   "scope": "Publishing only. IMPLEMENTED indicates a source post method. ISOLATED_VERIFIED requires an offline paired worker receipt. No end-to-end customer, consent or vendor acceptance is implied.",
   "operations": "channels.json",
-  "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53190142782",
-  "candidate": "7e2833a470fdd4d46d852288928e791cd5608946",
+  "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53197642395",
+  "candidate": "afb37553830eac196fafa90c3b6c3e152aa8f0e2",
   "proof": "evidence/P05/paired.json",
   "providers": [
     {
@@ -37,22 +37,28 @@
       "registered": true,
       "source": "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts",
       "IMPLEMENTED": true,
-      "ISOLATED_VERIFIED": false,
+      "ISOLATED_VERIFIED": true,
       "SANDBOX_VERIFIED": false,
       "LIVE_VERIFIED": false,
-      "offlineRequests": [],
-      "evidence": null
+      "offlineRequests": [
+        "guild",
+        "publish"
+      ],
+      "evidence": "controlledChannels"
     },
     {
       "id": "dribbble",
       "registered": true,
       "source": "libraries/nestjs-libraries/src/integrations/social/dribbble.provider.ts",
       "IMPLEMENTED": true,
-      "ISOLATED_VERIFIED": false,
+      "ISOLATED_VERIFIED": true,
       "SANDBOX_VERIFIED": false,
       "LIVE_VERIFIED": false,
-      "offlineRequests": [],
-      "evidence": null
+      "offlineRequests": [
+        "read",
+        "publish"
+      ],
+      "evidence": "controlledChannels"
     },
     {
       "id": "facebook",
@@ -85,11 +91,13 @@
       "registered": true,
       "source": "libraries/nestjs-libraries/src/integrations/social/hashnode.provider.ts",
       "IMPLEMENTED": true,
-      "ISOLATED_VERIFIED": false,
+      "ISOLATED_VERIFIED": true,
       "SANDBOX_VERIFIED": false,
       "LIVE_VERIFIED": false,
-      "offlineRequests": [],
-      "evidence": null
+      "offlineRequests": [
+        "publish"
+      ],
+      "evidence": "controlledChannels"
     },
     {
       "id": "instagram",
@@ -139,11 +147,14 @@
       "registered": true,
       "source": "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts",
       "IMPLEMENTED": true,
-      "ISOLATED_VERIFIED": false,
+      "ISOLATED_VERIFIED": true,
       "SANDBOX_VERIFIED": false,
       "LIVE_VERIFIED": false,
-      "offlineRequests": [],
-      "evidence": null
+      "offlineRequests": [
+        "login",
+        "publish"
+      ],
+      "evidence": "controlledChannels"
     },
     {
       "id": "linkedin",
@@ -214,11 +225,13 @@
       "registered": true,
       "source": "libraries/nestjs-libraries/src/integrations/social/medium.provider.ts",
       "IMPLEMENTED": true,
-      "ISOLATED_VERIFIED": false,
+      "ISOLATED_VERIFIED": true,
       "SANDBOX_VERIFIED": false,
       "LIVE_VERIFIED": false,
-      "offlineRequests": [],
-      "evidence": null
+      "offlineRequests": [
+        "publish"
+      ],
+      "evidence": "controlledChannels"
     },
     {
       "id": "mewe",
@@ -236,11 +249,13 @@
       "registered": true,
       "source": "libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts",
       "IMPLEMENTED": true,
-      "ISOLATED_VERIFIED": false,
+      "ISOLATED_VERIFIED": true,
       "SANDBOX_VERIFIED": false,
       "LIVE_VERIFIED": false,
-      "offlineRequests": [],
-      "evidence": null
+      "offlineRequests": [
+        "publish"
+      ],
+      "evidence": "controlledChannels"
     },
     {
       "id": "nostr",
@@ -286,11 +301,13 @@
       "registered": true,
       "source": "libraries/nestjs-libraries/src/integrations/social/skool.provider.ts",
       "IMPLEMENTED": true,
-      "ISOLATED_VERIFIED": false,
+      "ISOLATED_VERIFIED": true,
       "SANDBOX_VERIFIED": false,
       "LIVE_VERIFIED": false,
-      "offlineRequests": [],
-      "evidence": null
+      "offlineRequests": [
+        "publish"
+      ],
+      "evidence": "controlledChannels"
     },
     {
       "id": "slack",
@@ -312,11 +329,13 @@
       "registered": true,
       "source": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts",
       "IMPLEMENTED": true,
-      "ISOLATED_VERIFIED": false,
+      "ISOLATED_VERIFIED": true,
       "SANDBOX_VERIFIED": false,
       "LIVE_VERIFIED": false,
-      "offlineRequests": [],
-      "evidence": null
+      "offlineRequests": [
+        "publish"
+      ],
+      "evidence": "controlledChannels"
     },
     {
       "id": "threads",
@@ -369,66 +388,79 @@
       "registered": true,
       "source": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts",
       "IMPLEMENTED": true,
-      "ISOLATED_VERIFIED": false,
+      "ISOLATED_VERIFIED": true,
       "SANDBOX_VERIFIED": false,
       "LIVE_VERIFIED": false,
-      "offlineRequests": [],
-      "evidence": null
+      "offlineRequests": [
+        "publish"
+      ],
+      "evidence": "controlledChannels"
     },
     {
       "id": "twitch",
       "registered": true,
       "source": "libraries/nestjs-libraries/src/integrations/social/twitch.provider.ts",
       "IMPLEMENTED": true,
-      "ISOLATED_VERIFIED": false,
+      "ISOLATED_VERIFIED": true,
       "SANDBOX_VERIFIED": false,
       "LIVE_VERIFIED": false,
-      "offlineRequests": [],
-      "evidence": null
+      "offlineRequests": [
+        "publish"
+      ],
+      "evidence": "controlledChannels"
     },
     {
       "id": "vk",
       "registered": true,
       "source": "libraries/nestjs-libraries/src/integrations/social/vk.provider.ts",
       "IMPLEMENTED": true,
-      "ISOLATED_VERIFIED": false,
+      "ISOLATED_VERIFIED": true,
       "SANDBOX_VERIFIED": false,
       "LIVE_VERIFIED": false,
-      "offlineRequests": [],
-      "evidence": null
+      "offlineRequests": [
+        "publish"
+      ],
+      "evidence": "controlledChannels"
     },
     {
       "id": "whop",
       "registered": true,
       "source": "libraries/nestjs-libraries/src/integrations/social/whop.provider.ts",
       "IMPLEMENTED": true,
-      "ISOLATED_VERIFIED": false,
+      "ISOLATED_VERIFIED": true,
       "SANDBOX_VERIFIED": false,
       "LIVE_VERIFIED": false,
-      "offlineRequests": [],
-      "evidence": null
+      "offlineRequests": [
+        "publish"
+      ],
+      "evidence": "controlledChannels"
     },
     {
       "id": "wordpress",
       "registered": true,
       "source": "libraries/nestjs-libraries/src/integrations/social/wordpress.provider.ts",
       "IMPLEMENTED": true,
-      "ISOLATED_VERIFIED": false,
+      "ISOLATED_VERIFIED": true,
       "SANDBOX_VERIFIED": false,
       "LIVE_VERIFIED": false,
-      "offlineRequests": [],
-      "evidence": null
+      "offlineRequests": [
+        "types",
+        "publish"
+      ],
+      "evidence": "controlledChannels"
     },
     {
       "id": "wrapcast",
       "registered": true,
       "source": "libraries/nestjs-libraries/src/integrations/social/farcaster.provider.ts",
       "IMPLEMENTED": true,
-      "ISOLATED_VERIFIED": false,
+      "ISOLATED_VERIFIED": true,
       "SANDBOX_VERIFIED": false,
       "LIVE_VERIFIED": false,
-      "offlineRequests": [],
-      "evidence": null
+      "offlineRequests": [
+        "publish"
+      ],
+      "evidence": "controlledChannels"
     },
     {
       "id": "x",

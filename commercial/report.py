@@ -131,6 +131,10 @@ def render(matrix, scope, legacy):
     validate(matrix, scope, legacy)
     data = {key: matrix[key] for key in COLLECTIONS}
     data["previous"] = baseline(legacy)
+    data["original"] = [dict(id=row["id"],capability=row["behavior"],status=row["status"],
+                             acceptance=row["acceptance"],evidence=[row["evidence"]] if row.get("evidence") else [])
+                        for row in legacy["requirements"]]
+    assert len({row["id"] for row in data["original"]+data["rows"]})==971
     raw = json.dumps(data, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     fingerprint = sha256(raw.encode()).hexdigest()[:12]
     data["ar"] = NAMES

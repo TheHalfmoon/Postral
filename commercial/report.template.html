@@ -69,6 +69,10 @@ footer p{margin:6px auto 9px}.legacy{display:flex;align-items:center;gap:10px 18
  #groups .number{margin:0}#groups b{font-size:19px}.track{grid-column:1/-1;height:5px}
  .legend{margin:14px auto 20px}.decision{margin-top:18px}.line{gap:6px}
 }
+#lookup{margin-block:20px;overflow-wrap:anywhere}
+#lookup input{display:block;width:100%;margin-top:6px}
+#lookup article{padding-block:12px;border-block-end:1px solid #c4d6d5}
+#lookup article p{margin:6px 0}
 </style>
 </head>
 <body>
@@ -77,7 +81,7 @@ footer p{margin:6px auto 9px}.legacy{display:flex;align-items:center;gap:10px 18
   <div class="brand" dir="ltr"><svg aria-hidden="true" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#a6efdb"/><path d="M9 28V8h12a7 7 0 1 1 0 14h-4l4-5a2 2 0 1 0 0-4h-7v15z" fill="#102934"/></svg>Postral</div>
   <nav><a href="Plan.md" data-ar="الخطة">Master plan</a><a href="review.md" data-ar="المراجعة">Review</a><a href="readiness.md" data-ar="التقرير">Report</a><button id="locale" lang="ar">العربية</button></nav>
  </div>
- <div class="decision"><span class="eyebrow" data-ar="المراجعة التجارية · الإصدار ٢">Commercial review · V2</span><span id="verdict"></span></div>
+ <div class="decision"><span class="eyebrow" data-ar="المراجعة التجارية · الإصدار المرشّح ٤">Commercial review · RC4</span><span id="verdict"></span></div>
  <h1 data-ar="جاهزية الإطلاق">Launch readiness</h1>
  <p id="summary"></p>
 </div></header>
@@ -94,12 +98,20 @@ footer p{margin:6px auto 9px}.legacy{display:flex;align-items:center;gap:10px 18
   </div>
   <div id="records"></div>
  </section>
+ <section id="lookup">
+  <label for="both" data-ar="البحث في جميع المتطلبات (٩٧١)">Find a requirement across both registers (971)</label>
+  <input id="both" type="search" dir="auto" autocomplete="off" maxlength="120" />
+  <p class="muted" id="hits" role="status"></p>
+  <div id="matches"></div>
+ </section>
  <footer>
   <strong data-ar="سجل الإصدار الأول">V1 engineering record</strong>
   <p id="baseline" class="muted"></p>
   <div class="legacy"><a href="../progress.md#requirements" data-ar="التقرير السابق">Original report</a>
   <a href="../master-plan-v1/dashboard.html" data-ar="البحث في السجل السابق">Find a V1 ID</a>
   <a href="../parity.md" data-ar="المقارنات الأصلية">Original comparisons</a>
+  <a href="founder-actions.html" data-ar="إجراءات المؤسس">Founder actions</a>
+  <a href="rc4-providers.json" data-ar="تأهيل القنوات">Channel qualification</a>
   <a href="matrix.json" data-ar="بيانات الجاهزية">Matrix data</a><code id="digest"></code></div>
  </footer>
 </main>
@@ -129,6 +141,23 @@ const index=new Map();
 for(const key in groups)for(const row of data[key]){
  index.set(row.id,normalize([data.ar[row.id],...Object.values(row)].join(' ')));
 }
+function lookup(){
+ const query=normalize(byID('both').value);
+ const container=byID('matches');
+ container.replaceChildren();
+ const rows=data.original.concat(data.rows);
+ const found=query?rows.filter(r=>normalize([r.id,nameOf(r),data.ar[r.id],r.acceptance].join(' ')).includes(query)):[];
+ byID('hits').textContent=query?tr(found.length+' matches · First 12 shown at most','عدد النتائج '+found.length+' · تُعرض أول ١٢ نتيجة كحد أقصى'):tr('Enter an ID or a phrase. Evidence retains its original language.','أدخل معرّفًا أو عبارة. تُعرض الأدلة بلغتها الأصلية.');
+ for(const row of found.slice(0,12)){
+   const article=element(container,'article');
+   element(article,'bdi',row.id+' · '+titleOf(row));
+   const status=state(row);
+   element(article,'p',status==='NOT_STARTED'?tr('Not started','لم يبدأ'):tr(...labels[status]));
+   element(article,'p',row.acceptance).dir='auto';
+   for(const file of row.evidence||[])element(article,'p',file,'muted').dir='ltr';
+ }
+}
+byID('both').oninput=lookup;
 function reset(){
  search.value='';filters.value='';orders.value='';
  if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);
@@ -229,6 +258,7 @@ function list(){
 function render(){
  const lang=ar?'ar':'en';
  document.documentElement.lang=lang;document.documentElement.dir=ar?'rtl':'ltr';
+ lookup();
  document.title=tr('Postral · Launch readiness','Postral · جاهزية الإطلاق');
  byID('locale').lang=ar?'en':'ar';byID('locale').textContent=tr('العربية','English');
  for(const [el,en] of fixed)el.textContent=tr(en,el.dataset.ar);
@@ -256,7 +286,7 @@ byID('locale').onclick=()=>{
 byID('clear').onclick=()=>{reset();list();search.focus()};
 filters.onchange=orders.onchange=search.oninput=list;
 document.addEventListener('keydown',e=>{
- if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&document.activeElement!==search){e.preventDefault();search.focus()}
+ if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&document.activeElement!==search&&document.activeElement!==byID('both')){e.preventDefault();search.focus()}
  if(e.key==='Escape'&&document.activeElement===search){reset();list()}
 });
 function reveal(){
