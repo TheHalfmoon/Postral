@@ -1498,6 +1498,14 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     items.push({content,publishDate});
   }
   await test('studio-review').check();
+  const repeated='  '+items[0].content.toUpperCase()+'  ';
+  await test('studio-campaign-text-2').fill(repeated);
+  assert.equal(await test('studio-campaign-text-2').inputValue(),repeated);
+  assert.match(await test('studio-similar-2').innerText(),lang==='ar'?/المسودة رقم/:/draft 1/);
+  assert(!await test('studio-review').isChecked());
+  await test('studio-campaign-text-2').fill(items[1].content);
+  await test('studio-similar-2').waitFor({state:'detached'});
+  await test('studio-review').check();
   items[1].content+=' '+tag;
   await test('studio-campaign-text-2').fill(items[1].content);
   assert(!await test('studio-review').isChecked());

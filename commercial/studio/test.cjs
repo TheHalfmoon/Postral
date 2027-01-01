@@ -526,6 +526,12 @@ test('campaign approval required, ordered, scoped and frozen on ambiguous respon
   for (let i = 2; i <= 3; i++)
     change(field('campaign-date-' + i), '2099-03-01T00:0' + i);
   click('review');
+  change(field('campaign-text-3'), '  REVIEW\n  sample ');
+  assert.match(field('similar-3').textContent, /draft 1$/);
+  assert.equal(field('campaign-text-3').value, '  REVIEW\n  sample ');
+  change(field('campaign-text-3'), proposals[2]);
+  assert.equal(screen.queryByTestId('studio-similar-3'), null);
+  click('review');
   change(field('campaign-text-1'), proposals[2]);
   assert.equal(field('review').checked, false);
   assert.equal(field('review').disabled, true);

@@ -174,6 +174,10 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
       platform.length <= 60 &&
       remaining !== 0
   );
+  // Compare in memory only. Keep intentional casing, links and line breaks intact.
+  const fingerprints = proposals?.map(({ content }) =>
+    content.normalize('NFC').trim().replace(/\s+/gu, ' ').toLowerCase()
+  );
   const hasWork = !!(attempt || advice || text || draft || voice || platform);
 
   useEffect(() => () => pending.current?.abort(), []);
@@ -589,6 +593,15 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
                       {t('Draft', 'المسودة')}{' '}
                       {(i + 1).toLocaleString(ar ? 'ar' : 'en')}
                     </legend>
+                    {fingerprints?.[i] && fingerprints.indexOf(fingerprints[i]) < i && (
+                      <p role="status" data-testid={'studio-similar-' + (i + 1)}>
+                        {t(
+                          'Check for repeated text. This reads like draft',
+                          'تحقق من تكرار النص. هذه المسودة تشبه المسودة رقم'
+                        )}{' '}
+                        {(fingerprints.indexOf(fingerprints[i]) + 1).toLocaleString(ar ? 'ar' : 'en')}
+                      </p>
+                    )}
                     <label>
                       {t('Post text', 'نص المنشور')}
                       <textarea

@@ -66,6 +66,16 @@ def compare(directory, candidate):
                 'SRC-8b367d888b','SRC-e9bca5d376',
                 'SRC-467fddd76c','PR-FUNC-1627','PR-FUNC-1613','PR-FUNC-1609','controlledConnection','controlledContent','controlledDelivery','PR-FUNC-1620','controlledChannels','PR-FUNC-1614','controlledLimits','PR-FUNC-1622','scopedClips','scopedLibrary','scopedMutations','scopedSettings','scopedReads','multiSchedule','teamRestart','deliveryRestart','SRC-7ba2cfab1a','SRC-e836a030de','controlledMedia','PR-FUNC-1619'}
     for key in sorted(required & left.keys() & right.keys()):
+        if key=='scopedSettings':
+            # Kick requires the discriminator fixed by the candidate's DTO.
+            # Record the mismatch separately and compare every other field directly.
+            before=left[key]['schemas'].pop('kick')
+            after=right[key]['schemas'].pop('kick')
+            common=dict(maxLength=500,rules=False,tools=[])
+            assert before==dict(common,fields=[],required=[])
+            assert after==dict(common,fields=['__type'],required=['__type'])
+            print('INTENTIONAL','kickDiscovery',json.dumps(dict(reference=before,candidate=after),sort_keys=True))
+            assert len(left[key]['schemas'])==34
         if key=='SRC-89dfffe507':
             common=dict(requestedMinutes=[15,45],paused='TERMINATED',deleted=True)
             assert left[key]==dict(common,timerSeconds=[3600,3600],replaced=0)
