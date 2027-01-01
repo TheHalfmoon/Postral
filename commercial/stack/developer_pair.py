@@ -127,6 +127,51 @@ def open_mcp(token):
     return rpc,init,names
 
 
+def mutations(token,org):
+    from journey import WEB, HOST
+    def send(method,path,expected,body=None):
+        conn=HTTPConnection(HOST,3000,timeout=15)
+        try:
+            conn.request(method,'/public/v1'+path,json.dumps(body) if body else None,
+                         headers={'Authorization':token,'Content-Type':'application/json'})
+            response=conn.getresponse()
+            assert response.status==expected,response.status
+            return json.loads(response.read()) if expected!=401 else None
+        finally:
+            conn.close()
+    def redis(*args):
+        return subprocess.check_output(['redis-cli','-h',HOST,'--raw',*args],
+            stderr=subprocess.DEVNULL,timeout=5).strip()
+    link='/integrations/connect'
+    payload={'integration':'threads'}
+    issued=send('POST',link,201,payload)
+    prefix=WEB+'/integrations/connect/'
+    assert set(issued)=={'url'} and issued['url'].startswith(prefix)
+    code=issued['url'][len(prefix):]
+    assert re.fullmatch('[a-f0-9]{64}',code)
+    key='connectLink:'+code
+    assert json.loads(redis('GET',key))==dict(org=org,integration='threads',allowMultiple=False)
+    assert 0<int(redis('TTL',key))<=3600
+    assert redis('DEL',key)==b'1'
+    extra,=cli(token,'draft','cli-linked','threads','2030-04-08T12:00:00Z',stdin='Remove this draft')
+    post=extra['postId']
+    def count(post,removed):
+        return app.sql("""SELECT count(*) FROM "Post" WHERE id=:'post' AND "organizationId"=:'org'
+          AND ("deletedAt" IS NOT NULL)=:'removed'::boolean AND "releaseId" IS NULL""",
+          post=post,org=org,removed=str(removed))=='1'
+    assert count(post,False)
+    assert send('DELETE','/posts/'+post,200)==dict(id=post)
+    assert count(post,True)
+    def withdrawn(kept,capture):
+        before=redis('--scan','--pattern','connectLink:*')
+        send('POST',link,401,payload)
+        send('DELETE','/posts/'+kept,401)
+        assert count(kept,False) and count(post,True)
+        assert before==redis('--scan','--pattern','connectLink:*')
+        capture('scopedMutations',link=201,expiring=True,removed=200,softDeleted=True,revoked=[401,401])
+    return withdrawn
+
+
 def mcp(token,org):
     import base64
     from sdk_pair import PNG
@@ -180,6 +225,7 @@ def mcp(token,org):
                (SELECT count(*) FROM "Post" WHERE "organizationId"=:'org' AND id=:'post'
                   AND "integrationId"='cli-linked' AND "releaseId" IS NULL AND state='DRAFT')""",
                org=org,media=uploaded['id'],path=uploaded['path'],post=row['id'])
+    withdrawn=mutations(token,org)
     saved=effects()
     assert saved.endswith('|1|1')
     rpc,init,names=open_mcp(token)
@@ -194,6 +240,7 @@ def mcp(token,org):
     def revoked(capture):
         rpc('tools/call',args,4,401)
         authorized_clients(token,401)
+        withdrawn(row['id'],capture)
         cli(token,'analytics','cli-linked','7',expected=3)
         cli(token,'upload',str(fixture),expected=3)
         cli(token,'draft','cli-linked','threads','2030-03-15T12:00:00Z',stdin='Denied',expected=3)
