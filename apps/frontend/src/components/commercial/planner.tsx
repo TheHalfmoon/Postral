@@ -35,6 +35,10 @@ const phases = [
 ] as const;
 const metricNames = ['Favorites', 'Boosts', 'Replies', 'Quotes'] as const;
 type Delivery = {
+  revision?: string;
+  spaceId?: string;
+  brandId?: string;
+  channelId?: string;
   id: string;
   channel: string;
   content: string;
@@ -143,7 +147,9 @@ function useRows<Row>(orgId: string, url: string, key: (item: Row) => string) {
   };
 }
 
-function DeliveryHistory({ rows, ar }: { rows: Delivery[]; ar: boolean }) {
+function DeliveryHistory({ rows, ar, controls }: {
+  rows: Delivery[]; ar: boolean; controls: (row: Delivery) => React.ReactNode
+}) {
   const t = (en: string, arabic: string) => (ar ? arabic : en);
   const labels = {
     consented: t('Public delivery authorized', 'تم السماح بالنشر العام'),
@@ -213,6 +219,7 @@ function DeliveryHistory({ rows, ar }: { rows: Delivery[]; ar: boolean }) {
                   <bdi>{row.channel}</bdi>
                 </strong>
                 <p dir="auto">{row.content}</p>
+                {row.status === 'consented' && controls(row)}
                 {(row.status === 'uncertain' || row.status === 'restore_review') && (
                   <p>
                     {t(
@@ -284,7 +291,10 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
   const [time, setTime] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<string>();
-  const [notice, setNotice] = useState<'saved' | 'pair' | 'held'>();
+  const [notice, setNotice] = useState<'saved' | 'pair' | 'held' | 'withdrawn'>();
+  const [withdrawal, setWithdrawal] = useState<Held | Delivery>();
+  const [withdrawalIssue, setWithdrawalIssue] = useState(false);
+  const [reviewVersion, setReviewVersion] = useState(0);
   const [problem, setProblem] = useState<'access' | 'unknown' | 'invalid'>();
   const pending = useRef<AbortController | null>(null);
   const [intent, setIntent] = useState<Held>();
@@ -313,9 +323,64 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
   );
 
   function refreshQueue() {
+    setWithdrawal(undefined);
+    setWithdrawalIssue(false);
     setIntent(undefined);
     setConsentIssue(false);
     calendar.refresh();
+  }
+
+  async function withdraw(item: Held | Delivery) {
+    const held = 'dispatch' in item;
+    if (consentPending.current || withdrawal !== item ||
+        !(held ? calendar.items?.includes(item) : calendar.deliveries?.includes(item))) return;
+    const operation = new AbortController();
+    consentPending.current = operation;
+    setAllowing(true);
+    setNotice(undefined);
+    setWithdrawal(undefined);
+    try {
+      const response = await request('/commercial/unschedule', {
+        method: 'POST', cache: 'no-store', signal: operation.signal,
+        headers: { 'x-postral-action': 'unschedule', 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          expectedOrg: orgId, postId: item.id, revision: item.revision,
+          spaceId: item.spaceId, brandId: item.brandId, channelId: item.channelId,
+          publishDate: item.publishDate, expectedStatus: held ? 'held' : 'consented',
+        }),
+      });
+      if (response.status !== 201 || (await response.json())?.withdrawn !== true) throw Error();
+      if (operation.signal.aborted) return;
+      setNotice('withdrawn');
+      setSaved(item.id);
+      setReviewVersion(n => n + 1);
+      refreshQueue();
+      onChange();
+    } catch {
+      if (!operation.signal.aborted) setWithdrawalIssue(true);
+    } finally {
+      consentPending.current = null;
+      if (!operation.signal.aborted) setAllowing(false);
+    }
+  }
+
+  function controls(item: Held | Delivery) {
+    if (!item.revision || !item.spaceId || !item.brandId || !item.channelId) return null;
+    return withdrawal === item ? (
+      <div className={styles.warning}>
+        <p>{t('Remove this schedule and require a new review before publishing?',
+          'هل تريد إلغاء الجدولة وطلب مراجعة جديدة قبل النشر؟')}</p>
+        <button type="button" disabled={allowing} data-testid="unschedule-cancel"
+          onClick={() => setWithdrawal(undefined)}>{t('Keep schedule', 'الاحتفاظ بالموعد')}</button>
+        <button type="button" disabled={allowing} data-testid="unschedule-confirm"
+          onClick={() => withdraw(item)}>{t('Return to drafts', 'إعادة إلى المسودات')}</button>
+      </div>
+    ) : (
+      <button type="button" disabled={allowing} data-testid="unschedule"
+        onClick={() => { setIntent(undefined); setWithdrawal(item); setNotice(undefined); }}>
+        {t('Cancel schedule', 'إلغاء الجدولة')}
+      </button>
+    );
   }
 
   async function allowDelivery(item: Held) {
@@ -637,7 +702,7 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
         )}
       </section>
       <DraftReviews
-        key={saved ?? ''}
+        key={reviewVersion + ':' + (saved ?? '')}
         orgId={orgId}
         ar={ar}
         selectedDraftId={saved}
@@ -671,6 +736,14 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
                 'هذه المواعيد محجوزة. النشر التلقائي متوقف.'
               )}
         </p>
+        {withdrawalIssue && (
+          <p role="alert">{t('Cancellation unconfirmed. Refresh and check whether sending has started.',
+            'تعذّر تأكيد الإلغاء. حدّث القائمة وتحقّق مما إذا كان الإرسال قد بدأ.')}</p>
+        )}
+        {notice === 'withdrawn' && (
+          <p role="status" data-testid="unschedule-done">{t('Schedule removed. Review the draft again before scheduling.',
+            'أُلغيت الجدولة. راجع المسودة مجددًا قبل تحديد موعد جديد.')}</p>
+        )}
         {notice === 'held' && (
           <p role="status" className={styles.success}>
             {t(
@@ -706,7 +779,7 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
         {calendar.items?.length === 0 && (
           <p>{t('No held posts.', 'لا توجد منشورات معلّقة.')}</p>
         )}
-        {calendar.items && !consentIssue && (
+        {calendar.items && !withdrawalIssue && !consentIssue && (
           <ol data-testid="planner-held" className={styles.queue}>
             {calendar.items.map((item) => (
               <li
@@ -728,7 +801,8 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
                     <bdi>{item.channel}</bdi> · <bdi>{item.provider}</bdi>
                   </strong>
                   <p dir="auto">{item.content}</p>
-                  {eligible(item) &&
+                  {intent !== item && controls(item)}
+                  {withdrawal !== item && eligible(item) &&
                     (intent === item ? (
                       <div className={styles.warning}>
                         <p>{t('Mastodon account', 'حساب ماستودون')} · <bdi dir="ltr">{item.accountId}</bdi></p>
@@ -740,8 +814,8 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
                         </strong>
                         <p>
                           {t(
-                            'The worker may publish this exact text publicly on the channel above at the scheduled time. This authorization cannot be undone.',
-                            'قد ينشر خادم النشر هذا النص كما هو للعامة على القناة أعلاه في الموعد المحدد. لا يمكن التراجع عن هذا الإذن.'
+                            'The worker may publish this exact text publicly on the channel above at the scheduled time. You can cancel until the worker claims the post.',
+                            'قد ينشر خادم النشر هذا النص كما هو للعامة على القناة أعلاه في الموعد المحدد. يمكنك الإلغاء حتى يبدأ العامل بمعالجة المنشور.'
                           )}
                         </p>
                         <div className={styles.actions}>
@@ -769,7 +843,7 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
                         data-testid="delivery-allow"
                         className={styles.allow}
                         disabled={allowing}
-                        onClick={() => setIntent(item)}
+                        onClick={() => { setWithdrawal(undefined); setIntent(item); }}
                       >
                         {t('Allow public delivery', 'السماح بالنشر العام')}
                       </button>
@@ -780,8 +854,8 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
           </ol>
         )}
       </section>
-      {calendar.deliveries && !consentIssue && (
-        <DeliveryHistory rows={calendar.deliveries} ar={ar} />
+      {calendar.deliveries && !withdrawalIssue && !consentIssue && (
+        <DeliveryHistory rows={calendar.deliveries} ar={ar} controls={controls} />
       )}
     </div>
   );

@@ -1107,6 +1107,23 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await locale('media-workspace');
   assert.equal(await test('client-report').count(),0);
   report('export',lang,width);
+  mark('unschedule');
+  const heldRow=page.locator('[data-testid="planner-held-item"][data-post-id="'+alsoId+'"]');
+  await heldRow.getByTestId('unschedule').click();
+  await click('unschedule-cancel');
+  assert((await call('calendar')).items.some(item=>item.id===alsoId));
+  await heldRow.getByTestId('unschedule').click();
+  await click('unschedule-confirm');
+  await visible('unschedule-done');
+  await heldRow.waitFor({state:'detached'});
+  const remaining=(await call('calendar')).items;
+  assert(remaining.some(item=>item.id===id));
+  assert(!remaining.some(item=>item.id===alsoId));
+  const returned=(await call('reviews')).items.find(item=>item.id===alsoId);
+  assert.equal(returned.content,other.content);
+  assert.equal(returned.decision,null);
+  assert.notEqual(returned.revision,other.revision);
+  await size(page);
   // The isolated service verifies the local chat protocol. Its deterministic
   // response exercises review and persistence, without running model inference.
   mark('studio-consent');

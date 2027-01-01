@@ -670,6 +670,58 @@ export class CommercialRoutes {
   }
 
 
+  @Post('/unschedule')
+  @Header('Cache-Control', 'private, no-store')
+  async unschedule(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,
+                   @Headers('x-postral-action') action: string, @Body() input: unknown) {
+    this.enabled();
+    if (action !== 'unschedule') throw new ForbiddenException();
+    const parsed = scheduleRequest.extend({
+      expectedStatus: z.enum(['held','consented']),
+    }).strict().safeParse(input);
+    if (!parsed.success) throw new BadRequestException('Invalid withdrawal request');
+    const {expectedOrg,spaceId,brandId,postId,channelId,revision,publishDate,expectedStatus}=parsed.data;
+    if (expectedOrg !== org.id) throw new ConflictException('Organization changed');
+    return this.db.$transaction(async tx=>{
+      // Consent and worker claims take the same Post lock. Inspect the delivery
+      // in a fresh statement so a consent committed while we waited is visible.
+      const [scheduled]=await tx.$queryRaw<object[]>`
+        SELECT p.id FROM "Post" p
+        JOIN postral.dispatch d ON (p."organizationId",p.id,p."integrationId",p."updatedAt")=
+          (d.org,d.post,d.channel,d.revision)
+        JOIN postral.channel_brand cb ON (cb.org,cb.space,cb.brand,cb.channel)=
+          (d.org,d.space,d.brand,d.channel)
+        WHERE d.org=${org.id} AND d.post=${postId} AND d.channel=${channelId}
+          AND d.space=${spaceId}::uuid AND d.brand=${brandId}::uuid AND d.status='held'
+          AND to_char(d.revision,'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')=${revision}
+          AND to_char(d.publish_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')=${publishDate}
+          AND p."publishDate"=d.publish_at AT TIME ZONE 'UTC' AND p.state='QUEUE'
+          AND p."deletedAt" IS NULL AND p."publishedAt" IS NULL
+          AND p."releaseId" IS NULL AND p."releaseURL" IS NULL
+        FOR UPDATE OF p FOR SHARE OF d,cb`;
+      const [owner]=await tx.$queryRaw<{ok:boolean}[]>`
+        SELECT postral.owner_at(${org.id},${user.id},${spaceId}::uuid) AS ok`;
+      if (!owner?.ok) throw new ForbiddenException();
+      if (!scheduled) throw new ConflictException('Refresh the current schedule');
+      // The database archives a withdrawal and advances the draft revision,
+      // invalidating approval. Withdrawal remains possible after plan expiry.
+      const changed=await tx.$executeRaw`
+        UPDATE "Post" p SET state='DRAFT',"updatedAt"=clock_timestamp() AT TIME ZONE 'UTC'
+        WHERE p.id=${postId} AND p."organizationId"=${org.id} AND p.state='QUEUE'
+          AND CASE WHEN ${expectedStatus}='held' THEN
+            NOT EXISTS (SELECT FROM postral.delivery a WHERE a.post=p.id)
+          ELSE EXISTS (
+            SELECT FROM postral.delivery a WHERE a.post=p.id AND a.org=p."organizationId"
+              AND a.revision=p."updatedAt" AND a.publish_at=p."publishDate" AT TIME ZONE 'UTC'
+              AND a.instance=postral.instance_id() AND a.status='consented'
+          ) END`;
+      if (changed!==1) throw new ConflictException('Refresh the current schedule');
+      await tx.$executeRaw`INSERT INTO postral.audit(org,actor,action,target)
+        VALUES(${org.id},${user.id},'unscheduled',${postId})`;
+      return {withdrawn:true};
+    });
+  }
+
   @Post('/consent')
   @Header('Cache-Control', 'no-store')
   async consent(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,
@@ -752,7 +804,11 @@ export class CommercialRoutes {
           'publishDate',to_char(d.publish_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
           'releaseURL',CASE WHEN a.status='confirmed' THEN 'https://mastodon.social/statuses/'||a.remote_id END,
           'metrics',CASE WHEN a.status='confirmed' AND s.job IS NOT NULL THEN jsonb_build_object(
-            'observedAt',s.observed_at,'counts',s.counts) END) ORDER BY a.consented_at DESC))
+            'observedAt',s.observed_at,'counts',s.counts) END)
+          || CASE WHEN a.status='consented' AND a.instance=postral.instance_id()
+            THEN jsonb_build_object('revision',to_char(d.revision,'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+              'spaceId',d.space,'brandId',d.brand,'channelId',d.channel)
+            ELSE '{}'::jsonb END ORDER BY a.consented_at DESC))
         FROM postral.delivery a JOIN postral.dispatch d USING(org,post,revision)
         JOIN postral.owner_channel c ON (c.org,c.space,c.brand,c.channel)=(d.org,d.space,d.brand,d.channel)
         JOIN "Post" p ON (p."organizationId",p.id,p."integrationId")=(d.org,d.post,d.channel)

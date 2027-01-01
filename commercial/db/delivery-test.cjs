@@ -82,6 +82,39 @@ module.exports = async function deliveryChecks(db, routes, org, owner, member, s
     if (ms > 0) await wait(ms + 20);
   };
 
+  const unschedule = (record,publishDate,expectedStatus,changes={},actor=owner,action='unschedule') =>
+    routes.unschedule(org,actor,action,{
+      expectedOrg:org.id,spaceId,brandId,channelId:primary,postId:record.id,
+      revision:record.revision,publishDate,expectedStatus,...changes,
+    });
+  const refused = (code,attempt) => assert.rejects(attempt,e=>e.getStatus?.()===code);
+  const future = await next(60000);
+  const recalled = await hold('Recall a held post',primary,future);
+  const recall = (changes,actor,action)=>unschedule(recalled,future,'held',changes,actor,action);
+  await refused(403,recall({},member));
+  await refused(403,recall({},owner,'schedule'));
+  await refused(400,recall({expectedStatus:undefined}));
+  await refused(400,recall({expectedStatus:'sending'}));
+  await refused(400,recall({actor:owner.id}));
+  await refused(403,recall({spaceId:randomUUID()}));
+  for (const changed of [{expectedStatus:'consented'},{expectedOrg:'wrong'},{channelId:revoked},
+    {revision:'stale'},{brandId:randomUUID()},{publishDate:new Date(Date.parse(future)+1).toISOString()}]) {
+    await refused(409,recall(changed));
+  }
+  const competing = await Promise.allSettled([recall(),recall()]);
+  assert.deepEqual(competing.filter(r=>r.status==='fulfilled').map(r=>r.value),[{withdrawn:true}]);
+  assert.equal(competing.find(r=>r.status==='rejected').reason.getStatus(),409);
+  const draftAfterRecall=await db.post.findUniqueOrThrow({where:{id:recalled.id}});
+  assert.equal(draftAfterRecall.state,'DRAFT');
+  assert.equal(draftAfterRecall.content,recalled.content);
+  assert.notEqual(draftAfterRecall.updatedAt.toISOString(),recalled.revision);
+  assert.deepEqual(await db.$queryRaw`SELECT action FROM postral.audit
+    WHERE org=${org.id} AND actor=${owner.id} AND target=${recalled.id} AND action='unscheduled'`,
+    [{action:'unscheduled'}]);
+  await refused(409,routes.schedule(org,owner,'schedule',{expectedOrg:org.id,spaceId,brandId,
+    channelId:primary,postId:recalled.id,revision:draftAfterRecall.updatedAt.toISOString(),publishDate:future}));
+  await db.post.delete({where:{id:recalled.id}});
+
   // A single real deadline for these fixtures. No clock override or trigger bypass.
   const date = await next(8000);
   const one = await hold('Opted-in status · مرحبا', primary, date);
@@ -129,7 +162,14 @@ module.exports = async function deliveryChecks(db, routes, org, owner, member, s
   const third = await consent(three);
   const fourth = await consent(four);
   const withdrawn = await consent(five);
-  await db.post.update({ where: { id: five.id }, data: { state: 'DRAFT' } });
+  const armed=(await routes.calendar(org,owner)).deliveries.find(row=>row.id===five.id);
+  assert.equal(armed.status,'consented');
+  assert.deepEqual([armed.spaceId,armed.brandId,armed.channelId,armed.revision,armed.publishDate],
+    [spaceId,brandId,primary,five.revision,date]);
+  await refused(409,unschedule(five,date,'held'));
+  assert.equal(await status(withdrawn),'consented');
+  assert.deepEqual(await unschedule(five,date,'consented'),{withdrawn:true});
+  await refused(409,unschedule(five,date,'consented'));
   assert.equal(await archived(withdrawn), 'withdrawn');
   await db.post.update({ where: { id: five.id }, data: { content: 'Editable after withdrawal' } });
   await db.post.delete({ where: { id: five.id } });
@@ -149,6 +189,7 @@ module.exports = async function deliveryChecks(db, routes, org, owner, member, s
   const oldJob = await consent(restored);
   const lateJob = await consent(late);
   await db.$executeRaw`UPDATE postral.delivery SET instance='old-cluster' WHERE job=${oldJob}::uuid`;
+  await refused(409,unschedule(restored,date,'consented'));
   await denied(() => consent(restored));
   await denied(() => db.$executeRaw`UPDATE "Post" SET state='DRAFT' WHERE id=${restored.id}`,'23514');
   const beforePoll = (await routes.history(org,owner)).items.find(row => row.id===oldJob);
@@ -201,6 +242,8 @@ module.exports = async function deliveryChecks(db, routes, org, owner, member, s
   assert.deepEqual(jobs.map(j => j.job).sort(), [first, second, third].sort());
   assert.equal(await archived(fourth), 'blocked');
   assert.equal(await status(oldJob), 'restore_review');
+  await refused(409,unschedule(restored,date,'consented'));
+  await refused(409,unschedule(one,date,'consented'));
   assert.equal(await finish(oldJob,'uncertain'),false);
   for (const [job, record] of [[first, one], [second, two], [third, three]]) {
     const claim = jobs.find(entry => entry.job === job);
@@ -221,10 +264,13 @@ module.exports = async function deliveryChecks(db, routes, org, owner, member, s
   assert.equal(await finish(randomUUID(), 'confirmed', '777'), false);
   const receipt = '112000000000000001';
   assert.equal(await finish(first, 'confirmed', receipt), true);
+  await refused(409,unschedule(one,date,'consented'));
   assert.equal(await finish(first, 'confirmed', receipt), true);
   assert.equal(await finish(first, 'confirmed', '112000000000000002'), false);
   assert.equal(await finish(second, 'confirmed', receipt), false);
   assert.equal(await finish(second, 'uncertain'), true);
+  await refused(409,unschedule(two,date,'consented'));
+  console.log('PASS owner withdrawal, stale consent, competing cancellation, fresh review, claimed and restored job protection');
   assert.equal((await observeQueue()).queue.uncertain,1);
   assert.equal(await finish(third, 'rejected'), true);
   assert.equal(await finish(third, 'rejected'), true);
