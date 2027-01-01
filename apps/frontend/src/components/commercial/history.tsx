@@ -190,6 +190,40 @@ export function PublishingHistory({ orgId, ar, activity }: Props) {
                   {labels[row.status]}
                 </strong>
               </div>
+              {['blocked','rejected','uncertain','restore_review'].includes(row.status) && (
+                <details>
+                  <summary data-testid="support-guide">{t('Get help with this attempt','طلب المساعدة بشأن هذه المحاولة')}</summary>
+                  <p data-testid="support-instructions">
+                    {row.support === 'closed'
+                      ? t('Review the provider account before creating another post. If the issue persists, give support the same reference.',
+                          'راجع حساب المزوّد قبل إنشاء منشور آخر. إذا استمرت المشكلة، أعطِ الدعم المرجع نفسه.')
+                      : t('Use your approved private channel to send this report to support. Keep the post on hold. Do not retry or share credentials.',
+                          'أرسل هذا التقرير إلى فريق الدعم عبر القناة الخاصة المعتمدة. أبقِ المنشور معلّقًا. لا تُعِد المحاولة ولا تشارك بيانات الدخول.')}
+                  </p>
+                  <a data-testid="support-report" download="postral-attempt.json"
+                    href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({
+                      reference:row.id, status:row.status, scheduled:row.publishDate,
+                      attempted:row.attemptedAt, confirmed:row.confirmedAt, support:row.support ?? null,
+                    }))}>
+                    {t('Download support report','تنزيل تقرير الدعم')}
+                  </a>
+                  {row.support === 'reviewing' && ['blocked', 'rejected'].includes(row.status) && (
+                    <div>
+                      <p>{t(
+                        'If you agree to keep this attempt on hold and check the provider account before posting again, download your reply and send it privately to support. Downloading sends nothing.',
+                        'إذا وافقت على إبقاء المحاولة معلّقة والتحقق من حساب المزوّد قبل النشر مجددًا، نزّل ردّك وأرسله إلى الدعم عبر القناة الخاصة. التنزيل وحده لا يرسل شيئًا.'
+                      )}</p>
+                      <a data-testid="support-agreement" download="postral-reply.json"
+                        href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({
+                          reference: row.id, status: row.status, support: row.support,
+                          agreement: 'hold-and-check-provider', retryAuthorized: false,
+                        }))}>
+                        {t('I agree · Download reply', 'أوافق · تنزيل الرد')}
+                      </a>
+                    </div>
+                  )}
+                </details>
+              )}
               {row.support && (
                 <p data-testid="history-support" data-phase={row.support}>
                   {row.support === 'open' ? t('Support case opened', 'فُتحت حالة دعم') :

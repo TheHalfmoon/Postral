@@ -23,7 +23,7 @@ The infrastructure gap is smaller than the acceptance gap. [Independent stacks](
 | CG26 | Operations | Restart, health and restore drills cover isolated failures. Obtain sustained load, incident timing and always-on delivery evidence. |
 | CG27 | Privacy | Review retained records, backup expiration, erasure outside personal trials and notices against deployed data flows. |
 | CG28 | Finance engineering | [Public rates and projections](../../commercial/economics/README.md) still require metered customer workloads and supplier terms. |
-| CG29 | Customer operations | Rehearse a private report, operator escalation, customer status and safe resolution through [the support procedure](operations.md). |
+| CG29 | Customer operations | Rehearse a private report, operator escalation, customer status and safe resolution through [the support procedure](support.md). |
 | CG31 | Release engineering | Recovered archives demonstrate build custody. Match source to any distributed binaries, dependencies and applicable grants before distribution. |
 
 ## Protected branch custody

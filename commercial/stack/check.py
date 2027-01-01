@@ -35,7 +35,7 @@ def stage(label, fn):
     except Exception as error:
         FAILED.append(label)
         where = [f"{Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(error.__traceback__)
-                 if Path(f.filename).name in ("journey.py", "check.py", "browser.py", "paired.py")]
+                 if Path(f.filename).name in ("journey.py", "check.py", "browser.py", "paired.py", "post_metrics.py", "sdk_pair.py")]
         print(f"FAIL {label} | {type(error).__name__} | {' > '.join(where)}")
         return None
     print(f"PASS {label} | {time.monotonic() - before:.1f}s")
@@ -266,6 +266,35 @@ def studio_protocol():
             thread.join()
 
 
+def burst(a, b):
+    """Short, read-only loopback measurement, never a production capacity forecast."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def read(account):
+        cookie, org = account
+        start = time.monotonic()
+        profile = api('/user/self', cookie=cookie)
+        assert profile['orgId'] == org
+        return (time.monotonic() - start) * 1000
+
+    def resident():
+        # The backend process only. Workers and PostgreSQL are separate processes.
+        pid = PROCESSES['backend'].pid
+        stats = Path(f'/proc/{pid}/status').read_text()
+        return int(re.search(r'^VmRSS:\s+(\d+) kB', stats, re.M).group(1))
+
+    for concurrent in (1, 4):
+        before = resident()
+        start = time.monotonic()
+        with ThreadPoolExecutor(max_workers=concurrent) as pool:
+            ms = sorted(pool.map(read, [a,b] * 50))
+        assert len(ms) == 100
+        print("PROFILE_READ",json.dumps(dict(clients=concurrent, requests=len(ms),
+              elapsed_ms=round(1000*(time.monotonic()-start)), p50_ms=round(ms[49],2),
+              p95_ms=round(ms[94],2), max_ms=round(ms[-1],2), rss_before_kib=before,
+              rss_after_kib=resident()),sort_keys=True))
+
+
 def browser_checks(messages, other):
     # HTTP trial already checked default-off. Only the disposable Nest service
     # receives test settings, including after the browser's restart drill.
@@ -339,6 +368,7 @@ def main():
                 stage("authenticated draft and tenant calendars before and after Nest and PostgreSQL restart",
                       lambda: draft(a, b, sql, restart))
             if a and b and "orchestrator" in PROCESSES:
+                stage("Authenticated tenant read burst",lambda:burst(a,b))
                 def resume():
                     stop("orchestrator")
                     if builds["frontend"]:

@@ -178,11 +178,21 @@ def control(op, tag, messages, other, sql, restart, personal):
             actor,actor,actor,'rejected',now(),now(),now(),now()
           FROM postral.dispatch WHERE org=:'org' AND channel=:'channel' RETURNING job;""",
           org=org,channel=channel)
+    if op == 'operator-inbox':
+        address = f'operator-{tag}@example.invalid'
+        mail, = [m for m in messages if m['To'] == address and m['Subject'] == 'Activate your account']
+        body = mail.get_body(preferencelist=('html',)).get_content()
+        link, = re.findall(re.escape(WEB) + r'/auth/activate/[^"]+', body)
+        return link
     if op in ('grant','revoke'):
         enabled = 'true' if op == 'grant' else 'false'
-        actor, = sql("""UPDATE "User" SET "isSuperAdmin"=:'enabled'::boolean
-          WHERE email=:'email' AND "isSuperAdmin"<>:'enabled'::boolean RETURNING id;""",
-          email=email,enabled=enabled).splitlines()
+        actor, = sql('''UPDATE "User" u SET "isSuperAdmin"=:'enabled'::boolean
+          WHERE email=:'operator' AND activated AND "isSuperAdmin"<>:'enabled'::boolean
+            AND NOT EXISTS (SELECT FROM "UserOrganization" m
+              WHERE m."userId"=u.id AND m."organizationId"=:'org') RETURNING id;''',
+          operator=f'operator-{tag}@example.invalid',org=org,enabled=enabled).splitlines()
+        assert sql('''SELECT count(*) FROM "User" WHERE email=:'email'
+          AND id<>:'actor' AND NOT "isSuperAdmin";''',email=email,actor=actor)=='1'
         expected = '0' if op == 'grant' else '1'
         assert sql("""SELECT count(*) FROM postral.audit WHERE org='platform'
           AND actor=:'actor' AND action='inspect-operations' AND target IS NULL;""",actor=actor) == expected
