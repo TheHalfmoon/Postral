@@ -152,6 +152,39 @@ def run(exe, home):
                 migration=migration, bulk=write)
 
 
+def reject_corrupt(archive, target, check_package, installed, profile):
+    """Flip one payload byte after the first installation. Never launch the altered copy."""
+    import io
+    import tarfile
+    def fingerprint():
+        return [hashlib.sha256(path.read_bytes()).digest() for path in (installed, profile)]
+    before = fingerprint()
+    with tempfile.TemporaryDirectory(dir=archive.parent, prefix="bad-update-") as directory:
+        damaged = Path(directory) / "kit.tar.gz"
+        staging = Path(directory) / "staging"
+        modified = 0
+        with tarfile.open(archive, "r:gz") as original, tarfile.open(damaged, "w:gz", compresslevel=1) as out:
+            for item in original:
+                check(item.isfile(), "non-file in original kit")
+                stream = original.extractfile(item)
+                if item.name == "Postral/" + target:
+                    payload = bytearray(stream.read())
+                    payload[len(payload)//2] ^= 1
+                    stream = io.BytesIO(payload)
+                    modified += 1
+                out.addfile(item, stream)
+        check(modified == 1, "missing payload for corruption check")
+        try:
+            check_package(damaged, staging)
+        except RuntimeError as error:
+            check(str(error) in ("Hash mismatch", "Digest mismatch for " + target), "wrong refusal")
+        else:
+            raise AssertionError("corrupt upgrade accepted")
+        check(not (staging / target).exists(), "damaged payload extracted")
+    check(before == fingerprint(), "installed binary or profile changed on failed validation")
+    print("PASS corrupt kit refused before replacement with exact installed binary and database")
+
+
 def check_kit(exe, parent):
     """Crash only a fresh fixture owned by this separate-host rehearsal."""
     with tempfile.TemporaryDirectory(dir=parent, prefix="kit-interruption-") as scratch:

@@ -180,12 +180,15 @@ def main():
         active_kit = first_kit if attempt == 0 else kit
         if attempt == 1:
             run(first_kit / "postral.exe", "--db", db, "backup", backup)
+            import runpy
+            helpers = runpy.run_path(str(Path(__file__).with_name("interruption.py")))
+            helpers["reject_corrupt"](root / "kit.tar.gz", setup.name,
+                lambda archive, folder: unpack(archive, folder, env["GITHUB_SHA"]), desktop, db)
             before = digest(db.read_bytes())
             install_package(kit, setup, version)
             require(digest(db.read_bytes()) == before, "Setup changed the closed profile")
             cli = kit / "postral.exe"
-            import runpy
-            runpy.run_path(str(Path(__file__).with_name("interruption.py")))["check_kit"](cli, root)
+            helpers["check_kit"](cli, root)
             run(cli, "restore", backup, restored)
             run(cli, "--db", restored, "verify")
             require(json.loads(run(cli, "--db", restored, "snapshot")) == saved,

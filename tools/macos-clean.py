@@ -111,13 +111,18 @@ def check(kit, home, revision):
     backup = home / 'before-setup.db'
     restored = home / 'restored.db'
     run(cli, '--db', database, 'backup', backup)
+    import runpy
+    helpers = runpy.run_path(str(Path(__file__).with_name("interruption.py")))
+    def validate(archive, folder):
+        folder.mkdir()
+        return unpack(archive, folder, revision)
+    helpers["reject_corrupt"](kit, "Postral.app.zip", validate, binary, database)
     installed.rename(home / 'Prior.app')
     binary, version = install(current[0])
     if prior:
         require(first_version < version, 'Upgrade requires an older package version')
     cli = current[1]
-    import runpy
-    runpy.run_path(str(Path(__file__).with_name("interruption.py")))["check_kit"](cli, home)
+    helpers["check_kit"](cli, home)
     launch(1)
     require(invoke(op='snapshot') == snapshot, 'Replacement lost workspace data')
     run(cli, 'restore', backup, restored)
