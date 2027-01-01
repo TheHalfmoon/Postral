@@ -140,7 +140,7 @@ def page(path, titles, cookie=""):
     assert "/_next/static/" in html and 'id="__next_error__"' not in html
 
 
-def owner(tag, messages):
+def owner(tag, messages, *, cloud=True):
     email = f"cw02-{tag}@example.invalid"
     company = f"Postral test {tag}"
     account = {"provider": "LOCAL", "email": email, "password": secrets.token_urlsafe(24)}
@@ -163,7 +163,8 @@ def owner(tag, messages):
     profile = api("/user/self", cookie=cookie)
     assert profile["email"] == email and profile["orgId"] and profile["orgName"] == company
     # Both are organization owners. Neither is granted a platform operator role.
-    assert profile["tier"] == "FREE" and profile["totalChannels"] == 0
+    expected = ("FREE", 0) if cloud else ("ULTIMATE", 10000)
+    assert (profile["tier"], profile["totalChannels"]) == expected
     assert not profile["isTrailing"] and profile["allowTrial"]
     assert profile["role"] == "SUPERADMIN" and profile["admin"] is False
     print(f"PASS owner {tag} registration, blocked pre-activation login, SMTP verification, replay denial and session")

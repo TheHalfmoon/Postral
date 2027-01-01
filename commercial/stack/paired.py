@@ -84,7 +84,8 @@ def signatures(a,b):
 
 def browser():
     app.start('web', [app.BIN/'next','dev','--webpack','-H',HOST,'-p','4200'],
-              lambda: request('/auth/login',port=4200)[0],cwd=app.ROOT/'apps/frontend',timeout=200)
+              lambda: request('/auth/login',port=4200)[0],cwd=app.ROOT/'apps/frontend',timeout=200,
+              env=dict(os.environ,NODE_ENV='development'))
     app.run('browser',['node',HERE/'paired.cjs'],timeout=210,cwd=app.LAB,
             env=dict(os.environ,NODE_PATH=str(app.LAB/'node_modules')))
     result = json.loads((app.LAB/'visible.json').read_text())
@@ -114,8 +115,8 @@ def main():
         _, headers = request('/auth/oauth-mobile-callback?code=sample%20%2B&state=state%261',status=302)
         assert headers['Location']=='fixture://return?code=sample+%2B&state=state%261'
         capture('configuredCallback',status=302,location=headers['Location'])
-        a=owner('a',messages)
-        b=owner('b',messages)
+        a=owner('a',messages,cloud=False)
+        b=owner('b',messages,cloud=False)
         data,_=request('/auth/register',body={'provider':'LOCAL','email':'cw02-a@example.invalid',
                          'password':secrets.token_urlsafe(24),'company':'Duplicate'},status=400)
         assert data==b'Email already exists'
