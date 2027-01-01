@@ -1,0 +1,12 @@
+# Postral customer CLI
+
+Use Node 22 or later. From the repository root run `npm pack ./commercial/cli --offline --ignore-scripts`. Install the resulting archive into a separate prefix with `npm install --prefix <directory> --offline --no-audit --ignore-scripts <archive>`. Run the installed `postral` binary under that prefix's node_modules/.bin. This package has no third-party dependencies.
+
+Set POSTRAL_API_ORIGIN to the trusted backend origin (HTTPS or HTTP loopback). Supply POSTRAL_ACCESS_TOKEN from the invoking process's private secret environment. Never put it in shell history, a URL or a report. Prefer a revocable OAuth authorization. Clear access after use.
+
+- `postral channels` returns the connected channel identifiers and disabled flags.
+- `postral posts 2030-02-03T00:00:00Z 2030-02-04T00:00:00Z` reads the selected UTC window.
+- `postral upload image.png` stores a PNG in the authorized account.
+- `postral draft CHANNEL_ID threads 2030-02-03T08:15:00Z` reads draft text from standard input. Review in the workspace. It cannot schedule or publish.
+
+Exit 3 indicates denied access. Other nonzero results require inspection before resubmission. A lost response does not establish that a write failed. The CLI refuses redirects. It never prints provider failure bodies. Treat successful JSON output as private customer data.

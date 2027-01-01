@@ -26,6 +26,10 @@ jobs:
           SIDE: ${{ matrix.side }}
         run: |
           cp -r commercial/stack "$RUNNER_TEMP/p05"
+          # Install the independent customer program from a packed archive on each runner.
+          npm pack ./commercial/cli --pack-destination "$RUNNER_TEMP" --ignore-scripts --offline
+          npm install --prefix "$RUNNER_TEMP/p05/customer" --no-audit --no-fund --offline --ignore-scripts "$RUNNER_TEMP"/postral-cli-*.tgz
+          "$RUNNER_TEMP/p05/customer/node_modules/.bin/postral" --help
           if [[ "$SIDE" == reference ]]; then
             git switch --detach b951c4a4d88371733c160b680253590bb045d373
             test "$(git rev-parse HEAD^{tree})" = 6f77abbb596cc4581063bd4926987b94f358d8b0

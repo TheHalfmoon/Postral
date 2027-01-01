@@ -12,6 +12,25 @@ let step = 'launch';
     const page=await context.newPage();
     page.setDefaultTimeout(45000);
     await page.route('**/*', route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+    if(process.env.PAIRED_PREVIEW) {
+      step='preview';
+      const target=web+'/p/'+encodeURIComponent(process.env.PAIRED_PREVIEW);
+      const response=await page.goto(target,{waitUntil:'domcontentloaded',timeout:100000});
+      assert.equal(response.status(),200);
+      const en=page.locator('p').filter({hasText:'Updated thread Read story'}).first();
+      const ar=page.locator('p[dir=rtl]').filter({hasText:'تحديث جديد'}).first();
+      const link=en.locator('a');
+      const picture=page.locator('img[src="'+process.env.PAIRED_IMAGE+'"]').first();
+      await Promise.all([en.waitFor(),ar.waitFor(),link.waitFor(),picture.waitFor()]);
+      assert.equal(await page.getByText('First version',{exact:true}).count(),0);
+      const dimensions=await picture.evaluate(async element=>{
+        await element.decode();
+        return [element.naturalWidth,element.naturalHeight];
+      });
+      writeFileSync('thread.json',JSON.stringify({en:await en.innerText(),ar:await ar.innerText(),
+        link:await link.getAttribute('href'),image:dimensions,direction:await ar.getAttribute('dir')}));
+      return;
+    }
     step='login';
     await page.goto(web+'/auth/login',{waitUntil:'domcontentloaded'});
     await page.locator('input[type=password]').first().waitFor();

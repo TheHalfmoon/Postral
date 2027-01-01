@@ -34,6 +34,19 @@ async function load() {
 async function main() {
   const Client = await load();
   const [key, other, png] = JSON.parse(readFileSync(0, 'utf8'));
+  if(process.argv[2]==='--remove'){
+    const removed=await new Client(key,origin).deletePost(other);
+    assert.deepEqual(await removed.json(),{id:other});
+    assert.deepEqual(statuses,[200]);
+    return;
+  }
+  if(process.argv[2]==='--grant'){
+    const channels=await new Client(key,origin).integrations();
+    assert.deepEqual(statuses,[other]);
+    if(other===200)assert.deepEqual(channels,[]);
+    else assert.equal(channels.msg,'Invalid OAuth token');
+    return;
+  }
   const client = new Client(key, origin);
   const channel = 'cw02-disconnected';
   const filters = {startDate: '2030-02-03T00:00:00Z', endDate: '2030-02-04T00:00:00Z'};

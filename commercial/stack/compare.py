@@ -41,7 +41,7 @@ def compare(directory, candidate):
                 'PR-FUNC-1626','PR-FUNC-1624','PR-FUNC-1612','PR-FUNC-1611','PR-FUNC-1623',
                 'SRC-f9c28788bf','SRC-81e1b460de','SRC-f556aad7b9',
                 'SRC-8b367d888b','SRC-e9bca5d376',
-                'SRC-467fddd76c','PR-FUNC-1627','PR-FUNC-1613'}
+                'SRC-467fddd76c','PR-FUNC-1627','PR-FUNC-1613','PR-FUNC-1609'}
     for key in sorted(required & left.keys() & right.keys()):
         assert left[key] == right[key], key
         print('MATCH',key,json.dumps(left[key],ensure_ascii=False,sort_keys=True))

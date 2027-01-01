@@ -955,6 +955,36 @@ def recurring(a):
     capture('PR-FUNC-1613',dates=expected,states=statuses,storedRoots=1,duplicates=0,afterRemoval=0)
 
 
+def thread_preview(a):
+    media=json.loads(app.sql("""SELECT json_build_object('id',id,'path',path)
+                 FROM "Media" WHERE "organizationId"=:'org' AND "deletedAt" IS NULL
+                 ORDER BY "createdAt" LIMIT 1""",org=a[1]))
+    item={'integration':{'id':'cw02-disconnected'},'settings':{'__type':'threads'},'value':[
+        {'content':'First version','image':[media]},{'content':'Before edit','image':[]}]}
+    payload={'date':'2030-02-24T08:30:00.000Z','tags':[],'shortLink':False,'type':'draft','posts':[item]}
+    ticket,=api('/posts',cookie=a[0],body=payload,status=201)
+    key=ticket['postId']
+    before=api('/posts/'+key,cookie=a[0])
+    assert len(before['posts'])==2
+    item['group']=before['group']
+    for row,original in zip(item['value'],before['posts'],strict=True):
+        row['id']=original['id']
+    item['value'][0]['content']='<p>Updated thread <a href="https://example.invalid/story">Read story</a></p>'
+    item['value'][1]['content']='<p dir="rtl">تحديث جديد</p>'
+    saved,=api('/posts',cookie=a[0],body=payload,status=201)
+    assert saved['postId']==key
+    head,reply=api('/public/posts/'+key)
+    assert head['id']==key and reply['id']==before['posts'][1]['id']
+    assert json.loads(head['image'])[0]['id']==media['id'] and reply['parentPostId']==key
+    app.run('visible-thread',['node',HERE/'paired.cjs'],timeout=165,cwd=app.LAB,
+            env=dict(os.environ,NODE_PATH=str(app.LAB/'node_modules'),PAIRED_PREVIEW=key,
+                     PAIRED_IMAGE=media['path']))
+    result=json.loads((app.LAB/'thread.json').read_text())
+    assert result=={'en':'Updated thread Read story','ar':'تحديث جديد','link':'https://example.invalid/story',
+                    'image':[1,1],'direction':'rtl'}
+    capture('PR-FUNC-1609',**result,linkedReply=True,sameRoot=True)
+
+
 def browser():
     app.start('web', [app.BIN/'next','dev','--webpack','-H',HOST,'-p','4200'],
               lambda: request('/auth/login',port=4200)[0],cwd=app.ROOT/'apps/frontend',timeout=200,
@@ -1037,6 +1067,7 @@ def main():
         app.stage('portfolio scope',lambda:portfolios(a,b))
         app.stage('membership and password recovery',lambda:membership(a,b,messages))
         app.stage('dated channel totals and public v1',lambda:aggregates(a))
+        app.stage('rendered bilingual thread',lambda:thread_preview(a))
         app.stage('draft export and media reuse',lambda:linked_drafts(a))
         app.stage('widget sessions',lambda:widgets(a))
         app.stage('automation lifecycle',lambda:rules(a))
