@@ -23,20 +23,38 @@ async def exchange(service, reader, writer):
     route = {"frontend": "/auth/login", "backend": "/auth/can-register",
              "orchestrator": "/health/status"}[service]
     writer.write((f"GET {route} HTTP/1.0\r\nHost: {HOST}:{SERVICES[service]}\r\n"
-                  "Connection: close\r\n\r\n").encode("ascii"))
+                  "Accept-Language: en\r\nConnection: close\r\n\r\n").encode("ascii"))
     await writer.drain()
     headers = await reader.readuntil(b"\r\n\r\n")
     if headers.split(b"\r\n", 1)[0].split()[:2] not in (
         [b"HTTP/1.0", b"200"], [b"HTTP/1.1", b"200"]
     ):
         return False
-    if service == "frontend":
-        return b"\r\ncontent-type: text/html" in headers.lower()
-    # The lab uses uncompressed JSON on HTTP/1.0 connections.
+    # The lab serves uncompressed bodies over HTTP/1.0. A valid header
+    # alone is not proof the login page finished rendering.
+    fields = {}
+    for line in headers.split(b"\r\n")[1:]:
+        if not line:
+            continue
+        key, sep, value = line.partition(b":")
+        key = key.lower()
+        if not sep or key in fields and key in (b"content-length", b"content-type"):
+            return False
+        fields[key] = value.strip()
+    if b"transfer-encoding" in fields:
+        return False
+    limit = 2 * 1024 * 1024 if service == "frontend" else 4096
     body = bytearray()
-    while len(body) <= 4096:
-        chunk = await reader.read(1024)
+    while len(body) <= limit:
+        chunk = await reader.read(16384)
         if not chunk:
+            if b"content-length" in fields and fields[b"content-length"] != str(len(body)).encode():
+                return False
+            if service == "frontend":
+                media = fields.get(b"content-type", b"").split(b";")[0].strip().lower()
+                return (media == b"text/html" and b"Postral Login" in body
+                        and b"/_next/static/" in body and b'id="__next_error__"' not in body
+                        and b"</html>" in body)
             data = json.loads(body)
             if not isinstance(data, dict):
                 return False

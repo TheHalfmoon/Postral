@@ -28,7 +28,7 @@ class Health(unittest.IsolatedAsyncioTestCase):
                 response = b'N'
             else:
                 request = await reader.readuntil(b'\r\n\r\n')
-                body = {'frontend': b'<html>', 'backend': b'{"register":false}',
+                body = {'frontend': b'<html>Postral Login /_next/static/</html>', 'backend': b'{"register":false}',
                         'orchestrator': b'{"status":"ok"}'}[service]
                 response = b'HTTP/1.0 200 OK\r\nContent-Type: text/html\r\n\r\n' + body
             self.seen[service] = request
@@ -60,6 +60,15 @@ class Health(unittest.IsolatedAsyncioTestCase):
                           'redis': 'unexpected', 'orchestrator': 'timeout'})
         self.mode.clear()
         self.assertTrue((await sample(self.ports))['ok'])
+
+    async def test_login_requires_complete_application_html(self):
+        for body in (b'', b'<html>Maintenance</html>', b'<html>Postral Login /_next/static/',
+                     b'<html id="__next_error__">Postral Login /_next/static/</html>'):
+            self.mode['frontend'] = b'HTTP/1.0 200 OK\r\nContent-Type: text/html\r\n\r\n' + body
+            self.assertFalse((await sample({'frontend': self.ports['frontend']}))['ok'])
+        self.mode['frontend'] = (b'HTTP/1.0 200 OK\r\nContent-Type: text/html\r\nContent-Length: 999\r\n\r\n'
+                                 b'<html>Postral Login /_next/static/</html>')
+        self.assertFalse((await sample({'frontend': self.ports['frontend']}))['ok'])
 
     async def test_truncation_and_size_limits(self):
         self.mode = {'postgres': b'X', 'backend': b'HTTP/1.0 200 OK\r\n\r\n' + b'x'*4100,
