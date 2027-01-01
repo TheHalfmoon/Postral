@@ -123,6 +123,7 @@ function render(key, lang, site, app, revision) {
   const money = new Intl.NumberFormat(ar ? 'ar-EG' : 'en-US', {
     style: 'currency',
     currency: catalog.currency,
+    currencyDisplay: ar ? 'code' : 'symbol',
     maximumFractionDigits: 2,
     minimumFractionDigits: 0,
   });
@@ -140,7 +141,7 @@ function render(key, lang, site, app, revision) {
       'الخطط الشهرية'
     )}</h2>
       <p>${t('Proposed trial length', 'مدة التجربة المقترحة')} · <bdi>${
-      catalog.trialDays
+      catalog.trialDays.toLocaleString(ar ? 'ar-EG' : 'en-US')
     }</bdi> ${t('days', 'يومًا')}</p>
       <table><thead><tr><th>${t('Plan', 'الخطة')}</th><th>${t(
       'Monthly price',
@@ -155,9 +156,9 @@ function render(key, lang, site, app, revision) {
             )}</th><td>${
               plan.monthlyCents === null
                 ? t('Custom', 'حسب الاتفاق')
-                : money.format(plan.monthlyCents / 100)
+                : '<bdi dir="ltr">' + money.format(plan.monthlyCents / 100) + '</bdi>'
             }</td><td>${
-              plan.limits.channels ??
+              plan.limits.channels?.toLocaleString(ar ? 'ar-EG' : 'en-US') ??
               (id === 'community'
                 ? t('Self-hosted', 'استضافة ذاتية')
                 : t('By agreement', 'حسب الاتفاق'))

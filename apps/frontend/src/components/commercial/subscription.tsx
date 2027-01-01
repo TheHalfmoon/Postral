@@ -288,13 +288,19 @@ function Documents({ data, ar }: { data: Snapshot; ar: boolean }) {
     <section>
       <h3>{t('Invoices and receipts', 'الفواتير والإيصالات')}</h3>
       <p>{t('Up to 50 recent files from the issuer.', 'آخر ٥٠ مستندًا متاحًا من الجهة المصدرة.')}</p>
-      {data.documents.map(file => (
+      {data.documents.map((file, index) => (
         <div key={file.id} className={styles.row}>
           <div>
             <time dateTime={file.issuedAt}>{new Date(file.issuedAt).toLocaleDateString(locale,{timeZone:'UTC'})} UTC</time>
             {' · '}<bdi>{new Intl.NumberFormat(locale,{style:'currency',currency:'USD',currencyDisplay:'code'}).format(file.amountCents/100)}</bdi>
           </div>
           <button type="button" disabled={!!busy} data-testid={'billing-document-'+file.kind}
+            aria-label={[
+              file.kind === 'invoice' ? t('Download invoice (PDF)', 'تنزيل الفاتورة (PDF)') : t('Download receipt (PDF)', 'تنزيل الإيصال (PDF)'),
+              new Date(file.issuedAt).toLocaleDateString(locale,{timeZone:'UTC'}),
+              new Intl.NumberFormat(locale,{style:'currency',currency:'USD',currencyDisplay:'code'}).format(file.amountCents/100),
+              (index + 1).toLocaleString(locale),
+            ].join(' · ')}
             onClick={()=>download(file)}>
             {busy===file.id ? t('Checking…','جارٍ التحقق…') : file.kind==='invoice'
               ? t('Download invoice (PDF)','تنزيل الفاتورة (PDF)')
@@ -316,6 +322,28 @@ type Quote = {
   amountCents: number; currency: string; checkoutEnabled: boolean;
   resources: Record<(typeof quoted)[number], {used:number; limit:number}>;
 };
+
+function planName(id: string, ar: boolean) {
+  const names: Record<string, string> = {
+    community: 'المجتمع', creator: 'صانع المحتوى', professional: 'المحترف',
+    business: 'الأعمال', agency: 'الوكالة', enterprise: 'المؤسسات',
+  };
+  if (!Object.prototype.hasOwnProperty.call(names, id)) return id;
+  return ar ? names[id] : id.charAt(0).toUpperCase() + id.slice(1);
+}
+
+function quantity(key: string, amount: number, locale: string) {
+  if (key !== 'storageBytes') return amount.toLocaleString(locale);
+  const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB'];
+  let value = amount;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  const prefix = Number.isInteger(value * 100) ? '' : '≈';
+  return prefix + value.toLocaleString(locale, { maximumFractionDigits: 2 }) + ' ' + units[unit];
+}
 
 function PlanQuote({ orgId, ar, labels }: {
   orgId:string; ar:boolean; labels:Record<(typeof resources)[number],string>;
@@ -358,14 +386,14 @@ function PlanQuote({ orgId, ar, labels }: {
   return (
     <section>
       <h3>{t('Compare monthly plans','مقارنة الخطط الشهرية')}</h3>
-      <div className={styles.row}>
+      <div className={styles.compare}>
         <label>
           {t('Plan to compare','الخطة للمقارنة')}{' '}
           <select disabled={busy} data-testid="quote-plan" value={choice} onChange={event=>{
             setQuote(undefined);
             setChoice(event.target.value as typeof choice);
           }}>
-            {plans.map(plan=><option key={plan} value={plan}>{plan}</option>)}
+            {plans.map(plan=><option key={plan} value={plan}>{planName(plan, ar)}</option>)}
           </select>
         </label>
         <button type="button" disabled={busy} data-testid="quote-preview" onClick={preview}>
@@ -379,7 +407,7 @@ function PlanQuote({ orgId, ar, labels }: {
       <div aria-live="polite">
         {quote && <div data-testid="quote-result">
           <p className={styles.note}>
-            <bdi>{quote.plan}</bdi> · <bdi data-testid="quote-price">
+            <bdi>{planName(quote.plan, ar)}</bdi> · <bdi data-testid="quote-price">
               {new Intl.NumberFormat(locale,{style:'currency',currency:'USD',currencyDisplay:'code'}).format(quote.amountCents/100)}
             </bdi>{' '}{t('per month. Your subscription stays unchanged.','شهريًا. لن يتغير اشتراكك.')}
           </p>
@@ -388,7 +416,7 @@ function PlanQuote({ orgId, ar, labels }: {
               const {used,limit}=quote.resources[key];
               return <div key={key} data-testid={'quote-'+key}>
                 <strong>{key==='members' ? t('Reserved seats','المقاعد المحجوزة') : labels[key]}</strong>
-                <bdi dir="ltr">{used.toLocaleString(locale)} / {limit.toLocaleString(locale)}</bdi>
+                <bdi dir="ltr">{quantity(key, used, locale)} / {quantity(key, limit, locale)}</bdi>
                 <span>{used > limit ? t('Above limit','يتجاوز الحد') : t('Within limit','ضمن الحد')}</span>
               </div>;
             })}
@@ -434,7 +462,7 @@ function Statement({ data, ar }: { data: Snapshot; ar: boolean }) {
     annual: t('Annual', 'سنوي'),
     channels: t('Channels', 'القنوات'),
     scheduled: t('Scheduled posts', 'المنشورات المجدولة'),
-    storageBytes: t('Storage (bytes)', 'التخزين بالبايت'),
+    storageBytes: t('Storage', 'مساحة التخزين'),
     localDrafts: t(
       'Local draft attempts today (UTC)',
       'محاولات إنشاء المسودات المحلية اليوم (UTC)'
@@ -462,7 +490,7 @@ function Statement({ data, ar }: { data: Snapshot; ar: boolean }) {
         <div>
           <dt>{t('Plan', 'الخطة')}</dt>
           <dd>
-            <bdi>{contract.plan}</bdi>
+            <bdi>{planName(contract.plan, ar)}</bdi>
           </dd>
         </div>
         <div>
@@ -509,16 +537,21 @@ function Statement({ data, ar }: { data: Snapshot; ar: boolean }) {
               <span>
                 {t('Used', 'المستخدم')}{' '}
                 <bdi dir="ltr">
-                  {number(row.used)} / {number(row.limit)}
+                  {quantity(key, row.used, locale)} / {quantity(key, row.limit, locale)}
                 </bdi>
               </span>
               <span>
-                {t('Remaining', 'المتبقي')} <bdi>{number(row.remaining)}</bdi>
+                {t('Remaining', 'المتبقي')} <bdi dir="ltr">{quantity(key, row.remaining, locale)}</bdi>
               </span>
             </div>
           );
         })}
       </div>
+      <details data-testid="storage-exact">
+        <summary>{t('Exact storage in bytes', 'مساحة التخزين الدقيقة بالبايت')}</summary>
+        <p>{t('Used', 'المستخدم')} <bdi dir="ltr">{number(quota.storageBytes.used)} / {number(quota.storageBytes.limit)}</bdi>
+          {' · '}{t('Remaining', 'المتبقي')} <bdi>{number(quota.storageBytes.remaining)}</bdi></p>
+      </details>
       <h3>{t('Proposed plan prices', 'أسعار الخطة المقترحة')}</h3>
       <dl className={styles.grid} data-testid="subscription-price">
         <div>
@@ -530,7 +563,9 @@ function Statement({ data, ar }: { data: Snapshot; ar: boolean }) {
         <div>
           <dt>{labels.annual}</dt>
           <dd>
-            <bdi>{money(contract.annualCents)}</bdi>
+            <bdi>{contract.annualCents === null
+              ? t('Annual billing unavailable', 'الفوترة السنوية غير متاحة')
+              : money(contract.annualCents)}</bdi>
           </dd>
         </div>
         <div>
@@ -542,8 +577,8 @@ function Statement({ data, ar }: { data: Snapshot; ar: boolean }) {
       </dl>
       <p data-testid="subscription-payments" className={styles.note}>
         {t(
-          'These prices are estimates. This preview collects no payments and does not issue invoices.',
-          'هذه الأسعار تقديرية. لا تجمع المعاينة أي مدفوعات ولا تصدر فواتير.'
+          'These are estimates. This preview takes no payments. Any sample documents are for testing only.',
+          'هذه الأسعار تقديرية. لا تُحصّل أي مدفوعات في المعاينة. نماذج المستندات للاختبار فقط.'
         )}
       </p>
       {reconciliation.status === 'ok' && contract.version === catalog.version &&

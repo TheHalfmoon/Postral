@@ -529,6 +529,7 @@ test('owner invoice controls refuse an altered PDF and a partial response before
   await screen.findByTestId('subscription-toggle');
   clickId('subscription-toggle');
   const button=await screen.findByTestId('billing-document-invoice');
+  assert.match(button.getAttribute('aria-label'),/Download invoice .*2026.*USD\s*29\.00.*1$/);
   for(const i of [2,3]){
     fireEvent.click(button);
     await screen.findByTestId('billing-document-error');
@@ -551,15 +552,18 @@ test('owner opens the real subscription panel on demand and reads quotes separat
   assert.equal(calls[1].options.method, undefined);
   assert.equal(byId('subscription-state').textContent, 'Trial');
   assert.match(detail.textContent, /Remaining 298/);
-  assert.match(detail.textContent, /2,147,483,648/);
+  assert.match(byId('storage-exact').textContent, /2,147,483,648/);
+  assert.ok(detail.textContent.includes('≈1.66 KiB / 2 GiB'));
   assert.ok(detail.querySelector('time[datetime="2030-01-15T00:00:00Z"]'));
   assert.match(byId('subscription-price').textContent, /USD\s*15\.00/);
-  assert.match(byId('subscription-price').textContent, /No price listed/);
+  assert.match(byId('subscription-price').textContent, /Annual billing unavailable/);
   assert.match(byId('subscription-payments').textContent, /no payments/);
   assert.doesNotMatch(byId('subscription-history').textContent, /USD/);
   fireEvent.click(button('العربية'));
   assert.equal(byId('subscription-state').textContent, 'فترة تجريبية');
   assert.ok(byId('subscription-payments').textContent.includes('مدفوعات'));
+  assert.ok(detail.textContent.includes((2).toLocaleString('ar') + ' GiB'));
+  assert.ok(byId('storage-exact').textContent.includes('بالبايت'));
   assert.equal(calls.length, 2);
   clickId('subscription-toggle');
   assert.equal(screen.queryByTestId('subscription-detail'), null);

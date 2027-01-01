@@ -113,16 +113,16 @@ async function discover(page,site,lang,width) {
   assert.equal(page.url(),site + path + 'pricing');
   await checked();
   assert.equal(await page.locator('[data-plan]').count(),Object.keys(catalog.plans).length);
-  assert((await page.locator('main bdi').allTextContents()).includes(String(catalog.trialDays)));
+  assert((await page.locator('main bdi').allTextContents()).includes(catalog.trialDays.toLocaleString(lang==='ar'?'ar-EG':'en-US')));
   for(const [id,plan] of Object.entries(catalog.plans)){
     const row = page.locator('[data-plan="'+id+'"]');
     const price = new Intl.NumberFormat(lang==='ar'?'ar-EG':'en-US',
-      {style:'currency',currency:catalog.currency,minimumFractionDigits:0});
+      {style:'currency',currency:catalog.currency,currencyDisplay:lang==='ar'?'code':'symbol',minimumFractionDigits:0});
     const agreement = lang==='ar'?'حسب الاتفاق':'By agreement';
     const selfHosted = lang==='ar'?'استضافة ذاتية':'Self-hosted';
     assert.deepEqual(await row.locator('td').allTextContents(),[
       plan.monthlyCents===null ? (lang==='ar'?agreement:'Custom') : price.format(plan.monthlyCents/100),
-      String(plan.limits.channels ?? (id==='community'?selfHosted:agreement)),
+      String(plan.limits.channels?.toLocaleString(lang==='ar'?'ar-EG':'en-US') ?? (id==='community'?selfHosted:agreement)),
     ]);
   }
   await capture(page,lang,width,'pricing');
@@ -273,6 +273,12 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await click('subscription-toggle');
   await visible('subscription-detail');
   await visible('subscription-price');
+  await test('storage-exact').locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await test('storage-exact').locator('p').waitFor({state:'visible'});
+  await size(page);
+  await page.keyboard.press('Enter');
+  await test('storage-exact').locator('p').waitFor({state:'hidden'});
   mark('ledger');
   const ledger=await call('subscription');
   assert.equal(ledger.contract.state,'trial');

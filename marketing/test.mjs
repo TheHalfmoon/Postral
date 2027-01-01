@@ -97,7 +97,7 @@ test('Every required route, bilingual switch, referenced asset and account hando
       .filter((href) => !/^\/(?!\/)/.test(href) && href !== '#main');
     assert.deepEqual(outbound.sort(), destinations.sort(), path);
     if (path.endsWith('/pricing')) {
-      assert.ok(html.includes('<bdi>' + catalog.trialDays + '</bdi>'));
+      assert.ok(html.includes('<bdi>' + catalog.trialDays.toLocaleString(ar ? 'ar-EG' : 'en-US') + '</bdi>'));
       for (const [id, plan] of Object.entries(catalog.plans)) {
         const row = html.split('data-plan="' + id + '"')[1].split('</tr>')[0];
         if (plan.monthlyCents !== null)
@@ -106,12 +106,13 @@ test('Every required route, bilingual switch, referenced asset and account hando
               new Intl.NumberFormat(ar ? 'ar-EG' : 'en-US', {
                 style: 'currency',
                 currency: catalog.currency,
+                currencyDisplay: ar ? 'code' : 'symbol',
                 minimumFractionDigits: 0,
               }).format(plan.monthlyCents / 100)
             )
           );
         if (plan.limits.channels !== null)
-          assert.ok(row.includes('<td>' + plan.limits.channels + '</td>'));
+          assert.ok(row.includes('<td>' + plan.limits.channels.toLocaleString(ar ? 'ar-EG' : 'en-US') + '</td>'));
       }
     }
   }
