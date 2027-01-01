@@ -1,8 +1,8 @@
 # Postral · Commercial readiness
 
-**Release on hold.** 14 of 32 release gates still need verification. Live payments, social publication and production deployment require separate authorization.
+**Release on hold.** 13 of 32 release gates still need verification. Live payments, social publication and production deployment require separate authorization.
 
-**الجاهزية التجارية** · عدد شروط الإطلاق التي لا تزال بحاجة إلى التحقق هو 14 من أصل 32. يتطلب تفعيل الدفع والنشر الفعلي وإطلاق الخدمة موافقة مستقلة.
+**الجاهزية التجارية** · عدد شروط الإطلاق التي لا تزال بحاجة إلى التحقق هو 13 من أصل 32. يتطلب تفعيل الدفع والنشر الفعلي وإطلاق الخدمة موافقة مستقلة.
 
 [RC4 queue](rc4-queue.jsonl) · [Publishing qualification](rc4-providers.json) · [RC3 results](rc3-results.md) · [RC3 evidence](rc3-evidence.md) · [Execution queue](execution.jsonl) · [RC2 results](rc2-results.md) · [Founder actions](founder-actions.md) · [Master plan](Plan.md) · [Independent review](review.md) · [Commercial matrix](matrix.json) · [Bilingual dashboard](dashboard.html) · [Evidence and active blockers](verification.md) · [Operating procedure](operations.md)
 
@@ -14,9 +14,9 @@ Only verified entries count toward completion. Partial work and external depende
 
 | Group | Total | Verified | Partial | External blocker | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Release gates | 32 | 18 | 0 | 4 | 10 |
+| Release gates | 32 | 19 | 0 | 4 | 9 |
 | Customer journeys | 25 | 19 | 0 | 6 | 0 |
-| Capabilities | 516 | 115 | 175 | 2 | 224 |
+| Capabilities | 516 | 117 | 182 | 2 | 215 |
 
 ## Preserved V1 records
 
@@ -47,7 +47,7 @@ The [original report](../progress.md#requirements) records 44 verified requireme
 | CG19 | Agency workflows | VERIFIED | Prevent cross-client publication and export · Two workspaces owned by one account. Foreign destinations failed at creation, approval, scheduling and final consent. Archive content and download access remained scoped. No live publication. See the linked run records in verification.md. |
 | CG20 | Administrative console | VERIFIED | Independently audit redacted operator actions · An independent audit checked role denial, exact response fields, successful lookup count and revocation. See the linked run records in verification.md. |
 | CG21 | Marketing website | VERIFIED | Test every page in two languages, accessibility and destination configuration · All 116 renders, keyboard, automated accessibility and origin configuration checks passed at 32620f82. See the linked run records in verification.md. |
-| CG22 | API, SDK, CLI and MCP | OPEN | Round-trip each authorized client and revoke access |
+| CG22 | API, SDK, CLI and MCP | VERIFIED | Round-trip each authorized client and revoke access · The same OAuth grant read the same revision through API, SDK, installed CLI and MCP. Cloud approval survived restart. All clients saw QUEUE and then 401 on revocation. One held dispatch, no live publishing. See the linked run records in verification.md. |
 | CG23 | Desktop qualification | VERIFIED | Install, upgrade and remove on clean Windows and macOS hosts · Windows x64, Intel Mac and Apple Silicon clean hosts installed 0.1.0, upgraded to 0.1.1 and removed it. Separate SQLite restores and post-commit restarts retained the bilingual workspace. See the linked run records in verification.md. |
 | CG24 | Mobile qualification | BLOCKED_EXTERNAL | Test signed builds, revocation and pairing on both mobile OS families |
 | CG25 | Backup and restoration | VERIFIED | Restore data and media with receipt fencing · Two clean logical restores recovered scoped media, including the digest, and fenced stale consent or preserved a confirmed test receipt. See the linked run records in verification.md. |
@@ -95,12 +95,12 @@ The [original report](../progress.md#requirements) records 44 verified requireme
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CW01 · Discovery and provenance | 7 | 0 | 5 | 0 | 2 |
 | CW02 · Application integration | 15 | 10 | 2 | 0 | 3 |
-| CW03 · Organizations, workspaces and brands | 42 | 17 | 12 | 0 | 13 |
-| CW04 · Subscriptions and limits | 53 | 4 | 34 | 0 | 15 |
+| CW03 · Organizations, workspaces and brands | 42 | 17 | 13 | 0 | 12 |
+| CW04 · Subscriptions and limits | 53 | 4 | 36 | 0 | 13 |
 | CW05 · Public pages, onboarding and consoles | 51 | 39 | 0 | 0 | 12 |
-| CW06 · Content, media and approvals | 66 | 16 | 15 | 0 | 35 |
+| CW06 · Content, media and approvals | 66 | 16 | 19 | 0 | 31 |
 | CW07 · Channels and publishing | 66 | 0 | 33 | 0 | 33 |
-| CW08 · Analytics, AI and developer tools | 124 | 27 | 19 | 0 | 78 |
+| CW08 · Analytics, AI and developer tools | 124 | 29 | 19 | 0 | 76 |
 | CW09 · Community and native clients | 15 | 0 | 7 | 1 | 7 |
 | CW10 · Operations, costs and privacy | 77 | 2 | 48 | 1 | 26 |
 
@@ -184,7 +184,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-17-15 | Enterprise onboarding | OPEN | Complete end-to-end verification and close differences for Enterprise onboarding. |
 | CP-17-16 | Account lifecycle management | OPEN | Complete end-to-end verification and close differences for Account lifecycle management. |
 | CP-08-X01 | Multiple organizations per user | PARTIAL | Verify the full audit trail. |
-| CP-08-X02 | Multiple brands per organization | OPEN | Complete end-to-end verification and close differences for Multiple brands per organization. |
+| CP-08-X02 | Multiple brands per organization | PARTIAL | Audit disabled members across the complete management lifecycle. |
 | CP-08-X03 | Tenant-scoped object storage | PARTIAL | Qualify retries following a decoder failure, all supported formats and deletion. |
 | DOC-c44ce20babe5 | general / Settings | OPEN | Complete end-to-end verification and close differences for general / Settings. |
 | DOC-71de4ba9aff4 | general / Team members | OPEN | Complete end-to-end verification and close differences for general / Team members. |
@@ -213,8 +213,8 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-09-12 | Refund recording | PARTIAL | Complete end-to-end verification and close differences for Refund recording. |
 | CP-09-13 | Invoices | PARTIAL | No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled. |
 | CP-09-14 | Receipts | PARTIAL | No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled. |
-| CP-09-15 | Discount codes | OPEN | Complete end-to-end verification and close differences for Discount codes. |
-| CP-09-16 | Promotional offers | OPEN | Complete end-to-end verification and close differences for Promotional offers. |
+| CP-09-15 | Discount codes | PARTIAL | Verify actual redemption and the merchant event history. |
+| CP-09-16 | Promotional offers | PARTIAL | Reconcile redemption, eligibility and renewals in an approved merchant sandbox. |
 | CP-09-17 | Enterprise contracts | OPEN | Complete end-to-end verification and close differences for Enterprise contracts. |
 | CP-09-18 | Tax configuration | OPEN | Complete end-to-end verification and close differences for Tax configuration. |
 | CP-09-19 | Customer billing portal | PARTIAL | No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled. |
@@ -323,12 +323,12 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-13-02 | Platform-specific variations | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
 | CP-13-03 | Drafts | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
 | CP-13-04 | Autosave | OPEN | Complete end-to-end verification and close differences for Autosave. |
-| CP-13-05 | Revision history | OPEN | Complete end-to-end verification and close differences for Revision history. |
+| CP-13-05 | Revision history | PARTIAL | Verify full history, restoration and the two-channel restart workflow. |
 | CP-13-06 | Content duplication | PARTIAL | This covers one text draft. Multi-target duplication, media and historical versions remain open. |
 | CP-13-07 | Rich content editing | OPEN | Complete end-to-end verification and close differences for Rich content editing. |
 | CP-13-08 | Multi-platform scheduling | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
 | CP-13-09 | Content calendar | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
-| CP-13-10 | Drag-and-drop scheduling | OPEN | Complete end-to-end verification and close differences for Drag-and-drop scheduling. |
+| CP-13-10 | Drag-and-drop scheduling | PARTIAL | Verify edited multilingual campaign history and both destinations after restart. |
 | CP-13-11 | Bulk scheduling | PARTIAL | Reconcile multilingual revisions and history after restart. |
 | CP-13-12 | CSV import | OPEN | Complete end-to-end verification and close differences for CSV import. |
 | CP-13-13 | Recurring posts | PARTIAL | Verify full two-channel revision history after restart. |
@@ -337,7 +337,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-13-16 | Hashtag groups | OPEN | Complete end-to-end verification and close differences for Hashtag groups. |
 | CP-13-17 | Saved templates | OPEN | Complete end-to-end verification and close differences for Saved templates. |
 | CP-13-18 | Content categories | OPEN | Complete end-to-end verification and close differences for Content categories. |
-| CP-13-19 | Campaigns | OPEN | Complete end-to-end verification and close differences for Campaigns. |
+| CP-13-19 | Campaigns | PARTIAL | Verify campaign scheduling and complete post-restart history. |
 | CP-13-20 | Link previews | OPEN | Complete end-to-end verification and close differences for Link previews. |
 | CP-13-21 | Post previews | PARTIAL | Verify history and calendar after restart. |
 | CP-13-22 | Content approval | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
@@ -376,7 +376,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-c681c3fb5a71 | general / The calendar | OPEN | Complete end-to-end verification and close differences for general / The calendar. |
 | DOC-64386047cee3 | general / Moving and rescheduling posts | PARTIAL | Original drag-and-drop and cross-calendar moves still need paired testing. |
 | DOC-e63ea2088f46 | general / Post actions and statistics | OPEN | Complete end-to-end verification and close differences for general / Post actions and statistics. |
-| DOC-c4fbde47c5f5 | general / Sharing a post for approval | OPEN | Complete end-to-end verification and close differences for general / Sharing a post for approval. |
+| DOC-c4fbde47c5f5 | general / Sharing a post for approval | PARTIAL | Complete the documented sharing surface and post-restart history. |
 | DOC-f0af617c9482 | general / Media library | OPEN | Complete end-to-end verification and close differences for general / Media library. |
 | DOC-3829df855238 | general / Plugs | OPEN | Complete end-to-end verification and close differences for general / Plugs. |
 | DOC-5110a867c65d | general / RSS auto-posting | OPEN | Complete end-to-end verification and close differences for general / RSS auto-posting. |
@@ -484,7 +484,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-15-15 | Content recommendations | OPEN | Complete end-to-end verification and close differences for Content recommendations. |
 | CP-15-16 | Performance insights | OPEN | Complete end-to-end verification and close differences for Performance insights. |
 | CP-15-17 | Agent-assisted scheduling | OPEN | Complete end-to-end verification and close differences for Agent-assisted scheduling. |
-| CP-16-01 | Account overview | OPEN | Complete end-to-end verification and close differences for Account overview. |
+| CP-16-01 | Account overview | VERIFIED | Google Business Profile and Threads isolated responses only. No live grant or other platform qualification. |
 | CP-16-02 | Audience growth | OPEN | Complete end-to-end verification and close differences for Audience growth. |
 | CP-16-03 | Engagement | PARTIAL | Latest public counters for the confirmation cohort. No vendor period reconciliation or authorized live receipt. |
 | CP-16-04 | Impressions | OPEN | Complete end-to-end verification and close differences for Impressions. |
@@ -509,7 +509,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-15-X02 | Customer-selected provider and opt-in transfer | PARTIAL | Complete end-to-end verification and close differences for Customer-selected provider and opt-in transfer. |
 | CP-15-X03 | Publish only approved content | VERIFIED | Isolated local model protocol and Cloud approval boundary only. Model quality and external provider delivery remain unqualified. |
 | CP-16-X01 | Preserve missing observations separately from zero | PARTIAL | Latest public counters for the confirmation cohort. No vendor period reconciliation or authorized live receipt. |
-| DOC-2ef4a47a6ee8 | general / Analytics | OPEN | Complete end-to-end verification and close differences for general / Analytics. |
+| DOC-2ef4a47a6ee8 | general / Analytics | VERIFIED | Google Business Profile and Threads isolated responses only. No live grant or other platform qualification. |
 | DOC-122ae3d123b0 | general / The AI agent | OPEN | Complete end-to-end verification and close differences for general / The AI agent. |
 | DOC-d935e822fb1e | public-api / API Overview | OPEN | Complete end-to-end verification and close differences for public-api / API Overview. |
 | DOC-05d31bf7806c | public-api / List Integrations | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `409cc5f01777`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `bfb8e404ef44`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

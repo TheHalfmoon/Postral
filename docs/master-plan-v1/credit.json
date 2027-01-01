@@ -424,8 +424,8 @@
     "scope": "Local client and restricted tool scope, selected test fixtures."
   },
   "PR-FUNC-1632": {
-    "evidence": "evidence/P17-extension/qualification.md",
-    "scope": "Offline handoff only. No connection to browser accounts."
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Built offline popup exports a reviewed Threads draft for the Cloud planner in four browser profiles. Installed extension and acquired flow comparison outstanding."
   },
   "PR-FUNC-1602": {
     "evidence": "evidence/P12/loopback.tap",
@@ -740,8 +740,8 @@
     "scope": "Native SQLite transaction and revision history, rollback on migration failure and simulated scheduling. No physical outage or live publishing."
   },
   "PR-FUNC-2615": {
-    "evidence": "evidence/P07/continuation.json",
-    "scope": "Native SQLite transaction and revision history, rollback on migration failure and simulated scheduling. No physical outage or live publishing."
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Recover unsaved bilingual text after a concurrent edit, compare and explicitly save again. Full channel history and rollback remain open."
   },
   "PR-REL-1923": {
     "evidence": "evidence/P11/continuation-webview.json",
@@ -1234,6 +1234,30 @@
   "PR-AI-2719": {
     "evidence": "evidence/P05/paired.json",
     "scope": "Controlled OpenAI-compatible writing and interrupted draft retention. Native consent and fallback remain open."
+  },
+  "PR-REL-1903": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Two-day recurrence scheduled, paused, resumed and removed. Race, in-flight restart and ambiguous delivery remain."
+  },
+  "PR-SYS-2201": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Fresh lab service build and authenticated web journeys. Two-member isolation after clean deployment restore remains."
+  },
+  "PR-SYS-2220": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Fresh lab service build and authenticated web journeys. Two-member isolation after clean deployment restore remains."
+  },
+  "PR-SYS-2213": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Logical restore to an empty PostgreSQL database. Check two members after application recovery on an independent host."
+  },
+  "PR-SYS-2214": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Dependency degradation and recovery tested on loopback. Independent host restoration and member isolation remain."
+  },
+  "PR-SYS-2215": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Dependency degradation and recovery tested on loopback. Independent host restoration and member isolation remain."
   },
   "PR-REL-3400": {
     "evidence": "docs/desktop.md",

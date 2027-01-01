@@ -1,5 +1,7 @@
 # Commercial engineering evidence
 
+[RC4 developer, customer and billing checks](rc4-evidence.md) include CG22 and the independent scope review.
+
 **No customer launch.** This extends [the founder-reviewed revision](https://github.com/TheHalfmoon/Postral/commit/beec674fb570e776c8bb8cabf77940fa49f012f2). The [current register and decision](readiness.md) and [searchable bilingual dashboard](dashboard.html) are generated from the same data. Open the HTML from a source checkout. Neither a local proof nor the existence of a feature grants commercial acceptance.
 
 ## Source recovery

@@ -262,7 +262,7 @@
       "strict": "PARTIAL",
       "classification": "PARTIAL_IMPLEMENTATION",
       "reason": "Review permissions first. Compare approved popup flows using only a disposable browser profile.",
-      "evidence": "evidence/P17-extension/qualification.md",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "run": null
     },
     {

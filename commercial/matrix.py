@@ -620,6 +620,26 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
         implementation='Scheduled worker requests and receipt history with seeded grants including Listmonk and Dev.to.'
         gap='Qualify each account through consent, revocation, disconnection and real provider analytics.'
         evidence=['commercial/stack/channel_pair.py','evidence/P05/paired.json']
+    if key in ('CP-16-01','DOC-2ef4a47a6ee8'):
+        status='VERIFIED'
+        implementation=('Selected account overview, reconnect and expired-access removal of totals.' if key=='CP-16-01' else
+                        'Fixed daily analytics windows with CSV reconciliation, measured zero, missing readings and expired access.')
+        gap='Google Business Profile and Threads isolated responses only. No live grant or other platform qualification.'
+        evidence=['commercial/stack/origins.cjs','commercial/stack/browser.py','commercial/browser/journeys.cjs',
+                  'apps/frontend/src/components/platform-analytics/daily.readings.tsx','docs/commercial/rc4-evidence.md']
+    rc4_scope={
+        'CP-08-X02':('commercial/db/clients-test.cjs','Two scoped brands with separate drafts and reports','Audit disabled members across the complete management lifecycle.'),
+        'CP-09-15':('commercial/db/console-test.cjs','Time and tier restricted discount code with tamper rejection','Verify actual redemption and the merchant event history.'),
+        'CP-09-16':('commercial/browser/journeys.cjs','First-month promotional estimate and full recurring price','Reconcile redemption, eligibility and renewals in an approved merchant sandbox.'),
+        'CP-13-05':('commercial/browser/journeys.cjs','Stale revision comparison, keyboard restore and explicit resave','Verify full history, restoration and the two-channel restart workflow.'),
+        'CP-13-10':('commercial/stack/calendar_pair.py','Calendar drag and persisted date in two time zones','Verify edited multilingual campaign history and both destinations after restart.'),
+        'CP-13-19':('commercial/browser/journeys.cjs','Campaign proposals and saved drafts with individual decisions','Verify campaign scheduling and complete post-restart history.'),
+        'DOC-c4fbde47c5f5':('commercial/browser/journeys.cjs','Member contribution with frozen content and owner approval','Complete the documented sharing surface and post-restart history.'),
+    }
+    if key in rc4_scope:
+        source,implementation,gap=rc4_scope[key]
+        status='PARTIAL'
+        evidence=[source,'docs/commercial/rc4-evidence.md']
     rc_checks={
         'CP-10-X01':('test.sh','Concurrent channel admission, upgrade to a sixth channel and downgrade enforcement after database restart.'),
         'CP-17-10':('clients-test.cjs','Owner exports preserve the correct client invitation and contribution history across peer approval and revocation.'),
@@ -664,6 +684,7 @@ gate_proofs=['Verify provenance and redistribution rights for every imported com
 journey_proofs=['Follow a working public link in both languages','Compare plan prices and limits with server catalog','Activate a new account and reject a duplicate','Claim exactly one trial and verify expiry','Reload and isolate the new workspace','Verify callback, selection, revocation and refresh','Recover a saved bilingual draft','Confirm upload, processing and retained bytes','Inspect the persisted instant and channel','Observe the worker with the browser offline','Compare actual delivery ID and operation identity','Verify durable status and no duplicated attempt','Compare provider period and totals including missing values','Accept once and reject a revoked invitation','Freeze the submitted revision and its attachments','Reject stale approval after an edit','Reconcile a sandbox receipt with the owner contract','Change tier and observe effective limits','Compare invoice amount, currency and ownership','Check access before and after cancellation','Validate complete scoped export and media','Verify removal, retention exceptions and session revocation','Switch clients and prove no draft or metric crosses scope','Audit redacted diagnosis without a second send','Reject unauthorized transfer and prevent publication before approval']
 # Independent dispositions apply only to the registered test and the cited revision.
 accepted={
+ 'CG22':'The same OAuth grant read the same revision through API, SDK, installed CLI and MCP. Cloud approval survived restart. All clients saw QUEUE and then 401 on revocation. One held dispatch, no live publishing.',
  'CG23':'Windows x64, Intel Mac and Apple Silicon clean hosts installed 0.1.0, upgraded to 0.1.1 and removed it. Separate SQLite restores and post-commit restarts retained the bilingual workspace.',
  'CJ13':'Google Business Profile and Threads contract reads in four browser profiles. Daily page boundaries, missing versus zero, prior windows, exports, tenant exclusion and replacement account totals matched.',
  'CJ22':'Deleted a local personal trial, verified retained audit and identity records, removal of draft and media, and refusal of the original session after restart.',

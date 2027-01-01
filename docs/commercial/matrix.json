@@ -1823,15 +1823,18 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Discount codes.",
+      "implementation": "Time and tier restricted discount code with tamper rejection",
+      "gap": "Verify actual redemption and the merchant event history.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Discount codes — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/console-test.cjs",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-09-16",
@@ -1842,15 +1845,18 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Promotional offers.",
+      "implementation": "First-month promotional estimate and full recurring price",
+      "gap": "Reconcile redemption, eligibility and renewals in an approved merchant sandbox.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Promotional offers — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-09-17",
@@ -3788,15 +3794,18 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Revision history.",
+      "implementation": "Stale revision comparison, keyboard restore and explicit resave",
+      "gap": "Verify full history, restoration and the two-channel restart workflow.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Revision history — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-06",
@@ -3906,15 +3915,18 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Drag-and-drop scheduling.",
+      "implementation": "Calendar drag and persisted date in two time zones",
+      "gap": "Verify edited multilingual campaign history and both destinations after restart.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Drag-and-drop scheduling — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/calendar_pair.py",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-11",
@@ -4094,15 +4106,18 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Campaigns.",
+      "implementation": "Campaign proposals and saved drafts with individual decisions",
+      "gap": "Verify campaign scheduling and complete post-restart history.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Campaigns — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-20",
@@ -5102,16 +5117,22 @@
         "apps/frontend/src/components/analytics",
         "apps/backend/src/api/routes/analytics.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Account overview.",
+      "implementation": "Selected account overview, reconnect and expired-access removal of totals.",
+      "gap": "Google Business Profile and Threads isolated responses only. No live grant or other platform qualification.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "Account overview — Compare totals for a fixed period with provider records, true zero, missing metrics and expired access.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/origins.cjs",
+        "commercial/stack/browser.py",
+        "commercial/browser/journeys.cjs",
+        "apps/frontend/src/components/platform-analytics/daily.readings.tsx",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-16-02",
@@ -7275,15 +7296,18 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Multiple brands per organization.",
+      "implementation": "Two scoped brands with separate drafts and reports",
+      "gap": "Audit disabled members across the complete management lifecycle.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Multiple brands per organization — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/clients-test.cjs",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-08-X03",
@@ -8115,15 +8139,18 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for general / Sharing a post for approval.",
+      "implementation": "Member contribution with frozen content and owner approval",
+      "gap": "Complete the documented sharing surface and post-restart history.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "general / Sharing a post for approval — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "DOC-2ef4a47a6ee8",
@@ -8134,16 +8161,22 @@
         "apps/frontend/src/components/analytics",
         "apps/backend/src/api/routes/analytics.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for general / Analytics.",
+      "implementation": "Fixed daily analytics windows with CSV reconciliation, measured zero, missing readings and expired access.",
+      "gap": "Google Business Profile and Threads isolated responses only. No live grant or other platform qualification.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "general / Analytics — Compare totals for a fixed period with provider records, true zero, missing metrics and expired access.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/origins.cjs",
+        "commercial/stack/browser.py",
+        "commercial/browser/journeys.cjs",
+        "apps/frontend/src/components/platform-analytics/daily.readings.tsx",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-f0af617c9482",
@@ -11605,8 +11638,12 @@
     {
       "id": "CG22",
       "name": "API, SDK, CLI and MCP",
-      "status": "OPEN",
-      "proof": "Round-trip each authorized client and revoke access"
+      "status": "VERIFIED",
+      "proof": "Round-trip each authorized client and revoke access · The same OAuth grant read the same revision through API, SDK, installed CLI and MCP. Cloud approval survived restart. All clients saw QUEUE and then 401 on revocation. One held dispatch, no live publishing. See the linked run records in verification.md.",
+      "acceptance": "Round-trip each authorized client and revoke access",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CG23",

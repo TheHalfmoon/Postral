@@ -138,6 +138,18 @@ mark('2817 2821','PARTIAL',paired,
      'Public API paginated failed and published rows across restart. Full client, authorization and audit cases remain open.')
 mark('2719','PARTIAL',paired,
      'Controlled OpenAI-compatible writing and interrupted draft retention. Native consent and fallback remain open.')
+mark('1903','PARTIAL','docs/commercial/rc4-evidence.md',
+     'Two-day recurrence scheduled, paused, resumed and removed. Race, in-flight restart and ambiguous delivery remain.')
+mark('2201 2220','PARTIAL','docs/commercial/rc4-evidence.md',
+     'Fresh lab service build and authenticated web journeys. Two-member isolation after clean deployment restore remains.')
+mark('2213','PARTIAL','docs/commercial/rc4-evidence.md',
+     'Logical restore to an empty PostgreSQL database. Check two members after application recovery on an independent host.')
+mark('2214 2215','PARTIAL','docs/commercial/rc4-evidence.md',
+     'Dependency degradation and recovery tested on loopback. Independent host restoration and member isolation remain.')
+mark('1632','PARTIAL','docs/commercial/rc4-evidence.md',
+     'Built offline popup exports a reviewed Threads draft for the Cloud planner in four browser profiles. Installed extension and acquired flow comparison outstanding.')
+mark('2615','PARTIAL','docs/commercial/rc4-evidence.md',
+     'Recover unsaved bilingual text after a concurrent edit, compare and explicitly save again. Full channel history and rollback remain open.')
 for name,record in read(paired)['cases'].items():
  # A recorded provider double can satisfy a comparison while the product
  # requirement still needs approval and a real account.

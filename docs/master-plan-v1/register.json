@@ -3454,7 +3454,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P17-extension/qualification.md",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/extension/manifest.json"
       ],
@@ -3467,7 +3467,7 @@
         "P04"
       ],
       "status": "PARTIAL",
-      "scope": "Offline handoff only. No connection to browser accounts.",
+      "scope": "Built offline popup exports a reviewed Threads draft for the Cloud planner in four browser profiles. Installed extension and acquired flow comparison outstanding.",
       "scenario": "P05"
     },
     {
@@ -3653,7 +3653,7 @@
       "need": "Avoid duplicate publication",
       "implementation": "native/src",
       "verification": "Race workers, restart in flight, hold late and ambiguous jobs",
-      "evidence": "evidence/P07",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts"
       ],
@@ -3664,7 +3664,8 @@
       "dependencies": [
         "P08"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Two-day recurrence scheduled, paused, resumed and removed. Race, in-flight restart and ambiguous delivery remain.",
       "scenario": "P07"
     },
     {
@@ -7678,7 +7679,7 @@
       "need": "Share calendars safely",
       "implementation": "docker-compose.yaml",
       "verification": "Two-member isolation and restore on clean install",
-      "evidence": "evidence/P12",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "docker-compose.dev.yaml",
         "docker-compose.yaml"
@@ -7691,7 +7692,8 @@
         "P04",
         "P06"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Fresh lab service build and authenticated web journeys. Two-member isolation after clean deployment restore remains.",
       "scenario": "P12"
     },
     {
@@ -7987,7 +7989,7 @@
       "need": "Share calendars safely",
       "implementation": "docker-compose.yaml",
       "verification": "Two-member isolation and restore on clean install",
-      "evidence": "evidence/P12",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "docker-compose.dev.yaml",
         "docker-compose.yaml"
@@ -8000,7 +8002,8 @@
         "P04",
         "P06"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Logical restore to an empty PostgreSQL database. Check two members after application recovery on an independent host.",
       "scenario": "P12"
     },
     {
@@ -8012,7 +8015,7 @@
       "need": "Share calendars safely",
       "implementation": "docker-compose.yaml",
       "verification": "Two-member isolation and restore on clean install",
-      "evidence": "evidence/P12",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "docker-compose.dev.yaml",
         "docker-compose.yaml"
@@ -8025,7 +8028,8 @@
         "P04",
         "P06"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Dependency degradation and recovery tested on loopback. Independent host restoration and member isolation remain.",
       "scenario": "P12"
     },
     {
@@ -8037,7 +8041,7 @@
       "need": "Share calendars safely",
       "implementation": "docker-compose.yaml",
       "verification": "Two-member isolation and restore on clean install",
-      "evidence": "evidence/P12",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "docker-compose.dev.yaml",
         "docker-compose.yaml"
@@ -8050,7 +8054,8 @@
         "P04",
         "P06"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Dependency degradation and recovery tested on loopback. Independent host restoration and member isolation remain.",
       "scenario": "P12"
     },
     {
@@ -8162,7 +8167,7 @@
       "need": "Share calendars safely",
       "implementation": "docker-compose.yaml",
       "verification": "Two-member isolation and restore on clean install",
-      "evidence": "evidence/P12",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "docker-compose.dev.yaml",
         "docker-compose.yaml"
@@ -8175,7 +8180,8 @@
         "P04",
         "P06"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Fresh lab service build and authenticated web journeys. Two-member isolation after clean deployment restore remains.",
       "scenario": "P12"
     },
     {
@@ -10166,7 +10172,7 @@
       "need": "Compose reusable content",
       "implementation": "apps/frontend",
       "verification": "Compare content roundtrip and limits for each channel",
-      "evidence": "evidence/P07/continuation.json",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "libraries/helpers/src/utils/count.length.ts"
       ],
@@ -10179,7 +10185,7 @@
         "P14"
       ],
       "status": "PARTIAL",
-      "scope": "Native SQLite transaction and revision history, rollback on migration failure and simulated scheduling. No physical outage or live publishing.",
+      "scope": "Recover unsaved bilingual text after a concurrent edit, compare and explicitly save again. Full channel history and rollback remain open.",
       "scenario": "P15"
     },
     {
@@ -15799,8 +15805,8 @@
       ],
       "reference": "candidate",
       "status": "PARTIAL",
-      "evidence": "evidence/P17-extension/qualification.md",
-      "scope": "Offline handoff only. No connection to browser accounts.",
+      "evidence": "docs/commercial/rc4-evidence.md",
+      "scope": "Built offline popup exports a reviewed Threads draft for the Cloud planner in four browser profiles. Installed extension and acquired flow comparison outstanding.",
       "comparison": {
         "result": "SOURCE_MATCH",
         "fixtureGroups": {
