@@ -1644,6 +1644,55 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     await winner.getByTestId('media-workspace').waitFor();
     assert.equal((await call('overview',200,undefined,undefined,winner)).orgId,org);
     report('recovery',lang,width);
+    mark('billing-lifecycle');
+    await winner.goto(web+'/billing');
+    const billing=id=>winner.getByTestId('subscription-'+id);
+    await billing('toggle').click();
+    await billing('detail').waitFor();
+    const labels={
+      active:['Active','نشط'], grace:['Grace period','فترة سماح'],
+      ending:['Ends this period','ينتهي بنهاية الفترة'], cancelled:['Cancelled','ملغى'],
+    };
+    const progression=[
+      ['change','active','business'], ['change','active','creator'],
+      ['failed','grace','creator'], ['renew','active','creator'],
+      ['refund','active','creator'], ['cancel_at_end','ending','creator'],
+      ['resume','active','creator'], ['cancel','cancelled','creator'],
+    ];
+    const kinds=['activate','trial'];
+    const originalEnd=Date.parse(statement.contract.ends);
+    const day=86400000;
+    for(const [index,[kind,state,plan]] of progression.entries()){
+      mark('issuer-'+kind.replaceAll('_','-'));
+      assert.equal(await control('issuer-step-'+(index+2),tag),true);
+      kinds.unshift(kind);
+      const updated=winner.waitForResponse(r=>r.url()===api+'/commercial/subscription' &&
+        r.request().method()==='GET');
+      await billing('refresh').click();
+      const response=await updated;
+      assert.equal(response.status(),200);
+      const snapshot=await response.json();
+      assert.equal(snapshot.orgId,org);
+      assert.equal(snapshot.contract.state,state);
+      assert.equal(snapshot.contract.plan,plan);
+      assert.equal(snapshot.contract.monthlyCents,catalog.plans[plan].monthlyCents);
+      assert.equal(snapshot.quota.channels.limit,state==='cancelled'?0:catalog.plans[plan].limits.channels);
+      assert.equal(snapshot.reconciliation.status,'ok');
+      assert.deepEqual(snapshot.history.map(event=>event.kind),kinds);
+      assert.deepEqual(snapshot.documents,statement.documents);
+      if(state!=='cancelled') assert.equal(Date.parse(snapshot.contract.ends),
+        originalEnd+day*(state==='grace'?catalog.graceDays:index>=3?30:0));
+      await billing('history').locator(':scope > div').nth(kinds.length-1).waitFor();
+      assert.equal(await billing('state').innerText(),labels[state][lang==='ar'?1:0]);
+      if(kind==='refund'){
+        assert.equal(snapshot.history[0].amountCents,500);
+        assert((await billing('history').innerText()).includes(lang==='ar'?'استرداد مسجّل':'Refund recorded'));
+      }
+      await size(winner);
+    }
+    assert.deepEqual((await call('targets',200,undefined,undefined,winner)).items,[]);
+    await call('drafts',403,'draft',{...draft,requestId:randomUUID()},winner);
+    report('billing-cycle',lang,width);
   } finally {await recovery.close();}
 }
 

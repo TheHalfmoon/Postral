@@ -22,6 +22,10 @@ Only an internal fixture importer can currently supply issuer files. [The import
 
 ## Reproduce
 
+The Cloud workflow runs [the isolated issuer](../stack/browser.py) and [the customer session](../browser/journeys.cjs) together. A trial expires before the isolated issuer activates a monthly subscription and supplies synthetic documents. After the owner recovers access, the exercise applies a higher tier, a lower tier, a failure, renewal, refund, scheduled cancellation, resumption and immediate cancellation. Each event is replayed with the same identifier. Each transition must appear exactly once in the refreshed subscription panel, with the corresponding API plan, channel limit, access deadline and unchanged issuer files. A separate statement with a one-cent refund difference must fail reconciliation. A cancelled customer must lose scheduling access.
+
+This fixture supplies normalized events directly to the existing PostgreSQL ledger on an isolated runner. There is no public route for this operation. It provides no evidence of an authenticated webhook, customer-initiated cancellation, payment collection or a merchant sandbox.
+
 From the repository root with the locked workspace dependencies installed, run `rtk proxy node commercial/payment/verify.cjs`. Compare stdout with [the recorded result](evidence.json). The fixture loads the acquired controllers, provider registry, payment service and providers in memory. It supplies synthetic environments, stubs organization and subscription reads, rejects unexpected dependent writes or tracking, and intercepts fetch. SDK imports fail the fixture. The counters cover method calls, including deletion preflight only. They establish no HTTP, database, browser, sandbox, merchant eligibility or live billing qualification.
 
 The backend TypeScript build must resolve JSON modules and ship the imported catalog alongside the emitted helper code. [The replay overlay](../../tools/commercial-overlays/payment.json) records the inherited source edits against `beec674f`. The new payment boundary and test files are tracked separately.

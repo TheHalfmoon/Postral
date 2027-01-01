@@ -1,5 +1,6 @@
 """Supervise Chromium inside the isolated stack. Only fixed progress fields leave this process."""
 from pathlib import Path
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
@@ -28,6 +29,7 @@ PROGRESS = {
     'documents': 'issuer PDF invoice and receipt checks, amount, currency, ownership and digest',
     'analytics': 'Google Business and Threads account reads, daily pagination, history, CSV, reconnection and tenant scoping',
     'recovery': 'local mail recovery, concurrent reset, prior session and password invalidation',
+    'billing-cycle': 'fixture upgrade, downgrade, grace, renewal, refund, cancellation, replay and statement check',
     'origins': 'browser HTTP origins restricted to loopback site, web and API',
 }
 
@@ -38,6 +40,7 @@ def exercise(messages, other, sql, restart):
     expected = [(key, tag) for tag in TAGS for key in PROGRESS]
     observed = []
     personal = {}
+    statements = {}
     with sp.Popen(['node', 'commercial/browser/journeys.cjs', '--isolated'],
                   stdout=sp.PIPE, stdin=sp.PIPE, bufsize=0, stderr=sp.DEVNULL, env=env) as child:
         try:
@@ -77,11 +80,12 @@ def exercise(messages, other, sql, restart):
                         continue
                     tag, = fields
                     assert tag in TAGS
-                    result = control(op, tag, messages, other, sql, restart, personal)
+                    result = control(op, tag, messages, other, sql, restart, personal, statements)
                     child.stdin.write((json.dumps(result) + '\n').encode())
                     child.stdin.flush()
             assert child.wait(timeout=25) == 0
             assert observed == expected
+            assert not statements
         finally:
             if child.poll() is None:
                 child.kill()
@@ -111,7 +115,48 @@ def document_fixture(tag, kind):
     return pdf.encode('ascii')
 
 
-def control(op, tag, messages, other, sql, restart, personal):
+def issuer_steps(tag, docs):
+    """The expected statement comes from a synthetic issuer, never a database query."""
+    first_end = datetime.now(timezone.utc) + timedelta(days=30)
+    paid = first_end.isoformat(timespec='milliseconds')
+    renewed = (first_end + timedelta(days=30)).isoformat(timespec='milliseconds')
+    account = 'activation-' + tag
+    rows = [
+        dict(kind='activate', plan='professional', cycle='monthly', ends=paid, **docs),
+        dict(kind='change', plan='business', cycle='monthly', ends=paid),
+        dict(kind='change', plan='creator', cycle='monthly', ends=paid),
+        dict(kind='failed'),
+        dict(kind='renew', plan='creator', cycle='monthly', ends=renewed),
+        dict(kind='refund', amountCents=500),
+        dict(kind='cancel_at_end'),
+        dict(kind='resume'),
+        dict(kind='cancel'),
+    ]
+    return [dict(id=account if i == 1 else f'{account}-{i}', details=dict(subscription=account, **row))
+            for i, row in enumerate(rows, start=1)]
+
+
+def issuer_event(sql, org, events, sequence):
+    event = events[sequence-1]
+    args = dict(org=org, eid=event['id'], seq=str(sequence), payload=json.dumps(event['details']))
+    apply = """SELECT postral.apply_event(:'org','fixture',:'eid',:'seq'::bigint,:'payload'::jsonb);"""
+    assert sql(apply, **args) == 'applied'
+    assert sql(apply, **args) == 'duplicate'
+    if sequence == 8:
+        # Before immediate cancellation replaces the deadline with server time,
+        # check a complete issuer statement and a second one with a wrong refund.
+        compare = """SELECT postral.compare_statement(:'org','fixture',:'account',:'ends'::timestamptz,
+                     'active','creator','monthly',:'events'::jsonb);"""
+        terms = dict(org=org, account=events[0]['id'], ends=events[4]['details']['ends'])
+        clean = dict(status='ok', contractMismatch=False, eventDifferences=0, documentDifferences=0)
+        current = events[:sequence]
+        assert json.loads(sql(compare, events=json.dumps(current), **terms)) == clean
+        current[5] = dict(current[5], details=dict(current[5]['details'], amountCents=501))
+        assert json.loads(sql(compare, events=json.dumps(current), **terms)) == dict(
+            clean, status='review', eventDifferences=1)
+
+
+def control(op, tag, messages, other, sql, restart, personal, statements):
     email = f'browser-{tag}@example.invalid'
     if op == 'reset-audit':
         assert sql("""SELECT count(*) FROM postral.audit a JOIN "User" u ON a.actor=u.id
@@ -459,10 +504,9 @@ def control(op, tag, messages, other, sql, restart, personal):
         docs = {kind: {'id': f'issuer-{tag}-{kind}', 'currency': 'USD', 'amountCents': 2900,
                        'issuedAt': issued, 'sha256': hashlib.sha256(pdf).hexdigest()}
                 for kind, pdf in files.items()}
-        assert sql("""SELECT postral.apply_event(:'org','fixture',:'event',1,
-            jsonb_build_object('kind','activate','subscription',:'event','cycle','monthly',
-                               'plan','professional','ends',clock_timestamp()+interval '30 days')
-            || :'docs'::jsonb);""",org=org,event='activation-'+tag,docs=json.dumps(docs))=='applied'
+        assert tag not in statements
+        statements[tag] = issuer_steps(tag, docs)
+        issuer_event(sql, org, statements[tag], 1)
         expected = {}
         for kind, pdf in files.items():
             doc = docs[kind]
@@ -473,6 +517,12 @@ def control(op, tag, messages, other, sql, restart, personal):
                     body={'expectedOrg':other[1],'documentId':key},status=404)
             expected[kind] = dict(id=key,digest=doc['sha256'])
         return expected
+    if re.fullmatch(r'issuer-step-[2-9]', op):
+        sequence = int(op[-1])
+        issuer_event(sql, org, statements[tag], sequence)
+        if sequence == len(statements[tag]):
+            del statements[tag]
+        return True
     assert op == 'expire'
     assert sql("""UPDATE postral.contract SET ends=starts WHERE org=:'org' AND state='trial'
         RETURNING org;""", org=org) == org
