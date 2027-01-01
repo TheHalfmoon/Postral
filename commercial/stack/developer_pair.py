@@ -151,7 +151,8 @@ def mcp(token,org):
     assert not result.get('isError')
     body=result.get('structuredContent') or json.loads(result['content'][0]['text'])
     item,=body['output']
-    assert item['id']=='cli-linked' and item['platform']=='threads' and item['disabled']
+    assert item['id']=='cli-linked' and item['platform']=='threads' and item['name']=='Fixture'
+    assert isinstance(item['reconnectSuggested'],bool) and isinstance(item['picture'],str)
     def revoked(capture):
         rpc('tools/call',args,4,401)
         authorized_clients(token,401)

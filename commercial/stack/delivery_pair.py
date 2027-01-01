@@ -53,8 +53,18 @@ def delivery(a,b,channel,service,await_workflow,capture):
         assert await_workflow(key,'completed')==run
         calls=log.read_text().splitlines()
         assert calls==['create','status','publish','permalink']
+        report='/analytics/'+channel+'/posts?date=7'
+        assert api(report,cookie=b[0])==[]
+        summary,=api(report,cookie=a[0])
+        assert summary['id']==key and summary['releaseURL']==published['releaseURL']
+        assert summary['content']==text and summary['publishDate']==due
+        metrics={row['label']:int(row['total']) for row in summary['analytics']}
+        assert metrics=={'Views':14,'Likes':0,'Replies':3,'Reposts':1,'Quotes':2}
+        assert api(report,cookie=a[0])==[summary]
+        assert (app.LAB/'paired-insights').read_text().splitlines()==['paired-receipt']
         capture('controlledDelivery',transport='offline',provider='threads',calls=calls,states=['QUEUE','PUBLISHED'],
-                receipt=published['releaseId'],url=published['releaseURL'],foreign=404,workerRetries=0)
+                receipt=published['releaseId'],url=published['releaseURL'],foreign=404,workerRetries=0,
+                metrics=metrics,providerReads=1)
     finally:
         if 'orchestrator' in app.PROCESSES:
             app.stop('orchestrator')

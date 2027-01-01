@@ -67,6 +67,17 @@ globalThis.fetch=async (url,options={})=>{
       record('profile');
       return Response.json({id:'paired-grant',username:'Local channel'});
     }
+    if (pathname==='/v1.0/paired-receipt/insights') {
+      assert.equal(options.method??'GET','GET');
+      assert.equal(q.get('access_token'),'fixture-long');
+      assert.equal(q.get('metric'),'views,likes,replies,reposts,quotes');
+      appendFileSync(join(homedir(),'paired-insights'),'paired-receipt\n');
+      return Response.json({data:[
+        {name:'views',values:[{value:14}]},{name:'likes',values:[{value:0}]},
+        {name:'replies',total_value:{value:3}},{name:'reposts',values:[{value:1}]},
+        {name:'quotes',total_value:{value:2}},
+      ]});
+    }
     assert.equal(pathname,'/v1.0/913/threads_insights');
     assert.equal(options.method??'GET','GET');
     assert.equal(q.get('access_token'),'analytics-fixture');
