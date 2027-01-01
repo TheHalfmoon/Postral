@@ -1,27 +1,56 @@
 {
-  "revision": "b09bcc8a412b8af0d9a08860b450b9f25c738473",
-  "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53165198626",
-  "scope": "Warm HTTP /user/self, two alternating tenants, hosted Linux loopback. RSS is Nest backend only.",
+  "revision": "50a5bfd0691c3162edfe9bba16d1b09a2fcc5af6",
+  "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53173368783",
+  "scope": "One hosted Linux loopback sample. Warm profile reads alternate between two tenants. RSS covers the backend. Queue timings include CLI startup and local SMTP. Browser CPU excludes processes replaced during the interval. PostgreSQL media bytes are part of the database, not additional filesystem uploads. Restart timing measures database and backend availability on the same host.",
   "samples": [
     {
       "clients": 1,
-      "elapsed_ms": 397,
-      "max_ms": 7.62,
-      "p50_ms": 3.76,
-      "p95_ms": 5.24,
+      "elapsed_ms": 507,
+      "max_ms": 10.67,
+      "p50_ms": 4.75,
+      "p95_ms": 6.61,
       "requests": 100,
-      "rss_after_kib": 1103744,
-      "rss_before_kib": 1098184
+      "rss_after_kib": 1101004,
+      "rss_before_kib": 1095428
     },
     {
       "clients": 4,
-      "elapsed_ms": 199,
-      "max_ms": 13.46,
-      "p50_ms": 7.43,
-      "p95_ms": 12.28,
+      "elapsed_ms": 261,
+      "max_ms": 18.02,
+      "p50_ms": 9.77,
+      "p95_ms": 15.04,
       "requests": 100,
-      "rss_after_kib": 1111840,
-      "rss_before_kib": 1103744
+      "rss_after_kib": 1109196,
+      "rss_before_kib": 1101004
     }
+  ],
+  "queue": {
+    "workflows": 16,
+    "clients": 4,
+    "elapsed_seconds": 5.511,
+    "completions_per_second": 2.903
+  },
+  "media": {
+    "before_bytes": 0,
+    "after_bytes": 171216,
+    "retained_delta_bytes": 171216
+  },
+  "browser": {
+    "database_delta_bytes": 917504,
+    "seconds": 255.01,
+    "service_cpu_seconds": {
+      "frontend": 60.46,
+      "orchestrator": 1.79,
+      "redis": 0.24,
+      "temporal": 0.85
+    },
+    "uploads_delta_bytes": 0
+  },
+  "backend_database_restart_seconds": [
+    7.499,
+    7.297,
+    7.298,
+    7.299,
+    7.297
   ]
 }

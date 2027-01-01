@@ -521,6 +521,11 @@ def aggregates(a):
     capture('PR-FUNC-1621',points=[5,11],spacingDays=1,aggregation=weekly['aggregation'],
             views=weekly['total'],oneDay=[],previous=None)
     assert public_api(a,path+'7')==[weekly] and public_api(a,path+'1')==[]
+    from developer_pair import cli
+    token=app.sql('SELECT "apiKey" FROM "Organization" WHERE id=:\'org\'',org=a[1])
+    assert cli(token,'analytics','report-channel','7')==[weekly]
+    assert cli(token,'analytics','report-channel','1')==[]
+    print('PASS installed CLI channel readings and empty window')
     uploaded=app.sql("""SELECT id FROM "Media" WHERE "organizationId"=:'org' AND "deletedAt" IS NULL
                         ORDER BY "createdAt" LIMIT 1""",org=a[1])
     status=public_api(a,'/media/'+uploaded+'/status')

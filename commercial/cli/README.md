@@ -5,6 +5,7 @@ Use Node 22 or later. From the repository root run `npm pack ./commercial/cli --
 Set POSTRAL_API_ORIGIN to the trusted backend origin (HTTPS or HTTP loopback). Supply POSTRAL_ACCESS_TOKEN from the invoking process's private secret environment. Never put it in shell history, a URL or a report. Prefer a revocable OAuth authorization. Clear access after use.
 
 - `postral channels` returns the connected channel identifiers and disabled flags.
+- `postral analytics CHANNEL_ID 7` reads channel metrics for 1, 7, 30 or 90 days. An empty list means there were no readings available. It does not establish zero activity.
 - `postral posts 2030-02-03T00:00:00Z 2030-02-04T00:00:00Z` reads the selected UTC window.
 - `postral upload image.png` stores a PNG in the authorized account.
 - `postral draft CHANNEL_ID threads 2030-02-03T08:15:00Z` reads draft text from standard input. Review in the workspace. It cannot schedule or publish.

@@ -91,6 +91,14 @@ def mcp(token,org):
         VALUES ('cli-linked','Fixture',:'org','cli-test','threads','social','',true)""",org=org)
     channels=cli(token,'channels')
     assert channels==[dict(id='cli-linked',identifier='threads',name='Fixture',disabled=True)]
+    app.sql("""UPDATE "Integration" SET disabled=false,"internalId"='913',token='analytics-fixture'
+               WHERE id='cli-linked' AND "organizationId"=:'org' """,org=org)
+    weekly,=cli(token,'analytics','cli-linked','7')
+    assert weekly['label']=='Views' and weekly['total']=='16'
+    assert [x['total'] for x in weekly['data']]==[5,11]
+    assert cli(token,'analytics','cli-linked','1')==[]
+    app.sql("""UPDATE "Integration" SET disabled=true,"internalId"='cli-test',token=''
+               WHERE id='cli-linked' AND "organizationId"=:'org' """,org=org)
     fixture=app.LAB/'scoped.png'
     fixture.write_bytes(base64.b64decode(PNG))
     uploaded=cli(token,'upload',str(fixture))
@@ -156,6 +164,7 @@ def mcp(token,org):
     def revoked(capture):
         rpc('tools/call',args,4,401)
         authorized_clients(token,401)
+        cli(token,'analytics','cli-linked','7',expected=3)
         cli(token,'upload',str(fixture),expected=3)
         cli(token,'draft','cli-linked','threads','2030-03-15T12:00:00Z',stdin='Denied',expected=3)
         cli(token,*read,expected=3)
