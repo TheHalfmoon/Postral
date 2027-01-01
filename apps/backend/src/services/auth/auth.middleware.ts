@@ -132,7 +132,7 @@ export class AuthMiddleware implements NestMiddleware {
       // claims (id, isSuperAdmin, activated) from the token body — always
       // re-resolve the user from the database using the id.
       const payload = AuthService.verifyJWT(auth) as
-        | (User & { type?: string })
+        | (User & { type?: string; sessionIssuedAt?: number })
         | null;
       const orgHeader = req.cookies.showorg || req.headers.showorg;
 
@@ -160,7 +160,9 @@ export class AuthMiddleware implements NestMiddleware {
       }
 
       // signed before the password was reset or the account was activated
-      if (AuthService.issuedBefore(payload, user.sessionsValidAfter)) {
+      if (AuthService.issuedBefore(payload, user.sessionsValidAfter) ||
+          (user.sessionsValidAfter && typeof payload.sessionIssuedAt === 'number' &&
+            payload.sessionIssuedAt < user.sessionsValidAfter.getTime())) {
         throw new HttpForbiddenException();
       }
 

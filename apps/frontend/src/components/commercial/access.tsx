@@ -185,7 +185,7 @@ export function CloudAccess({ mode, ar = false, code, termsUrl, privacyUrl }: Ac
                     <div>
                       <div className={styles.row}>
                         <label htmlFor="access-password">{t('Password', 'كلمة المرور')}</label>
-                        {!registering && <a href="/auth/forgot">{t('Forgot password?', 'نسيت كلمة المرور؟')}</a>}
+                        {!registering && <a data-testid="forgot" href="/auth/forgot">{t('Forgot password?', 'نسيت كلمة المرور؟')}</a>}
                       </div>
                       <div className={styles.password}>
                         <input id="access-password" name="password" required type={visible ? 'text' : 'password'}
@@ -226,4 +226,90 @@ export function CloudAccess({ mode, ar = false, code, termsUrl, privacyUrl }: Ac
       </div>
     </main>
   );
+}
+
+export function CloudRecovery({ code, ar=false }: { code?:string; ar?:boolean }) {
+  const request=useFetch();
+  const pending=React.useRef<AbortController | null>(null);
+  const [busy,setBusy]=useState(false);
+  const [done,setDone]=useState(false);
+  const [error,setError]=useState('');
+  const t=(en:string,arabic:string)=>ar?arabic:en;
+  const signIn=t('Sign in','تسجيل الدخول');
+  React.useEffect(()=>()=>pending.current?.abort(),[]);
+  async function submit(event:React.FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    if(pending.current || done) return;
+    const fields=new FormData(event.currentTarget);
+    const password=String(fields.get('password')||'');
+    const repeatPassword=String(fields.get('repeatPassword')||'');
+    if(code && (password!==repeatPassword || password.length<8 || new TextEncoder().encode(password).length>72)){
+      setError(t('Use matching passwords with at least 8 characters and at most 72 bytes.',
+        'أدخل كلمتي مرور متطابقتين من ٨ أحرف على الأقل وبحد أقصى ٧٢ بايت.'));
+      return;
+    }
+    const op=new AbortController();
+    pending.current=op;
+    setBusy(true);
+    setError('');
+    try {
+      const response=await request(code?'/auth/forgot-return':'/auth/forgot',{
+        method:'POST', cache:'no-store',signal:op.signal,referrerPolicy:'no-referrer',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(code?{token:code,password,repeatPassword}:{email:String(fields.get('email')).trim()}),
+      });
+      if(!response.ok) throw Error();
+      const result=await response.json();
+      if(op.signal.aborted) return;
+      if(code && result?.reset!==true){
+        setError(t('This link is invalid or expired. Request a new one.',
+          'هذا الرابط غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.'));
+        return;
+      }
+      if(!code && result?.forgot!==true) throw Error();
+      setDone(true);
+    } catch {
+      if(!op.signal.aborted) setError(t('Could not complete the request. Please try again.',
+        'تعذر إكمال الطلب. حاول مجددًا.'));
+    } finally {
+      pending.current=null;
+      if(!op.signal.aborted) setBusy(false);
+    }
+  }
+  return <main className={styles.access} dir={ar?'rtl':'ltr'} lang={ar?'ar':'en'}>
+    <div className={styles.sheet}>
+      <div className={styles.cover}>
+        <div className={styles.brand}><bdi dir="ltr">Postral</bdi></div>
+        <Coast />
+      </div>
+      <div className={styles.panel}>
+        <h1>{code?t('Choose a new password','اختر كلمة مرور جديدة'):t('Reset your password','إعادة تعيين كلمة المرور')}</h1>
+        {done?<p role="status" data-testid="recovery-complete">{code?
+          t('Your password has changed. Sign in again on your devices.',
+            'تغيرت كلمة المرور. سجّل الدخول مجددًا على أجهزتك.'):
+          t('If an active password account matches this address, check your email for a link valid for 20 minutes.',
+            'إذا كان البريد مرتبطًا بحساب نشط بكلمة مرور، فتحقق من بريدك للحصول على رابط صالح لمدة ٢٠ دقيقة.')}</p>:
+          <form method="post" onSubmit={submit} aria-busy={busy}>
+            {code?<><p>{t('Use at least 8 characters. This link works once.',
+              'استخدم ٨ أحرف على الأقل. يعمل الرابط مرة واحدة.')}</p>
+              <label>{t('New password','كلمة المرور الجديدة')}
+                <input data-testid="reset-password" type="password" name="password" autoComplete="new-password" required minLength={8} disabled={busy}/>
+              </label>
+              <label>{t('Repeat new password','أعد كتابة كلمة المرور الجديدة')}
+                <input data-testid="reset-confirm" type="password" name="repeatPassword" autoComplete="new-password" required minLength={8} disabled={busy}/>
+              </label></>:<label>{t('Email address','البريد الإلكتروني')}
+                <input data-testid="recovery-email" type="email" name="email" autoComplete="email" required disabled={busy}/>
+              </label>}
+            {error && <div role="alert" data-testid="recovery-error">{error}</div>}
+            <button type="submit" data-testid="recovery-submit" disabled={busy} className={styles.primary}>
+              {busy?t('Please wait…','يرجى الانتظار…'):code?t('Change password','تغيير كلمة المرور'):t('Send reset link','إرسال رابط إعادة التعيين')}
+            </button>
+          </form>}
+        <div className={styles.options}>
+          {code && !done && <a rel="noreferrer" href="/auth/forgot">{t('Request a new link','طلب رابط جديد')}</a>}
+          <a rel="noreferrer" data-testid="recovery-login" href="/auth/login">{signIn}</a>
+        </div>
+      </div>
+    </div>
+  </main>;
 }

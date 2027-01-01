@@ -24,6 +24,7 @@ PROGRESS = {
     'campaign': 'three reviewed proposals saved together, approval isolation, edit invalidation and zero dispatch',
     'returning': 'returning login and trial expiry',
     'documents': 'issuer PDF invoice and receipt checks, amount, currency, ownership and digest',
+    'recovery': 'local mail recovery, concurrent reset, prior session and password invalidation',
 }
 
 
@@ -104,6 +105,11 @@ def document_fixture(tag, kind):
 
 def control(op, tag, messages, other, sql, restart, personal):
     email = f'browser-{tag}@example.invalid'
+    if op == 'reset-inbox':
+        message, = [m for m in messages if m['To'] == email and m['Subject'] == 'Reset your password']
+        html = message.get_body(preferencelist=('html',)).get_content()
+        link, = re.findall(re.escape(WEB) + r'/auth/forgot/[^"]+', html)
+        return link
     if op == 'guest-inbox':
         email = f'guest-{tag}@example.invalid'
     if op in ('personal-inbox', 'personal-target', 'personal-content'):

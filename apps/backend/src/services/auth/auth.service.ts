@@ -326,7 +326,7 @@ export class AuthService {
 
   async forgot(email: string) {
     const user = await this._userService.getUserByEmail(email);
-    if (!user || user.providerName !== Provider.LOCAL) {
+    if (!user || !user.activated || user.providerName !== Provider.LOCAL) {
       return false;
     }
 
@@ -334,6 +334,7 @@ export class AuthService {
       {
         id: user.id,
         type: 'forgot',
+        resetEpoch: user.sessionsValidAfter?.getTime() ?? null,
         expires: dayjs().add(20, 'minutes').format('YYYY-MM-DD HH:mm:ss'),
       },
       // it carries the user id, so it is only good for as long as the link
@@ -464,7 +465,9 @@ export class AuthService {
   }
 
   async forgotReturn(body: ForgotReturnPasswordDto) {
-    let user: { id: string; type: string; expires: string };
+    if (body.password !== body.repeatPassword || Buffer.byteLength(body.password,'utf8') > 72 ||
+        (process.env.POSTRAL_CLOUD_PREVIEW === '1' && body.password.length < 8)) return false;
+    let user: { id: string; type: string; expires: string; resetEpoch: number | null };
     try {
       user = AuthChecker.verifyJWT(body.token) as typeof user;
     } catch {
@@ -484,13 +487,14 @@ export class AuthService {
     // a link is used once: the reset it makes ends the links sent before it
     const getUser = await this._userService.getUserById(user.id);
     if (
-      !getUser ||
+      !getUser?.activated || getUser.providerName !== Provider.LOCAL ||
+      user.resetEpoch !== (getUser.sessionsValidAfter?.getTime() ?? null) ||
       AuthChecker.issuedBefore(user, getUser.sessionsValidAfter)
     ) {
       return false;
     }
 
-    return this._userService.updatePassword(user.id, body.password);
+    return this._userService.updatePassword(user.id, body.password, getUser.sessionsValidAfter);
   }
 
   async activate(code: string, tracking: string) {
@@ -612,6 +616,6 @@ export class AuthService {
     };
 
     // as long as the auth cookie lives
-    return AuthChecker.signJWT(payload, { expiresIn: '365d' });
+    return AuthChecker.signJWT({ ...payload, sessionIssuedAt: Date.now() }, { expiresIn: '365d' });
   }
 }

@@ -1226,6 +1226,58 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   }
   await size(page);
   report('documents',lang,width);
+  mark('recovery-mail');
+  const recovery=await browser.newContext(settings);
+  try {
+    recovery.setDefaultTimeout(15000);
+    await recovery.route('**/*',r=>[web,api].includes(new URL(r.request().url()).origin)?
+      r.continue():r.abort());
+    const first=await recovery.newPage();
+    const second=await recovery.newPage();
+    await first.goto(web+'/auth/login?postralLocale='+lang);
+    await first.getByTestId('forgot').click();
+    await first.getByTestId('recovery-email').fill(email);
+    await first.getByTestId('recovery-submit').click();
+    await first.getByTestId('recovery-complete').waitFor();
+    const resetLink=await control('reset-inbox',tag);
+    assert(resetLink.startsWith(web+'/auth/forgot/'));
+    mark('recovery-race');
+    const pages=[first,second];
+    const replacements=pages.map(()=>randomBytes(20).toString('hex'));
+    for(const [i,tab] of pages.entries()){
+      await tab.goto(resetLink);
+      await tab.getByTestId('reset-password').fill(replacements[i]);
+      await tab.getByTestId('reset-confirm').fill(replacements[i]);
+      assert.equal(await tab.locator('main').getAttribute('lang'),lang);
+      await size(tab);
+    }
+    const results=await Promise.all(pages.map(async tab=>{
+      const response=tab.waitForResponse(r=>r.url()===api+'/auth/forgot-return' && r.request().method()==='POST');
+      await tab.getByTestId('recovery-submit').click();
+      const result=await response;
+      assert.equal(result.status(),201);
+      return (await result.json()).reset;
+    }));
+    assert.deepEqual([...results].sort(),[false,true]);
+    const winner=pages[results.indexOf(true)];
+    const loser=pages[results.indexOf(false)];
+    await winner.getByTestId('recovery-complete').waitFor();
+    await loser.getByTestId('recovery-error').waitFor();
+    assert.equal(await loser.getByTestId('recovery-complete').count(),0);
+    mark('recovery-session');
+    const priorSession=await ctx.request.get(api+'/commercial/overview',{maxRedirects:0});
+    assert.equal(priorSession.status(),401);
+    await winner.getByTestId('recovery-login').click();
+    await winner.getByTestId('email').fill(email);
+    await winner.getByTestId('password').fill(password);
+    await winner.getByTestId('submit').click();
+    await winner.getByTestId('alert').waitFor();
+    await winner.getByTestId('password').fill(replacements[results.indexOf(true)]);
+    await winner.getByTestId('submit').click();
+    await winner.getByTestId('media-workspace').waitFor();
+    assert.equal((await call('overview',200,undefined,undefined,winner)).orgId,org);
+    report('recovery',lang,width);
+  } finally {await recovery.close();}
 }
 
 async function main() {

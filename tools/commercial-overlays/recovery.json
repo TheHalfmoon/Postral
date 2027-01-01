@@ -1,0 +1,50 @@
+{
+  "apps/backend/src/services/auth/auth.middleware.ts": [
+    {
+      "old": "      // re-resolve the user from the database using the id.\n      const payload = AuthService.verifyJWT(auth) as\n        | (User & { type?: string })\n        | null;\n      const orgHeader = req.cookies.showorg || req.headers.showorg;\n",
+      "new": "      // re-resolve the user from the database using the id.\n      const payload = AuthService.verifyJWT(auth) as\n        | (User & { type?: string; sessionIssuedAt?: number })\n        | null;\n      const orgHeader = req.cookies.showorg || req.headers.showorg;\n"
+    },
+    {
+      "old": "\n      // signed before the password was reset or the account was activated\n      if (AuthService.issuedBefore(payload, user.sessionsValidAfter)) {\n        throw new HttpForbiddenException();\n      }\n",
+      "new": "\n      // signed before the password was reset or the account was activated\n      if (AuthService.issuedBefore(payload, user.sessionsValidAfter) ||\n          (user.sessionsValidAfter && typeof payload.sessionIssuedAt === 'number' &&\n            payload.sessionIssuedAt < user.sessionsValidAfter.getTime())) {\n        throw new HttpForbiddenException();\n      }\n"
+    }
+  ],
+  "apps/frontend/src/app/(app)/auth/forgot/[token]/page.tsx": [
+    {
+      "old": "import { ForgotReturn } from '@postral/frontend/components/auth/forgot-return';\nimport { Metadata } from 'next';\nimport { isGeneralServerSide } from '@postral/helpers/utils/is.general.server.side';\nexport const metadata: Metadata = {\n  title: `${'Postral'} Forgot Password`,\n  description: '',\n};\nexport default async function Auth(params: {\n",
+      "new": "import { ForgotReturn } from '@postral/frontend/components/auth/forgot-return';\nimport { Metadata } from 'next';\nimport { headers } from 'next/headers';\nimport { headerName } from '@postral/react/translation/i18n.config';\nimport { CloudRecovery } from '@postral/frontend/components/commercial/access';\nexport const metadata: Metadata = {\n  title: `${'Postral'} Forgot Password`,\n  description: '',\n  referrer: 'no-referrer',\n};\nexport default async function Auth(params: {\n"
+    },
+    {
+      "old": "  }>;\n}) {\n  return <ForgotReturn token={(await params.params).token} />;\n}\n",
+      "new": "  }>;\n}) {\n  if (process.env.POSTRAL_CLOUD_PREVIEW === '1') {\n    return <CloudRecovery ar={(await headers()).get(headerName) === 'ar'} code={(await params.params).token} />;\n  }\n  return <ForgotReturn token={(await params.params).token} />;\n}\n"
+    }
+  ],
+  "apps/frontend/src/app/(app)/auth/forgot/page.tsx": [
+    {
+      "old": "import { Forgot } from '@postral/frontend/components/auth/forgot';\nimport { Metadata } from 'next';\nimport { isGeneralServerSide } from '@postral/helpers/utils/is.general.server.side';\nexport const metadata: Metadata = {\n  title: `${'Postral'} Forgot Password`,\n  description: '',\n};\nexport default async function Auth() {\n  return <Forgot />;\n}\n",
+      "new": "import { Forgot } from '@postral/frontend/components/auth/forgot';\nimport { Metadata } from 'next';\nimport { headers } from 'next/headers';\nimport { headerName } from '@postral/react/translation/i18n.config';\nimport { CloudRecovery } from '@postral/frontend/components/commercial/access';\nexport const metadata: Metadata = {\n  title: `${'Postral'} Forgot Password`,\n  description: '',\n  referrer: 'no-referrer',\n};\nexport default async function Auth() {\n  if (process.env.POSTRAL_CLOUD_PREVIEW === '1') {\n    return <CloudRecovery ar={(await headers()).get(headerName) === 'ar'} />;\n  }\n  return <Forgot />;\n}\n"
+    }
+  ],
+  "apps/frontend/src/components/auth/forgot-return.tsx": [
+    {
+      "old": "      })\n    ).json();\n    setState(true);\n    if (!reset) {\n      form.setError('password', {\n",
+      "new": "      })\n    ).json();\n    setLoading(false);\n    if (!reset) {\n      form.setError('password', {\n"
+    },
+    {
+      "old": "      return false;\n    }\n    setLoading(false);\n  };\n  return (\n",
+      "new": "      return false;\n    }\n    setState(true);\n  };\n  return (\n"
+    }
+  ],
+  "libraries/nestjs-libraries/src/database/prisma/users/users.repository.ts": [
+    {
+      "old": "  }\n\n  updatePassword(id: string, password: string) {\n    return this._user.model.user.update({\n      where: {\n        id,\n        providerName: Provider.LOCAL,\n      },\n      data: {\n        password: AuthService.hashPassword(password),\n        // a new password signs out every session (and reset link) before it\n        sessionsValidAfter: new Date(),\n      },\n      select: {\n        id: true,\n      },\n    });\n  }\n\n",
+      "new": "  }\n\n  async updatePassword(id: string, password: string, expected: Date | null) {\n    // A second reset that read the same link before this commit must lose.\n    const hash = AuthService.hashPassword(password);\n    const result = await this._user.model.user.updateMany({\n      where: {\n        id, activated: true, deletedAt: null, providerName: Provider.LOCAL,\n        sessionsValidAfter: expected,\n      },\n      data: {\n        password: hash,\n        sessionsValidAfter: new Date(Math.max(Date.now(), (expected?.getTime() ?? 0) + 1)),\n      },\n    });\n    return result.count === 1;\n  }\n\n"
+    }
+  ],
+  "libraries/nestjs-libraries/src/database/prisma/users/users.service.ts": [
+    {
+      "old": "  }\n\n  updatePassword(id: string, password: string) {\n    return this._usersRepository.updatePassword(id, password);\n  }\n\n",
+      "new": "  }\n\n  updatePassword(id: string, password: string, expected: Date | null) {\n    return this._usersRepository.updatePassword(id, password, expected);\n  }\n\n"
+    }
+  ]
+}

@@ -166,8 +166,8 @@ export class UsersService {
     return this._usersRepository.activateUser(id);
   }
 
-  updatePassword(id: string, password: string) {
-    return this._usersRepository.updatePassword(id, password);
+  updatePassword(id: string, password: string, expected: Date | null) {
+    return this._usersRepository.updatePassword(id, password, expected);
   }
 
   getPersonal(userId: string) {

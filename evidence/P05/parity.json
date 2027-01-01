@@ -7,7 +7,7 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "105c5bea4e78dd80e7587549224f1fa5637c281601c8902f8f0194c5057bbc9d",
+  "inventorySha256": "7cdd71c1607cf37641cf40f83ed4afdff9088aa80552497a0dcf94c8fe4a83f6",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
@@ -19,8 +19,8 @@
       "CONTRACT_DIFFERENCE": 1
     },
     "sources": {
-      "namespaceOnly": 194,
-      "changed": 59,
+      "namespaceOnly": 192,
+      "changed": 61,
       "same": 57,
       "missing": 21
     },
@@ -236,8 +236,8 @@
         "apps/backend/src/api/routes/auth.controller.ts"
       ],
       "counts": {
-        "namespaceOnly": 27,
-        "changed": 13,
+        "changed": 15,
+        "namespaceOnly": 25,
         "same": 10,
         "missing": 21
       },
@@ -7303,14 +7303,14 @@
       "current": "bcdabe5db19861e2176865ab2aca8b4079f43ff96a13c7b60042915ecb23be40"
     },
     "apps/backend/src/services/auth/auth.middleware.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "a564b9ac1523d8e0044945d70f916cb78215b2e8b4c9c647bbad717203986b0c",
-      "current": "df62a99995c90ef63d532a421d6a9ef493288e576b0ad2220ad786948939b071"
+      "current": "eb9abe4cd77b47adf5605859a48b0b37c859ed07c7b429789f67db9a0a173fda"
     },
     "apps/backend/src/services/auth/auth.service.ts": {
       "result": "changed",
       "reference": "9e9803015103cd0a27fe2aa3d5c7108457323dbf63eafa50fc8451f6b28a804c",
-      "current": "09067c5098c87eaa0ec8d1d46dac62eadabcdf2842563b6c78aaae895780ad74"
+      "current": "8fa060470fa57139ccda94382bd77e27cd8d9307c0c8a8a684e7e428d8fe26dd"
     },
     "apps/backend/src/services/auth/clipping.widget.auth.middleware.ts": {
       "result": "namespaceOnly",
@@ -7559,12 +7559,12 @@
     "apps/frontend/src/app/(app)/auth/forgot/[token]/page.tsx": {
       "result": "changed",
       "reference": "f588a754147d3b51f7f20335b65fc42a80ca122cf891db5bd48988a425c43a27",
-      "current": "2c05ff5d49f2d6990b169640c7041ef6fd92a326a9f668e5f308cb5b35baf4a3"
+      "current": "0b8d78d41154409405715dcaf904eeb72d294557431b41ff082d55221875cb44"
     },
     "apps/frontend/src/app/(app)/auth/forgot/page.tsx": {
       "result": "changed",
       "reference": "3bbb733853d50dfa681931be547b54bf4d5906b6a9a2c455e4517cab4ab798ea",
-      "current": "b8adecb8886e0dbb007340eb84f40620e2b5999f18faff7ae9abb2c4256d2b8a"
+      "current": "06a036b60aaae14d75731c5505a3d0402821730862ae6ab7c6acf4fc170567b7"
     },
     "apps/frontend/src/app/(app)/auth/layout.tsx": {
       "result": "changed",
@@ -7605,9 +7605,9 @@
       "current": "e0a9eb5d6d6ed66bb1c9b4775b4393dfab2554cc389599753c14efd66ca3b60e"
     },
     "apps/frontend/src/components/auth/forgot-return.tsx": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "e7d2378933a9a25948ea34bd9b5b1464561d74c6985e7f5b0dc0808edd046556",
-      "current": "2f6f1c0655bcc63876f1985bd2788293860fc32917d3d0c2a1813d19c2bb947b"
+      "current": "9aebb5560744d18cbd40f22d18926803611f59a0559fbddfef2b695bd4655a0b"
     },
     "apps/frontend/src/components/auth/forgot.tsx": {
       "result": "namespaceOnly",

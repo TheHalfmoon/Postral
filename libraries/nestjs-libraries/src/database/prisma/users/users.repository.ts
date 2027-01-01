@@ -232,21 +232,20 @@ export class UsersRepository {
     });
   }
 
-  updatePassword(id: string, password: string) {
-    return this._user.model.user.update({
+  async updatePassword(id: string, password: string, expected: Date | null) {
+    // A second reset that read the same link before this commit must lose.
+    const hash = AuthService.hashPassword(password);
+    const result = await this._user.model.user.updateMany({
       where: {
-        id,
-        providerName: Provider.LOCAL,
+        id, activated: true, deletedAt: null, providerName: Provider.LOCAL,
+        sessionsValidAfter: expected,
       },
       data: {
-        password: AuthService.hashPassword(password),
-        // a new password signs out every session (and reset link) before it
-        sessionsValidAfter: new Date(),
-      },
-      select: {
-        id: true,
+        password: hash,
+        sessionsValidAfter: new Date(Math.max(Date.now(), (expected?.getTime() ?? 0) + 1)),
       },
     });
+    return result.count === 1;
   }
 
   changeAudienceSize(userId: string, audience: number) {

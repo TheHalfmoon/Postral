@@ -15,6 +15,30 @@
     {
       "old": "if (!getUserAgain || getUserAgain.activated)",
       "new": "if (!getUserAgain || getUserAgain.id !== user.id || getUserAgain.activated)"
+    },
+    {
+      "old": "  async forgot(email: string) {\n    const user = await this._userService.getUserByEmail(email);\n    if (!user || user.providerName !== Provider.LOCAL) {\n      return false;\n    }\n",
+      "new": "  async forgot(email: string) {\n    const user = await this._userService.getUserByEmail(email);\n    if (!user || !user.activated || user.providerName !== Provider.LOCAL) {\n      return false;\n    }\n"
+    },
+    {
+      "old": "        id: user.id,\n        type: 'forgot',\n        expires: dayjs().add(20, 'minutes').format('YYYY-MM-DD HH:mm:ss'),\n      },\n",
+      "new": "        id: user.id,\n        type: 'forgot',\n        resetEpoch: user.sessionsValidAfter?.getTime() ?? null,\n        expires: dayjs().add(20, 'minutes').format('YYYY-MM-DD HH:mm:ss'),\n      },\n"
+    },
+    {
+      "old": "\n  async forgotReturn(body: ForgotReturnPasswordDto) {\n    let user: { id: string; type: string; expires: string };\n    try {\n      user = AuthChecker.verifyJWT(body.token) as typeof user;\n",
+      "new": "\n  async forgotReturn(body: ForgotReturnPasswordDto) {\n    if (body.password !== body.repeatPassword || Buffer.byteLength(body.password,'utf8') > 72 ||\n        (process.env.POSTRAL_CLOUD_PREVIEW === '1' && body.password.length < 8)) return false;\n    let user: { id: string; type: string; expires: string; resetEpoch: number | null };\n    try {\n      user = AuthChecker.verifyJWT(body.token) as typeof user;\n"
+    },
+    {
+      "old": "    const getUser = await this._userService.getUserById(user.id);\n    if (\n      !getUser ||\n      AuthChecker.issuedBefore(user, getUser.sessionsValidAfter)\n    ) {\n",
+      "new": "    const getUser = await this._userService.getUserById(user.id);\n    if (\n      !getUser?.activated || getUser.providerName !== Provider.LOCAL ||\n      user.resetEpoch !== (getUser.sessionsValidAfter?.getTime() ?? null) ||\n      AuthChecker.issuedBefore(user, getUser.sessionsValidAfter)\n    ) {\n"
+    },
+    {
+      "old": "    }\n\n    return this._userService.updatePassword(user.id, body.password);\n  }\n\n",
+      "new": "    }\n\n    return this._userService.updatePassword(user.id, body.password, getUser.sessionsValidAfter);\n  }\n\n"
+    },
+    {
+      "old": "\n    // as long as the auth cookie lives\n    return AuthChecker.signJWT(payload, { expiresIn: '365d' });\n  }\n}\n",
+      "new": "\n    // as long as the auth cookie lives\n    return AuthChecker.signJWT({ ...payload, sessionIssuedAt: Date.now() }, { expiresIn: '365d' });\n  }\n}\n"
     }
   ]
 }
