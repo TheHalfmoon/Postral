@@ -4,7 +4,7 @@
 
 **الجاهزية التجارية** · عدد شروط الإطلاق التي لا تزال بحاجة إلى التحقق هو 14 من أصل 32. يتطلب تفعيل الدفع والنشر الفعلي وإطلاق الخدمة موافقة مستقلة.
 
-[Master plan](Plan.md) · [Independent review](review.md) · [Commercial matrix](matrix.json) · [Bilingual dashboard](dashboard.html) · [Evidence and active blockers](verification.md) · [Operating procedure](operations.md)
+[RC2 results](rc2-results.md) · [Founder actions](founder-actions.md) · [Master plan](Plan.md) · [Independent review](review.md) · [Commercial matrix](matrix.json) · [Bilingual dashboard](dashboard.html) · [Evidence and active blockers](verification.md) · [Operating procedure](operations.md)
 
 Open the dashboard from a checkout to search in English or Arabic. GitHub displays its HTML source.
 
@@ -16,11 +16,11 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 18 | 0 | 4 | 10 |
 | Customer journeys | 25 | 19 | 0 | 6 | 0 |
-| Capabilities | 516 | 95 | 167 | 2 | 252 |
+| Capabilities | 516 | 96 | 167 | 2 | 251 |
 
 ## Preserved V1 records
 
-The [original report](../progress.md#requirements) records 39 verified requirements out of 455. The [comparison register](../parity.md) has 50 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
+The [original report](../progress.md#requirements) records 39 verified requirements out of 455. The [comparison register](../parity.md) has 51 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
 
 ## Release gates
 
@@ -100,7 +100,7 @@ The [original report](../progress.md#requirements) records 39 verified requireme
 | CW05 · Public pages, onboarding and consoles | 51 | 39 | 0 | 0 | 12 |
 | CW06 · Content, media and approvals | 66 | 14 | 10 | 0 | 42 |
 | CW07 · Channels and publishing | 66 | 0 | 32 | 0 | 34 |
-| CW08 · Analytics, AI and developer tools | 124 | 13 | 18 | 0 | 93 |
+| CW08 · Analytics, AI and developer tools | 124 | 14 | 18 | 0 | 92 |
 | CW09 · Community and native clients | 15 | 0 | 7 | 1 | 7 |
 | CW10 · Operations, costs and privacy | 77 | 2 | 47 | 1 | 27 |
 
@@ -581,7 +581,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-5933e9d6e8b6 | cli / Authentication | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
 | DOC-383ef249201c | cli / Managing Posts | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
 | DOC-a12634c55e6b | cli / Integrations | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
-| DOC-ba9686035963 | cli / Analytics | OPEN | Complete end-to-end verification and close differences for cli / Analytics. |
+| DOC-ba9686035963 | cli / Analytics | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
 | DOC-71332b0329ab | cli / Media Upload | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
 | DOC-47f228c58794 | cli / Clipping | OPEN | Complete end-to-end verification and close differences for cli / Clipping. |
 | DOC-e220c88d6515 | cli / Platform Examples | OPEN | Complete end-to-end verification and close differences for cli / Platform Examples. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `3d51138e5120`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `a93f23ca60ea`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

@@ -1,11 +1,11 @@
 {
   "reference": "b951c4a4d88371733c160b680253590bb045d373",
-  "candidate": "2751fec99427b2d3465bfc4e20ab5eccd337e484",
-  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53174070374",
+  "candidate": "55a0e10a27a54f876361db40579737403ddf3783",
+  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529",
   "jobs": {
-    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53174070374/job/164662535313",
-    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53174070374/job/164662535526",
-    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53174070374/job/164665167025"
+    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529/job/164664962161",
+    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529/job/164664962457",
+    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529/job/164667665969"
   },
   "supporting": {
     "clipRecovery": {
@@ -138,6 +138,38 @@
       "transport": "offline",
       "url": "https://example.invalid/paired-receipt",
       "workerRetries": 0
+    },
+    "controlledMedia": {
+      "byteVerified": true,
+      "media": [
+        "png",
+        "h264"
+      ],
+      "provider": "threads",
+      "results": {
+        "image": {
+          "calls": [
+            "create",
+            "status",
+            "publish",
+            "permalink"
+          ],
+          "receipt": "paired-receipt-image",
+          "url": "https://example.invalid/paired-receipt-image"
+        },
+        "video": {
+          "calls": [
+            "create",
+            "status",
+            "publish",
+            "permalink"
+          ],
+          "receipt": "paired-receipt-video",
+          "url": "https://example.invalid/paired-receipt-video"
+        }
+      },
+      "transport": "offline",
+      "videoFrames": 48
     },
     "fixedFeed": {
       "deleted": true,
@@ -360,6 +392,35 @@
         "libraryStatus": 404,
         "referencesAfterDeletion": 3,
         "thumbnail": null
+      }
+    },
+    "PR-FUNC-1619": {
+      "contract": "Submit a sample video to a provider double. Compare processing, failure and retry state.",
+      "observations": {
+        "accepted": {
+          "calls": [
+            "create",
+            "status",
+            "publish",
+            "permalink"
+          ],
+          "receipt": "paired-receipt-video",
+          "url": "https://example.invalid/paired-receipt-video"
+        },
+        "calls": [
+          "create",
+          "status"
+        ],
+        "errors": 1,
+        "media": "h264",
+        "provider": "threads",
+        "receipt": null,
+        "retries": 0,
+        "states": [
+          "QUEUE",
+          "ERROR"
+        ],
+        "transport": "offline"
       }
     },
     "PR-FUNC-1621": {

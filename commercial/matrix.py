@@ -502,7 +502,7 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
         evidence=['commercial/payment/prepare.cjs','commercial/payment/prepare-test.cjs','commercial/payment/eligibility.md']
     if key=='CP-19-13':
         status='PARTIAL'
-        implementation='A two-tenant profile read exercise measures latency and resident memory at concurrency one and four. Sizing scenarios include workers and database tiers.'
+        implementation='A two-tenant profile read exercise measures latency and resident memory at concurrency one and four. The hosted run also measures sixteen mail workflows, same-host recovery, retained media bytes and a subset of service CPU time.'
         gap='Needs a representative mixed workload and a cross-host service interruption during a job. Loopback timings cannot establish production capacity.'
         evidence=['evidence/P20/cloud-reads.json','commercial/stack/check.py','commercial/economics/README.md']
     if key=='CP-19-08':
@@ -511,13 +511,14 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
         gap='Cross-host recovery during a real job and reconciliation of external side effects remain open.'
         evidence=['commercial/db/restore.sh','commercial/db/worker-test.cjs','docs/commercial/verification.md']
     rc2_clients={
+        'DOC-ba9686035963':'Read two dated channel values and an empty window, compare against v1 and reject reads after OAuth withdrawal.',
         'DOC-ea153fee8c79':'Install the packed CLI, read the scoped workspace and reject a revoked grant.',
         'DOC-5933e9d6e8b6':'Use an approved OAuth grant through the environment and verify CLI rejection after withdrawal.',
         'DOC-383ef249201c':'Create and reload a draft by date, verify ID, body and state, deny subsequent reads and creates.',
         'DOC-a12634c55e6b':'Compare empty and populated channel listings with exact name, identifier and disabled state.',
         'DOC-71332b0329ab':'Upload a PNG, check ready status and reject replay after withdrawal without another media row.',
         'DOC-ff3fe2b66612':'Initialize an isolated MCP session and use the scoped integration list before and after revocation.',
-        'DOC-c838641fbfa9':'Negotiate protocol and tool capabilities over HTTP, retain session and require 401 on withdrawal.',
+        'DOC-c838641fbfa9':'Negotiate protocol and tool capabilities over HTTP, send any returned session ID and require 401 on withdrawal.',
         'DOC-1f4a7738735a':'Compare discovered names and execute integrationList with a known channel and no write.',
         'DOC-0f07d84d89fc':'Run the integrationList read example and repeat with the withdrawn grant.',
     }
@@ -529,7 +530,7 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
                   'commercial/cli/postral.cjs' if 'cli /' in label else 'libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts']
     if key in ('CP-17-01','CP-17-08'):
         status='VERIFIED'
-        implementation='Two clients retain separate access in one organization. The shared calendar is visible to a member before removal. Stale access fails and the owner calendar and separate home draft survive.'
+        implementation='Two clients retain separate access in one organization. The shared calendar is visible to a member before removal. Stale access fails. The owner retains the draft and calendar. The removed member retains an independent home organization with an empty calendar for that day.'
         gap='Scoped membership and client controls. Production invitations and delegated provider access need separate review.'
         evidence=['commercial/db/clients-test.cjs','commercial/stack/paired.py','evidence/P05/paired.json']
     rc2_partial={

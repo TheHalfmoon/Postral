@@ -107,7 +107,9 @@ mark('3800 3900 4000','PARTIAL','evidence/P24/binaries.json','Private engineerin
 assess(read,mark)
 paired='evidence/P05/paired.json'
 for name,record in read(paired)['cases'].items():
- if name.startswith('PR-FUNC-'):
+ # A recorded provider double can satisfy a comparison while the product
+ # requirement still needs approval and a real account.
+ if name.startswith('PR-FUNC-') and p.get(name)!='BLOCKED_EXTERNAL':
   mark(name.split('-')[-1],'PARTIAL',paired,
        'Paired application case passed. '+record['contract']+' Broader workflow coverage remains open.')
 mark('3410 3411 3412 3413 3414','VERIFIED','docs/desktop.md',

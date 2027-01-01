@@ -5542,7 +5542,7 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "Two clients retain separate access in one organization. The shared calendar is visible to a member before removal. Stale access fails and the owner calendar and separate home draft survive.",
+      "implementation": "Two clients retain separate access in one organization. The shared calendar is visible to a member before removal. Stale access fails. The owner retains the draft and calendar. The removed member retains an independent home organization with an empty calendar for that day.",
       "gap": "Scoped membership and client controls. Production invitations and delegated provider access need separate review.",
       "dependencies": [
         "CW02"
@@ -5709,7 +5709,7 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "Two clients retain separate access in one organization. The shared calendar is visible to a member before removal. Stale access fails and the owner calendar and separate home draft survive.",
+      "implementation": "Two clients retain separate access in one organization. The shared calendar is visible to a member before removal. Stale access fails. The owner retains the draft and calendar. The removed member retains an independent home organization with an empty calendar for that day.",
       "gap": "Scoped membership and client controls. Production invitations and delegated provider access need separate review.",
       "dependencies": [
         "CW02"
@@ -6623,7 +6623,7 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "A two-tenant profile read exercise measures latency and resident memory at concurrency one and four. Sizing scenarios include workers and database tiers.",
+      "implementation": "A two-tenant profile read exercise measures latency and resident memory at concurrency one and four. The hosted run also measures sixteen mail workflows, same-host recovery, retained media bytes and a subset of service CPU time.",
       "gap": "Needs a representative mixed workload and a cross-host service interruption during a job. Loopback timings cannot establish production capacity.",
       "dependencies": [
         "CW01"
@@ -10870,16 +10870,21 @@
       "source": [
         "apps/commands/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for cli / Analytics.",
+      "implementation": "Read two dated channel values and an empty window, compare against v1 and reject reads after OAuth withdrawal.",
+      "gap": "Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "cli / Analytics — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json",
+        "commercial/cli/postral.cjs"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-71332b0329ab",
@@ -10994,7 +10999,7 @@
       "source": [
         "libraries/nestjs-libraries/src/chat/start.mcp.ts"
       ],
-      "implementation": "Negotiate protocol and tool capabilities over HTTP, retain session and require 401 on withdrawal.",
+      "implementation": "Negotiate protocol and tool capabilities over HTTP, send any returned session ID and require 401 on withdrawal.",
       "gap": "Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate.",
       "dependencies": [
         "CW04",
