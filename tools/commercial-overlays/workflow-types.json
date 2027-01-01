@@ -1,0 +1,20 @@
+{
+  "libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.ts": [
+    {
+      "old": "          reducer: (currentState, updateValue) =>\n            currentState.concat(updateValue),\n          default: () => [],\n        },\n        body: null,\n",
+      "new": "          reducer: (currentState, updateValue) =>\n            currentState.concat(updateValue),\n          default: (): BaseMessage[] => [],\n        },\n        body: null,\n"
+    }
+  ],
+  "libraries/nestjs-libraries/src/emails/empty.provider.ts": [
+    {
+      "old": "export class EmptyProvider implements EmailInterface {\n  name = 'no provider';\n  validateEnvKeys = [];\n  async sendEmail(to: string, subject: string, html: string) {\n    return `No email provider found, email was supposed to be sent to ${to} with subject: ${subject} and ${html}, html`;\n",
+      "new": "export class EmptyProvider implements EmailInterface {\n  name = 'no provider';\n  validateEnvKeys: string[] = [];\n  async sendEmail(to: string, subject: string, html: string) {\n    return `No email provider found, email was supposed to be sent to ${to} with subject: ${subject} and ${html}, html`;\n"
+    }
+  ],
+  "libraries/nestjs-libraries/src/short-linking/providers/empty.ts": [
+    {
+      "old": "  shortLinkDomain = 'empty';\n\n  async linksStatistics(links: string[]) {\n    return [];\n  }\n",
+      "new": "  shortLinkDomain = 'empty';\n\n  async linksStatistics(\n    links: string[]\n  ): Promise<{ short: string; original: string; clicks: string }[]> {\n    return [];\n  }\n"
+    }
+  ]
+}

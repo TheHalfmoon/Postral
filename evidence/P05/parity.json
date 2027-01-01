@@ -7,20 +7,20 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "d8a0a8eabe1a6afba0d7278103be29ff62b609e2aa7491970a33a5266aa7e3a8",
+  "inventorySha256": "a674114275a8e259a1381ca60b838fc566dd0da0af429a6e027d41caa9de79b5",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
     "results": {
-      "SOURCE_DIFFERENCE": 24,
+      "SOURCE_DIFFERENCE": 25,
       "FIXTURE_DIFFERENCE": 6,
-      "NAMESPACE_ONLY": 33,
+      "NAMESPACE_ONLY": 32,
       "SOURCE_MATCH": 4,
       "CONTRACT_DIFFERENCE": 1
     },
     "sources": {
-      "namespaceOnly": 189,
-      "changed": 64,
+      "namespaceOnly": 188,
+      "changed": 65,
       "same": 57,
       "missing": 21
     },
@@ -749,7 +749,7 @@
     {
       "id": "PR-FUNC-1613",
       "feature": "Recurring content",
-      "result": "NAMESPACE_ONLY",
+      "result": "SOURCE_DIFFERENCE",
       "source": [
         "apps/backend/src/api/routes/autopost.controller.ts",
         "apps/frontend/src/components/autopost/autopost.tsx",
@@ -761,7 +761,8 @@
       ],
       "supplemental": [],
       "counts": {
-        "namespaceOnly": 7
+        "namespaceOnly": 6,
+        "changed": 1
       },
       "scope": [
         "source",
@@ -9932,9 +9933,9 @@
       "current": "b63f4108fe7c076c56f797a2eed738287c6d8fe4d169e35c4e6c0621b2062d18"
     },
     "libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "1adf2391119489c6a86ea2686528a88bcedaedcc151662705f11b4d13d370164",
-      "current": "f09b81571bbd31269e992c34de1dc151cb5774695e81a1c03c20a56f05e6558c"
+      "current": "d8b5be80f06da091d26c42ac858a1952d6fc6c51af174cf2a14761ba26858d0c"
     },
     "libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.ts": {
       "result": "changed",

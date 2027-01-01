@@ -14712,7 +14712,7 @@
       "evidence": "evidence/P05/parity.json",
       "scope": "Isolated TypeScript fixtures only. Activate, pause and resume a recurring item. Compare generated dates and duplicate counts.",
       "comparison": {
-        "result": "NAMESPACE_ONLY",
+        "result": "SOURCE_DIFFERENCE",
         "fixtureGroups": {
           "autopost": 1
         },

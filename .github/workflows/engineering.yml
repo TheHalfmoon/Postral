@@ -61,6 +61,7 @@ jobs:
         run: |
           node node_modules/typescript/bin/tsc -p commercial/tsconfig.json
           node --experimental-strip-types --test --test-concurrency=1 commercial/analytics/report.test.mjs commercial/studio/test.cjs commercial/console/test.cjs commercial/reviews/test.cjs commercial/history/test.cjs
+          node tools/sdk-loopback.cjs
           node commercial/db/held-test.cjs
           node commercial/providers/check.cjs --check
       - name: Compare drafts, calendar, race and rollback on two disposable databases

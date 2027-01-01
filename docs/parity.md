@@ -46,7 +46,7 @@ objects. A valid MP4 served through an opaque URL can still fail this filename r
 | Check | Result | Limit |
 | --- | --- | --- |
 | 35 requested capabilities and 33 controller files | 68 rows compared | Several features use the same handler. A paired helper or validation case covers only one part of a workflow. |
-| 331 distinct paths | 57 identical, 189 namespace edits, 64 other edits, 21 absent | The 19 authentication images and two testimonial components remain recorded. The earlier guidance file was a false AI match. Its removal remains in Git history. |
+| 331 distinct paths | 57 identical, 188 namespace edits, 65 other edits, 21 absent | The 19 authentication images and two testimonial components remain recorded. The earlier guidance file was a false AI match. Its removal remains in Git history. |
 | Nest declarations in 33 files | 275 endpoints in order, 274 identical declarations. POST /billing/sync adds the admin permission | Seven decorated handler bodies changed. Guards, filters and middleware were not run. |
 | Counter, slicer, links and post codecs | 18 of 18 examples matched | Both sides use the same installed dependencies. Calendar and history tests round-trip synthetic JSON. |
 | Provider methods | 42 length cases across 36 adapter entries and six inline-image cases matched | Includes inherited methods and X account and article variants. Registration, payloads and live support remain open. |
@@ -81,6 +81,8 @@ The original controller inventory excludes the new Cloud routes. The retained
 blocks legacy workflow starts in Cloud preview. The [worker guard tests](../commercial/db/held-test.cjs)
 use recorded Temporal calls. Neither those checks nor a Cloud-only browser run proves
 the same behavior on the imported stack.
+
+The [SDK loopback test](../tools/sdk-loopback.cjs) exercises all five methods of both SDK modules using the installed node-fetch transport and the same explicit local API address. Each version makes 16 requests. The receiver checks multilingual filters, binary multipart data and MIME types, integration listing, a draft round trip, deletion, missing IDs and revocation for every method. Run `node tools/sdk-loopback.cjs` after the frozen workspace install with the pinned Git tree available. The in-memory HTTP receiver does not run Nest, persist across service restarts or send social content. The default base address still differs. Full SDK parity remains open.
 
 The separate [PostgreSQL comparison](pg-roundtrip.md) tests real persistence. Unversioned saves preserve the original behavior. The opt-in single-draft version check intentionally rejects a stale edit. Its additional cases are outside the 176 isolated comparisons.
 
