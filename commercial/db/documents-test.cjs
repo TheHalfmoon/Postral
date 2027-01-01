@@ -24,7 +24,15 @@ module.exports=async function documents(db,billing,org,owner,member,rejected){
       await assert.rejects(wrong,e=>e.meta?.code==='P0001');
       await tx.$executeRaw`ROLLBACK TO SAVEPOINT invalid_document`;
     }
+    const compare=async()=>{
+      const [row]=await tx.$queryRaw`SELECT postral.compare_statement(${org.id},'fixture','synthetic-account',
+        ${event.ends}::timestamptz,'active','professional','monthly',
+        ${JSON.stringify([{id:'document-test',details:event}])}::jsonb) AS result`;
+      return row.result;
+    };
+    assert.deepEqual(await compare(),{status:'review',eventDifferences:0,documentDifferences:1,contractMismatch:false});
     const id=await save();
+    assert.deepEqual(await compare(),{status:'ok',eventDifferences:0,documentDifferences:0,contractMismatch:false});
     assert.equal(await save(),id);
     const view=await api.subscription(org,owner);
     assert.equal(view.documents.length,1);
