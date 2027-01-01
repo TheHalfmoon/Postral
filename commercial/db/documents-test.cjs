@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');
 
 module.exports=async function documents(db,billing,org,owner,member,rejected){
+  await require('../payment/issuer-test.cjs')(db,billing,org,owner);
   const pdf=Buffer.from('%PDF-1.4\n%TEST ONLY\n%%EOF\n');
   const digest=createHash('sha256').update(pdf).digest('hex');
   const issuedAt=new Date(Date.now()-10000).toISOString();
