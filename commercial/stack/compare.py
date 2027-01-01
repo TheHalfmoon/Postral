@@ -16,6 +16,7 @@ def compare(directory, candidate):
             assert brand==('Postiz' if side=='reference' else 'Postral')
             print('INTENTIONAL',side,'connection limit product name',brand)
         if 'PR-FUNC-1609' in result['observations']:
+            assert result['diagnostics']['storedDirections']==[side=='candidate']*2
             direction=result['diagnostics']['previewDirection']
             assert direction==([None,'ltr'] if side=='reference' else ['rtl','rtl']),direction
             print('INTENTIONAL',side,'PR-FUNC-1609 Arabic reply direction and computed style',direction)
@@ -60,7 +61,7 @@ def compare(directory, candidate):
                 'PR-FUNC-1626','PR-FUNC-1624','PR-FUNC-1612','PR-FUNC-1611','PR-FUNC-1615','PR-FUNC-1623',
                 'SRC-f9c28788bf','SRC-81e1b460de','SRC-f556aad7b9',
                 'SRC-8b367d888b','SRC-e9bca5d376',
-                'SRC-467fddd76c','PR-FUNC-1627','PR-FUNC-1613','PR-FUNC-1609','controlledConnection'}
+                'SRC-467fddd76c','PR-FUNC-1627','PR-FUNC-1613','PR-FUNC-1609','controlledConnection','controlledContent'}
     for key in sorted(required & left.keys() & right.keys()):
         if key in ('PR-FUNC-1627','SRC-467fddd76c'):
             before,after=left[key].copy(),right[key].copy()

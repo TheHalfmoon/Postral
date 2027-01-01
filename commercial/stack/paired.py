@@ -386,6 +386,8 @@ def membership(a,b,messages):
     capture('SRC-01ec385214',role=role(),preference=['ASK','YES'],other='ASK',writes=[402,201])
     app.stage('Temporal scheduling and member read state',lambda:schedules(a[0],visitor,home))
     app.stage('team editing and approvals',lambda:collaborate(a[0],visitor))
+    calendar_snapshot=calendar(a[0],'01')
+    assert calendar_snapshot and calendar(visitor,'01')==calendar_snapshot
     kept=api(route,cookie=a[0])['posts']
     assert kept and api(route,cookie=visitor)['posts']==kept
     change('DELETE',target,a[0])
@@ -393,6 +395,10 @@ def membership(a,b,messages):
     _,headers=request('/user/self',cookie=visitor,status=403)
     assert headers['reload']=='true'
     request(route,cookie=visitor,status=403)
+    request('/posts?startDate=2030-02-01T00:00:00.000Z&endDate=2030-02-01T23:59:59.999Z',
+            cookie=visitor,status=403)
+    assert calendar(a[0],'01')==calendar_snapshot
+    assert calendar(home,'01')==[]
     assert api(route,cookie=a[0])['posts']==kept
     assert api('/user/self',cookie=home)['orgId']==b[1]
     assert api(preference,cookie=home)=={'shortlink':'ASK'}
@@ -1013,17 +1019,55 @@ def recurring(a):
     capture('PR-FUNC-1613',dates=expected,states=statuses,storedRoots=1,duplicates=0,afterRemoval=0)
 
 
+def content_boundaries(a,b):
+    def count():
+        return int(app.sql('SELECT count(*) FROM "Post"'))
+    before=count()
+    outcomes={}
+    for channel,provider in [('cw02-disconnected','threads'),('paired-news','mastodon')]:
+        def item(content,**settings):
+            return {'integration':{'id':channel},'settings':{'__type':provider,**settings},
+                    'value':[{'content':content,'image':[]}]}
+        # Threads counts Unicode code points. Mastodon counts UTF-16 units.
+        posts=[item('ت'*500),item('ت'*501),item(''),item('🌍'*251)]
+        if provider=='threads':
+            posts.append(item('AI label',made_with_ai='invalid'))
+        result=api('/posts/valid',cookie=a[0],body={'posts':posts},status=201)
+        assert len(result)==len(posts)
+        assert all(row['identifier']==provider and row['id']==channel and row['maximumCharacters']==500
+                   for row in result)
+        observations=[[row['valid'],row['tooLong'],row['emptyContent']] for row in result]
+        assert observations[:3]==[[True,False,False],[True,True,False],[True,False,True]]
+        assert observations[3]==[True,provider=='mastodon',False]
+        if provider=='threads':
+            assert observations[4]==[False,False,False] and result[4]['settingsError']
+        request('/posts/valid',cookie=b[0],body={'posts':[posts[0]]},status=400)
+        messages=[]
+        for post in [posts[1],posts[2],posts[-1]]:
+            payload={'posts':[post],'type':'schedule','shortLink':False,'tags':[],'date':'2030-02-24T00:00:00.000Z'}
+            rejection=api('/posts',cookie=a[0],body=payload,status=400)
+            assert rejection['provider']==provider and rejection['message']
+            messages.append(rejection['message'])
+        outcomes[provider]={'checks':observations,'rejections':messages,'foreign':400}
+    assert count()==before
+    capture('controlledContent',providers=outcomes,writes=0)
+
+
 def thread_preview(a):
     media=json.loads(app.sql("""SELECT json_build_object('id',id,'path',path)
                  FROM "Media" WHERE "organizationId"=:'org' AND "deletedAt" IS NULL
                  ORDER BY "createdAt" LIMIT 1""",org=a[1]))
     item={'integration':{'id':'cw02-disconnected'},'settings':{'__type':'threads'},'value':[
-        {'content':'First version','image':[media]},{'content':'Before edit','image':[]}]}
+        {'content':'<p dir="ltr">First version</p>','image':[media]},
+        {'content':'<p dir="auto"><span dir="sideways">Before edit</span> <a href="invalid-relative">Text</a></p>','image':[]}]}
     payload={'date':'2030-02-24T08:30:00.000Z','tags':[],'shortLink':False,'type':'draft','posts':[item]}
     ticket,=api('/posts',cookie=a[0],body=payload,status=201)
     key=ticket['postId']
     before=api('/posts/'+key,cookie=a[0])
     assert len(before['posts'])==2
+    first,second=[row['content'] for row in before['posts']]
+    assert 'sideways' not in second and 'href=' not in second and 'Before edit' in second
+    diagnostics['storedDirections']=['dir="ltr"' in first,'dir="auto"' in second]
     item['group']=before['group']
     for row,original in zip(item['value'],before['posts'],strict=True):
         row['id']=original['id']
@@ -1043,6 +1087,8 @@ def thread_preview(a):
     finally:
         import re
         log=(app.LAB/'visible-thread.log').read_text(errors='ignore')
+        if 'PREVIEW decode' not in log:
+            app.diagnostics('web')
         for diagnostic in re.findall(r'^PREVIEW [a-z]+[ 0-9]*$',log,re.M):
             print(diagnostic)
     result=json.loads((app.LAB/'thread.json').read_text())
@@ -1190,6 +1236,7 @@ def main():
         app.stage('channel lifecycle',lambda:channels(a,b))
         app.stage('multipart library lifecycle',lambda:media(a,b))
         app.stage('post analytics windows',lambda:metrics(a,b,capture))
+        app.stage('platform content validation',lambda:content_boundaries(a,b))
         app.stage('portfolio scope',lambda:portfolios(a,b))
         import boundaries
         app.stage('unconfigured AI',lambda:boundaries.ai_unconfigured(a,diagnostics))

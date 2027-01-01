@@ -216,18 +216,35 @@ def web():
 def worker(messages, suffix=''):
     email = {"to": f"worker{suffix}@example.invalid", "subject": "CW02 worker",
              "html": "Loopback only", "addTo": "top"}
-    run("worker", [TEMPORAL, "workflow", "execute", "--workflow-id", f"cw02-test-mail{suffix}",
+    run("worker"+suffix, [TEMPORAL, "workflow", "execute", "--workflow-id", f"cw02-test-mail{suffix}",
                    "--type", "sendSingleEmailWorkflow", "--task-queue", "main",
                    "--input", json.dumps(email)], timeout=90)
     captured, = [m for m in messages if m["To"] == email["to"]]
     assert captured["Subject"] == email["subject"]
 
 
+def queue_sample(messages):
+    from concurrent.futures import ThreadPoolExecutor
+    from collections import Counter
+    # Separate workflow IDs and log files per client. All recipients stay in Inbox.
+    suffixes = [f"-throughput-{i}" for i in range(16)]
+    start = time.monotonic()
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(lambda suffix: worker(messages,suffix), suffixes))
+    elapsed = time.monotonic()-start
+    counts = Counter(m["To"] for m in messages)
+    assert all(counts[f"worker{s}@example.invalid"]==1 for s in suffixes)
+    print("QUEUE_SAMPLE",json.dumps(dict(workflows=len(suffixes),clients=4,
+          elapsed_seconds=round(elapsed,3),completions_per_second=round(len(suffixes)/elapsed,3))))
+
+
 def restart(*, studio=False):
+    started=time.monotonic()
     stop("backend")
     run("postgres-restart", ["pg_ctl", "-D", LAB / "db", "-l", LAB / "postgres-server.log",
                              "-m", "fast", "-w", "restart"])
     nest("backend", studio=studio)
+    print("RECOVERY_SECONDS backend and database",round(time.monotonic()-started,3))
 
 
 @contextmanager
@@ -314,7 +331,14 @@ def browser_checks(messages, other):
     with studio_protocol() as languages:
         stop("backend")
         nest("backend", studio=True)
+        def media():
+            return int(sql('SELECT coalesce(sum(octet_length(payload)),0) FROM postral.workspace_media;'))
+        before=media()
         exercise(messages, other, sql, lambda: restart(studio=True))
+        after=media()
+        assert after>before
+        print("CLOUD_MEDIA",json.dumps(dict(before_bytes=before,after_bytes=after,
+                                            retained_delta_bytes=after-before)))
         assert sorted(languages) == ['Arabic'] * 4 + ['English'] * 4
 
 
@@ -361,6 +385,7 @@ def main():
         backend = builds["backend"] and stage("Nest registration policy", lambda: nest("backend"))
         if builds["orchestrator"] and stage("orchestrator health", lambda: nest("orchestrator")):
             stage("Temporal main and priority email queues to local SMTP", lambda: worker(messages))
+            stage("Concurrent mail queue with exact recipient counts", lambda: queue_sample(messages))
             if backend and builds["frontend"]:
                 stage("Cloud dependency health", check_dependencies)
         if backend:
