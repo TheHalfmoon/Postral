@@ -3,6 +3,10 @@ name: Postral engineering checks
 on:
   workflow_dispatch:
     inputs:
+      previous:
+        description: Earlier successful main engineering run with an unexpired kit for this platform
+        type: string
+        required: false
       application_only:
         description: Run application, comparison and PostgreSQL checks without rebuilding native kits
         required: false
@@ -213,6 +217,9 @@ jobs:
           retention-days: 1
 
   windows-clean:
+    permissions:
+      actions: read
+      contents: read
     name: Install the verified Windows kit on a second host
     needs: rehearsal
     if: inputs.macos_only != true && inputs.application_only != true && github.repository == 'TheHalfmoon/Postral' && github.ref == 'refs/heads/main' && !github.event.repository.private
@@ -230,7 +237,34 @@ jobs:
         with:
           name: Postral-windows-2025-${{ github.sha }}
           path: ${{ runner.temp }}/clean-kit
+      - name: Confirm prior kit provenance and ancestry
+        if: inputs.previous != ''
+        id: prior
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ inputs.previous }}
+          CURRENT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$PREVIOUS" =~ ^[0-9]+$ && "$CURRENT" =~ ^[0-9a-f]{40}$ ]]
+          prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIOUS" --jq '
+            select(.path == ".github/workflows/engineering.yml" and .event == "workflow_dispatch" and
+            .conclusion == "success" and .head_branch == "main" and
+            .head_repository.full_name == "TheHalfmoon/Postral") | .head_sha')
+          [[ "$prior" =~ ^[0-9a-f]{40}$ && "$prior" != "$CURRENT" ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/compare/$prior...$CURRENT" --jq .status)" = ahead
+          echo "revision=$prior" >> "$GITHUB_OUTPUT"
+      - name: Retrieve the earlier kit for upgrade
+        if: inputs.previous != ''
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+        with:
+          name: Postral-windows-2025-${{ steps.prior.outputs.revision }}
+          run-id: ${{ inputs.previous }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior-kit
       - name: Check manifest, installation, launch, restart, retention and removal
         env:
+          PRIOR_REVISION: ${{ steps.prior.outputs.revision }}
           POSTRAL_RUNNER_TYPE: ${{ runner.environment }}
         run: python -I -B tools/windows-clean.py

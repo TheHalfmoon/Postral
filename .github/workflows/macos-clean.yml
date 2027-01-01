@@ -2,6 +2,10 @@ name: Postral clean macOS installation
 on:
   workflow_dispatch:
     inputs:
+      previous:
+        description: Earlier successful main engineering run with an unexpired kit for this platform
+        type: string
+        required: false
       build:
         description: Successful public main engineering run with a retained macOS kit
         required: true
@@ -47,8 +51,35 @@ jobs:
           run-id: ${{ inputs.build }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/mac-kit
+      - name: Confirm prior kit provenance and ancestry
+        if: inputs.previous != ''
+        id: prior
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ inputs.previous }}
+          CURRENT: ${{ steps.source.outputs.revision }}
+        run: |
+          set -euo pipefail
+          [[ "$PREVIOUS" =~ ^[0-9]+$ && "$CURRENT" =~ ^[0-9a-f]{40}$ ]]
+          prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIOUS" --jq '
+            select(.path == ".github/workflows/engineering.yml" and .event == "workflow_dispatch" and
+            .conclusion == "success" and .head_branch == "main" and
+            .head_repository.full_name == "TheHalfmoon/Postral") | .head_sha')
+          [[ "$prior" =~ ^[0-9a-f]{40}$ && "$prior" != "$CURRENT" ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/compare/$prior...$CURRENT" --jq .status)" = ahead
+          echo "revision=$prior" >> "$GITHUB_OUTPUT"
+      - name: Retrieve the earlier kit for upgrade
+        if: inputs.previous != ''
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+        with:
+          name: Postral-${{ inputs.platform }}-${{ steps.prior.outputs.revision }}
+          run-id: ${{ inputs.previous }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior-kit
       - name: Install, launch, restart and verify removal on a second Mac
         env:
+          PRIOR_REVISION: ${{ steps.prior.outputs.revision }}
           POSTRAL_RUNNER_TYPE: ${{ runner.environment }}
           SOURCE_REVISION: ${{ steps.source.outputs.revision }}
         run: python3 -I -B tools/macos-clean.py

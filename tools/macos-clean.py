@@ -5,10 +5,12 @@ import os
 from pathlib import Path
 import platform
 import plistlib
+import re
 import shutil
 import subprocess
 import tarfile
 import tempfile
+import time
 import zipfile
 
 
@@ -17,7 +19,7 @@ def require(ok, message):
         raise RuntimeError(message)
 
 
-def check(kit, home, revision):
+def unpack(kit, home, revision):
     documents = {'LICENSE', 'prototype/NOTICES.txt', 'docs/local-api.md', 'docs/personal-server.md',
                  'docs/desktop.md', 'docs/linux.md', 'docs/founder-report.md'}
     expected = documents | {'postral', 'postral-personal', 'postral-desktop', 'Postral.app.zip'}
@@ -29,6 +31,7 @@ def check(kit, home, revision):
                 'Unexpected kit inventory')
         manifest = json.load(archive.extractfile('Postral/manifest.json'))
         require(manifest['os'] == 'Darwin' and manifest['revision'] == revision and
+                manifest['source'] == 'https://github.com/TheHalfmoon/Postral/tree/' + revision and
                 manifest['architecture'] == platform.machine() and set(manifest['sha256']) == expected,
                 'Wrong platform, revision or manifest')
         for name in expected:
@@ -40,8 +43,6 @@ def check(kit, home, revision):
     bundle = home / 'Postral.app.zip'
     cli = home / 'postral'
     cli.chmod(0o700)
-    apps = home / 'Applications'
-    installed = apps / 'Postral.app'
     with zipfile.ZipFile(bundle) as z:
         for member in z.infolist():
             path = Path(member.filename)
@@ -49,6 +50,21 @@ def check(kit, home, revision):
                     path.parts[0] in {'Postral.app', '__MACOSX'} and
                     (member.external_attr >> 16) & 0o170000 in {0, 0o040000, 0o100000},
                     'Invalid zip member')
+    return bundle, cli
+
+
+def check(kit, home, revision):
+    current = unpack(kit, home, revision)
+    prior = os.environ.get('PRIOR_REVISION')
+    first = current
+    if prior:
+        require(re.fullmatch('[0-9a-f]{40}', prior) and prior != revision,
+                'Expected a distinct prior revision')
+        previous = home / 'previous'
+        previous.mkdir()
+        first = unpack(kit.parent.parent / 'prior-kit/kit.tar.gz', previous, prior)
+    apps = home / 'Applications'
+    installed = apps / 'Postral.app'
     apps.mkdir()
     env = {'HOME': str(home), 'PATH': '/usr/bin:/bin', 'TMPDIR': str(home), 'LANG': 'en_US.UTF-8'}
 
@@ -56,14 +72,21 @@ def check(kit, home, revision):
         return subprocess.run(args, check=True, text=True, capture_output=True, cwd=home,
                               timeout=60, env=env, input=text)
 
-    run('ditto', '-x', '-k', bundle, apps)
-    run('codesign', '--verify', '--strict', installed)
-    contents = installed / 'Contents'
-    info = plistlib.loads((contents / 'Info.plist').read_bytes())
-    require(info['CFBundleIdentifier'] == 'app.postral.studio' and
-            info['CFBundleExecutable'] == 'postral-desktop', 'Unexpected application identity')
-    binary = contents / 'MacOS/postral-desktop'
-    run('lipo', binary, '-verify_arch', platform.machine())
+    def install(bundle):
+        run('ditto', '-x', '-k', bundle, apps)
+        run('codesign', '--verify', '--strict', installed)
+        contents = installed / 'Contents'
+        info = plistlib.loads((contents / 'Info.plist').read_bytes())
+        require(info['CFBundleIdentifier'] == 'app.postral.studio' and
+                info['CFBundleExecutable'] == 'postral-desktop', 'Unexpected application identity')
+        binary = contents / 'MacOS/postral-desktop'
+        run('lipo', binary, '-verify_arch', platform.machine())
+        version = info['CFBundleShortVersionString']
+        require(re.fullmatch(r'[0-9]+[.][0-9]+[.][0-9]+', version), 'Unexpected version')
+        return binary, tuple(map(int, version.split('.')))
+
+    binary, first_version = install(first[0])
+    cli = first[1]
     database = home / 'Library/Application Support/Postral/postral.db'
     require(not database.exists(), 'Expected an empty profile')
 
@@ -72,14 +95,50 @@ def check(kit, home, revision):
         require(f'POSTRAL_STUDIO_SNAPSHOT {count}' in result.stderr.splitlines()
                 and database.is_file(), 'Missing native workspace snapshot')
 
+    def invoke(**request):
+        return json.loads(run(cli, 'json', text=json.dumps(request)).stdout)
+
     launch(0)
-    payload = {'op': 'brand', 'name': 'اختبار Postral'}
-    item = json.loads(run(cli, 'json', text=json.dumps(payload)).stdout)
-    snapshot = json.loads(run(cli, 'snapshot').stdout)
-    require(snapshot['brands'][0]['id'] == item['id'] and
-            snapshot['brands'][0]['name'] == payload['name'], 'Unexpected workspace')
+    name = 'اختبار Postral'
+    item = invoke(op='brand', name=name)
+    target = dict(brand=item['id'], id='mac-recovery')
+    body = 'مرحباً Postral'
+    draft = invoke(op='draft', account='x', body=body, **target)
+    snapshot = invoke(op='snapshot')
+    require(snapshot['brands'] == [dict(id=item['id'], name=name)] and
+            snapshot['posts'][0]['body'] == body and draft['state'] == 'draft', 'Unexpected workspace')
     launch(1)
-    print('PASS installed native webview read an empty workspace and restarted with one brand')
+    installed.rename(home / 'Prior.app')
+    binary, version = install(current[0])
+    require(first_version <= version, 'Refusing a package downgrade')
+    cli = current[1]
+    launch(1)
+    require(invoke(op='snapshot') == snapshot, 'Replacement lost workspace data')
+    print('PASS cross-revision replacement' if prior else 'PASS same-kit reinstall', platform.machine())
+
+    approved = invoke(op='approve', rev=draft['rev'], **target)
+    job = invoke(op='schedule', rev=approved['rev'], at=int(time.time()) + 5, **target)
+    require(job['state'] == 'scheduled', 'Schedule admission failed')
+    with subprocess.Popen([binary, '--background'], cwd=home, env=env) as app:
+        try:
+            deadline = time.monotonic() + 45
+            while time.monotonic() < deadline:
+                require(app.poll() is None, 'Premature desktop exit')
+                snapshot = invoke(op='snapshot')
+                if snapshot['posts'][0]['state'] == 'simulated':
+                    break
+                time.sleep(.5)
+            else:
+                raise RuntimeError('Installed background scheduler missed the job')
+            require(snapshot['posts'][0]['body'] == body, 'Lost bilingual text')
+            app.kill()
+            require(app.wait(timeout=30) == -9, 'Expected a forced stop')
+        finally:
+            if app.poll() is None:
+                app.kill()
+    launch(1)
+    require(invoke(op='snapshot') == snapshot, 'Recovery changed the workspace')
+    print('PASS native webview restart, draft retention, background simulation and forced-stop recovery')
     shutil.rmtree(installed)
     require(not installed.exists() and database.is_file() and
             json.loads(run(cli, 'verify').stdout)['brands'] == 1 and

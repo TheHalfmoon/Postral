@@ -1,5 +1,13 @@
 # Postral Studio for Windows and macOS
 
+## Testing an upgrade between engineering builds
+
+Use the optional `previous` input in [engineering](../.github/workflows/engineering.yml) for Windows or [clean macOS installation](../.github/workflows/macos-clean.yml) for each Mac architecture. Supply the run number of a successful main engineering build with an unexpired matching kit from an earlier commit. The Mac workflow also takes the new kit's run number in `build`. An empty `previous` tests reinstalling the same kit. The drivers reject a version downgrade. A change of revision can still use the same version number.
+
+On a disposable host, the drivers check each archive against its revision, platform and manifest. The first installed app creates a workspace. Its companion CLI saves a bilingual draft. The current installer runs in place on Windows, while macOS replaces the app bundle in the temporary home. The new app opens the existing profile before the CLI compares the complete workspace snapshot. The installed worker then simulates a scheduled post in the background. The driver force-stops only that app after the commit, reopens it, compares the snapshot again and checks integrity and data retention after removal.
+
+These checks cover local data only. Studio has no SaaS login or remote workspace connection. The forced stop occurs after commit and does not test interruption during a write. Record the revision pair and hosted results for Windows, Intel Mac and Apple Silicon separately before claiming upgrade coverage.
+
 ## macOS engineering bundle
 
 The hosted build includes a nested `Postral.app.zip` with a local ad hoc signature, the AGPL text and studio notices. This is a test artifact without a Developer ID or notarization. The default local database is `~/Library/Application Support/Postral/postral.db`. An absolute `POSTRAL_DB` still overrides it. Removing the app leaves the database in place.

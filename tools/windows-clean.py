@@ -138,16 +138,28 @@ def main():
                               check=True, timeout=90, **options).stdout
 
     def invoke(**request):
-        return json.loads(run(kit / "postral.exe", "json",
+        return json.loads(run(active_kit / "postral.exe", "json",
                               data=json.dumps(request).encode()))
 
-    run(setup, "/S")
-    require(registration() == (version, f'"{uninstall}"') and uninstall.is_file()
-            and shortcut.is_file(), "Missing per-user setup metadata")
-    for target, source in ((desktop, "postral-desktop.exe"), (install / "LICENSE.txt", "LICENSE"),
-                           (install / "Studio-NOTICES.txt", "prototype/NOTICES.txt")):
-        require(digest(target.read_bytes()) == digest((kit / source).read_bytes()),
-                "Changed installed file " + source)
+    def install_package(kit, setup, version):
+        run(setup, "/S")
+        require(registration() == (version, f'"{uninstall}"') and uninstall.is_file()
+                and shortcut.is_file(), "Missing per-user setup metadata")
+        for target, source in ((desktop, "postral-desktop.exe"), (install / "LICENSE.txt", "LICENSE"),
+                               (install / "Studio-NOTICES.txt", "prototype/NOTICES.txt")):
+            require(digest(target.read_bytes()) == digest((kit / source).read_bytes()),
+                    "Changed installed file " + source)
+
+    first_kit, first_setup, first_version = kit, setup, version
+    prior = env.get("PRIOR_REVISION")
+    if prior:
+        require(re.fullmatch("[0-9a-f]{40}", prior) and prior != env["GITHUB_SHA"],
+                "Expected a distinct prior revision")
+        first_kit = root / "previous"
+        first_setup, first_version = unpack(root.parent / "prior-kit/kit.tar.gz", first_kit, prior)
+        require(tuple(map(int, first_version.split("."))) <= tuple(map(int, version.split("."))),
+                "Refusing a package downgrade")
+    install_package(first_kit, first_setup, first_version)
     print("PASS fresh per-user installation, registration and installed hashes", flush=True)
     powershell = system / "WindowsPowerShell/v1.0/powershell.exe"
 
@@ -162,8 +174,17 @@ def main():
         return run(powershell, "-NoProfile", "-NonInteractive", "-Command", script).strip()
 
     # The first launch must create the default SQLite profile on its own.
-    for attempt in range(2):
-        with subprocess.Popen([str(desktop), "--background", "--exit-on-close"], **options) as app:
+    for attempt in range(3):
+        active_kit = first_kit if attempt == 0 else kit
+        if attempt == 1:
+            before = digest(db.read_bytes())
+            install_package(kit, setup, version)
+            require(digest(db.read_bytes()) == before, "Setup changed the closed profile")
+            print("PASS cross-revision setup" if prior else "PASS same-kit reinstall", flush=True)
+        args = [str(desktop), "--background"]
+        if attempt != 1:
+            args.append("--exit-on-close")
+        with subprocess.Popen(args, **options) as app:
             try:
                 def ready():
                     require(app.poll() is None, "Premature exit")
@@ -174,6 +195,13 @@ def main():
                     brand = invoke(op="brand", name="اختبار")["id"]
                     target = dict(brand=brand, id="clean-host")
                     draft = invoke(op="draft", account="x", body="مرحباً Postral", **target)
+                    saved = invoke(op="snapshot")
+                    require(saved["posts"][0]["state"] == "draft"
+                            and saved["posts"][0]["body"] == draft["body"], "Lost draft")
+                else:
+                    require(invoke(op="snapshot") == saved, "Restart changed the workspace")
+                close_studio(app)
+                if attempt == 1:
                     approved = invoke(op="approve", rev=draft["rev"], **target)
                     job = invoke(op="schedule", rev=approved["rev"], at=int(time.time())+5, **target)
                     require(job["state"] == "scheduled", "Schedule admission failed")
@@ -181,15 +209,16 @@ def main():
                              "installed native scheduler")
                     saved = invoke(op="snapshot")
                     require(saved["posts"][0]["body"] == "مرحباً Postral", "Lost text")
+                    require(app.poll() is None, "Background host exited after window close")
+                    app.kill()
+                    require(app.wait(timeout=30) != 0, "Expected a forced stop")
                 else:
-                    require(invoke(op="snapshot") == saved, "Restart changed the workspace")
-                close_studio(app)
-                require(app.wait(timeout=30) == 0, "Unclean desktop exit")
+                    require(app.wait(timeout=30) == 0, "Unclean desktop exit")
             finally:
                 if app.poll() is None:
                     app.kill()
         wait_for(lambda: not webviews(), "WebView2 shutdown", 90)
-    print("PASS two clean native closes, restart, retained Arabic text and scheduled simulation "
+    print("PASS preserved draft, close-to-tray simulation, forced stop, restart and two clean exits "
           "with empty search path and disconnected Docker endpoint", flush=True)
     before = digest(db.read_bytes())
     run(uninstall, "/S")
