@@ -584,6 +584,7 @@ test('subscription review displays only recognized issues and explicit refund am
   clickId('subscription-toggle');
   await screen.findByTestId('subscription-detail');
   assert.equal(byId('subscription-state').textContent, 'Expired');
+  assert.match(byId('subscription-banner').textContent,/Expired/);
   assert.match(screen.getByRole('alert').textContent, /Event order/);
   assert.match(
     byId('subscription-history').textContent,
@@ -593,6 +594,9 @@ test('subscription review displays only recognized issues and explicit refund am
   clickId('subscription-refresh');
   await screen.findByTestId('subscription-error');
   assert.equal(screen.queryByTestId('subscription-detail'), null);
+  assert.equal(screen.queryByTestId('subscription-banner'),null);
+  assert.equal(screen.queryByTestId('trial-start'),null);
+  clickId('subscription-toggle');
   assert.doesNotMatch(
     document.body.textContent,
     /Refund recorded|Private server detail/

@@ -1684,6 +1684,8 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
         originalEnd+day*(state==='grace'?catalog.graceDays:index>=3?30:0));
       await billing('history').locator(':scope > div').nth(kinds.length-1).waitFor();
       assert.equal(await billing('state').innerText(),labels[state][lang==='ar'?1:0]);
+      const banner=await billing('banner').textContent();
+      assert(banner.includes(plan) && banner.includes(labels[state][lang==='ar'?1:0]));
       if(kind==='refund'){
         assert.equal(snapshot.history[0].amountCents,500);
         assert((await billing('history').innerText()).includes(lang==='ar'?'استرداد مسجّل':'Refund recorded'));

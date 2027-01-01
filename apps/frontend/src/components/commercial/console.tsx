@@ -7,12 +7,13 @@ import styles from './console.module.css';
 import { Planner } from './planner';
 import { PublishingHistory } from './history';
 import { WorkspaceMedia } from './media';
-import { Subscription } from './subscription';
+import { Subscription, type SubscriptionSnapshot } from './subscription';
 import { ClientReports } from './clients';
 import { Team } from './team';
 
 type Overview = {
   orgId: string;
+  billingUnavailable?: boolean;
   role: string;
   name: string;
   contract: null | { plan: string; state: string; ends: string; trialEnd: string; channels: number; scheduled: number };
@@ -45,6 +46,26 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
   const [saving,setSaving] = useState(false);
   const [name,setName] = useState('');
   const previousOrg = useRef<string | undefined>(undefined);
+  const onStatement = React.useCallback((orgId:string, snapshot:SubscriptionSnapshot|null) => {
+    // Refresh the header and collapsed history from the same authorized read.
+    // Never carry a late statement across an organization or role change.
+    setData(current=>{
+      if (!current || !('orgId' in current) || current.orgId!==orgId ||
+          current.role!=='SUPERADMIN') return current;
+      if (!snapshot) return {...current,billingUnavailable:true,contract:null,history:[]};
+      const {contract,quota,history}=snapshot;
+      return {
+        ...current, billingUnavailable:false,
+        contract: contract && quota ? {
+          plan:contract.plan,state:contract.state,ends:contract.ends,trialEnd:contract.trialEnd,
+          channels:quota.channels.limit,scheduled:quota.scheduled.limit,
+        } : null,
+        channels:quota?.channels.used ?? current.channels,
+        posts:quota ? {...current.posts,QUEUE:quota.scheduled.used} : current.posts,
+        history:history.slice(0,12).map(({kind,at})=>({kind,at})),
+      };
+    });
+  },[]);
   const t = (en: string, arabic: string) => ar ? arabic : en;
   const date = (iso: string) => new Date(iso).toLocaleDateString(ar ? 'ar' : 'en',{dateStyle:'medium', timeZone:'UTC'});
   const num = (n: number) => n.toLocaleString(ar ? 'ar' : 'en');
@@ -117,7 +138,8 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
     {!reports && data && 'orgId' in data && <>
       <section className={styles.banner}>
         <h2><bdi>{data.name}</bdi></h2>
-        {data.contract ? <p><bdi>{data.contract.plan}</bdi> · {labels[data.contract.state]} · {date(data.contract.ends)} UTC</p> :
+        {data.billingUnavailable ? <p>{t('Subscription unavailable','الاشتراك غير متاح')}</p> :
+          data.contract ? <p data-testid="subscription-banner"><bdi>{data.contract.plan}</bdi> · {labels[data.contract.state]} · {date(data.contract.ends)} UTC</p> :
           data.role==='SUPERADMIN' ? <form onSubmit={enroll}>
             <label>{t('First workspace','مساحة العمل الأولى')}
               <input data-testid="trial-workspace" required maxLength={80} value={name} onChange={e=>setName(e.target.value)} />
@@ -133,7 +155,7 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
         {metric(t('Published','المنشور'),data.posts?.PUBLISHED??0)}
       </div>
       {data.role === 'SUPERADMIN' && (
-        <Subscription key={data.orgId} orgId={data.orgId} ar={ar} activity={activity}>
+        <Subscription key={data.orgId} orgId={data.orgId} ar={ar} activity={activity} onStatement={onStatement}>
           {data.history.length > 0 && <>
             <h3>{t('Subscription history','سجل الاشتراك')}</h3>
             {data.history.map((event,i)=><div className={styles.row} key={i}>

@@ -50,7 +50,7 @@ type Entry = {
   amountCents: number | null;
 };
 type Allowance = { used: number; limit: number; remaining: number };
-type Snapshot = {
+export type SubscriptionSnapshot = {
   documents?: IssuerFile[];
   orgId: string;
   contract: Contract | null;
@@ -58,10 +58,12 @@ type Snapshot = {
   history: Entry[];
   reconciliation: { status: 'ok' | 'review' | 'none'; issues: string[] };
 };
+type Snapshot = SubscriptionSnapshot;
 type Props = {
   orgId: string;
   ar: boolean;
   activity: number;
+  onStatement: (orgId: string, snapshot: Snapshot | null) => void;
   children: React.ReactNode;
 };
 const count = (n: number) => Number.isSafeInteger(n) && n >= 0;
@@ -118,7 +120,7 @@ function matches(data: Snapshot, orgId: string) {
   );
 }
 
-export function Subscription({ orgId, ar, activity, children }: Props) {
+export function Subscription({ orgId, ar, activity, onStatement, children }: Props) {
   const [open, setOpen] = useState(false);
   const panel = useId();
   const t = (en: string, arabic: string) => (ar ? arabic : en);
@@ -140,7 +142,7 @@ export function Subscription({ orgId, ar, activity, children }: Props) {
       </div>
       <div id={panel}>
         {open ? (
-          <Details key={orgId} orgId={orgId} ar={ar} activity={activity} />
+          <Details key={orgId} orgId={orgId} ar={ar} activity={activity} onStatement={onStatement} />
         ) : (
           children
         )}
@@ -149,7 +151,7 @@ export function Subscription({ orgId, ar, activity, children }: Props) {
   );
 }
 
-function Details({ orgId, ar, activity }: Omit<Props, 'children'>) {
+function Details({ orgId, ar, activity, onStatement }: Omit<Props, 'children'>) {
   const request = useFetch();
   const [data, setData] = useState<Snapshot | null>();
   const [version, setVersion] = useState(0);
@@ -165,12 +167,18 @@ function Details({ orgId, ar, activity }: Omit<Props, 'children'>) {
       if (!res.ok) throw Error();
       const result = await res.json();
       if (!matches(result, orgId)) throw Error();
-      if (!read.signal.aborted) setData(result);
+      if (!read.signal.aborted) {
+        setData(result);
+        onStatement(orgId, result);
+      }
     })().catch(() => {
-      if (!read.signal.aborted) setData(null);
+      if (!read.signal.aborted) {
+        setData(null);
+        onStatement(orgId, null);
+      }
     });
     return () => read.abort();
-  }, [activity, orgId, request, version]);
+  }, [activity, orgId, request, version, onStatement]);
 
   return (
     <>
