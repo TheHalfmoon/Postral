@@ -1059,6 +1059,43 @@ test('no consent action, delivery panel or additional request without an eligibl
   assert.equal(writes.length, 0);
 });
 
+for (const expectedStatus of ['held','consented']) {
+  test('withdraw one '+expectedStatus+' schedule only after confirmation',async()=>{
+    const queue = expectedStatus==='held' ? [held] : [];
+    const deliveries = queue.length ? [] : [{...held,...release}];
+    const {writes} = mountPlanner({queue,deliveries,write:()=>{
+      queue.length=0;
+      deliveries.length=0;
+      return created({withdrawn:true});
+    }});
+    await screen.findByTestId('unschedule');
+    clickId('unschedule');
+    clickId('unschedule-cancel');
+    assert.equal(writes.length,0);
+    clickId('unschedule');
+    clickId('unschedule-confirm');
+    await screen.findByTestId('unschedule-done');
+    assert.equal(writes.length,1);
+    assert.equal(writes[0].url,'/commercial/unschedule');
+    assert.equal(writes[0].headers['x-postral-action'],'unschedule');
+    assert.deepEqual(writes[0].body,{
+      expectedStatus,expectedOrg:enrolled.orgId,postId:held.id,revision:held.revision,
+      spaceId:held.spaceId,brandId:held.brandId,channelId:held.channelId,publishDate:held.publishDate,
+    });
+  });
+}
+test('stale cancellation hides controls until a fresh calendar read',async()=>{
+  const {writes}=mountPlanner({queue:[held],write:()=>error(409)});
+  await screen.findByTestId('unschedule');
+  clickId('unschedule');
+  clickId('unschedule-confirm');
+  await screen.findByText(/Cancellation unconfirmed/);
+  assert.equal(screen.queryByTestId('unschedule'),null);
+  fireEvent.click(button('Refresh queue'));
+  await screen.findByTestId('unschedule');
+  assert.equal(writes.length,1);
+});
+
 test('Mastodon consent is explicit, bound to one revision, and refreshes the queue without claiming delivery', async () => {
   const queue = [publishable];
   const deliveries = [];
@@ -1077,7 +1114,7 @@ test('Mastodon consent is explicit, bound to one revision, and refreshes the que
     document.body.textContent,
     /public delivery on mastodon\.social/
   );
-  assert.match(document.body.textContent, /cannot be undone/);
+  assert.match(document.body.textContent, /cancel until the worker claims the post/);
   clickId('delivery-cancel');
   assert.equal(writes.length, 0);
   clickId('delivery-allow');
@@ -1086,7 +1123,7 @@ test('Mastodon consent is explicit, bound to one revision, and refreshes the que
   assert.equal(screen.queryByTestId('delivery-confirm'), null);
   fireEvent.click(button('العربية'));
   clickId('delivery-allow');
-  assert.match(document.body.textContent, /لا يمكن التراجع/);
+  assert.match(document.body.textContent, /يمكنك الإلغاء/);
   assert.equal(writes.length, 0);
   clickId('delivery-confirm');
   assert.equal(byId('delivery-allow').disabled, true);
