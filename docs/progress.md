@@ -12,7 +12,7 @@ Studio can save, approve and schedule synthetic text. The native queue records s
 
 [EGM continuation](master-plan-v1/implementation_readiness_report.md) · [Acceptance cases](master-plan-v1/continuation.md) · [Independent recheck](../evidence/P22/continuation-recheck.md) · [Test scope review](../evidence/P22/reliability-review.md)
 
-All 68 [comparisons](parity.md) have records. 68 include executable examples. 162 examples matched and 14 differed. Of 275 route declarations, 274 matched. `POST /billing/sync` adds an admin permission check. The independent stacks matched 52 registered runtime cases.
+All 68 [comparisons](parity.md) have records. 68 include executable examples. 162 examples matched and 14 differed. Of 275 route declarations, 274 matched. `POST /billing/sync` adds an admin permission check. The independent stacks matched 56 registered runtime cases.
 
 [Draft persistence](pg-roundtrip.md) · [Scheduling](scheduling.md) · [Load and recovery](reliability.md) · [Native media](native-media.md) · [Local SDK](sdk.md) · [Mastodon delivery and metrics](provider-delivery.md)
 
@@ -25,7 +25,7 @@ The Mastodon adapter requires explicit approval. Only isolated tests have run. T
 | A · Planning | PARTIAL | All 26 work orders have named files and success and failure cases. Independent acceptance of later implementations remains open. |
 | B · Primary source | PASS | All 1,115 files match v2.31.0. Original history was verified separately. Auxiliary access varies. |
 | C · Identity independence | PARTIAL | Seven static checks passed, local assets reviewed. Legacy surfaces, rendered app and runtime traffic still open. |
-| D · Functional parity | PARTIAL | 52 registered runtime cases matched. Remaining workflows and all real provider approvals stay open. |
+| D · Functional parity | PARTIAL | 56 registered runtime cases matched. Remaining workflows and all real provider approvals stay open. |
 | E · Native engineering | PARTIAL | 25 Windows Rust tests passed. The local scheduler uses simulated receipts. Server migration and delivery integration remain open. |
 | F · Desktop | PARTIAL | Independent Windows x64 install, restart and removal passed. Unsigned development binary. Prior release upgrade and interactive target OS checks remain open. |
 | G · Server | PARTIAL | One owner on loopback verified. Multi-user deployment and PostgreSQL service parity open. |
@@ -40,8 +40,8 @@ The [register](master-plan-v1/register.json) covers 455 requirements and 68 pari
 | State | Requirements |
 | --- | --- |
 | BLOCKED_EXTERNAL | 7 |
-| NOT_STARTED | 168 |
-| PARTIAL | 236 |
+| NOT_STARTED | 145 |
+| PARTIAL | 259 |
 | VERIFIED | 44 |
 
 ## Work orders
@@ -154,7 +154,7 @@ This table keeps earlier failures and later reruns together. The [build history]
 | A | جزئي | لكل أمر من الأوامر الستة والعشرين ملفات محددة وحالات نجاح وإخفاق. ما زالت المراجعة المستقلة للتنفيذ مطلوبة. |
 | B | اجتاز | حُفظ سجل Git والملفات الأصلية البالغ عددها ١٬١١٥ في الإصدار 2.31.0. يختلف توافر المصادر المساندة. |
 | C | جزئي | اجتازت الشفرة سبعة فحوص. ما زال فحص الواجهات الكاملة واتصالاتها مطلوبًا. |
-| D | جزئي | تطابقت 52 حالة من أصل 68 في اختبار التشغيل. لا يزال التحقق من بقية الحالات وموافقات المنصات مطلوبًا. |
+| D | جزئي | تطابقت 56 حالة من أصل 68 في اختبار التشغيل. لا يزال التحقق من بقية الحالات وموافقات المنصات مطلوبًا. |
 | E | جزئي | اجتاز محرك رست ٢٥ اختبارًا على ويندوز. لا تزال نتائج الجدولة المحلية محاكاة. |
 | F | جزئي | نجح اختبار الواجهة وإعادة التشغيل. الحزمة التجريبية غير موقعة ولم تُختبر على جهاز نظيف. |
 | G | جزئي | نجح خادم محلي لمالك واحد. لم يكتمل التحقق من تعدد المستخدمين وبيئة PostgreSQL. |
@@ -165,11 +165,11 @@ This table keeps earlier failures and later reruns together. The [build history]
 | حالة المتطلبات | العدد |
 | --- | --- |
 | BLOCKED_EXTERNAL | 7 |
-| NOT_STARTED | 168 |
-| PARTIAL | 236 |
+| NOT_STARTED | 145 |
+| PARTIAL | 259 |
 | VERIFIED | 44 |
 
-تشمل المقارنة 68 بندًا، منها 68 بندًا بأمثلة منفذة. تطابق 162 مثالًا واختلف 14. تطابق تعريف 274 مسارًا من أصل 275، وأُضيف التحقق من صلاحية المسؤول إلى `POST /billing/sync`. تطابقت 52 حالة تشغيلية مسجلة بين البيئتين.
+تشمل المقارنة 68 بندًا، منها 68 بندًا بأمثلة منفذة. تطابق 162 مثالًا واختلف 14. تطابق تعريف 274 مسارًا من أصل 275، وأُضيف التحقق من صلاحية المسؤول إلى `POST /billing/sync`. تطابقت 56 حالة تشغيلية مسجلة بين البيئتين.
 
 اجتاز موصل ماستودون اختبارات محلية معزولة لإرسال النص وقراءة الإحصاءات. لم يُنشر أي محتوى حقيقي.
 

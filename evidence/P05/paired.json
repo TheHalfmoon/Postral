@@ -1,11 +1,11 @@
 {
   "reference": "b951c4a4d88371733c160b680253590bb045d373",
-  "candidate": "85291d123cdfefa888f0e83b6bc0ee4d03522db4",
-  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278",
+  "candidate": "7e2833a470fdd4d46d852288928e791cd5608946",
+  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53190142782",
   "jobs": {
-    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278/job/164699405614",
-    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278/job/164699406025",
-    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278/job/164702543856"
+    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53190142782/job/164713383866",
+    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53190142782/job/164713384222",
+    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53190142782/job/164717541058"
   },
   "supporting": {
     "clipRecovery": {
@@ -25,6 +25,13 @@
       "foreign": 404,
       "grants": "synthetic",
       "requests": {
+        "bluesky": [
+          "session",
+          "publish"
+        ],
+        "devto": [
+          "publish"
+        ],
         "facebook": [
           "publish"
         ],
@@ -59,9 +66,47 @@
         "pinterest": [
           "owner",
           "publish"
+        ],
+        "reddit": [
+          "rate",
+          "publish"
+        ],
+        "slack": [
+          "join",
+          "publish",
+          "link"
+        ],
+        "tiktok": [
+          "init",
+          "upload",
+          "check"
+        ],
+        "tiktok-business": [
+          "create",
+          "check",
+          "check"
+        ],
+        "x": [
+          "publish"
+        ],
+        "youtube": [
+          "session",
+          "probe",
+          "probe",
+          "upload"
         ]
       },
       "results": {
+        "bluesky": {
+          "media": "text",
+          "receipt": "at://did:plc:abcdefghijklmnopqrstuvwx/app.bsky.feed.post/3kftjoqu4hl2u",
+          "url": "https://bsky.app/profile/did:plc:abcdefghijklmnopqrstuvwx/post/3kftjoqu4hl2u"
+        },
+        "devto": {
+          "media": "text",
+          "receipt": "6012",
+          "url": "https://dev.to/local/test-6012"
+        },
         "facebook": {
           "media": "text",
           "receipt": "503_6003",
@@ -111,6 +156,36 @@
           "media": "png",
           "receipt": "6008",
           "url": "https://www.pinterest.com/pin/6008"
+        },
+        "reddit": {
+          "media": "text",
+          "receipt": "rc610",
+          "url": "https://www.reddit.com/r/local/comments/rc610/"
+        },
+        "slack": {
+          "media": "text",
+          "receipt": "1700000000.000611",
+          "url": "https://local.slack.com/archives/C811/p1700000000000611"
+        },
+        "tiktok": {
+          "media": "h264",
+          "receipt": "9007199254741017",
+          "url": "https://www.tiktok.com/@fixture/video/9007199254741017"
+        },
+        "tiktok-business": {
+          "media": "h264",
+          "receipt": "9007199254741019",
+          "url": "https://www.tiktok.com/@fixture/video/9007199254741019"
+        },
+        "x": {
+          "media": "text",
+          "receipt": "6013",
+          "url": "https://twitter.com/fixture/status/6013"
+        },
+        "youtube": {
+          "media": "h264",
+          "receipt": "example6015",
+          "url": "https://www.youtube.com/watch?v=example6015"
         }
       },
       "transport": "offline",
@@ -234,6 +309,292 @@
       "url": "https://example.invalid/paired-receipt",
       "workerRetries": 0
     },
+    "controlledLimits": {
+      "channels": {
+        "bluesky": {
+          "maximum": 300,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "devto": {
+          "maximum": 100000,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "discord": {
+          "maximum": 1980,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "dribbble": {
+          "maximum": 40000,
+          "rejection": "Requires one item",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "facebook": {
+          "maximum": 63206,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "gmb": {
+          "maximum": 1500,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "hashnode": {
+          "maximum": 10000,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "instagram": {
+          "maximum": 2200,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "instagram-standalone": {
+          "maximum": 2200,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "kick": {
+          "maximum": 500,
+          "status": 400,
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "lemmy": {
+          "maximum": 10000,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "linkedin": {
+          "maximum": 3000,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "linkedin-page": {
+          "maximum": 3000,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "listmonk": {
+          "ingress": [
+            413,
+            413
+          ],
+          "maximum": 100000000
+        },
+        "mastodon": {
+          "maximum": 500,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "medium": {
+          "maximum": 100000,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "mewe": {
+          "maximum": 63206,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "moltbook": {
+          "maximum": 300,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "nostr": {
+          "maximum": 100000,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "pinterest": {
+          "maximum": 500,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "reddit": {
+          "maximum": 10000,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "skool": {
+          "maximum": 5000,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "slack": {
+          "maximum": 400000,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "telegram": {
+          "maximum": 4096,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "threads": {
+          "maximum": 500,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "tiktok": {
+          "maximum": 2000,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "tiktok-business": {
+          "maximum": 2200,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "tumblr": {
+          "maximum": 32768,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "twitch": {
+          "maximum": 500,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "vk": {
+          "maximum": 2048,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "whop": {
+          "maximum": 50000,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "wordpress": {
+          "maximum": 100000,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "wrapcast": {
+          "maximum": 800,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "x": {
+          "maximum": 280,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        },
+        "youtube": {
+          "maximum": 5000,
+          "rejection": "post is too long, please fix it",
+          "tooLong": [
+            false,
+            true
+          ]
+        }
+      },
+      "foreign": 400,
+      "registered": 35,
+      "writes": 0
+    },
     "controlledMedia": {
       "byteVerified": true,
       "media": [
@@ -266,6 +627,18 @@
       "transport": "offline",
       "videoFrames": 48
     },
+    "deliveryRestart": {
+      "foreign": [],
+      "metrics": {
+        "Likes": 0,
+        "Quotes": 2,
+        "Replies": 3,
+        "Reposts": 1,
+        "Views": 14
+      },
+      "providerWrites": 1,
+      "receipt": "paired-receipt"
+    },
     "fixedFeed": {
       "deleted": true,
       "paused": "TERMINATED",
@@ -280,6 +653,29 @@
       "login": 200,
       "logout": 200,
       "oldSession": 401
+    },
+    "scopedClips": {
+      "changed": false,
+      "detail": "analysing",
+      "listCount": 1,
+      "revoked": 401
+    },
+    "scopedLibrary": {
+      "connected": true,
+      "groups": [
+        "Local"
+      ],
+      "media": "ready",
+      "revoked": 401,
+      "samePath": true,
+      "user": true,
+      "workspace": true
+    },
+    "teamRestart": {
+      "drafts": 1,
+      "membershipCount": 2,
+      "role": "ADMIN",
+      "shortlink": "YES"
     }
   },
   "cases": {
@@ -438,6 +834,28 @@
         "storedRoots": 1
       }
     },
+    "PR-FUNC-1614": {
+      "contract": "Drag a post across a timezone boundary. Compare the date after refreshing both calendars.",
+      "observations": {
+        "after": "2031-01-07T22:00:00.000Z",
+        "before": "2031-01-08T00:00:00.000Z",
+        "foreign": 404,
+        "refreshed": {
+          "action": "schedule",
+          "date": "2031-01-07T22:00:00.000Z",
+          "put": 200,
+          "riyadh": [
+            "Wed 03",
+            "Wed 01"
+          ],
+          "utc": [
+            "Wed 00",
+            "Tue 22"
+          ]
+        },
+        "replacedTimer": true
+      }
+    },
     "PR-FUNC-1615": {
       "contract": "Restart a worker during a synthetic job. Compare retry state and duplicate receipts.",
       "observations": {
@@ -548,6 +966,34 @@
         "previous": null,
         "spacingDays": 1,
         "views": "16"
+      }
+    },
+    "PR-FUNC-1622": {
+      "contract": "Replay a deterministic writing response and a timeout. Compare draft changes and credits.",
+      "observations": {
+        "completed": "Paired writing اختبار",
+        "draft": "DRAFT",
+        "failureWithoutAppliedText": true,
+        "foreign": 404,
+        "mediaCreditsUnchanged": true,
+        "restarted": [
+          "backend",
+          "orchestrator"
+        ],
+        "timeoutAfterFirstDelta": true,
+        "unchangedAfterCancel": true,
+        "unchangedAfterRestart": true,
+        "usage": {
+          "input_tokens": 20,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 4,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 24
+        }
       }
     },
     "PR-FUNC-1623": {
@@ -914,6 +1360,34 @@
         "verified": true
       }
     },
+    "SRC-7ba2cfab1a": {
+      "contract": "Stream a synthetic answer. Compare thread history and credit balance after interruption.",
+      "observations": {
+        "afterInterruption": [
+          [
+            "user",
+            "Rewrite this local fixture"
+          ],
+          [
+            "assistant",
+            "Paired writing اختبار"
+          ],
+          [
+            "user",
+            "Rephrase this local fixture"
+          ],
+          [
+            "assistant",
+            "Paired writing "
+          ]
+        ],
+        "answer": "Paired writing اختبار",
+        "foreign": [],
+        "ledgerUnchanged": true,
+        "mediaCreditsUnchanged": true,
+        "retainedAfterRestart": true
+      }
+    },
     "SRC-7f8335d868": {
       "contract": "Create, edit and remove a local test application. Compare lifecycle responses.",
       "observations": {
@@ -1099,6 +1573,31 @@
         "group": "News",
         "nickname": "Editorial",
         "ungrouped": true
+      }
+    },
+    "SRC-e836a030de": {
+      "contract": "Submit a clip and compare list and detail during processing and failure.",
+      "observations": {
+        "chargedMinutes": 1,
+        "concurrent": 429,
+        "failedStaleJob": "clipRecovery",
+        "foreign": 404,
+        "fullDecode": true,
+        "mediaRows": 1,
+        "outputSeconds": 12,
+        "renderRetries": 1,
+        "size": [
+          1080,
+          1920
+        ],
+        "sourceSeconds": 15,
+        "states": [
+          "analysing",
+          "rendering",
+          "completed"
+        ],
+        "thumbnail": "mjpeg",
+        "trial": 406
       }
     },
     "SRC-e8b5b4e309": {

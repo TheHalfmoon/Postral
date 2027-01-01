@@ -16,8 +16,8 @@
     "scope": "Paired application case passed. Reschedule a post across midnight. Compare the stored instant and worker delivery count. Broader workflow coverage remains open."
   },
   "PR-FUNC-1614": {
-    "evidence": "evidence/P05/roundtrip.json",
-    "scope": "Paired PostgreSQL service and calendar persistence with two organizations. Temporal and metrics substituted."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Drag a post across a timezone boundary. Compare the date after refreshing both calendars. Broader workflow coverage remains open."
   },
   "PR-FUNC-1615": {
     "evidence": "evidence/P05/paired.json",
@@ -288,8 +288,8 @@
     "scope": "SQLite domain and synthetic recovery cases only."
   },
   "PR-FUNC-1622": {
-    "evidence": "evidence/P06/tests.txt",
-    "scope": "Local consent gate and synthetic Ollama endpoint. Model quality not evaluated."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Replay a deterministic writing response and a timeout. Compare draft changes and credits. Broader workflow coverage remains open."
   },
   "PR-AI-2700": {
     "evidence": "evidence/P06/tests.txt",
@@ -1142,6 +1142,98 @@
   "PR-SYS-1815": {
     "evidence": "docs/commercial/rc3-evidence.md",
     "scope": "Extract mono 48 kHz Opus and check duration. Silent input refused. No partial outputs or altered originals. Linux CLI with reviewed codecs only."
+  },
+  "PR-SYS-2204": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Worker recovery, multi-tenant and shared calendar cases and scoped API and MCP reads. Clean two-member restoration remains open."
+  },
+  "PR-SYS-2205": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Worker recovery, multi-tenant and shared calendar cases and scoped API and MCP reads. Clean two-member restoration remains open."
+  },
+  "PR-SYS-2206": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Worker recovery, multi-tenant and shared calendar cases and scoped API and MCP reads. Clean two-member restoration remains open."
+  },
+  "PR-SYS-2209": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Worker recovery, multi-tenant and shared calendar cases and scoped API and MCP reads. Clean two-member restoration remains open."
+  },
+  "PR-SYS-2211": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Worker recovery, multi-tenant and shared calendar cases and scoped API and MCP reads. Clean two-member restoration remains open."
+  },
+  "PR-SYS-2212": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Worker recovery, multi-tenant and shared calendar cases and scoped API and MCP reads. Clean two-member restoration remains open."
+  },
+  "PR-API-2809": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Scoped upload and channel reads plus grant withdrawal. Idempotency and complete audit checks remain open."
+  },
+  "PR-API-2818": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Scoped upload and channel reads plus grant withdrawal. Idempotency and complete audit checks remain open."
+  },
+  "PR-FUNC-2316": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Eighteen isolated worker channels, including additional providers. Remaining adapters and approved receipts outstanding."
+  },
+  "PR-FUNC-2318": {
+    "evidence": "docs/commercial/provider-setup.md",
+    "scope": "Developer application and public pricing prerequisites recorded. Access, dynamic permissions, costs and approvals still need confirmation."
+  },
+  "PR-FUNC-2327": {
+    "evidence": "docs/commercial/provider-setup.md",
+    "scope": "Developer application and public pricing prerequisites recorded. Access, dynamic permissions, costs and approvals still need confirmation."
+  },
+  "PR-FUNC-2321": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Missing required media and multi-image refusals. Full provider media dimensions, durations and quota matrix remains open."
+  },
+  "PR-FUNC-2601": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Bilingual linked thread roundtrip with an edited attachment. Reference preview HTTP 500 remains a difference."
+  },
+  "PR-FUNC-2604": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Bilingual linked thread roundtrip with an edited attachment. Reference preview HTTP 500 remains a difference."
+  },
+  "PR-FUNC-2617": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Bilingual linked thread roundtrip with an edited attachment. Reference preview HTTP 500 remains a difference."
+  },
+  "PR-FUNC-2602": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Provider-specific payloads, image and video adapter requests and isolated receipts. Require roundtrip on remaining channels."
+  },
+  "PR-FUNC-2605": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Provider-specific payloads, image and video adapter requests and isolated receipts. Require roundtrip on remaining channels."
+  },
+  "PR-FUNC-2606": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Provider-specific payloads, image and video adapter requests and isolated receipts. Require roundtrip on remaining channels."
+  },
+  "PR-FUNC-2611": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Retained image when remapping linked drafts to a new group. Per-channel roundtrip still open."
+  },
+  "PR-FUNC-2621": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Riyadh drag across UTC midnight, both calendar reloads and replacement timer. Repeat for additional providers."
+  },
+  "PR-API-2817": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Public API paginated failed and published rows across restart. Full client, authorization and audit cases remain open."
+  },
+  "PR-API-2821": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Public API paginated failed and published rows across restart. Full client, authorization and audit cases remain open."
+  },
+  "PR-AI-2719": {
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Controlled OpenAI-compatible writing and interrupted draft retention. Native consent and fallback remain open."
   },
   "PR-REL-3400": {
     "evidence": "docs/desktop.md",

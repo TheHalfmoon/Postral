@@ -4,7 +4,7 @@
 
 **الجاهزية التجارية** · عدد شروط الإطلاق التي لا تزال بحاجة إلى التحقق هو 14 من أصل 32. يتطلب تفعيل الدفع والنشر الفعلي وإطلاق الخدمة موافقة مستقلة.
 
-[RC3 evidence](rc3-evidence.md) · [Execution queue](execution.jsonl) · [RC2 results](rc2-results.md) · [Founder actions](founder-actions.md) · [Master plan](Plan.md) · [Independent review](review.md) · [Commercial matrix](matrix.json) · [Bilingual dashboard](dashboard.html) · [Evidence and active blockers](verification.md) · [Operating procedure](operations.md)
+[RC3 results](rc3-results.md) · [RC3 evidence](rc3-evidence.md) · [Execution queue](execution.jsonl) · [RC2 results](rc2-results.md) · [Founder actions](founder-actions.md) · [Master plan](Plan.md) · [Independent review](review.md) · [Commercial matrix](matrix.json) · [Bilingual dashboard](dashboard.html) · [Evidence and active blockers](verification.md) · [Operating procedure](operations.md)
 
 Open the dashboard from a checkout to search in English or Arabic. GitHub displays its HTML source.
 
@@ -16,11 +16,11 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 18 | 0 | 4 | 10 |
 | Customer journeys | 25 | 19 | 0 | 6 | 0 |
-| Capabilities | 516 | 96 | 175 | 2 | 243 |
+| Capabilities | 516 | 115 | 175 | 2 | 224 |
 
 ## Preserved V1 records
 
-The [original report](../progress.md#requirements) records 44 verified requirements out of 455. The [comparison register](../parity.md) has 52 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
+The [original report](../progress.md#requirements) records 44 verified requirements out of 455. The [comparison register](../parity.md) has 56 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
 
 ## Release gates
 
@@ -94,15 +94,15 @@ The [original report](../progress.md#requirements) records 44 verified requireme
 | [Work order](Plan.md#work-orders-and-exit-criteria) | Total | Verified | Partial | External blocker | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CW01 · Discovery and provenance | 7 | 0 | 5 | 0 | 2 |
-| CW02 · Application integration | 15 | 6 | 6 | 0 | 3 |
+| CW02 · Application integration | 15 | 10 | 2 | 0 | 3 |
 | CW03 · Organizations, workspaces and brands | 42 | 17 | 12 | 0 | 13 |
 | CW04 · Subscriptions and limits | 53 | 4 | 34 | 0 | 15 |
 | CW05 · Public pages, onboarding and consoles | 51 | 39 | 0 | 0 | 12 |
-| CW06 · Content, media and approvals | 66 | 14 | 14 | 0 | 38 |
-| CW07 · Channels and publishing | 66 | 0 | 32 | 0 | 34 |
-| CW08 · Analytics, AI and developer tools | 124 | 14 | 18 | 0 | 92 |
+| CW06 · Content, media and approvals | 66 | 16 | 15 | 0 | 35 |
+| CW07 · Channels and publishing | 66 | 0 | 33 | 0 | 33 |
+| CW08 · Analytics, AI and developer tools | 124 | 27 | 19 | 0 | 78 |
 | CW09 · Community and native clients | 15 | 0 | 7 | 1 | 7 |
-| CW10 · Operations, costs and privacy | 77 | 2 | 47 | 1 | 27 |
+| CW10 · Operations, costs and privacy | 77 | 2 | 48 | 1 | 26 |
 
 Expand a work order to look up a capability. The [matrix](matrix.json) records the source files, reference behavior, dependencies, acceptance test and available evidence for each ID.
 
@@ -134,11 +134,11 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-06-06 | Original workflow orchestration | VERIFIED | Registered startup and restart behavior passed. Live services, longevity and release rights are separate gates. |
 | CP-06-07 | Original background workers | VERIFIED | Registered startup and restart behavior passed. Live services, longevity and release rights are separate gates. |
 | CP-06-08 | Original scheduling | PARTIAL | Compare an edited two-channel revision and complete history with the acquired app. |
-| CP-06-09 | Original social providers | PARTIAL | Complete the full registered check. Boot the full stack, persist a customer session and compare after a worker restart. |
-| CP-06-10 | Original analytics | PARTIAL | Complete the full registered check. Boot the full stack, persist a customer session and compare after a worker restart. |
-| CP-06-11 | Original AI functionality | PARTIAL | Complete the full registered check. Boot the full stack, persist a customer session and compare after a worker restart. |
+| CP-06-09 | Original social providers | VERIFIED | Session persistence in the isolated stack only. External provider outcomes require separate qualification. |
+| CP-06-10 | Original analytics | VERIFIED | Session persistence in the isolated stack only. External provider outcomes require separate qualification. |
+| CP-06-11 | Original AI functionality | VERIFIED | Session persistence in the isolated stack only. External provider outcomes require separate qualification. |
 | CP-06-12 | Original media editor | OPEN | Complete end-to-end verification and close differences for Original media editor. |
-| CP-06-13 | Original team management | PARTIAL | Complete the full registered check. Boot the full stack, persist a customer session and compare after a worker restart. |
+| CP-06-13 | Original team management | VERIFIED | Session persistence in the isolated stack only. External provider outcomes require separate qualification. |
 | CP-06-14 | Original commercial infrastructure | OPEN | Complete end-to-end verification and close differences for Original commercial infrastructure. |
 | DOC-7f85c7a7bc00 | general / Schedule your first post | OPEN | Complete end-to-end verification and close differences for general / Schedule your first post. |
 
@@ -353,12 +353,12 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-14-05 | Image cropping | OPEN | Complete end-to-end verification and close differences for Image cropping. |
 | CP-14-06 | Image resizing | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
 | CP-14-07 | Image editing | OPEN | Complete end-to-end verification and close differences for Image editing. |
-| CP-14-08 | Video trimming | OPEN | Complete end-to-end verification and close differences for Video trimming. |
+| CP-14-08 | Video trimming | VERIFIED | Controlled quota, ownership and FFmpeg trim path only. Customer-facing editing and deployed processors remain separate. |
 | CP-14-09 | Video conversion | PARTIAL | Complete the full registered check. Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate. |
 | CP-14-10 | Thumbnail selection | OPEN | Complete end-to-end verification and close differences for Thumbnail selection. |
 | CP-14-11 | Platform-specific optimization | OPEN | Complete end-to-end verification and close differences for Platform-specific optimization. |
 | CP-14-12 | Media compression | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
-| CP-14-13 | Captions | OPEN | Complete end-to-end verification and close differences for Captions. |
+| CP-14-13 | Captions | PARTIAL | One timed transcript word reached the processor. Visible captions and language coverage remain unverified. |
 | CP-14-14 | Alt text | PARTIAL | Complete the full registered check. Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate. |
 | CP-14-15 | Reusable media | PARTIAL | Complete the full registered check. Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate. |
 | CP-14-16 | Storage quotas | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
@@ -382,7 +382,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-5110a867c65d | general / RSS auto-posting | OPEN | Complete end-to-end verification and close differences for general / RSS auto-posting. |
 | DOC-dcbd68581f7d | general / Webhooks | PARTIAL | Subscription management, event delivery and receiver persistence remain unpaired. |
 | DOC-3b1a53590a26 | general / Third-party integrations | OPEN | Complete end-to-end verification and close differences for general / Third-party integrations. |
-| DOC-4572c1171dc0 | general / Video clipping | OPEN | Complete end-to-end verification and close differences for general / Video clipping. |
+| DOC-4572c1171dc0 | general / Video clipping | VERIFIED | Registered conversion and quota check only. Remote speech, model and rendering services remain unqualified. |
 | DOC-fefe2d45c009 | general / Posting rules by platform | OPEN | Complete end-to-end verification and close differences for general / Posting rules by platform. |
 | DELTA-ERASE | Purge stored media on deletion | OPEN | Complete end-to-end verification and close differences for Purge stored media on deletion. |
 
@@ -412,7 +412,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-12-17 | Medium | OPEN | Complete end-to-end verification and close differences for Medium. |
 | CP-12-18 | Hashnode | OPEN | Complete end-to-end verification and close differences for Hashnode. |
 | CP-12-19 | Dev.to | PARTIAL | Complete end-to-end verification and close differences for Dev.to. |
-| CP-12-20 | Other discovered supported channels | OPEN | Complete end-to-end verification and close differences for Other discovered supported channels. |
+| CP-12-20 | Other discovered supported channels | PARTIAL | Qualify each account through consent, revocation, disconnection and real provider analytics. |
 | CP-12-21 | Account connection | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
 | CP-12-22 | OAuth authorization | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
 | CP-12-23 | Account selection | PARTIAL | Complete end-to-end verification and close differences for Account selection. |
@@ -480,7 +480,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-15-11 | AI content calendar | OPEN | Complete end-to-end verification and close differences for AI content calendar. |
 | CP-15-12 | AI image generation integrations | OPEN | Complete end-to-end verification and close differences for AI image generation integrations. |
 | CP-15-13 | AI video generation integrations | OPEN | Complete end-to-end verification and close differences for AI video generation integrations. |
-| CP-15-14 | AI video clipping integrations | OPEN | Complete end-to-end verification and close differences for AI video clipping integrations. |
+| CP-15-14 | AI video clipping integrations | PARTIAL | Verify explicit transfer consent, draft retention on failure and external processing. |
 | CP-15-15 | Content recommendations | OPEN | Complete end-to-end verification and close differences for Content recommendations. |
 | CP-15-16 | Performance insights | OPEN | Complete end-to-end verification and close differences for Performance insights. |
 | CP-15-17 | Agent-assisted scheduling | OPEN | Complete end-to-end verification and close differences for Agent-assisted scheduling. |
@@ -512,18 +512,18 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-2ef4a47a6ee8 | general / Analytics | OPEN | Complete end-to-end verification and close differences for general / Analytics. |
 | DOC-122ae3d123b0 | general / The AI agent | OPEN | Complete end-to-end verification and close differences for general / The AI agent. |
 | DOC-d935e822fb1e | public-api / API Overview | OPEN | Complete end-to-end verification and close differences for public-api / API Overview. |
-| DOC-05d31bf7806c | public-api / List Integrations | OPEN | Complete end-to-end verification and close differences for public-api / List Integrations. |
-| DOC-b0694c529b4e | public-api / List Groups (Customers) | OPEN | Complete end-to-end verification and close differences for public-api / List Groups (Customers). |
+| DOC-05d31bf7806c | public-api / List Integrations | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
+| DOC-b0694c529b4e | public-api / List Groups (Customers) | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-748586afa85c | public-api / Connect Channel (OAuth) | OPEN | Complete end-to-end verification and close differences for public-api / Connect Channel (OAuth). |
 | DOC-3b37d6195f33 | public-api / Connect Channel (Link) | OPEN | Complete end-to-end verification and close differences for public-api / Connect Channel (Link). |
 | DOC-d44055d1c7ba | public-api / Get Settings &amp; Tools | OPEN | Complete end-to-end verification and close differences for public-api / Get Settings &amp; Tools. |
 | DOC-e9339bb3b17e | public-api / Trigger a Tool | OPEN | Complete end-to-end verification and close differences for public-api / Trigger a Tool. |
 | DOC-cb9c2113174e | public-api / Delete Channel | OPEN | Complete end-to-end verification and close differences for public-api / Delete Channel. |
-| DOC-bc51f0a42f7d | public-api / Check Connection | OPEN | Complete end-to-end verification and close differences for public-api / Check Connection. |
-| DOC-652679978a55 | public-api / Get Connected Account | OPEN | Complete end-to-end verification and close differences for public-api / Get Connected Account. |
+| DOC-bc51f0a42f7d | public-api / Check Connection | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
+| DOC-652679978a55 | public-api / Get Connected Account | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-23dd07ff89cc | public-api / Find Available Slot | OPEN | Complete end-to-end verification and close differences for public-api / Find Available Slot. |
-| DOC-311812d68ca0 | public-api / List Posts | OPEN | Complete end-to-end verification and close differences for public-api / List Posts. |
-| DOC-0d19ea45b784 | public-api / Create Post | OPEN | Complete end-to-end verification and close differences for public-api / Create Post. |
+| DOC-311812d68ca0 | public-api / List Posts | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
+| DOC-0d19ea45b784 | public-api / Create Post | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-2443666ca576 | public-api / Delete Post | OPEN | Complete end-to-end verification and close differences for public-api / Delete Post. |
 | DOC-24bf13d503f7 | public-api / Delete Post by Group | OPEN | Complete end-to-end verification and close differences for public-api / Delete Post by Group. |
 | DOC-a3ebd2bc6b8f | public-api / Get Missing Content | OPEN | Complete end-to-end verification and close differences for public-api / Get Missing Content. |
@@ -531,18 +531,18 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-3ffdbd4486f4 | public-api / Change Post Status | OPEN | Complete end-to-end verification and close differences for public-api / Change Post Status. |
 | DOC-bda44bbbf4b3 | public-api / Update Post Settings | OPEN | Complete end-to-end verification and close differences for public-api / Update Post Settings. |
 | DOC-6079486174e9 | public-api / Update Post Attachments | OPEN | Complete end-to-end verification and close differences for public-api / Update Post Attachments. |
-| DOC-69fbf21d27fb | public-api / Platform Analytics | OPEN | Complete end-to-end verification and close differences for public-api / Platform Analytics. |
+| DOC-69fbf21d27fb | public-api / Platform Analytics | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-0649825c2e74 | public-api / Post Analytics | OPEN | Complete end-to-end verification and close differences for public-api / Post Analytics. |
 | DOC-c04bf1d35410 | public-api / List Notifications | OPEN | Complete end-to-end verification and close differences for public-api / List Notifications. |
-| DOC-62da0b02d864 | public-api / Upload File | OPEN | Complete end-to-end verification and close differences for public-api / Upload File. |
+| DOC-62da0b02d864 | public-api / Upload File | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-03636c9f2f9b | public-api / Upload from URL | OPEN | Complete end-to-end verification and close differences for public-api / Upload from URL. |
-| DOC-80dea0ebe89d | public-api / Media Status | OPEN | Complete end-to-end verification and close differences for public-api / Media Status. |
-| DOC-19e77c571afd | public-api / List Media | OPEN | Complete end-to-end verification and close differences for public-api / List Media. |
+| DOC-80dea0ebe89d | public-api / Media Status | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
+| DOC-19e77c571afd | public-api / List Media | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-05b899e0fa6b | public-api / Generate Video | OPEN | Complete end-to-end verification and close differences for public-api / Generate Video. |
 | DOC-2d620e8eb20b | public-api / Video Function | OPEN | Complete end-to-end verification and close differences for public-api / Video Function. |
 | DOC-e9ca42e52f29 | public-api / Start a Clipping | OPEN | Complete end-to-end verification and close differences for public-api / Start a Clipping. |
-| DOC-d2694872abf2 | public-api / Get a Clipping | OPEN | Complete end-to-end verification and close differences for public-api / Get a Clipping. |
-| DOC-d1e83d12a817 | public-api / List Clippings | OPEN | Complete end-to-end verification and close differences for public-api / List Clippings. |
+| DOC-d2694872abf2 | public-api / Get a Clipping | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
+| DOC-d1e83d12a817 | public-api / List Clippings | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-a5cfd9df5040 | public-api / X (Twitter) Settings | OPEN | Complete end-to-end verification and close differences for public-api / X (Twitter) Settings. |
 | DOC-b515bb72b7b4 | public-api / LinkedIn Settings | OPEN | Complete end-to-end verification and close differences for public-api / LinkedIn Settings. |
 | DOC-d2c50658c368 | public-api / LinkedIn Page Settings | OPEN | Complete end-to-end verification and close differences for public-api / LinkedIn Page Settings. |
@@ -583,7 +583,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-a12634c55e6b | cli / Integrations | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
 | DOC-ba9686035963 | cli / Analytics | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
 | DOC-71332b0329ab | cli / Media Upload | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
-| DOC-47f228c58794 | cli / Clipping | OPEN | Complete end-to-end verification and close differences for cli / Clipping. |
+| DOC-47f228c58794 | cli / Clipping | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-e220c88d6515 | cli / Platform Examples | OPEN | Complete end-to-end verification and close differences for cli / Platform Examples. |
 | DOC-ff3fe2b66612 | mcp / Introduction | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
 | DOC-c838641fbfa9 | mcp / Client Setup | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
@@ -691,7 +691,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-4d88dba1c170 | self-host / OIDC Configuration | OPEN | Complete end-to-end verification and close differences for self-host / OIDC Configuration. |
 | DOC-3fd790eda6c5 | self-host / Token Encryption | OPEN | Complete end-to-end verification and close differences for self-host / Token Encryption. |
 | DOC-6a9e5d9c1c20 | self-host / Image and video editing (Polotno) | OPEN | Complete end-to-end verification and close differences for self-host / Image and video editing (Polotno). |
-| DOC-f97eee6f9087 | self-host / Video clipping | OPEN | Complete end-to-end verification and close differences for self-host / Video clipping. |
+| DOC-f97eee6f9087 | self-host / Video clipping | PARTIAL | Retry occurred on one isolated host. Verify independent recovery during processing on another host. |
 | DOC-11834be2ca1b | self-host / Browser extension | OPEN | Complete end-to-end verification and close differences for self-host / Browser extension. |
 | DOC-abedc77264bd | self-host / Caddy | OPEN | Complete end-to-end verification and close differences for self-host / Caddy. |
 | DOC-e86cacac6482 | self-host / Nginx | OPEN | Complete end-to-end verification and close differences for self-host / Nginx. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `b2145f1b7429`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `409cc5f01777`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

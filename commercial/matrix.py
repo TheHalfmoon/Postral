@@ -571,6 +571,55 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
         evidence=['docs/commercial/rc3-evidence.md','commercial/stack/paired.py','evidence/P05/paired.json']
         if key=='CP-14-09':
             evidence=['docs/commercial/rc3-evidence.md','native/src/media.rs','tools/test-agents.mjs']
+    scoped={
+        'DOC-652679978a55':'Compare the consenting user and workspace IDs with independent PostgreSQL and grant records.',
+        'DOC-bc51f0a42f7d':'Check the connection flag with a current grant and denial with a revoked grant.',
+        'DOC-b0694c529b4e':'Compare empty and populated group listings with a deleted group excluded.',
+        'DOC-19e77c571afd':'Find the uploaded PNG by ID on page one and compare its path.',
+        'DOC-80dea0ebe89d':'Compare ready state, path and ID against the upload response.',
+        'DOC-47f228c58794':'Read list and detail through the installed client, verify a pending job is unchanged.',
+        'DOC-d2694872abf2':'Read one pending clipping by ID and compare status and empty output.',
+        'DOC-d1e83d12a817':'Compare an empty page with the inserted job and check its state after revocation.',
+        'DOC-05d31bf7806c':'Compare an empty list then a disabled integration ID, name and provider.',
+        'DOC-311812d68ca0':'Read one draft by date and compare the ID, content and state.',
+        'DOC-0d19ea45b784':'Create a draft, reload its content and confirm the denied write creates no post.',
+        'DOC-69fbf21d27fb':'Compare daily and weekly windows including exact dated view totals from a controlled provider.',
+        'DOC-62da0b02d864':'Upload PNG bytes, confirm persisted ready status and verify no additional media after denial.',
+    }
+    if key in scoped:
+        status='VERIFIED'
+        implementation=scoped[key]+' Verified response status and 401 after grant withdrawal.'
+        evidence=['commercial/stack/developer_pair.py','commercial/stack/cli-status.cjs',
+                  'commercial/cli/postral.cjs','evidence/P05/paired.json']
+        gap='Only the scoped v1 invocation qualifies. No paid clipping or real publishing.'
+    restored={
+        'CP-06-09':('delivery_pair','Threads receipt and single provider write'),
+        'CP-06-10':('delivery_pair','Dated Threads metrics and denial to another tenant'),
+        'CP-06-11':('ai_pair','Saved draft, interrupted chat history and unchanged media credits'),
+        'CP-06-13':('paired','Team membership, role, shortlink preference and shared draft'),
+    }
+    if key in restored:
+        source,behavior=restored[key]
+        status='VERIFIED'
+        implementation=behavior+' checked in the same customer session across an orchestrator restart.'
+        evidence=['commercial/stack/'+source+'.py','evidence/P05/paired.json','docs/commercial/rc3-evidence.md']
+        gap='Session persistence in the isolated stack only. External provider outcomes require separate qualification.'
+    if key in ('DOC-4572c1171dc0','CP-14-08','CP-14-13','CP-15-14','DOC-f97eee6f9087'):
+        evidence=['commercial/stack/clip_pair.py','commercial/stack/clip_pair.cjs','commercial/stack/boundaries.py','evidence/P05/paired.json']
+        status='VERIFIED' if key in ('DOC-4572c1171dc0','CP-14-08') else 'PARTIAL'
+        implementation='The isolated clipping workflow selected a 12-second segment, refused concurrent submission, retried rendering, recorded one minute and saved one decoded output and thumbnail. Synthetic speech and selection.'
+        gap={
+            'DOC-4572c1171dc0':'Registered conversion and quota check only. Remote speech, model and rendering services remain unqualified.',
+            'CP-14-08':'Controlled quota, ownership and FFmpeg trim path only. Customer-facing editing and deployed processors remain separate.',
+            'CP-14-13':'One timed transcript word reached the processor. Visible captions and language coverage remain unverified.',
+            'CP-15-14':'Verify explicit transfer consent, draft retention on failure and external processing.',
+            'DOC-f97eee6f9087':'Retry occurred on one isolated host. Verify independent recovery during processing on another host.',
+        }[key]
+    if key=='CP-12-20':
+        status='PARTIAL'
+        implementation='Scheduled worker requests and receipt history with seeded grants including Listmonk and Dev.to.'
+        gap='Qualify each account through consent, revocation, disconnection and real provider analytics.'
+        evidence=['commercial/stack/channel_pair.py','evidence/P05/paired.json']
     rc_checks={
         'CP-10-X01':('test.sh','Concurrent channel admission, upgrade to a sixth channel and downgrade enforcement after database restart.'),
         'CP-17-10':('clients-test.cjs','Owner exports preserve the correct client invitation and contribution history across peer approval and revocation.'),

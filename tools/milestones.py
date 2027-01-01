@@ -116,6 +116,28 @@ for number,behavior in {
 }.items():
  mark(number,'VERIFIED','docs/commercial/rc3-evidence.md',behavior+' No partial outputs or altered originals. Linux CLI with reviewed codecs only.')
 paired='evidence/P05/paired.json'
+mark('2204 2205 2206 2209 2211 2212','PARTIAL',paired,
+     'Worker recovery, multi-tenant and shared calendar cases and scoped API and MCP reads. Clean two-member restoration remains open.')
+mark('2809 2818','PARTIAL',paired,
+     'Scoped upload and channel reads plus grant withdrawal. Idempotency and complete audit checks remain open.')
+mark('2316','PARTIAL',paired,
+     'Eighteen isolated worker channels, including additional providers. Remaining adapters and approved receipts outstanding.')
+mark('2318 2327','PARTIAL','docs/commercial/provider-setup.md',
+     'Developer application and public pricing prerequisites recorded. Access, dynamic permissions, costs and approvals still need confirmation.')
+mark('2321','PARTIAL',paired,
+     'Missing required media and multi-image refusals. Full provider media dimensions, durations and quota matrix remains open.')
+mark('2601 2604 2617','PARTIAL',paired,
+     'Bilingual linked thread roundtrip with an edited attachment. Reference preview HTTP 500 remains a difference.')
+mark('2602 2605 2606','PARTIAL',paired,
+     'Provider-specific payloads, image and video adapter requests and isolated receipts. Require roundtrip on remaining channels.')
+mark('2611','PARTIAL',paired,
+     'Retained image when remapping linked drafts to a new group. Per-channel roundtrip still open.')
+mark('2621','PARTIAL',paired,
+     'Riyadh drag across UTC midnight, both calendar reloads and replacement timer. Repeat for additional providers.')
+mark('2817 2821','PARTIAL',paired,
+     'Public API paginated failed and published rows across restart. Full client, authorization and audit cases remain open.')
+mark('2719','PARTIAL',paired,
+     'Controlled OpenAI-compatible writing and interrupted draft retention. Native consent and fallback remain open.')
 for name,record in read(paired)['cases'].items():
  # A recorded provider double can satisfy a comparison while the product
  # requirement still needs approval and a real account.

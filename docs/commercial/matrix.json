@@ -205,19 +205,19 @@
         "apps/backend/src/main.ts",
         "apps/frontend/src/app"
       ],
-      "implementation": "Actual worker and adapter requests with synthetic grants and retained receipts across ten isolated channels.",
-      "gap": "Complete the full registered check. Boot the full stack, persist a customer session and compare after a worker restart.",
+      "implementation": "Threads receipt and single provider write checked in the same customer session across an orchestrator restart.",
+      "gap": "Session persistence in the isolated stack only. External provider outcomes require separate qualification.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW02",
       "acceptance": "Original social providers — Boot the full stack, persist a customer session and compare after a worker restart.",
       "evidence": [
-        "docs/commercial/rc3-evidence.md",
-        "commercial/stack/paired.py",
-        "evidence/P05/paired.json"
+        "commercial/stack/delivery_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc3-evidence.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-06-10",
@@ -228,19 +228,19 @@
         "apps/backend/src/main.ts",
         "apps/frontend/src/app"
       ],
-      "implementation": "Dated totals and cached per-post readings matched a saved receipt with foreign access refused.",
-      "gap": "Complete the full registered check. Boot the full stack, persist a customer session and compare after a worker restart.",
+      "implementation": "Dated Threads metrics and denial to another tenant checked in the same customer session across an orchestrator restart.",
+      "gap": "Session persistence in the isolated stack only. External provider outcomes require separate qualification.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW02",
       "acceptance": "Original analytics — Boot the full stack, persist a customer session and compare after a worker restart.",
       "evidence": [
-        "docs/commercial/rc3-evidence.md",
-        "commercial/stack/paired.py",
-        "evidence/P05/paired.json"
+        "commercial/stack/delivery_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc3-evidence.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-06-11",
@@ -251,19 +251,19 @@
         "apps/backend/src/main.ts",
         "apps/frontend/src/app"
       ],
-      "implementation": "Requests without a configured AI provider return a bounded service error. Successful answers need separate verification.",
-      "gap": "Complete the full registered check. Boot the full stack, persist a customer session and compare after a worker restart.",
+      "implementation": "Saved draft, interrupted chat history and unchanged media credits checked in the same customer session across an orchestrator restart.",
+      "gap": "Session persistence in the isolated stack only. External provider outcomes require separate qualification.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW02",
       "acceptance": "Original AI functionality — Boot the full stack, persist a customer session and compare after a worker restart.",
       "evidence": [
-        "docs/commercial/rc3-evidence.md",
-        "commercial/stack/paired.py",
-        "evidence/P05/paired.json"
+        "commercial/stack/ai_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc3-evidence.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-06-12",
@@ -293,19 +293,19 @@
         "apps/backend/src/main.ts",
         "apps/frontend/src/app"
       ],
-      "implementation": "Real invitation, change of organization, promotion, removal and denial of stale sessions.",
-      "gap": "Complete the full registered check. Boot the full stack, persist a customer session and compare after a worker restart.",
+      "implementation": "Team membership, role, shortlink preference and shared draft checked in the same customer session across an orchestrator restart.",
+      "gap": "Session persistence in the isolated stack only. External provider outcomes require separate qualification.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW02",
       "acceptance": "Original team management — Boot the full stack, persist a customer session and compare after a worker restart.",
       "evidence": [
-        "docs/commercial/rc3-evidence.md",
         "commercial/stack/paired.py",
-        "evidence/P05/paired.json"
+        "evidence/P05/paired.json",
+        "docs/commercial/rc3-evidence.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-06-14",
@@ -3269,8 +3269,8 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/integration.manager.ts"
       ],
-      "implementation": "See the per-operation channel inventory. No provider is qualified.",
-      "gap": "Complete end-to-end verification and close differences for Other discovered supported channels.",
+      "implementation": "Scheduled worker requests and receipt history with seeded grants including Listmonk and Dev.to.",
+      "gap": "Qualify each account through consent, revocation, disconnection and real provider analytics.",
       "dependencies": [
         "CW03",
         "CW04",
@@ -3279,9 +3279,10 @@
       "order": "CW07",
       "acceptance": "Other discovered supported channels — Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
-        "docs/commercial/channels.json"
+        "commercial/stack/channel_pair.py",
+        "evidence/P05/paired.json"
       ],
-      "readiness": "OPEN"
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-12-21",
@@ -4474,15 +4475,20 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Video trimming.",
+      "implementation": "The isolated clipping workflow selected a 12-second segment, refused concurrent submission, retried rendering, recorded one minute and saved one decoded output and thumbnail. Synthetic speech and selection.",
+      "gap": "Controlled quota, ownership and FFmpeg trim path only. Customer-facing editing and deployed processors remain separate.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Video trimming — Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/clip_pair.py",
+        "commercial/stack/clip_pair.cjs",
+        "commercial/stack/boundaries.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-14-09",
@@ -4582,15 +4588,20 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Captions.",
+      "implementation": "The isolated clipping workflow selected a 12-second segment, refused concurrent submission, retried rendering, recorded one minute and saved one decoded output and thumbnail. Synthetic speech and selection.",
+      "gap": "One timed transcript word reached the processor. Visible captions and language coverage remain unverified.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Captions — Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/clip_pair.py",
+        "commercial/stack/clip_pair.cjs",
+        "commercial/stack/boundaries.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-14-14",
@@ -5006,16 +5017,21 @@
         "apps/frontend/src/components/agents",
         "libraries/nestjs-libraries/src/chat"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for AI video clipping integrations.",
+      "implementation": "The isolated clipping workflow selected a 12-second segment, refused concurrent submission, retried rendering, recorded one minute and saved one decoded output and thumbnail. Synthetic speech and selection.",
+      "gap": "Verify explicit transfer consent, draft retention on failure and external processing.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "AI video clipping integrations — Require transfer consent, meter a request once and retain the prior draft on failure. Never auto-publish.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/clip_pair.py",
+        "commercial/stack/clip_pair.cjs",
+        "commercial/stack/boundaries.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-15-15",
@@ -8258,15 +8274,20 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for general / Video clipping.",
+      "implementation": "The isolated clipping workflow selected a 12-second segment, refused concurrent submission, retried rendering, recorded one minute and saved one decoded output and thumbnail. Synthetic speech and selection.",
+      "gap": "Registered conversion and quota check only. Remote speech, model and rendering services remain unqualified.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "general / Video clipping — Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/clip_pair.py",
+        "commercial/stack/clip_pair.cjs",
+        "commercial/stack/boundaries.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-c44ce20babe5",
@@ -8973,15 +8994,20 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for self-host / Video clipping.",
+      "implementation": "The isolated clipping workflow selected a 12-second segment, refused concurrent submission, retried rendering, recorded one minute and saved one decoded output and thumbnail. Synthetic speech and selection.",
+      "gap": "Retry occurred on one isolated host. Verify independent recovery during processing on another host.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW10",
       "acceptance": "self-host / Video clipping — Fail a service during a job. Recover on another host with the browser closed and reconcile effects.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/clip_pair.py",
+        "commercial/stack/clip_pair.cjs",
+        "commercial/stack/boundaries.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "DOC-11834be2ca1b",
@@ -9591,16 +9617,21 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / List Integrations.",
+      "implementation": "Compare an empty list then a disabled integration ID, name and provider. Verified response status and 401 after grant withdrawal.",
+      "gap": "Only the scoped v1 invocation qualifies. No paid clipping or real publishing.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / List Integrations — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/cli-status.cjs",
+        "commercial/cli/postral.cjs",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-b0694c529b4e",
@@ -9610,16 +9641,21 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / List Groups (Customers).",
+      "implementation": "Compare empty and populated group listings with a deleted group excluded. Verified response status and 401 after grant withdrawal.",
+      "gap": "Only the scoped v1 invocation qualifies. No paid clipping or real publishing.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / List Groups (Customers) — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/cli-status.cjs",
+        "commercial/cli/postral.cjs",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-748586afa85c",
@@ -9724,16 +9760,21 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Check Connection.",
+      "implementation": "Check the connection flag with a current grant and denial with a revoked grant. Verified response status and 401 after grant withdrawal.",
+      "gap": "Only the scoped v1 invocation qualifies. No paid clipping or real publishing.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Check Connection — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/cli-status.cjs",
+        "commercial/cli/postral.cjs",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-652679978a55",
@@ -9743,16 +9784,21 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Get Connected Account.",
+      "implementation": "Compare the consenting user and workspace IDs with independent PostgreSQL and grant records. Verified response status and 401 after grant withdrawal.",
+      "gap": "Only the scoped v1 invocation qualifies. No paid clipping or real publishing.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Get Connected Account — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/cli-status.cjs",
+        "commercial/cli/postral.cjs",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-23dd07ff89cc",
@@ -9781,16 +9827,21 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / List Posts.",
+      "implementation": "Read one draft by date and compare the ID, content and state. Verified response status and 401 after grant withdrawal.",
+      "gap": "Only the scoped v1 invocation qualifies. No paid clipping or real publishing.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / List Posts — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/cli-status.cjs",
+        "commercial/cli/postral.cjs",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-0d19ea45b784",
@@ -9800,16 +9851,21 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Create Post.",
+      "implementation": "Create a draft, reload its content and confirm the denied write creates no post. Verified response status and 401 after grant withdrawal.",
+      "gap": "Only the scoped v1 invocation qualifies. No paid clipping or real publishing.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Create Post — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/cli-status.cjs",
+        "commercial/cli/postral.cjs",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-2443666ca576",
@@ -9952,16 +10008,21 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Platform Analytics.",
+      "implementation": "Compare daily and weekly windows including exact dated view totals from a controlled provider. Verified response status and 401 after grant withdrawal.",
+      "gap": "Only the scoped v1 invocation qualifies. No paid clipping or real publishing.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Platform Analytics — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/cli-status.cjs",
+        "commercial/cli/postral.cjs",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-0649825c2e74",
@@ -10009,16 +10070,21 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Upload File.",
+      "implementation": "Upload PNG bytes, confirm persisted ready status and verify no additional media after denial. Verified response status and 401 after grant withdrawal.",
+      "gap": "Only the scoped v1 invocation qualifies. No paid clipping or real publishing.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Upload File — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/cli-status.cjs",
+        "commercial/cli/postral.cjs",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-03636c9f2f9b",
@@ -10047,16 +10113,21 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Media Status.",
+      "implementation": "Compare ready state, path and ID against the upload response. Verified response status and 401 after grant withdrawal.",
+      "gap": "Only the scoped v1 invocation qualifies. No paid clipping or real publishing.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Media Status — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/cli-status.cjs",
+        "commercial/cli/postral.cjs",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-19e77c571afd",
@@ -10066,16 +10137,21 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / List Media.",
+      "implementation": "Find the uploaded PNG by ID on page one and compare its path. Verified response status and 401 after grant withdrawal.",
+      "gap": "Only the scoped v1 invocation qualifies. No paid clipping or real publishing.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / List Media — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/cli-status.cjs",
+        "commercial/cli/postral.cjs",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-05b899e0fa6b",
@@ -10142,16 +10218,21 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Get a Clipping.",
+      "implementation": "Read one pending clipping by ID and compare status and empty output. Verified response status and 401 after grant withdrawal.",
+      "gap": "Only the scoped v1 invocation qualifies. No paid clipping or real publishing.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Get a Clipping — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/cli-status.cjs",
+        "commercial/cli/postral.cjs",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-d1e83d12a817",
@@ -10161,16 +10242,21 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / List Clippings.",
+      "implementation": "Compare an empty page with the inserted job and check its state after revocation. Verified response status and 401 after grant withdrawal.",
+      "gap": "Only the scoped v1 invocation qualifies. No paid clipping or real publishing.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / List Clippings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/cli-status.cjs",
+        "commercial/cli/postral.cjs",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-a5cfd9df5040",
@@ -10970,16 +11056,21 @@
       "source": [
         "apps/commands/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for cli / Clipping.",
+      "implementation": "Read list and detail through the installed client, verify a pending job is unchanged. Verified response status and 401 after grant withdrawal.",
+      "gap": "Only the scoped v1 invocation qualifies. No paid clipping or real publishing.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "cli / Clipping — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/cli-status.cjs",
+        "commercial/cli/postral.cjs",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-e220c88d6515",
