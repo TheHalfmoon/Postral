@@ -70,19 +70,11 @@
     },
     {
       "old": "\n  const load = useCallback(async () => {\n    return (await fetch(`/analytics/${integration.id}?date=${date}`)).json();\n  }, [integration, date]);\n\n  const { data, isLoading } = useSWR(\n    `/analytics-${integration?.id}-${date}`,\n    load,\n    {\n      refreshInterval: 0,\n      refreshWhenHidden: false,\n      revalidateOnFocus: false,\n      revalidateOnReconnect: false,\n      revalidateIfStale: false,\n      refreshWhenOffline: false,\n",
-      "new": "\n  const load = useCallback(async () => {\n    const response = await fetch(`/analytics/${integration.id}?date=${date}`, { cache: 'no-store' });\n    if (!response.ok) throw new Error('Analytics request failed');\n    const metrics = await response.json();\n    if (!Array.isArray(metrics)) throw new Error('Invalid analytics response');\n    return metrics;\n  }, [integration, date]);\n\n  const { data, isLoading, isValidating, error, mutate } = useSWR(\n    ['channel-analytics', integration.id, integration.internalId, date],\n    load,\n    {\n      refreshInterval: 0,\n      refreshWhenHidden: false,\n      revalidateOnFocus: true,\n      revalidateOnReconnect: true,\n      shouldRetryOnError: false,\n      revalidateIfStale: false,\n      refreshWhenOffline: false,\n"
+      "new": "\n  const load = useCallback(async () => {\n    const response = await fetch(`/analytics/${integration.id}?date=${date}`, { cache: 'no-store' });\n    if (!response.ok) throw new Error('Analytics request failed');\n    const metrics = await response.json();\n    if (!Array.isArray(metrics)) throw new Error('Invalid analytics response');\n    return metrics;\n  }, [integration, date]);\n\n  const { data, isLoading, isValidating, error, mutate } = useSWR(\n    ['channel-analytics', integration.id, integration.internalId, date],\n    load,\n    {\n      refreshInterval: 0,\n      refreshWhenHidden: false,\n      revalidateOnFocus: true,\n      revalidateOnReconnect: true,\n      shouldRetryOnError: false,\n      dedupingInterval: 0,\n      revalidateIfStale: true,\n      refreshWhenOffline: false,\n"
     },
     {
       "old": "    ordered.find((metric) => isSeries(metric));\n\n  if (isLoading) {\n    return <Skeleton />;\n  }\n\n  if (!metrics.length) {\n    return <EmptyState onRefresh={refreshChannel(integration as any)} />;\n  }\n\n",
       "new": "    ordered.find((metric) => isSeries(metric));\n\n  if (error) {\n    return (\n      <div role=\"alert\">\n        <p>{locale.startsWith('ar') ? 'تعذّر تحميل التحليلات.' : 'Could not load analytics.'}</p>\n        <button type=\"button\" onClick={() => void mutate()}>\n          {locale.startsWith('ar') ? 'إعادة المحاولة' : 'Try again'}\n        </button>\n      </div>\n    );\n  }\n\n  if (isLoading || isValidating) {\n    return <Skeleton />;\n  }\n\n  if (!metrics.length) {\n    return <div data-testid=\"analytics-empty\"><EmptyState onRefresh={refreshChannel(integration as any)} /></div>;\n  }\n\n"
-    },
-    {
-      "old": "      shouldRetryOnError: false,",
-      "new": "      shouldRetryOnError: false,\n      dedupingInterval: 0,"
-    },
-    {
-      "old": "      revalidateIfStale: false,",
-      "new": "      revalidateIfStale: true,"
     }
   ],
   "apps/frontend/src/components/platform-analytics/analytics.top.posts.tsx": [
