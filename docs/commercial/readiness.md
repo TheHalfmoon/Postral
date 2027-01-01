@@ -16,7 +16,7 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 17 | 0 | 4 | 11 |
 | Customer journeys | 25 | 18 | 0 | 6 | 1 |
-| Capabilities | 516 | 76 | 137 | 2 | 301 |
+| Capabilities | 516 | 76 | 142 | 2 | 296 |
 
 ## Preserved V1 records
 
@@ -98,11 +98,11 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | CW03 · Organizations, workspaces and brands | 42 | 14 | 11 | 0 | 17 |
 | CW04 · Subscriptions and limits | 53 | 3 | 32 | 0 | 18 |
 | CW05 · Public pages, onboarding and consoles | 51 | 35 | 1 | 0 | 15 |
-| CW06 · Content, media and approvals | 66 | 14 | 2 | 0 | 50 |
-| CW07 · Channels and publishing | 66 | 0 | 29 | 0 | 37 |
+| CW06 · Content, media and approvals | 66 | 14 | 5 | 0 | 47 |
+| CW07 · Channels and publishing | 66 | 0 | 30 | 0 | 36 |
 | CW08 · Analytics, AI and developer tools | 124 | 2 | 18 | 0 | 104 |
 | CW09 · Community and native clients | 15 | 0 | 0 | 1 | 14 |
-| CW10 · Operations, costs and privacy | 77 | 2 | 37 | 1 | 37 |
+| CW10 · Operations, costs and privacy | 77 | 2 | 38 | 1 | 36 |
 
 Expand a work order to look up a capability. The [matrix](matrix.json) records the source files, reference behavior, dependencies, acceptance test and available evidence for each ID.
 
@@ -324,7 +324,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-13-03 | Drafts | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
 | CP-13-04 | Autosave | OPEN | Complete end-to-end verification and close differences for Autosave. |
 | CP-13-05 | Revision history | OPEN | Complete end-to-end verification and close differences for Revision history. |
-| CP-13-06 | Content duplication | OPEN | Complete end-to-end verification and close differences for Content duplication. |
+| CP-13-06 | Content duplication | PARTIAL | This covers one text draft. Multi-target duplication, media and historical versions remain open. |
 | CP-13-07 | Rich content editing | OPEN | Complete end-to-end verification and close differences for Rich content editing. |
 | CP-13-08 | Multi-platform scheduling | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
 | CP-13-09 | Content calendar | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
@@ -374,13 +374,13 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-2dc7d367e069 | general / Scheduling and publishing | OPEN | Complete end-to-end verification and close differences for general / Scheduling and publishing. |
 | DOC-2d8e85283dd4 | general / Links and validation errors | OPEN | Complete end-to-end verification and close differences for general / Links and validation errors. |
 | DOC-c681c3fb5a71 | general / The calendar | OPEN | Complete end-to-end verification and close differences for general / The calendar. |
-| DOC-64386047cee3 | general / Moving and rescheduling posts | OPEN | Complete end-to-end verification and close differences for general / Moving and rescheduling posts. |
+| DOC-64386047cee3 | general / Moving and rescheduling posts | PARTIAL | Original drag-and-drop and cross-calendar moves still need paired testing. |
 | DOC-e63ea2088f46 | general / Post actions and statistics | OPEN | Complete end-to-end verification and close differences for general / Post actions and statistics. |
 | DOC-c4fbde47c5f5 | general / Sharing a post for approval | OPEN | Complete end-to-end verification and close differences for general / Sharing a post for approval. |
 | DOC-f0af617c9482 | general / Media library | OPEN | Complete end-to-end verification and close differences for general / Media library. |
 | DOC-3829df855238 | general / Plugs | OPEN | Complete end-to-end verification and close differences for general / Plugs. |
 | DOC-5110a867c65d | general / RSS auto-posting | OPEN | Complete end-to-end verification and close differences for general / RSS auto-posting. |
-| DOC-dcbd68581f7d | general / Webhooks | OPEN | Complete end-to-end verification and close differences for general / Webhooks. |
+| DOC-dcbd68581f7d | general / Webhooks | PARTIAL | Subscription management, event delivery and receiver persistence remain unpaired. |
 | DOC-3b1a53590a26 | general / Third-party integrations | OPEN | Complete end-to-end verification and close differences for general / Third-party integrations. |
 | DOC-4572c1171dc0 | general / Video clipping | OPEN | Complete end-to-end verification and close differences for general / Video clipping. |
 | DOC-fefe2d45c009 | general / Posting rules by platform | OPEN | Complete end-to-end verification and close differences for general / Posting rules by platform. |
@@ -450,7 +450,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-40d40f1df2b4 | self-host / Reddit | OPEN | Complete end-to-end verification and close differences for self-host / Reddit. |
 | DOC-0be3c7aba573 | self-host / Pinterest | OPEN | Complete end-to-end verification and close differences for self-host / Pinterest. |
 | DOC-52ba420ac02a | self-host / Discord | OPEN | Complete end-to-end verification and close differences for self-host / Discord. |
-| DOC-cbc9173cf43d | self-host / Slack | OPEN | Complete end-to-end verification and close differences for self-host / Slack. |
+| DOC-cbc9173cf43d | self-host / Slack | PARTIAL | Requires a test workspace, connection, receipt lookup, analytics and grant revocation. |
 | DOC-ebf086169042 | self-host / Telegram | OPEN | Complete end-to-end verification and close differences for self-host / Telegram. |
 | DOC-6044e24109c5 | self-host / Dribbble | OPEN | Complete end-to-end verification and close differences for self-host / Dribbble. |
 | DOC-f3489d254d5c | self-host / Skool | OPEN | Complete end-to-end verification and close differences for self-host / Skool. |
@@ -651,7 +651,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-11-27 | Free trial exposure | PARTIAL | Validate assumptions against quotes and operating measurements. |
 | CP-19-01 | Durable scheduling | OPEN | Complete end-to-end verification and close differences for Durable scheduling. |
 | CP-19-02 | Background workers | OPEN | Complete end-to-end verification and close differences for Background workers. |
-| CP-19-03 | Retry policies | OPEN | Complete end-to-end verification and close differences for Retry policies. |
+| CP-19-03 | Retry policies | PARTIAL | A standby service on an independent host and production recovery measurements remain open. |
 | CP-19-04 | Duplicate prevention | OPEN | Complete end-to-end verification and close differences for Duplicate prevention. |
 | CP-19-05 | Provider reconciliation | OPEN | Complete end-to-end verification and close differences for Provider reconciliation. |
 | CP-19-06 | Database backups | PARTIAL | Complete end-to-end verification and close differences for Database backups. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `946a6b75b839`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `48e22aca282b`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

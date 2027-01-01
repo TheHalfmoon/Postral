@@ -122,6 +122,8 @@ def assess(read, mark):
     mark('2413 2516', 'PARTIAL', 'docs/commercial/verification.md',
          'Browser approval of the current text revision on desktop and phone widths. Delegated roles, attachments and full keyboard, contrast and theme coverage remain open.')
 
+    mark('2411 1911 2816', 'PARTIAL', 'docs/commercial/verification.md',
+         'Cloud queue withdrawal checks the exact revision, owner, original status and worker claim. Keyboard, contrast, theme and all-edition cancellation remain open.')
     mark('2415 2518 2820', 'PARTIAL', 'docs/commercial/verification.md',
          'Bilingual workspace invitations, scoped image assignment, contribution and editorial approval. Device, keyboard, aggregate client isolation and public API qualification remain open.')
     mark('1919 2326', 'PARTIAL', 'docs/commercial/verification.md',

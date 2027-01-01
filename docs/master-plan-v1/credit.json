@@ -164,8 +164,8 @@
     "scope": "SQLite domain and synthetic recovery cases only."
   },
   "PR-REL-1911": {
-    "evidence": "evidence/P06/tests.txt",
-    "scope": "SQLite domain and synthetic recovery cases only."
+    "evidence": "docs/commercial/verification.md",
+    "scope": "Cloud queue withdrawal checks the exact revision, owner, original status and worker claim. Keyboard, contrast, theme and all-edition cancellation remain open."
   },
   "PR-REL-1912": {
     "evidence": "evidence/P06/tests.txt",
@@ -968,8 +968,8 @@
     "scope": "Local client with explicit grants and versioned approval, edits and schedule commands. No hosted role policy."
   },
   "PR-API-2816": {
-    "evidence": "evidence/P17/local-sdk.json",
-    "scope": "Local client with explicit grants and versioned approval, edits and schedule commands. No hosted role policy."
+    "evidence": "docs/commercial/verification.md",
+    "scope": "Cloud queue withdrawal checks the exact revision, owner, original status and worker claim. Keyboard, contrast, theme and all-edition cancellation remain open."
   },
   "PR-PRIV-3503": {
     "evidence": "evidence/P17/local-sdk.json",
@@ -1018,6 +1018,10 @@
   "PR-DATA-2516": {
     "evidence": "docs/commercial/verification.md",
     "scope": "Browser approval of the current text revision on desktop and phone widths. Delegated roles, attachments and full keyboard, contrast and theme coverage remain open."
+  },
+  "PR-UX-2411": {
+    "evidence": "docs/commercial/verification.md",
+    "scope": "Cloud queue withdrawal checks the exact revision, owner, original status and worker claim. Keyboard, contrast, theme and all-edition cancellation remain open."
   },
   "PR-UX-2415": {
     "evidence": "docs/commercial/verification.md",

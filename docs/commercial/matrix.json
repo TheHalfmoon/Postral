@@ -3759,15 +3759,20 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Content duplication.",
+      "implementation": "An owner can copy held text to an empty composer for the same workspace, brand and channel. A new time and a separate review are required. Existing edits stay intact.",
+      "gap": "This covers one text draft. Multi-target duplication, media and historical versions remain open.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Content duplication — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "apps/frontend/src/components/commercial/planner.tsx",
+        "commercial/console/test.cjs",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-07",
@@ -6296,15 +6301,21 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Retry policies.",
+      "implementation": "The Cloud worker polls in bounded batches, respects a shared per-account pause after HTTP 429, and separates metrics reads. Unconfirmed sends remain fenced. Restored pending claims require review.",
+      "gap": "A standby service on an independent host and production recovery measurements remain open.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW10",
       "acceptance": "Retry policies — Fail a service during a job. Recover on another host with the browser closed and reconcile effects.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/db/029.sql",
+        "commercial/db/030.sql",
+        "commercial/db/worker-test.cjs",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-19-04",
@@ -7816,15 +7827,20 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for general / Moving and rescheduling posts.",
+      "implementation": "An owner can withdraw a held or authorized Cloud schedule before a worker claim, then review the returned draft. Status and revision checks prevent stale withdrawal.",
+      "gap": "Original drag-and-drop and cross-calendar moves still need paired testing.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "general / Moving and rescheduling posts — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/planner.tsx",
+        "commercial/db/delivery-test.cjs",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "DOC-e63ea2088f46",
@@ -7950,15 +7966,20 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for general / Webhooks.",
+      "implementation": "Test requests await a successful HTTP response. The retained endpoint rejects redirects and reports failed or unconfirmed transport. Both user languages display the result.",
+      "gap": "Subscription management, event delivery and receiver persistence remain unpaired.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "general / Webhooks — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "apps/backend/src/api/routes/webhooks.controller.ts",
+        "apps/frontend/src/components/webhooks/webhooks.tsx",
+        "tools/controller-boundaries.cjs",
+        "docs/parity.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "DOC-3b1a53590a26",
@@ -9179,8 +9200,8 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for self-host / Slack.",
+      "implementation": "The retained Slack adapter validates message channel and timestamp, rejects ambiguous responses and preserves an acknowledged write if permalink lookup fails.",
+      "gap": "Requires a test workspace, connection, receipt lookup, analytics and grant revocation.",
       "dependencies": [
         "CW03",
         "CW04",
@@ -9188,8 +9209,12 @@
       ],
       "order": "CW07",
       "acceptance": "self-host / Slack — Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/providers/slack-devto.cjs",
+        "commercial/providers/evidence.json",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "DOC-ebf086169042",

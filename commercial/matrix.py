@@ -408,6 +408,31 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
             status='BLOCKED_EXTERNAL';gap='Authorized persistent execution host required for an actual offline-client run.'
         if key.startswith('CP-05-X04'):
             status='BLOCKED_EXTERNAL';gap='Confirm mobile source rights and device testing.'
+    if key=='CP-19-03':
+        status='PARTIAL'
+        implementation='The Cloud worker polls in bounded batches, respects a shared per-account pause after HTTP 429, and separates metrics reads. Unconfirmed sends remain fenced. Restored pending claims require review.'
+        gap='A standby service on an independent host and production recovery measurements remain open.'
+        evidence=['apps/orchestrator/src/cloud-delivery.ts','commercial/db/029.sql','commercial/db/030.sql','commercial/db/worker-test.cjs','docs/commercial/verification.md']
+    if key=='DOC-64386047cee3':
+        status='PARTIAL'
+        implementation='An owner can withdraw a held or authorized Cloud schedule before a worker claim, then review the returned draft. Status and revision checks prevent stale withdrawal.'
+        gap='Original drag-and-drop and cross-calendar moves still need paired testing.'
+        evidence=[routes+'commercial.routes.ts',ui+'commercial/planner.tsx','commercial/db/delivery-test.cjs','docs/commercial/verification.md']
+    if key=='DOC-dcbd68581f7d':
+        status='PARTIAL'
+        implementation='Test requests await a successful HTTP response. The retained endpoint rejects redirects and reports failed or unconfirmed transport. Both user languages display the result.'
+        gap='Subscription management, event delivery and receiver persistence remain unpaired.'
+        evidence=[routes+'webhooks.controller.ts',ui+'webhooks/webhooks.tsx','tools/controller-boundaries.cjs','docs/parity.md']
+    if key=='DOC-cbc9173cf43d':
+        status='PARTIAL'
+        implementation='The retained Slack adapter validates message channel and timestamp, rejects ambiguous responses and preserves an acknowledged write if permalink lookup fails.'
+        gap='Requires a test workspace, connection, receipt lookup, analytics and grant revocation.'
+        evidence=['commercial/providers/slack-devto.cjs',provider_test,'docs/commercial/verification.md']
+    if key=='CP-13-06':
+        status='PARTIAL'
+        implementation='An owner can copy held text to an empty composer for the same workspace, brand and channel. A new time and a separate review are required. Existing edits stay intact.'
+        gap='This covers one text draft. Multi-target duplication, media and historical versions remain open.'
+        evidence=[ui+'commercial/planner.tsx','commercial/console/test.cjs','commercial/browser/journeys.cjs','docs/commercial/verification.md']
     return dict(id=key,capability=label,reference=reference or 'Postral target for '+label+'. '+test,
       url=link or (manual+page+'.md' if page else site),source=sources,implementation=implementation,gap=gap,
       dependencies=[order(x) for x in deps[n]],order=order(n),acceptance=label+' — '+test,

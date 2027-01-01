@@ -2,6 +2,22 @@
 
 **No customer launch.** This extends [the founder-reviewed revision](https://github.com/TheHalfmoon/Postral/commit/beec674fb570e776c8bb8cabf77940fa49f012f2). The [current register and decision](readiness.md) and [searchable bilingual dashboard](dashboard.html) are generated from the same data. Open the HTML from a source checkout. Neither a local proof nor the existence of a feature grants commercial acceptance.
 
+## Delivery, provider contracts and handler comparisons
+
+[Authorization race](https://github.com/TheHalfmoon/Postral/actions/runs/53142305293) and [bounded worker checks](https://github.com/TheHalfmoon/Postral/actions/runs/53143073765) passed. Mutations during the credential lookup changed scopes, token, entitlement or database identity. Each synthetic attempt made one GET and zero POST requests. The first three cases returned to draft. The restore stayed uncertain. A separate 35-job test replaced publication with a counter and held an analytics promise open. Four passes drained the counter with one outstanding observation. The PostgreSQL test exercised a real account pause and simulated HTTP 429. The restore compared 115 tables. These tests measure control flow and persistence only.
+
+[Original handler coverage](../parity.md) reached 275 of 275 invoked methods in the [hosted replay](https://github.com/TheHalfmoon/Postral/actions/runs/53142877011). The 216 new checks intercept requests or inspect local outcomes. They do not qualify 216 end-to-end workflows. An original test webhook reported success after transport loss. [The correction](https://github.com/TheHalfmoon/Postral/commit/ce2164e110736b32ade9bbce914e8ee2e5edc3c8) requires an HTTP success response, refuses redirects and presents unconfirmed outcomes in English and Arabic. No real webhook ran.
+
+[Slack and Dev.to](https://github.com/TheHalfmoon/Postral/commit/196e97a591b4092235bd0afe11c1aaea281a91a6) expand the [offline suite](../../commercial/providers/evidence.json) to 394 cases across 17 adapters. Contradictory or malformed receipts cannot establish success. A failed permalink lookup after Slack acknowledges a message preserves the timestamp. Uncertain responses stop ordinary adapter retries. A worker crash is a separate recovery problem. No vendor login, real account or live message was used.
+
+## Schedule withdrawal
+
+[Owner controls](https://github.com/TheHalfmoon/Postral/commit/af140f0bc6c6a69f509eb2152c8d34658aac1790) use a locked revision and observed status. PostgreSQL checked owner and membership, stale consent, concurrent withdrawals, restored jobs, protected states and fresh review. The [first application run](https://github.com/TheHalfmoon/Postral/actions/runs/53143551544) exposed obsolete irreversible consent wording in the UI test. A [second run](https://github.com/TheHalfmoon/Postral/actions/runs/53143967060) exposed a test fixture mixing held and authorized row shapes. The [first browser run](https://github.com/TheHalfmoon/Postral/actions/runs/53143353963) correctly returned a draft to review and stopped at an assertion that expected only two unrelated drafts. The updated check names every expected draft, including the returned revision and the independently saved copy.
+
+[Follow-up application checks](https://github.com/TheHalfmoon/Postral/actions/runs/53144479053) passed for the mounted composer, confirmation and stale cancellation, offline contracts, job recovery, the 115-table restore and paired handler invocation. A pause created by a competing worker during the credentials lookup prevented the POST. A two-day cooldown still allowed a job beyond its 15-minute lateness limit to return to drafts. Neither behavior authorizes a replay.
+
+[The retained Temporal workflow](https://github.com/TheHalfmoon/Postral/commit/215c5246a99cf79abcd55e4f56ed19066b8dc80a) treats missing heartbeat details after an irreversible operation as an unconfirmed delivery. Older recorded decisions retain their previous branch through a patch marker. Eight offline tests with recorded activity calls and simulated marker decisions passed locally. Replaying archived service histories against an actual Temporal deployment remains open.
+
 ## Publication support
 
 [Support workflow](https://github.com/TheHalfmoon/Postral/commit/4a290cd02df25f1e87c141a753c811fcd3c9ef05) · [PostgreSQL and handler checks](https://github.com/TheHalfmoon/Postral/actions/runs/53083551304) · [Operator procedure](operations.md#keep-the-owner-informed)

@@ -1119,6 +1119,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   const remaining=(await call('calendar')).items;
   assert(remaining.some(item=>item.id===id));
   assert(!remaining.some(item=>item.id===alsoId));
+  assert.equal((await call('subscription')).quota.scheduled.used,1);
   const returned=(await call('reviews')).items.find(item=>item.id===alsoId);
   assert.equal(returned.content,other.content);
   assert.equal(returned.decision,null);
@@ -1147,6 +1148,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   assert.equal(clone.decision,null);
   assert.equal(clone.channelId,original.channelId);
   assert.deepEqual((await call('calendar')).items,remaining);
+  assert.equal((await call('subscription')).quota.scheduled.used,1);
   await size(page);
   // The isolated service verifies the local chat protocol. Its deterministic
   // response exercises review and persistence, without running model inference.
@@ -1334,7 +1336,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   const expired=await call('subscription');
   assert.equal(expired.contract.state,'expired');
   assert.equal(expired.quota.channels.limit,0);
-  assert.equal(expired.quota.scheduled.used,2);
+  assert.equal(expired.quota.scheduled.used,1);
   assert.deepEqual((await call('targets')).items,[]);
   await call('drafts',403,'draft',{...draft,requestId:randomUUID()});
   report('returning',lang,width);

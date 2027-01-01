@@ -26,6 +26,20 @@ A schedule is a hold. Only the separate [Mastodon worker](../../apps/orchestrato
 
 Actual publication requires separate authorization. The [feature check](../../libraries/helpers/src/commercial/delivery.ts) requires Cloud preview, `POSTRAL_MASTODON_DELIVERY=mastodon.social`, the pinned origin and no Mastodon exclusion. An override to another origin disables this worker. Both application and worker must agree. Existing credentials alone are insufficient. The OAuth exchange must bind the stored and usable credentials to the account with the granted `profile` and `write:statuses` scopes. A change to the stored token or identity invalidates that binding. Require a new authorization. A workspace owner must explicitly authorize the exact approved revision and public destination before its due time. The worker enforces the 500-character text limit, rechecks grants and account identity and records a durable claim before transport.
 
+### Withdraw a schedule or prepare another draft
+
+In the workspace calendar, choose **Cancel schedule** on a held post or a delivery you have authorized. Check the destination, text and UTC instant. **Keep schedule** dismisses the confirmation without a write. **Return to drafts** cancels one revision and requires a fresh review. Other destinations remain independent. If another operator has authorized delivery since you opened the page, refresh before deciding again. Once a worker claims the job, cancellation is unavailable. Never treat a timeout, restored job or missing receipt as proof that nothing was sent.
+
+To reuse held text, leave the composer empty and choose **Copy to empty composer**. Select a new time, edit as needed and save. The copy has no approval or permission to publish. The original stays queued.
+
+**إلغاء الجدولة** · اختر «إلغاء الجدولة» ثم «إعادة إلى المسودات» قبل بدء المعالجة. يتطلب المنشور مراجعة جديدة. لا يؤثر الإلغاء في الوجهات الأخرى. إذا تعذّر تأكيد الإلغاء فحدّث القائمة وتحقّق من حالة النشر قبل اتخاذ أي إجراء. لنسخ النص اختر «نسخ إلى محرر فارغ» وحدّد موعدًا جديدًا ثم احفظ المسودة.
+
+### Worker behavior
+
+Apply migrations [029](../../commercial/db/029.sql) and [030](../../commercial/db/030.sql) in order before starting the updated worker. It checks up to ten claims sequentially per pass, waits one second after a full pass and five after an idle or failed pass. One background metrics read can run at a time. It cannot block the next delivery poll. Before sending text, the worker checks the account identity, current grant, destination, active plan, content digest, claim and schedule again. It holds no database lock across an HTTP request. A grant change after this check can still race the outgoing request.
+
+Mastodon HTTP 429 responses set a shared pause for later claims on that account. The triggering attempt is not automatically repeated. Review the post before authorizing another attempt. Jobs more than 15 minutes late return to drafts even under a long pause. The batch size is a processing limit, not a throughput guarantee.
+
 - **Held or authorized**. Review the destination, UTC instant and current revision. Known-unsent blocks, including lateness over 15 minutes, and definitive rejections return to a draft. Their content-free historical records survive subsequent edits. Correct the cause and obtain a fresh approval and consent. A block or rejection alone cannot identify a specific provider error.
 - **Sending or missing receipt**. A claim is evidence of an attempt. A worker lost after claiming can leave the state uncertain after ten minutes. Reconcile with the provider before any further action. The dispatcher never automatically repeats an uncertain write.
 - **Review after restore**. A backup can predate a successful send. A different PostgreSQL system identifier, database OID or WAL timeline fences pending consent. Verify the service role can read the control metadata before startup. Physical copies that retain all three values require a separate deployment fence. Keep restored environments offline, retire original worker access and reconcile every outstanding attempt before enabling any egress.

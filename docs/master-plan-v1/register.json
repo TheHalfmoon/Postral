@@ -3844,7 +3844,7 @@
       "need": "Avoid duplicate publication",
       "implementation": "native/src",
       "verification": "Race workers, restart in flight, hold late and ambiguous jobs",
-      "evidence": "evidence/P06/tests.txt",
+      "evidence": "docs/commercial/verification.md",
       "source": [
         "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts"
       ],
@@ -3856,7 +3856,7 @@
         "P08"
       ],
       "status": "PARTIAL",
-      "scope": "SQLite domain and synthetic recovery cases only.",
+      "scope": "Cloud queue withdrawal checks the exact revision, owner, original status and worker claim. Keyboard, contrast, theme and all-edition cancellation remain open.",
       "scenario": "P07"
     },
     {
@@ -8511,7 +8511,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/verification.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8523,7 +8523,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Cloud queue withdrawal checks the exact revision, owner, original status and worker claim. Keyboard, contrast, theme and all-edition cancellation remain open.",
       "scenario": "P13"
     },
     {
@@ -11341,7 +11342,7 @@
       "need": "Automate approved work",
       "implementation": "apps/sdk",
       "verification": "Exercise allow/deny, idempotency, revocation and audit",
-      "evidence": "evidence/P17/local-sdk.json",
+      "evidence": "docs/commercial/verification.md",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -11354,7 +11355,7 @@
         "P14"
       ],
       "status": "PARTIAL",
-      "scope": "Local client with explicit grants and versioned approval, edits and schedule commands. No hosted role policy.",
+      "scope": "Cloud queue withdrawal checks the exact revision, owner, original status and worker claim. Keyboard, contrast, theme and all-edition cancellation remain open.",
       "scenario": "P17"
     },
     {
@@ -14770,7 +14771,7 @@
       "evidence": "evidence/P11/webview.json",
       "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification.",
       "comparison": {
-        "result": "NAMESPACE_ONLY",
+        "result": "SOURCE_DIFFERENCE",
         "fixtureGroups": {
           "slots": 3
         },

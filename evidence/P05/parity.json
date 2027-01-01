@@ -7,20 +7,20 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "05810edd395afdf8fdb337537d45853457328c51d7a786ab7b1db7e32f8e1835",
+  "inventorySha256": "d8a0a8eabe1a6afba0d7278103be29ff62b609e2aa7491970a33a5266aa7e3a8",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
     "results": {
-      "SOURCE_DIFFERENCE": 23,
+      "SOURCE_DIFFERENCE": 24,
       "FIXTURE_DIFFERENCE": 6,
-      "NAMESPACE_ONLY": 34,
+      "NAMESPACE_ONLY": 33,
       "SOURCE_MATCH": 4,
       "CONTRACT_DIFFERENCE": 1
     },
     "sources": {
-      "namespaceOnly": 190,
-      "changed": 63,
+      "namespaceOnly": 189,
+      "changed": 64,
       "same": 57,
       "missing": 21
     },
@@ -692,8 +692,8 @@
         "libraries/nestjs-libraries/src/dtos/posts/create.post.dto.ts"
       ],
       "counts": {
-        "namespaceOnly": 16,
-        "changed": 1
+        "namespaceOnly": 15,
+        "changed": 2
       },
       "scope": [
         "source",
@@ -820,7 +820,7 @@
     {
       "id": "PR-FUNC-1615",
       "feature": "Content queues",
-      "result": "NAMESPACE_ONLY",
+      "result": "SOURCE_DIFFERENCE",
       "source": [
         "apps/orchestrator/src/workflows/autopost.workflow.ts",
         "apps/orchestrator/src/workflows/missing.post.workflow.ts",
@@ -843,7 +843,8 @@
         "apps/backend/src/api/routes/posts.controller.ts"
       ],
       "counts": {
-        "namespaceOnly": 16,
+        "namespaceOnly": 15,
+        "changed": 1,
         "same": 1
       },
       "scope": [
@@ -9833,9 +9834,9 @@
       "current": "4cde2fb3644a4e556cd46e82cd90819aaa5991bde3d5caf5e0eb5e35434210f0"
     },
     "apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "3dc467094694fa1e8ec168aaaef4598762beca66f12de326153d2766f9180ea5",
-      "current": "d51157c46a6b84bcf22ca10372337fac3090213ec27f50d7fcda711900dec77b"
+      "current": "06cb4a2f959352d78f20c37de88958f4e3597dbc742644d797ef2364209de76b"
     },
     "apps/sdk/.babelrc": {
       "result": "same",
