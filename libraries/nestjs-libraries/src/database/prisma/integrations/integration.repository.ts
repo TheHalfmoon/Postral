@@ -158,6 +158,9 @@ export class IntegrationRepository {
     const plug = await this._plugs.model.plugs.findFirst({
       where: {
         id: plugId,
+        // Scheduled checks can outlive the user's decision to disable a plug.
+        activated: true,
+        integration: { disabled: false, deletedAt: null },
       },
       include: {
         integration: true,

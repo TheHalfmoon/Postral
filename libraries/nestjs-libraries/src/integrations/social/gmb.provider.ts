@@ -87,30 +87,25 @@ export class GmbProvider extends SocialAbstract implements SocialProvider {
     return true;
   }
 
-  override handleErrors(body: string):
+  override handleErrors(body: string, status: number):
     | {
         type: 'refresh-token' | 'bad-body';
         value: string;
       }
     | undefined {
-    if (body.includes('UNAUTHENTICATED') || body.includes('invalid_grant')) {
-      return {
-        type: 'refresh-token',
-        value: 'Please re-authenticate your Google My Business account',
-      };
-    }
-
-    if (body.includes('Unauthorized')) {
+    // Refresh can resubmit the create. An error message alone cannot
+    // establish that the request failed authentication before posting.
+    if (status === 401) {
       return {
         type: 'refresh-token',
         value:
-          'Token expired or invalid, please reconnect your YouTube account.',
+          'Token expired or invalid, please reconnect your Google Business Profile account.',
       };
     }
 
-    if (body.includes('PERMISSION_DENIED')) {
+    if (status === 403 || body.includes('PERMISSION_DENIED')) {
       return {
-        type: 'refresh-token',
+        type: 'bad-body',
         value:
           'Permission denied. Please ensure you have access to this business location.',
       };
@@ -447,6 +442,14 @@ export class GmbProvider extends SocialAbstract implements SocialProvider {
   ): Promise<PostResponse[]> {
     const [firstPost] = postDetails;
     const { settings } = firstPost;
+    if (!/^accounts\/[A-Za-z0-9_-]+\/locations\/[A-Za-z0-9_-]+$/.test(id)) {
+      throw new BadBody(
+        this.identifier,
+        '{}',
+        '{}',
+        'Select a valid Google Business Profile location before posting.'
+      );
+    }
 
     // Build the local post request body
     const postBody: any = {
@@ -529,12 +532,17 @@ export class GmbProvider extends SocialAbstract implements SocialProvider {
       );
     }
 
-    if (!postData?.name) {
+    const prefix = `${id}/localPosts/`;
+    if (
+      typeof postData?.name !== 'string' ||
+      !postData.name.startsWith(prefix) ||
+      !/^[A-Za-z0-9_-]+$/.test(postData.name.slice(prefix.length))
+    ) {
       throw new BadBody(
         this.identifier,
         JSON.stringify(postData),
         JSON.stringify(postBody),
-        'Google did not confirm the post creation. Please try again.'
+        'Google did not confirm creation at this location. Check the location before retrying.'
       );
     }
 
@@ -542,9 +550,17 @@ export class GmbProvider extends SocialAbstract implements SocialProvider {
     const postId = postData.name;
     const locationId = id.split('/').pop();
 
-    const releaseURL =
-      postData.searchUrl ||
-      `https://business.google.com/locations/${locationId}`;
+    let releaseURL = `https://business.google.com/locations/${locationId}`;
+    if (typeof postData.searchUrl === 'string') {
+      try {
+        const search = new URL(postData.searchUrl);
+        if (search.protocol === 'https:' && !search.username && !search.password) {
+          releaseURL = search.href;
+        }
+      } catch {
+        // A malformed optional link does not invalidate the creation receipt.
+      }
+    }
 
     return [
       {
@@ -598,9 +614,11 @@ export class GmbProvider extends SocialAbstract implements SocialProvider {
     try {
       // offset moves the window back, its length stays `date` days. Both
       // dates are inclusive, so an earlier window ends the day before.
-      const end = dayjs().subtract(offset ? offset + 1 : 0, 'day');
+      if (!Number.isSafeInteger(date) || date < 1 || date > 90 ||
+          !Number.isSafeInteger(offset) || offset < 0) return [];
+      const end = dayjs().subtract(offset, 'day');
       const endDate = end.format('YYYY-MM-DD');
-      const startDate = end.subtract(date, 'day').format('YYYY-MM-DD');
+      const startDate = end.subtract(date - 1, 'day').format('YYYY-MM-DD');
 
       // id is in format: accounts/{accountId}/locations/{locationId}
       // Business Profile Performance API expects: locations/{locationId}
@@ -627,6 +645,7 @@ export class GmbProvider extends SocialAbstract implements SocialProvider {
         }
       );
 
+      if (!response.ok) return [];
       const data = await response.json();
 
       // Response structure: { multiDailyMetricTimeSeries: [{ dailyMetricTimeSeries: [...] }] }
@@ -653,18 +672,28 @@ export class GmbProvider extends SocialAbstract implements SocialProvider {
 
         const datedValues = series.timeSeries?.datedValues || [];
 
-        const dataPoints = datedValues.map((dv: any) => ({
-          total: parseInt(dv.value || '0', 10),
-          date: `${dv.date.year}-${String(dv.date.month).padStart(
-            2,
-            '0'
-          )}-${String(dv.date.day).padStart(2, '0')}`,
-        }));
+        if (!Array.isArray(datedValues) || !datedValues.length) continue;
+        const daily = new Map<string, string>();
+        for (const point of datedValues) {
+          const day = point?.date;
+          if (!day) continue;
+          const key = [day.year, String(day.month).padStart(2, '0'),
+            String(day.day).padStart(2, '0')].join('-');
+          const raw = point.value;
+          // Delayed days, malformed counts and conflicting duplicate samples
+          // stay unavailable. Only an explicit zero is a measured zero.
+          const valid = (typeof raw === 'string' || typeof raw === 'number') &&
+            /^\d+$/.test(String(raw)) && Number.isSafeInteger(Number(raw));
+          daily.set(key, !daily.has(key) && valid ? String(raw) : '');
+        }
+        const dataPoints = Array.from({ length: date }, (_, i) => {
+          const key = end.subtract(date - 1 - i, 'day').format('YYYY-MM-DD');
+          return { date: key, total: daily.get(key) ?? '' };
+        });
 
-        if (dataPoints.length > 0) {
+        if (dataPoints.some(point => daily.has(point.date))) {
           analytics.push({
             label,
-            percentageChange: 0,
             aggregation: 'sum',
             data: dataPoints,
           });

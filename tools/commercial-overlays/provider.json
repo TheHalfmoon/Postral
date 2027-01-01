@@ -111,6 +111,14 @@
     {
       "old": "      const result: AnalyticsData[] = [];\n\n      if (post.likeCount !== undefined) {\n        result.push({\n          label: 'Likes',\n          percentageChange: 0,\n          data: [{ total: String(post.likeCount), date: today }],\n        });\n      }\n\n      if (post.repostCount !== undefined) {\n        result.push({\n          label: 'Reposts',\n          percentageChange: 0,\n          data: [{ total: String(post.repostCount), date: today }],\n        });\n      }\n\n      if (post.replyCount !== undefined) {\n        result.push({\n          label: 'Replies',\n          percentageChange: 0,\n          data: [{ total: String(post.replyCount), date: today }],\n        });\n      }\n\n      if (post.quoteCount !== undefined) {\n        result.push({\n          label: 'Quotes',\n          percentageChange: 0,\n          data: [{ total: String(post.quoteCount), date: today }],\n        });\n      }\n\n      if (post.bookmarkCount !== undefined) {\n        result.push({\n          label: 'Bookmarks',\n          percentageChange: 0,\n          data: [{ total: String(post.bookmarkCount), date: today }],\n        });\n",
       "new": "      const result: AnalyticsData[] = [];\n\n      if (Number.isFinite(post.likeCount)) {\n        result.push({\n          label: 'Likes',\n          data: [{ total: String(post.likeCount), date: today }],\n        });\n      }\n\n      if (Number.isFinite(post.repostCount)) {\n        result.push({\n          label: 'Reposts',\n          data: [{ total: String(post.repostCount), date: today }],\n        });\n      }\n\n      if (Number.isFinite(post.replyCount)) {\n        result.push({\n          label: 'Replies',\n          data: [{ total: String(post.replyCount), date: today }],\n        });\n      }\n\n      if (Number.isFinite(post.quoteCount)) {\n        result.push({\n          label: 'Quotes',\n          data: [{ total: String(post.quoteCount), date: today }],\n        });\n      }\n\n      if (Number.isFinite(post.bookmarkCount)) {\n        result.push({\n          label: 'Bookmarks',\n          data: [{ total: String(post.bookmarkCount), date: today }],\n        });\n"
+    },
+    {
+      "old": "      return true;\n    }\n\n    return true;\n  }\n\n  @Plug({\n",
+      "new": "      return true;\n    }\n\n    return false;\n  }\n\n  @Plug({\n"
+    },
+    {
+      "old": "      return true;\n    }\n\n    return true;\n  }\n\n  override async mention(\n",
+      "new": "      return true;\n    }\n\n    return false;\n  }\n\n  override async mention(\n"
     }
   ],
   "libraries/nestjs-libraries/src/chat/tools/integration.analytics.tool.ts": [

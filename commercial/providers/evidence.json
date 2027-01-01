@@ -24,6 +24,10 @@
       "sha256LF": "ffa5be01af1a72af9a4404c0322da0a35bc91ab96490e77e9800dc1d663f2d73"
     },
     {
+      "path": "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts",
+      "sha256LF": "13e1ce01c98720fc9d8d426a88b89e4c01b2fe05cad22159b48fb059d81daa0c"
+    },
+    {
       "path": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts",
       "sha256LF": "e318ca20f6f56bdd7051e3794f2767cd7ee0b8d062807e5c91f3c3895e34fa46"
     },
@@ -41,7 +45,7 @@
     },
     {
       "path": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts",
-      "sha256LF": "0982f550471a822a8ee353e9acc0e9c95fc726ad4df16958ba8a50f5d6c4dc3c"
+      "sha256LF": "7cc1671bd9a674c1ad3ee3a7ecb81399edac51bce8b5cf9c45d15330acde5f08"
     },
     {
       "path": "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts",
@@ -113,6 +117,21 @@
       "identifier",
       "handleErrors",
       "post",
+      "postAnalytics"
+    ],
+    "GmbProvider": [
+      "identifier",
+      "maxLength",
+      "checkValidity",
+      "handleErrors",
+      "pages",
+      "fetchPageInformation",
+      "reConnect",
+      "post",
+      "formatDate",
+      "formatTime",
+      "analyticsDays",
+      "analytics",
       "postAnalytics"
     ],
     "FacebookProvider": [
@@ -308,8 +327,8 @@
       "isTikTokVideo"
     ]
   },
-  "providerCount": 17,
-  "scenarioCount": 394,
+  "providerCount": 18,
+  "scenarioCount": 439,
   "providers": {
     "threads": {
       "scope": "isolated adapter methods",
@@ -2003,6 +2022,193 @@
         {
           "scenario": "lifetime totals - transport interrupted",
           "inMemoryFetchCalls": 1
+        }
+      ]
+    },
+    "gmb": {
+      "scope": "isolated adapter methods",
+      "sandboxVerified": false,
+      "liveVerified": false,
+      "checks": [
+        {
+          "scenario": "account and location pagination, photo choice and account failure isolation",
+          "inMemoryFetchCalls": 7
+        },
+        {
+          "scenario": "empty account list ends discovery",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "reconnect requires the exact account and location",
+          "inMemoryFetchCalls": 3
+        },
+        {
+          "scenario": "reconnect refreshes details and preserves full posting path",
+          "inMemoryFetchCalls": 5
+        },
+        {
+          "scenario": "text and single photo limits",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "standard post defaults and location fallback",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "valid receipt preserves success despite invalid URL",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "valid receipt preserves success despite unsafe scheme",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "valid receipt preserves success despite embedded user",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "single photo and order action",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "disabled action omits stale URL",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "event spans midnight and year boundary",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "all-day event omits clock fields",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "coupon redemption and terms",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "invalid location paths fail before creating a post",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "expired credential guidance identifies the correct platform",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "no create replay after policy rejection with a resource name",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after missing resource name",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after non-string resource name",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after cross-account receipt",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after cross-location receipt",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after missing post identifier",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after nested resource",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after query in resource name",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after malformed response",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after expired authentication",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after bare authentication challenge",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after lost location permission",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after forbidden with misleading authentication text",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after server failure mentioning Unauthorized",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after server failure mentioning UNAUTHENTICATED",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after server failure mentioning invalid_grant",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after deleted location",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after invalid content",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after exhausted quota",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after server error",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no create replay after lost response",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "location performance maps all requested metrics including explicit zero",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "prior week excludes overlap, gaps, duplicates and malformed counts",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "failed performance response with plausible metrics is unavailable",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "invalid windows do not request data",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "no location totals for empty series",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no location totals for unavailable API",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "no location totals for invalid JSON",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "individual post has no location metrics",
+          "inMemoryFetchCalls": 0
         }
       ]
     }

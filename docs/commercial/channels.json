@@ -1056,8 +1056,10 @@
           "id": "CHANNEL-gmb-select",
           "operation": "select",
           "implementation": "NEEDS_REVIEW",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.gmb",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Enabled Business Profile API project, OAuth client and a managed test location eligible for local posts.",
@@ -1089,8 +1091,10 @@
           "id": "CHANNEL-gmb-text",
           "operation": "text",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.gmb",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Enabled Business Profile API project, OAuth client and a managed test location eligible for local posts.",
@@ -1100,8 +1104,10 @@
           "id": "CHANNEL-gmb-image",
           "operation": "image",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.gmb",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Enabled Business Profile API project, OAuth client and a managed test location eligible for local posts.",
@@ -1155,8 +1161,10 @@
           "id": "CHANNEL-gmb-analytics",
           "operation": "analytics",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.gmb",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Enabled Business Profile API project, OAuth client and a managed test location eligible for local posts.",
@@ -1166,8 +1174,10 @@
           "id": "CHANNEL-gmb-errors",
           "operation": "errors",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.gmb",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Enabled Business Profile API project, OAuth client and a managed test location eligible for local posts.",
@@ -1177,8 +1187,10 @@
           "id": "CHANNEL-gmb-limits",
           "operation": "limits",
           "implementation": "REGISTERED_SOURCE_CANDIDATE",
-          "offline": [],
-          "offlineScope": "No operation-level proof recorded.",
+          "offline": [
+            "commercial/providers/evidence.json"
+          ],
+          "offlineScope": "Isolated adapter methods with in-memory responses. See scenario list under providers.gmb",
           "sandbox": "NOT_RUN",
           "live": "NOT_RUN",
           "external": "Enabled Business Profile API project, OAuth client and a managed test location eligible for local posts.",

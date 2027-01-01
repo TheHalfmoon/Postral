@@ -1,0 +1,36 @@
+{
+  "libraries/nestjs-libraries/src/integrations/social/gmb.provider.ts": [
+    {
+      "old": "  }\n\n  override handleErrors(body: string):\n    | {\n        type: 'refresh-token' | 'bad-body';\n",
+      "new": "  }\n\n  override handleErrors(body: string, status: number):\n    | {\n        type: 'refresh-token' | 'bad-body';\n"
+    },
+    {
+      "old": "      }\n    | undefined {\n    if (body.includes('UNAUTHENTICATED') || body.includes('invalid_grant')) {\n      return {\n        type: 'refresh-token',\n        value: 'Please re-authenticate your Google My Business account',\n      };\n    }\n\n    if (body.includes('Unauthorized')) {\n      return {\n        type: 'refresh-token',\n        value:\n          'Token expired or invalid, please reconnect your YouTube account.',\n      };\n    }\n\n    if (body.includes('PERMISSION_DENIED')) {\n      return {\n        type: 'refresh-token',\n        value:\n          'Permission denied. Please ensure you have access to this business location.',\n",
+      "new": "      }\n    | undefined {\n    // Refresh can resubmit the create. An error message alone cannot\n    // establish that the request failed authentication before posting.\n    if (status === 401) {\n      return {\n        type: 'refresh-token',\n        value:\n          'Token expired or invalid, please reconnect your Google Business Profile account.',\n      };\n    }\n\n    if (status === 403 || body.includes('PERMISSION_DENIED')) {\n      return {\n        type: 'bad-body',\n        value:\n          'Permission denied. Please ensure you have access to this business location.',\n"
+    },
+    {
+      "old": "    const [firstPost] = postDetails;\n    const { settings } = firstPost;\n\n    // Build the local post request body\n",
+      "new": "    const [firstPost] = postDetails;\n    const { settings } = firstPost;\n    if (!/^accounts\\/[A-Za-z0-9_-]+\\/locations\\/[A-Za-z0-9_-]+$/.test(id)) {\n      throw new BadBody(\n        this.identifier,\n        '{}',\n        '{}',\n        'Select a valid Google Business Profile location before posting.'\n      );\n    }\n\n    // Build the local post request body\n"
+    },
+    {
+      "old": "    }\n\n    if (!postData?.name) {\n      throw new BadBody(\n        this.identifier,\n        JSON.stringify(postData),\n        JSON.stringify(postBody),\n        'Google did not confirm the post creation. Please try again.'\n      );\n    }\n",
+      "new": "    }\n\n    const prefix = `${id}/localPosts/`;\n    if (\n      typeof postData?.name !== 'string' ||\n      !postData.name.startsWith(prefix) ||\n      !/^[A-Za-z0-9_-]+$/.test(postData.name.slice(prefix.length))\n    ) {\n      throw new BadBody(\n        this.identifier,\n        JSON.stringify(postData),\n        JSON.stringify(postBody),\n        'Google did not confirm creation at this location. Check the location before retrying.'\n      );\n    }\n"
+    },
+    {
+      "old": "    const locationId = id.split('/').pop();\n\n    const releaseURL =\n      postData.searchUrl ||\n      `https://business.google.com/locations/${locationId}`;\n\n    return [\n",
+      "new": "    const locationId = id.split('/').pop();\n\n    let releaseURL = `https://business.google.com/locations/${locationId}`;\n    if (typeof postData.searchUrl === 'string') {\n      try {\n        const search = new URL(postData.searchUrl);\n        if (search.protocol === 'https:' && !search.username && !search.password) {\n          releaseURL = search.href;\n        }\n      } catch {\n        // A malformed optional link does not invalidate the creation receipt.\n      }\n    }\n\n    return [\n"
+    },
+    {
+      "old": "      // offset moves the window back, its length stays `date` days. Both\n      // dates are inclusive, so an earlier window ends the day before.\n      const end = dayjs().subtract(offset ? offset + 1 : 0, 'day');\n      const endDate = end.format('YYYY-MM-DD');\n      const startDate = end.subtract(date, 'day').format('YYYY-MM-DD');\n\n      // id is in format: accounts/{accountId}/locations/{locationId}\n",
+      "new": "      // offset moves the window back, its length stays `date` days. Both\n      // dates are inclusive, so an earlier window ends the day before.\n      if (!Number.isSafeInteger(date) || date < 1 || date > 90 ||\n          !Number.isSafeInteger(offset) || offset < 0) return [];\n      const end = dayjs().subtract(offset, 'day');\n      const endDate = end.format('YYYY-MM-DD');\n      const startDate = end.subtract(date - 1, 'day').format('YYYY-MM-DD');\n\n      // id is in format: accounts/{accountId}/locations/{locationId}\n"
+    },
+    {
+      "old": "      );\n\n      const data = await response.json();\n\n",
+      "new": "      );\n\n      if (!response.ok) return [];\n      const data = await response.json();\n\n"
+    },
+    {
+      "old": "        const datedValues = series.timeSeries?.datedValues || [];\n\n        const dataPoints = datedValues.map((dv: any) => ({\n          total: parseInt(dv.value || '0', 10),\n          date: `${dv.date.year}-${String(dv.date.month).padStart(\n            2,\n            '0'\n          )}-${String(dv.date.day).padStart(2, '0')}`,\n        }));\n\n        if (dataPoints.length > 0) {\n          analytics.push({\n            label,\n            percentageChange: 0,\n            aggregation: 'sum',\n            data: dataPoints,\n",
+      "new": "        const datedValues = series.timeSeries?.datedValues || [];\n\n        if (!Array.isArray(datedValues) || !datedValues.length) continue;\n        const daily = new Map<string, string>();\n        for (const point of datedValues) {\n          const day = point?.date;\n          if (!day) continue;\n          const key = [day.year, String(day.month).padStart(2, '0'),\n            String(day.day).padStart(2, '0')].join('-');\n          const raw = point.value;\n          // Delayed days, malformed counts and conflicting duplicate samples\n          // stay unavailable. Only an explicit zero is a measured zero.\n          const valid = (typeof raw === 'string' || typeof raw === 'number') &&\n            /^\\d+$/.test(String(raw)) && Number.isSafeInteger(Number(raw));\n          daily.set(key, !daily.has(key) && valid ? String(raw) : '');\n        }\n        const dataPoints = Array.from({ length: date }, (_, i) => {\n          const key = end.subtract(date - 1 - i, 'day').format('YYYY-MM-DD');\n          return { date: key, total: daily.get(key) ?? '' };\n        });\n\n        if (dataPoints.some(point => daily.has(point.date))) {\n          analytics.push({\n            label,\n            aggregation: 'sum',\n            data: dataPoints,\n"
+    }
+  ]
+}

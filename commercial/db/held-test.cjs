@@ -16,7 +16,11 @@ const workflowSource = new vm.Script(ts.transpileModule(readFileSync(workflowPat
   compilerOptions: {target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS},
 }).outputText, {filename:workflowPath});
 
-async function publicationFailure(step, kind, marker=true) {
+async function publicationFailure(step, kind, marker=true, protect=marker) {
+  const attempts=[];
+  let now=0;
+  const timers=[];
+  const follow=['webhooks','internal','target'].includes(step);
   class ActivityFailure extends Error {}
   class ApplicationFailure extends Error {}
   class TimeoutFailure extends Error {}
@@ -53,29 +57,68 @@ async function publicationFailure(step, kind, marker=true) {
     updatePost:id=>events.push('stored '+id),
     changeState:(id,state)=>events.push(state+' '+id),
     inAppNotification:(_,subject)=>events.push(subject.includes("couldn't confirm")?'unconfirmed':'notice'),
-    sendWebhooks:()=>events.push('webhooks'),
-    internalPlugs:()=>[],globalPlugs:()=>[],
+    sendWebhooks:()=>activity('webhooks'),
+    internalPlugs:()=>follow?[{type:'internal-plug',delay:1,integration:'other'}]:[],
+    getIntegrationById:()=>post.integration,
+    processInternalPlug:()=>activity('internal'),
+    globalPlugs:()=>follow?['target','sibling'].map(plugId=>({plugId,type:'global',delay:2,totalRuns:3})):[],
+    processPlug:({plugId})=>activity(plugId,plugId==='target'||events.includes('sibling')),
   };
   const modules={
     '@temporalio/workflow':{ActivityFailure,ApplicationFailure,
-      proxyActivities:()=>activities,defineSignal:()=>{},setHandler:()=>{},sleep:async()=>{},
-      patched:name=>{markers.push(name);return marker;}},
+      isCancellation:()=>false,
+      proxyActivities:options=>new Proxy(activities,{get:(target,key)=>(...args)=>{
+        if (['sendWebhooks','processInternalPlug','processPlug'].includes(key)) {
+          attempts.push([key,options.taskQueue,options.retry.maximumAttempts]);
+        }
+        return target[key](...args);
+      }}),defineSignal:()=>{},setHandler:()=>{},sleep:async delay=>{
+        if (follow) { timers.push(delay); now+=delay; }
+      },
+      patched:name=>{markers.push(name);return name==='post-v113-uncertain-mutations'?marker:protect;}},
     '@temporalio/common':{TimeoutFailure,TimeoutType:{HEARTBEAT:'HEARTBEAT'}},
-    lodash:{capitalize:s=>s,sortBy:items=>items},
+    lodash:{capitalize:s=>s,sortBy:items=>items.sort((a,b)=>a.delay-b.delay)},
     dayjs:{},
     '@postral/nestjs-libraries/services/make.is':{},
     '@postral/nestjs-libraries/temporal/temporal.search.attribute':{},
   };
   const exports={};
-  workflowSource.runInNewContext({exports,require(name) {
+  workflowSource.runInNewContext({exports,Date:class extends Date {static now(){return now;}},require(name) {
     assert(Object.hasOwn(modules,name),name);
     return modules[name];
   }});
   await exports.postWorkflowV113({postNow:true,taskQueue:'fixture',postId:'main',organizationId:'fixture'});
   assert.equal(failed,true);
-  assert.deepEqual(markers,step==='read'?[]:['post-v113-uncertain-mutations']);
+  assert.deepEqual(markers.filter(m=>m==='post-v113-uncertain-mutations'),
+    step==='read'||follow?[]:['post-v113-uncertain-mutations']);
+  assert.equal(markers.includes('post-v113-single-webhook'),events.includes('webhooks'));
+  assert.equal(markers.includes('post-v113-single-plug'),follow);
+  if (follow) assert.deepEqual(timers,protect?[1,1,0,2]:[1,2,2,4]);
+  for (const [key,queue,max] of attempts) {
+    assert.equal(queue,key==='sendWebhooks'?undefined:'fixture');
+    assert.equal(max,protect?1:3);
+  }
   return events;
 }
+
+for (const step of ['webhooks','internal','target']) {
+  test('V113 isolates an unconfirmed '+step+' and retains unrelated threshold checks',async()=>{
+    for (const kind of ['deadline','unknown']) {
+      assert.deepEqual(await publicationFailure(step,kind),
+        ['publish','stored main','notice','webhooks','internal','target','sibling','sibling']);
+    }
+  });
+}
+test('V113 preserves older plug commands and retries an explicit token rejection',async()=>{
+  for (const step of ['internal','target']) {
+    const legacy=await publicationFailure(step,'unknown',true,false);
+    assert.equal(legacy.filter(name=>name===step).length,2);
+    const refreshed=await publicationFailure(step,'refresh');
+    const offset=refreshed.indexOf(step);
+    assert.deepEqual(refreshed.slice(offset,offset+3),[step,'refresh',step]);
+  }
+  await assert.rejects(publicationFailure('webhooks','unknown',true,false),/activity failed/);
+});
 
 for (const step of ['publish','reply','finalize']) {
   test('V113 ambiguous '+step+' stops after a single write, even before the first heartbeat',async()=>{

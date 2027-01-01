@@ -2,6 +2,7 @@ import { PostActivity } from '@postral/orchestrator/activities/post.activity';
 import {
   ActivityFailure,
   ApplicationFailure,
+  isCancellation,
   patched,
   startChild,
   proxyActivities,
@@ -600,13 +601,27 @@ export async function postWorkflowV113({
     }
   }
 
-  // send webhooks for the post
-  // without the platform's id the webhook finds the post by its own id
-  await sendWebhooks(
-    postsResults[0].postId || postsList[0].id,
-    post.organizationId,
-    post.integration.id
-  );
+  // A receiver may have accepted the webhook before the worker timed out.
+  // Preserve the workflow queue and the commands in markerless histories.
+  const protectWebhook = patched('post-v113-single-webhook');
+  const deliver = protectWebhook
+    ? proxyActivities<PostActivity>({
+        startToCloseTimeout: '10 minute',
+        retry: { maximumAttempts: 1 },
+      }).sendWebhooks
+    : sendWebhooks;
+  try {
+    await deliver(
+      postsResults[0].postId || postsList[0].id,
+      post.organizationId,
+      post.integration.id
+    );
+  } catch (error) {
+    // Webhooks are best effort. Publication is already confirmed.
+    if (!protectWebhook || !(error instanceof ActivityFailure) || isCancellation(error)) {
+      throw error;
+    }
+  }
 
   // load internal plugs like repost by other users
   const internalPlugsList = await internalPlugs(
@@ -648,23 +663,42 @@ export async function postWorkflowV113({
   );
 
   // process all the plugs in order, we are using while because in some cases we need to remove items from the list
+  // Each delay is an offset from the same origin. Keep historical timers
+  // intact when replaying a workflow that already entered this loop.
+  const absoluteDelays = list.length > 0 && patched('post-v113-action-offsets');
+  const origin = Date.now();
   while (list.length > 0) {
     // get the next to process
     const todo = list.shift();
 
     // wait for the delay
-    await sleep(Math.max(0, Number(todo.delay ?? 0)));
+    const elapsed = absoluteDelays ? Date.now() - origin : 0;
+    await sleep(Math.max(0, Number(todo.delay ?? 0) - elapsed));
+
+    // Decide after waking so pending timers can adopt the safer policy.
+    const protectPlug =
+      (todo.type === 'internal-plug' || todo.type === 'global') &&
+      patched('post-v113-single-plug');
+    const actions = protectPlug
+      ? proxyActivities<PostActivity>({
+          taskQueue,
+          startToCloseTimeout: '10 minute',
+          retry: { maximumAttempts: 1 },
+        })
+      : { processInternalPlug, processPlug };
 
     // process internal plug
     if (todo.type === 'internal-plug') {
       for (const _ of iterate) {
         try {
-          await processInternalPlug({ ...todo, post: postsResults[0].postId });
+          await actions.processInternalPlug({ ...todo, post: postsResults[0].postId });
         } catch (err) {
+          if (protectPlug && isCancellation(err)) throw err;
           const handle = await handleActivityError(err, () =>
             getIntegrationById(organizationId, todo.integration)
           );
 
+          if (protectPlug && handle.type !== 'retry') break;
           if (handle.type === 'stop' || handle.type === 'bad-body') {
             break;
           }
@@ -675,39 +709,33 @@ export async function postWorkflowV113({
       }
     }
 
-    // process global plug
+    // Only a confirmed negative threshold check should schedule another
+    // check. A lost receipt could mean the action already published.
     if (todo.type === 'global') {
+      const removeRemaining = () => {
+        for (let i = list.length - 1; i >= 0; i--) {
+          if (list[i].plugId === todo.plugId && (!protectPlug || list[i].type === 'global')) {
+            list.splice(i, 1);
+          }
+        }
+      };
       for (const _ of iterate) {
         try {
-          const process = await processPlug({
+          const processed = await actions.processPlug({
             ...todo,
             postId: postsResults[0].postId,
           });
-          if (process) {
-            const toDelete = list
-              .reduce((all, current, index) => {
-                if (current.plugId === todo.plugId) {
-                  all.push(index);
-                }
-
-                return all;
-              }, [])
-              .reverse();
-
-            for (const index of toDelete) {
-              list.splice(index, 1);
-            }
-          }
+          if (processed || (protectPlug && processed !== false)) removeRemaining();
         } catch (err) {
+          if (protectPlug && isCancellation(err)) throw err;
           const handle = await handleActivityError(err);
-
-          if (handle.type === 'stop' || handle.type === 'bad-body') {
+          if (protectPlug && handle.type !== 'retry') {
+            removeRemaining();
             break;
           }
-
+          if (handle.type === 'stop' || handle.type === 'bad-body') break;
           continue;
         }
-
         break;
       }
     }

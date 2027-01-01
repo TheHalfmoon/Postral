@@ -1179,7 +1179,14 @@ export class IntegrationService {
       data.integration
     );
 
-    if (!getIntegration || !originalIntegration) {
+    if (
+      !getIntegration ||
+      getIntegration.disabled ||
+      getIntegration.deletedAt ||
+      !originalIntegration ||
+      originalIntegration.disabled ||
+      originalIntegration.deletedAt
+    ) {
       return;
     }
 

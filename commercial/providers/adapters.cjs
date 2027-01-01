@@ -39,7 +39,13 @@ function extract(file, name, methods, parent = '') {
     const node = source.members.find(item => item.name?.getText() === key &&
       (ts.isMethodDeclaration(item) || (['identifier','scopes','TIKTOK_MAX_SINGLE_CHUNK','TIKTOK_CHUNK_SIZE','X_UPLOAD_CHUNK_SIZE','YOUTUBE_CHUNK_SIZE','YOUTUBE_UPLOAD_BATCH_MS','YOUTUBE_PROCESSING_WAIT_MS'].includes(key) && ts.isPropertyDeclaration(item))));
     assert.ok(node, 'Missing member ' + name + '.' + key);
-    assert.equal(ts.getDecorators(node)?.length || 0, 0);
+    const decorators = ts.getDecorators(node) || [];
+    // Read the discovery method without evaluating its dashboard decorator.
+    if (name === 'GmbProvider' && key === 'pages') {
+      assert.deepEqual(decorators.map(d => d.getText()), ['@DashboardFunction()']);
+      return file.text.slice(decorators[0].end, node.end);
+    }
+    assert.equal(decorators.length, 0);
     return node.getText();
   });
   return 'class ' + name + (parent ? ' extends ' + parent : '') + ' {\n' + body.join('\n') + '\n}\n';
@@ -70,6 +76,7 @@ function register(id, methods, parent = 'SocialAbstract') {
 register('dribbble','scopes refreshToken exchangeAuthorization shotId post');
 register('slack','scopes checkValidity checkApiError sendMessage post comment');
 register('devto','handleErrors post postAnalytics');
+register('gmb','maxLength checkValidity handleErrors pages fetchPageInformation reConnect post formatDate formatTime analyticsDays analytics postAnalytics');
 register('facebook',
   'handleErrors checkValidity postPending postNonStory checkPostStatus finalizePost analytics postAnalytics videoPostAnalytics');
 register('threads',

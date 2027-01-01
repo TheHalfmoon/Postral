@@ -2,6 +2,12 @@
 
 **Release decision — hold.** Work orders CW02–CW11 use synthetic tenants in disposable environments. Production requires a separate decision. This procedure describes qualification and incident response. No public service, paid account, uptime history, production backup or staffed support coverage is implied.
 
+## Recovering post-publication actions
+
+A confirmed main post can outlive a failed webhook, repost or reply. Check the receiver or the destination account against the original post ID and action time before considering a manual retry. Never republish the main post to repair a follow-up. Disable a pending global action or disable its channel to stop later lookups. This cannot recall a request already in flight. New V113 commands use one Temporal attempt per webhook or action, with explicit token rejection handled separately for provider actions. A negative threshold check may run again.
+
+For Google Business Profile, verify the selected account, location and local post resource. A receipt does not prove public visibility. Reconnect for a failed authentication challenge. Check location access on permission denial. Missing performance days must stay unavailable in reports.
+
 ## Components and installation boundary
 
 Use the [official repository](https://github.com/TheHalfmoon/Postral) at the exact reviewed revision. The [application workflow](../../.github/workflows/cloud.yml) is manually dispatched on public main with read-only repository permission and ephemeral Ubuntu workers. Follow [the stack check](../../commercial/stack/README.md) for tooling, entry points and isolated process startup. The retained Next, Nest, orchestration worker, Redis, Prisma/PostgreSQL and Temporal services remain the application. The [website](../../marketing/README.md) runs independently with an explicit HTTPS app origin for a future release. Keep all external service settings absent in the lab. Never publish an environment file or upload a database, rendered response, access log, email body or browser profile as a workflow artifact.

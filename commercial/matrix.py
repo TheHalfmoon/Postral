@@ -116,13 +116,14 @@ isolated={
     'discord':'select text image video thread errors limits',
     'slack':'select text thread errors limits',
     'devto':'text analytics errors',
+    'gmb':'select text image errors limits analytics',
     'linkedin':'text errors',
     'linkedin-page':'text select errors analytics',
     'mastodon':'text errors analytics',
     'bluesky':'text thread errors analytics reconcile',
     'telegram':'text image video carousel errors',
 }
-assert tested['scenarioCount']==sum(len(x['checks']) for x in tested['providers'].values())==394
+assert tested['scenarioCount']==sum(len(x['checks']) for x in tested['providers'].values())==439
 assert set(isolated)==set(tested['providers'])
 provider_rows=[]
 for p in providers:
