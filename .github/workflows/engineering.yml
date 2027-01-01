@@ -232,7 +232,10 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
-          sparse-checkout: /tools/windows-clean.py
+          sparse-checkout: |
+            /tools/windows-clean.py
+            /tools/interruption.py
+            /native/migrations/001.sql
       - name: Retrieve the Windows kit from this run
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:

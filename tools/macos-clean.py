@@ -116,6 +116,8 @@ def check(kit, home, revision):
     if prior:
         require(first_version < version, 'Upgrade requires an older package version')
     cli = current[1]
+    import runpy
+    runpy.run_path(str(Path(__file__).with_name("interruption.py")))["check_kit"](cli, home)
     launch(1)
     require(invoke(op='snapshot') == snapshot, 'Replacement lost workspace data')
     run(cli, 'restore', backup, restored)

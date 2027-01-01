@@ -152,6 +152,13 @@ def run(exe, home):
                 migration=migration, bulk=write)
 
 
+def check_kit(exe, parent):
+    """Crash only a fresh fixture owned by this separate-host rehearsal."""
+    with tempfile.TemporaryDirectory(dir=parent, prefix="kit-interruption-") as scratch:
+        outcome = run(exe.resolve(strict=True), Path(scratch))
+    print("PACKAGED_WAL", json.dumps(outcome, sort_keys=True))
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         raise SystemExit("usage: python -X utf8 tools/interruption.py PATH_TO_POSTRAL_CLI")

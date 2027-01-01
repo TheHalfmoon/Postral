@@ -43,7 +43,10 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-          sparse-checkout: /tools/macos-clean.py
+          sparse-checkout: |
+            /tools/macos-clean.py
+            /tools/interruption.py
+            /native/migrations/001.sql
           sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:

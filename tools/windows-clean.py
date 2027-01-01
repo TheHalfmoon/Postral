@@ -184,6 +184,8 @@ def main():
             install_package(kit, setup, version)
             require(digest(db.read_bytes()) == before, "Setup changed the closed profile")
             cli = kit / "postral.exe"
+            import runpy
+            runpy.run_path(str(Path(__file__).with_name("interruption.py")))["check_kit"](cli, root)
             run(cli, "restore", backup, restored)
             run(cli, "--db", restored, "verify")
             require(json.loads(run(cli, "--db", restored, "snapshot")) == saved,
