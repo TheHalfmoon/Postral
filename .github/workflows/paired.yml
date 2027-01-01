@@ -26,6 +26,8 @@ jobs:
           SIDE: ${{ matrix.side }}
         run: |
           cp -r commercial/stack "$RUNNER_TEMP/p05"
+          python3 -B commercial/python/test_postral.py
+          cp commercial/python/postral.py "$RUNNER_TEMP/p05/"
           # Install the independent customer program from a packed archive on each runner.
           npm pack ./commercial/cli --pack-destination "$RUNNER_TEMP" --ignore-scripts --offline
           npm install --prefix "$RUNNER_TEMP/p05/customer" --no-audit --no-fund --offline --ignore-scripts "$RUNNER_TEMP"/postral-cli-*.tgz

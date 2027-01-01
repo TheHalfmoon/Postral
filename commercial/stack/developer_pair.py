@@ -291,6 +291,18 @@ def mcp(token,org):
     assert last['page']==1 and last['total']==first['total']
     assert [n['id'] for n in first['notifications']]==['inbox-'+str(i) for i in range(101,1,-1)]
     assert last['notifications'][0]['content']=='Alert 1'
+    from postral import Client, PostralError
+    reader=Client('http://127.0.0.1:3000',token)
+    def python_reads():
+        account=reader.me()
+        assert account['organization']['id']==org and account['user']['id']==profile['user']['id']
+        assert reader.groups()==[{'id':'cli-team','name':'Local'}]
+        channel,=reader.channels()
+        assert channel['id']=='cli-linked' and channel['identifier']=='threads'
+        assert reader.settings('cli-linked')['output']['maxLength']==500
+        assert [n['id'] for n in reader.notifications()['notifications']]==[n['id'] for n in first['notifications']]
+        assert reader.post_analytics(row['id'])==[]
+    python_reads()
     withdrawn=mutations(token,org)
     saved=effects()
     assert saved.endswith('|1|1')
@@ -306,6 +318,15 @@ def mcp(token,org):
     assert cli(token,'settings','cli-linked')['output']['maxLength']==500
     settings_revoked=settings_probe(token,org)
     def revoked(capture):
+        for read_sdk in (reader.me,reader.groups,reader.channels,lambda:reader.settings('cli-linked'),
+                         reader.notifications,lambda:reader.post_analytics(row['id'])):
+            try:
+                read_sdk()
+            except PostralError as error:
+                assert error.status==401
+            else:
+                raise AssertionError('Python grant remained active')
+        capture('pythonReads',profile=True,group=True,channel='threads',limit=500,pageSize=100,metrics=[],denied=6)
         settings_revoked(capture)
         cli(token,'notifications','0',expected=3)
         cli(token,'settings','cli-linked',expected=3)
