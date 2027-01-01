@@ -8,6 +8,8 @@ import traceback
 from http.client import HTTPConnection
 
 import check as app
+from post_metrics import metrics
+from sdk_pair import sdk_pair
 from journey import HOST, WEB, api, request, mailbox, owner, draft
 
 HERE = Path(__file__).resolve().parent
@@ -125,6 +127,7 @@ def browser():
 def main():
     app.configure()
     os.environ.pop('POSTRAL_CLOUD_PREVIEW')
+    os.environ['MASTODON_URL']='http://127.0.0.1:4618'
     os.environ['MOBILE_APP_SCHEME']='fixture://return'
     for name in ('backend','orchestrator'):
         app.run('build-'+name,[app.BIN/'nest','build'],cwd=app.ROOT/'apps'/name,timeout=600)
@@ -176,6 +179,8 @@ def main():
             capture('PR-FUNC-1601',browser=result,registration=200,activation=[True,False],
                     blockedLogin=400,duplicateError=data.decode(),session=True)
         app.stage('browser account',visible)
+        app.stage('public API and SDK',lambda:sdk_pair(a,b,capture))
+        app.stage('post analytics windows',lambda:metrics(a,b,capture))
         assert api('/health/status',port=3002)=={'status':'ok'}
         app.stop('temporal')
         assert api('/health/status',port=3002,status=500)=={'status':'error'}
