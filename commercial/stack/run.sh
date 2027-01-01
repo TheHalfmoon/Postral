@@ -31,7 +31,7 @@ sudo -n /usr/bin/unshare --net --pid --fork --kill-child=KILL --mount-proc \
 
 if [[ $# == 0 ]]; then
   mkdir "$RUNNER_TEMP/customer-views"
-  for image in "$lab"/views/{en,ar}-{375,1366}-{home,pricing,onboarding,workspace,approval,history}.png; do
+  for image in "$lab"/views/{en,ar}-{375,1366}-{home,pricing,onboarding,workspace,approval,history,offer,conflict}.png; do
     test -s "$image" && test ! -L "$image" || exit 1
     cp -- "$image" "$RUNNER_TEMP/customer-views/"
   done

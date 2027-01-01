@@ -304,7 +304,7 @@ def studio_protocol():
 
 
 def sustained(a, b, resume):
-    """Two tenants keep reading through an orchestrator interruption on loopback."""
+    """Read and update preferences through a worker interruption on isolated loopback."""
     from concurrent.futures import ThreadPoolExecutor
     from journey import calendar, MARKER
     import math
@@ -313,12 +313,33 @@ def sustained(a, b, resume):
     start, before, db, media = resources()
     clock = time.monotonic
     began = clock()
-    events = [threading.Event() for _ in range(4)]
+    duration = 240
+    events = [threading.Event() for _ in range(5)]
+
+    def writer():
+        path = '/settings/shortlink'
+        baseline = {'shortlink':'ASK'}
+        assert api(path,cookie=a[0]) == api(path,cookie=b[0]) == baseline
+        samples = []
+        try:
+            while clock() - began < duration:
+                preference = {'shortlink':'YES' if len(samples)%2==0 else 'NO'}
+                t = clock()
+                request(path,body=preference,cookie=a[0],status=201)
+                assert api(path,cookie=a[0]) == preference
+                assert api(path,cookie=b[0]) == baseline
+                samples.append(('preferenceRoundTrip',t,clock()))
+                events[4].set()
+                time.sleep(.75)
+        finally:
+            request(path,body=baseline,cookie=a[0],status=201)
+            assert api(path,cookie=a[0]) == api(path,cookie=b[0]) == baseline
+        return samples
 
     def client(index):
         cookie, org = (a,b)[index % 2]
         samples = []
-        while clock() - began < 120:
+        while clock() - began < duration:
             t = clock()
             if (len(samples) + index//2) % 2:
                 assert api('/user/self',cookie=cookie)['orgId']==org
@@ -336,8 +357,8 @@ def sustained(a, b, resume):
             time.sleep(.25)
         return samples
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        futures = [pool.submit(client,i) for i in range(4)]
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        futures = [pool.submit(client,i) for i in range(4)] + [pool.submit(writer)]
         assert all(event.wait(10) for event in events)
         time.sleep(25)
         interrupted = clock()
@@ -345,20 +366,20 @@ def sustained(a, b, resume):
         recovered = clock()
         observations = [f.result() for f in futures]
     elapsed = clock()-began
-    assert elapsed >= 120
+    assert elapsed >= duration
     for series in observations:
         assert any(end < interrupted for _,_,end in series)
         assert any(interrupted < t < end < recovered for _,t,end in series)
         assert any(t > recovered for _,t,_ in series)
     stats = {}
-    for name in ('profile','calendar'):
+    for name in ('profile','calendar','preferenceRoundTrip'):
         ms = sorted(1000*(end-t) for series in observations for route,t,end in series if route==name)
         assert len(ms)>=120
         stats[name] = dict(count=len(ms),p95_ms=round(ms[math.ceil(.95*len(ms))-1],2),
                            maximum_ms=round(ms[-1],2))
     _, after, db_end, media_end = resources()
     assert before['backend'][0]==after['backend'][0]
-    print('SUSTAINED',json.dumps(dict(seconds=round(elapsed,2),clients=4,tenants=2,
+    print('SUSTAINED',json.dumps(dict(seconds=round(elapsed,2),clients=5,tenants=2,
           worker_drill_seconds=round(recovered-interrupted,2),routes=stats,
           backend_cpu_seconds=round(after['backend'][1]-before['backend'][1],2),
           database_delta_bytes=db_end-db,uploads_delta_bytes=media_end-media),sort_keys=True))

@@ -310,6 +310,8 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     ({lang,cents})=>new Intl.NumberFormat(lang,{style:'currency',currency:'USD',currencyDisplay:'code'}).format(cents/100),
     {lang,cents:monthly-Math.floor(monthly*15/100)}));
   await size(page);
+  await test('quote-first').evaluate(el=>el.scrollIntoView({block:'center'}));
+  await capture(page,lang,width,'offer');
   await test('quote-plan').selectOption('agency');
   await click('quote-preview');
   await visible('quote-failed');
@@ -696,6 +698,8 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     assert.equal(await field('approve').count(),0);
     await size(concurrent);
     await field('restore').focus();
+    await field('latest').evaluate(el=>el.scrollIntoView({block:'center'}));
+    await capture(concurrent,lang,width,'conflict');
     await concurrent.keyboard.press('Enter');
     assert.equal(await field('edit-text').inputValue(),ours);
     assert.deepEqual((await call('reviews')).items.find(d=>d.id===id),newest);
