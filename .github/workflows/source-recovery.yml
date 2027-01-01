@@ -1,0 +1,98 @@
+name: Postral source recovery
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    if: github.repository == 'TheHalfmoon/Postral' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      digest: ${{ steps.bundle.outputs.digest }}
+      tree: ${{ steps.bundle.outputs.tree }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Package only the published main history and public comparison tag
+        id: bundle
+        run: |
+          set -eu
+          test "$(git rev-parse refs/heads/main)" = "$GITHUB_SHA"
+          test "$(git rev-parse refs/tags/postral-plan-public-v1)" = 31cd73411fcf1efd5a80f1f2a80b86d2e10232b8
+          git bundle create "$RUNNER_TEMP/source.bundle" refs/heads/main refs/tags/postral-plan-public-v1
+          git bundle verify "$RUNNER_TEMP/source.bundle"
+          echo "tree=$(git rev-parse HEAD^{tree})" >> "$GITHUB_OUTPUT"
+          echo "digest=$(sha256sum "$RUNNER_TEMP/source.bundle" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Postral-public-source-${{ github.sha }}
+          path: ${{ runner.temp }}/source.bundle
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+  restore:
+    needs: archive
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+        with:
+          name: Postral-public-source-${{ github.sha }}
+          path: ${{ runner.temp }}/recovery
+      - name: Reject truncation and recover without an origin checkout
+        env:
+          DIGEST: ${{ needs.archive.outputs.digest }}
+          TREE: ${{ needs.archive.outputs.tree }}
+        run: |
+          set -eu
+          bundle="$RUNNER_TEMP/recovery/source.bundle"
+          verify() { printf '%s  %s\n' "$DIGEST" "$1" | sha256sum --check --status; }
+          verify "$bundle"
+          head -c 1024 "$bundle" > "$RUNNER_TEMP/truncated.bundle"
+          if verify "$RUNNER_TEMP/truncated.bundle"; then exit 1; fi
+          echo "PASS rejected truncated bundle"
+          git clone --branch main "$bundle" recovered
+          cd recovered
+          git remote remove origin
+          git bundle verify "$bundle"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$TREE"
+          test "$(git rev-parse postral-plan-public-v1~1^{tree})" = 6f77abbb596cc4581063bd4926987b94f358d8b0
+          test -z "$(git status --porcelain)"
+          git fsck --full --no-dangling
+          echo "PASS restored revision $GITHUB_SHA tree $TREE bundle $DIGEST"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22.24.0'
+          package-manager-cache: false
+      - name: Rerun acceptance against the recovered source and keep distribution blocked
+        working-directory: recovered
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/rust-target
+          CARGO_INCREMENTAL: 0
+        run: |
+          set -eu
+          python3 -B tools/check_start.py
+          python3 -B tools/identity_test.py -v
+          python3 -B tools/github-report.py --check
+          python3 -B commercial/matrix.py --check
+          python3 -B commercial/report.py --check
+          python3 -B commercial/stack/health_test.py -v
+          npm ci --prefix tools/ci-deps --ignore-scripts --no-audit --no-fund
+          NODE_PATH="$PWD/tools/ci-deps/node_modules" node tools/compare-reference.cjs --check
+          cargo test --locked --manifest-path native/Cargo.toml
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path('docs/commercial/matrix.json').read_bytes())
+          gates = {item['id']: item['status'] for item in data['gates']}
+          assert len(gates) == 32 and gates['CG31'] != 'VERIFIED'
+          print('PASS source recovery only. Distribution remains blocked.')
+          PY
+          git diff --exit-code --quiet
