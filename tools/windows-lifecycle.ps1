@@ -41,13 +41,27 @@ function Assert-StudioVersion([string]$Expected) {
 }
 Invoke-StudioSetup $baseline
 Assert-StudioVersion '0.0.0'
-& ./target/debug/postral.exe tick
-if ($LASTEXITCODE) { throw 'Unable to seed disposable profile' }
+$brand = '{"op":"brand","name":"Installer fixture"}' | & ./target/debug/postral.exe json | ConvertFrom-Json
+if ($LASTEXITCODE -or !$brand.id) { throw 'Unable to seed disposable profile' }
+$draft = @{op='draft';brand=$brand.id;id='upgrade-fixture';account='x';body='Retained through setup'}
+$draft | ConvertTo-Json -Compress | & ./target/debug/postral.exe json | Out-Null
+if ($LASTEXITCODE) { throw 'Unable to persist installer fixture' }
 $before = (Get-FileHash -LiteralPath $db).Hash
 Invoke-StudioSetup $current
 Assert-StudioVersion $version
 if ((Get-FileHash -LiteralPath $db).Hash -ne $before) { throw 'Upgrade changed the profile' }
 Write-Output 'PASS per-user install and version upgrade, registration, shortcut and file hashes'
+# Drive the installed binary in a separate synthetic profile. The existing
+# runner binds CDP to loopback and follows both WebView2 instances to exit.
+# Keep the default profile untouched for the byte-for-byte uninstall check.
+$harness = Join-Path $env:RUNNER_TEMP 'postral-desktop-harness'
+& npm.cmd install --prefix $harness --ignore-scripts --no-fund --no-audit playwright-core@1.58.2
+if ($LASTEXITCODE) { throw 'Unable to prepare the installed application check' }
+$env:POSTRAL_PLAYWRIGHT = Join-Path $harness 'node_modules/playwright-core'
+$env:POSTRAL_QA_REPORT = 'continuation'
+& node tools/desktop-check.cjs $installed
+if ($LASTEXITCODE) { throw 'Installed WebView2 application failed restart qualification' }
+Write-Output 'PASS installed Studio onboarding, RTL, approval, simulated scheduler, close, recovery and restart'
 Invoke-StudioSetup $remove
 # NSIS may relaunch removal from a temp directory.
 $deadline = [DateTime]::UtcNow.AddSeconds(60)
@@ -60,4 +74,8 @@ foreach ($item in $install,$link,$key) {
 if ((Get-FileHash -LiteralPath $db).Hash -ne $before) { throw 'Uninstall changed the profile' }
 & ./target/debug/postral.exe verify
 if ($LASTEXITCODE) { throw 'Retained profile failed integrity checks' }
+$profileData = & ./target/debug/postral.exe snapshot | ConvertFrom-Json
+if ($LASTEXITCODE -or $profileData.posts.Count -ne 1 -or $profileData.posts[0].brand -ne $brand.id -or
+    $profileData.posts[0].id -ne $draft.id -or $profileData.posts[0].body -ne $draft.body -or
+    $profileData.posts[0].state -ne 'draft') { throw 'Retained draft changed during setup' }
 Write-Output 'PASS uninstall, profile retention and native SQLite verification'
