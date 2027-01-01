@@ -1,0 +1,18 @@
+{
+  "apps/commands/package.json": [
+    {
+      "old": "    \"dev\": \"dotenv -e ../../.env -- nest start --watch --entryFile=./apps/command/src/main\",",
+      "new": "    \"dev\": \"dotenv -e ../../.env -- nest start --watch --entryFile=./apps/commands/src/main\","
+    },
+    {
+      "old": "    \"start\": \"node ./dist/apps/command/src/main.js\"",
+      "new": "    \"start\": \"node ./dist/apps/commands/src/main.js\""
+    }
+  ],
+  "apps/commands/nest-cli.json": [
+    {
+      "old": "  \"entryFile\": \"../../dist/commands/apps/commands/src/main\",",
+      "new": "  \"entryFile\": \"apps/commands/src/main\","
+    }
+  ]
+}
