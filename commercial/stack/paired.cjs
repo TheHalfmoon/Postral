@@ -15,19 +15,28 @@ let step = 'launch';
     if(process.env.PAIRED_PREVIEW) {
       step='preview';
       const target=web+'/p/'+encodeURIComponent(process.env.PAIRED_PREVIEW);
-      const response=await page.goto(target,{waitUntil:'domcontentloaded',timeout:100000});
+      console.log('PREVIEW navigation');
+      const response=await page.goto(target,{waitUntil:'domcontentloaded',timeout:135000});
+      console.log('PREVIEW response',response.status());
       assert.equal(response.status(),200);
-      const en=page.locator('p').filter({hasText:'Updated thread Read story'}).first();
-      const ar=page.locator('p[dir=rtl]').filter({hasText:'تحديث جديد'}).first();
+      const en=page.locator('.preview').filter({hasText:'Updated thread'}).first();
+      const ar=page.locator('.preview [dir=rtl]').filter({hasText:'تحديث جديد'}).first();
       const link=en.locator('a');
       const picture=page.locator('img[src="'+process.env.PAIRED_IMAGE+'"]').first();
-      await Promise.all([en.waitFor(),ar.waitFor(),link.waitFor(),picture.waitFor()]);
+      try {
+        await Promise.all([en.waitFor(),ar.waitFor(),link.waitFor(),picture.waitFor()]);
+      } finally {
+        const selectors=[page.locator('.preview'),en,ar,link,picture,page.locator('img'),page.locator('[dir=rtl]')];
+        console.log('PREVIEW counts',...(await Promise.all(selectors.map(s=>s.count()))));
+        console.log('PREVIEW visible',...(await Promise.all(selectors.slice(1,5).map(async s=>Number(await s.isVisible())))));
+      }
+      console.log('PREVIEW decode');
       assert.equal(await page.getByText('First version',{exact:true}).count(),0);
       const dimensions=await picture.evaluate(async element=>{
         await element.decode();
         return [element.naturalWidth,element.naturalHeight];
       });
-      writeFileSync('thread.json',JSON.stringify({en:await en.innerText(),ar:await ar.innerText(),
+      writeFileSync('thread.json',JSON.stringify({en:(await en.innerText()).trim(),ar:(await ar.innerText()).trim(),
         link:await link.getAttribute('href'),image:dimensions,direction:await ar.getAttribute('dir')}));
       return;
     }

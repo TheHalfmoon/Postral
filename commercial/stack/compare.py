@@ -33,6 +33,13 @@ def compare(directory, candidate):
         else:
             assert result['diagnostics']['originalCli']=='TS2339 and missing TemporalService'
             print('UNMATCHED PR-FUNC-1630',result['diagnostics']['originalCli'])
+        billing=result['diagnostics']['billing']
+        assert set(billing)=={'SRC-fc9d2dfe16','SRC-b810080db8','SRC-c888fca02f'}
+        assert billing['SRC-c888fca02f']['foreignUnchanged']
+        assert billing['SRC-fc9d2dfe16']['rows']==0
+        if side=='candidate':
+            assert billing['SRC-b810080db8']['reads']==[]
+        print('BILLING BOUNDARY',side,json.dumps(billing,sort_keys=True))
         return result['observations']
     left = read('reference', 'b951c4a4d88371733c160b680253590bb045d373')
     right = read('candidate', candidate)

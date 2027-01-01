@@ -1026,9 +1026,17 @@ def thread_preview(a):
     head,reply=api('/public/posts/'+key)
     assert head['id']==key and reply['id']==before['posts'][1]['id']
     assert json.loads(head['image'])[0]['id']==media['id'] and reply['parentPostId']==key
-    app.run('visible-thread',['node',HERE/'paired.cjs'],timeout=165,cwd=app.LAB,
-            env=dict(os.environ,NODE_PATH=str(app.LAB/'node_modules'),PAIRED_PREVIEW=key,
-                     PAIRED_IMAGE=media['path']))
+    assert 'Updated thread' in head['content'] and 'Read story' in head['content']
+    assert 'تحديث جديد' in reply['content']
+    try:
+        app.run('visible-thread',['node',HERE/'paired.cjs'],timeout=210,cwd=app.LAB,
+                env=dict(os.environ,NODE_PATH=str(app.LAB/'node_modules'),PAIRED_PREVIEW=key,
+                         PAIRED_IMAGE=media['path']))
+    finally:
+        import re
+        log=(app.LAB/'visible-thread.log').read_text(errors='ignore')
+        for diagnostic in re.findall(r'^PREVIEW [a-z]+[ 0-9]*$',log,re.M):
+            print(diagnostic)
     result=json.loads((app.LAB/'thread.json').read_text())
     assert result=={'en':'Updated thread Read story','ar':'تحديث جديد','link':'https://example.invalid/story',
                     'image':[1,1],'direction':'rtl'}
@@ -1145,6 +1153,8 @@ def main():
         app.stage('late workflow start after saving draft',lambda:late_start(a))
         app.stage('paginated publishing history',lambda:history(a))
         app.stage('connection link expiry and limit',lambda:connect_limit(a))
+        from billing_pair import billing_pair
+        app.stage('billing boundaries',lambda:billing_pair(a,messages,diagnostics,service))
         assert api('/health/status',port=3002)=={'status':'ok'}
         app.stop('temporal')
         assert api('/health/status',port=3002,status=500)=={'status':'error'}

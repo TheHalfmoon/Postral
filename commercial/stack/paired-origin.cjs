@@ -20,6 +20,19 @@ globalThis.fetch=async (url,options={})=>{
     assert.equal(options.headers.Accept,'application/rss+xml');
     return new Response('',{status:503});
   }
+  if (typeof url==='string' && url.startsWith('https://api.revenuecat.com/')) {
+    const {readFileSync}=require('node:fs');
+    const {org,active}=JSON.parse(readFileSync(join(homedir(),'paired-subscriber'),'utf8'));
+    assert.equal(url,'https://api.revenuecat.com/v1/subscribers/'+encodeURIComponent(org));
+    assert.equal(options.method??'GET','GET');
+    assert(process.env.REVENUECAT_SECRET_KEY);
+    assert.equal(new Headers(options.headers).get('authorization'),'Bearer '+process.env.REVENUECAT_SECRET_KEY);
+    appendFileSync(join(homedir(),'paired-billing-reads'),active?'active\n':'expired\n');
+    return Response.json({subscriber:{subscriptions:{'example.invalid.pro.monthly':{
+      period_type:'normal',is_sandbox:true,store:'app_store',
+      expires_date:active?'2099-01-01T00:00:00Z':'2001-01-01T00:00:00Z',
+    }}}});
+  }
   if (typeof url==='string' && url.startsWith('https://192.0.2.42/')) {
     assert.equal(options.method,'POST');
     assert.equal(new Headers(options.headers).get('content-type'),'application/json');
