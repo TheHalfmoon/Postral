@@ -13,11 +13,15 @@ import check as app
 from journey import HOST,WEB,api,request
 
 
-def upload(a,b,kind):
+def upload(a,b,kind,fixture=None):
     from sdk_pair import PNG
     if kind=='image':
         data=base64.b64decode(PNG)
         ext='png'
+    elif fixture:
+        assert kind=='video'
+        ext='mp4'
+        data=fixture.read_bytes()
     else:
         assert kind=='video'
         ext='mp4'
@@ -148,7 +152,10 @@ def delivery(a,b,channel,service,await_workflow,capture):
                 states=['QUEUE',declined['state']],receipt=declined['releaseId'],errors=1,retries=0)
         image={'id':png['id'],'path':png['path']}
         (app.LAB/'paired-channel-image').write_text(image['path'])
-        publish(a,b,await_workflow,capture,image)
+        app.stage('recording channels',lambda:publish(a,b,await_workflow,capture,image))
+        from content_limits import limits
+        app.stage('registered content limits',lambda:limits(
+            a,b,image,{'id':video['id'],'path':video['path']},capture))
     finally:
         if 'orchestrator' in app.PROCESSES:
             app.stop('orchestrator')

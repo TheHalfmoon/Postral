@@ -1258,6 +1258,11 @@ def main():
         app.stage('local clipping refusal and stale job',lambda:boundaries.clipping(a,b,capture))
         app.stage('fixed feed timer',lambda:boundaries.feed(a,b,change,capture))
         app.stage('controlled channel consent',lambda:connection(a,b))
+        import ai_pair
+        app.stage('controlled writing',lambda:ai_pair.writing(a,b,service,capture))
+        import calendar_pair,clip_pair
+        app.stage('calendar drag across zones',lambda:calendar_pair.drag(a,b,change,capture))
+        app.stage('controlled clipping',lambda:clip_pair.clip(a,b,service,capture))
         app.stage('membership and password recovery',lambda:membership(a,b,messages))
         app.stage('dated channel totals and public v1',lambda:aggregates(a))
         app.stage('rendered bilingual thread',lambda:thread_preview(a))
