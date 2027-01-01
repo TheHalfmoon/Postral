@@ -685,6 +685,8 @@
   "add_webhook": "إضافة ويب هوك",
   "webhook_updated_successfully": "تم تحديث الويب هوك بنجاح",
   "webhook_added_successfully": "تمت إضافة الويب هوك بنجاح",
+  "webhook_test_accepted": "قبلت وجهة الويب هوك طلب الاختبار",
+  "webhook_test_unconfirmed": "تعذر تأكيد وصول اختبار الويب هوك",
   "webhook_sent": "تم إرسال الويب هوك",
   "today": "اليوم",
   "channel_disconnected_click_to_reconnect": "تم فصل القناة، انقر لإعادة الاتصال.",

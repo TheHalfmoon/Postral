@@ -44,6 +44,39 @@ module.exports = async function boundaries({routes, invoked, before, classes, me
         constructor(...args){super(...(args.length ? args : [0]));} static now(){return 0;}
       }};
 
+      if (handler==='WebhookController.sendWebhook') {
+        const cases = [];
+        const approve = code => code.replace('await fetch(query.url, {',
+          "const response = await fetch(query.url, {\n        redirect: 'error',\n        signal: AbortSignal.timeout(10000),")
+          .replace('} catch (err) {\n      /** sent **/\n    }\n\n    return { send: true };',
+            '  await response.body?.cancel().catch(() => undefined);\n      return { send: response.ok };\n    } catch {\n      return { send: false };\n    }');
+        for (const status of [0,204,302,400,503]) {
+          let cancelled=0;
+          const requests=[];
+          const pair=methods(path,cls,name,{
+            getSsrfSafeDispatcher:()=>'<dispatcher>',
+            AbortSignal:{timeout:ms=>{assert.equal(ms,10000);return '<deadline>';}},
+            fetch:async (url,options)=>{
+              requests.push([url,json(options)]);
+              if(!status) throw Error('fixture unavailable');
+              return {ok:status===204,body:status===204?null:{cancel:async()=>{cancelled++;}}};
+            },
+          },approve).pair;
+          const results=[];
+          for(const fn of pair) results.push(json(await fn(...json(input))));
+          assert.deepEqual(results,[{send:true},{send:status===204}]);
+          assert.equal(requests.length,2);
+          assert.equal(requests[0][0],input[1].url);
+          assert.equal(requests[0][1].method,'POST');
+          assert.equal(requests[0][1].dispatcher,'<dispatcher>');
+          assert.equal(requests[0][1].body,JSON.stringify(input[0]));
+          assert.deepEqual(requests[1],[input[1].url,{...requests[0][1],signal:'<deadline>',redirect:'error'}]);
+          assert.equal(cancelled,status && status!==204?1:0);
+          cases.push({status,reference:results[0],current:results[1]});
+        }
+        checks.push({handler,calls:['http.fetch'],classification:'TEST_DELIVERY_CORRECTION',cases});
+        continue;
+      }
       async function run(index) {
         const fault = new Error('fixture unavailable');
         const calls = [], output = [];

@@ -198,9 +198,8 @@ export const AddOrEditWebhook: FC<{
   );
   const sendTest = useCallback(async () => {
     const url = form.getValues('url');
-    toast.show(t('webhook_sent', 'Webhook send'), 'success');
     try {
-      await fetch(`/webhooks/send?url=${encodeURIComponent(url)}`, {
+      const response = await fetch(`/webhooks/send?url=${encodeURIComponent(url)}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -236,10 +235,15 @@ export const AddOrEditWebhook: FC<{
           },
         ]),
       });
-    } catch (e: any) {
-      /** empty **/
+      if (response.ok && (await response.json())?.send === true) {
+        toast.show(t('webhook_test_accepted', 'Webhook endpoint accepted the test'), 'success');
+        return;
+      }
+    } catch {
+      // The request may have reached the endpoint. Do not retry automatically.
     }
-  }, []);
+    toast.show(t('webhook_test_unconfirmed', 'Webhook test could not be confirmed'), 'warning');
+  }, [form, fetch, t, toast]);
 
   return (
     <FormProvider {...form}>

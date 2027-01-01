@@ -46,8 +46,8 @@ objects. A valid MP4 served through an opaque URL can still fail this filename r
 | Check | Result | Limit |
 | --- | --- | --- |
 | 35 requested capabilities and 33 controller files | 68 rows compared | Several features use the same handler. A paired helper or validation case covers only one part of a workflow. |
-| 331 distinct paths | 57 identical, 192 namespace edits, 61 other edits, 21 absent | The 19 authentication images and two testimonial components remain recorded. The earlier guidance file was a false AI match. Its removal remains in Git history. |
-| Nest declarations in 33 files | 275 endpoints in order, 274 identical declarations. POST /billing/sync adds the admin permission | Six decorated handler bodies changed. Guards, filters and middleware were not run. |
+| 331 distinct paths | 57 identical, 191 namespace edits, 62 other edits, 21 absent | The 19 authentication images and two testimonial components remain recorded. The earlier guidance file was a false AI match. Its removal remains in Git history. |
+| Nest declarations in 33 files | 275 endpoints in order, 274 identical declarations. POST /billing/sync adds the admin permission | Seven decorated handler bodies changed. Guards, filters and middleware were not run. |
 | Counter, slicer, links and post codecs | 18 of 18 examples matched | Both sides use the same installed dependencies. Calendar and history tests round-trip synthetic JSON. |
 | Provider methods | 42 length cases across 36 adapter entries and six inline-image cases matched | Includes inherited methods and X account and article variants. Registration, payloads and live support remain open. |
 | Controller bodies | 83 of 86 examples matched | Includes membership filtering, queue slots, unavailable AI, admin denial, group projection and health failures. Services, validation results, exceptions and redirects are test doubles. |
@@ -64,11 +64,11 @@ The 68 rows contain 230 links to 176 examples. **37 rows have a single example**
 Another 15 have two, five have three, five have six, two have eight, two have 14, one has 16 and one has 58.
 Examples shared by multiple rows count once in the execution totals.
 
-**All 275 original handlers have a paired invocation.** The 176 examples above cover 59 handlers plus helper and provider code. A separate [boundary check](../tools/controller-boundaries.cjs) runs each of the remaining 216 handlers on both sides. It injects an exception at the first collaborator call in 204 cases and observes local validation, response or early return in 12 cases. The runner compares recorded arguments, HTTP response operations, returned values and propagated errors. The report stores the shared result once under `boundaries` after a deep equality check. A changed handler body, missing invocation or unexpected runtime exception fails the check.
+**All 275 original handlers have a paired invocation.** The 176 examples above cover 59 handlers plus helper and provider code. A separate [boundary check](../tools/controller-boundaries.cjs) runs each of the remaining 216 handlers on both sides. It injects an exception at the first collaborator call in 204 cases and observes local validation, response or early return in 12 cases. The runner compares recorded arguments, HTTP response operations, returned values and propagated errors. The report stores shared results under `boundaries` after a deep equality check, plus separate expected webhook outcomes. A changed handler body, missing invocation or unexpected runtime exception fails the check.
 
-Those 216 checks use synthetic parameters and stubbed collaborators. They do not run request guards, networking, actual service writes or provider acknowledgements. Matching error behavior may still be undesirable. For example, both webhook send handlers report success on transport failure. Never use that response as a delivery receipt.
+Those 216 checks use synthetic parameters and stubbed collaborators. They do not run request guards, networking, actual service writes or provider acknowledgements. One boundary is an intentional correction outside the original 176 examples. The acquired webhook test returned success on a failed request. The updated test only reports success for an HTTP 2xx response. The check compares a transport failure and HTTP 204, 302, 400 and 503 responses, including destination, payload, timeout and redirect policy. A successful test does not establish publication by the destination.
 
-All six changed handler bodies now have a paired invocation. The earlier callback check and the following isolated checks leave important integration work open.
+All seven changed handler bodies now have a paired invocation. The earlier callback check and the following isolated checks leave important integration work open.
 
 | Handler | Paired observation | Remaining runtime check |
 | --- | --- | --- |

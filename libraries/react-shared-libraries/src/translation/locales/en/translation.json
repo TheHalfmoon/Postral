@@ -687,6 +687,8 @@
   "add_webhook": "Add webhook",
   "webhook_updated_successfully": "Webhook updated successfully",
   "webhook_added_successfully": "Webhook added successfully",
+  "webhook_test_accepted": "Webhook endpoint accepted the test",
+  "webhook_test_unconfirmed": "Webhook test could not be confirmed",
   "webhook_sent": "Webhook send",
   "today": "Today",
   "channel_disconnected_click_to_reconnect": "Channel disconnected, click to reconnect.",

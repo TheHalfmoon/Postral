@@ -7,20 +7,20 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "7cdd71c1607cf37641cf40f83ed4afdff9088aa80552497a0dcf94c8fe4a83f6",
+  "inventorySha256": "35f2c0dca1a9ec58f12f9e30a21e258baf31081c846d52314939f35cb88a348f",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
     "results": {
-      "SOURCE_DIFFERENCE": 21,
+      "SOURCE_DIFFERENCE": 23,
       "FIXTURE_DIFFERENCE": 6,
-      "NAMESPACE_ONLY": 36,
+      "NAMESPACE_ONLY": 34,
       "SOURCE_MATCH": 4,
       "CONTRACT_DIFFERENCE": 1
     },
     "sources": {
-      "namespaceOnly": 192,
-      "changed": 61,
+      "namespaceOnly": 191,
+      "changed": 62,
       "same": 57,
       "missing": 21
     },
@@ -35,7 +35,8 @@
       "BillingController.cancel",
       "BillingController.addSubscription",
       "NoAuthIntegrationsController.startConnectLink",
-      "UsersController.getSelf"
+      "UsersController.getSelf",
+      "WebhookController.sendWebhook"
     ],
     "fixtures": {
       "MATCH": 164,
@@ -1391,13 +1392,13 @@
     {
       "id": "PR-FUNC-1627",
       "feature": "Webhooks",
-      "result": "NAMESPACE_ONLY",
+      "result": "SOURCE_DIFFERENCE",
       "source": [
         "apps/backend/src/api/routes/webhooks.controller.ts"
       ],
       "supplemental": [],
       "counts": {
-        "namespaceOnly": 1
+        "changed": 1
       },
       "scope": [
         "source",
@@ -1407,7 +1408,9 @@
       "contracts": {
         "MATCH": 1
       },
-      "changedBodies": [],
+      "changedBodies": [
+        "WebhookController.sendWebhook"
+      ],
       "fixtureGroups": {
         "webhooks": 1
       },
@@ -2560,13 +2563,13 @@
     {
       "id": "SRC-467fddd76c",
       "feature": "webhooks.controller.ts",
-      "result": "NAMESPACE_ONLY",
+      "result": "SOURCE_DIFFERENCE",
       "source": [
         "apps/backend/src/api/routes/webhooks.controller.ts"
       ],
       "supplemental": [],
       "counts": {
-        "namespaceOnly": 1
+        "changed": 1
       },
       "scope": [
         "source",
@@ -2576,7 +2579,9 @@
       "contracts": {
         "MATCH": 1
       },
-      "changedBodies": [],
+      "changedBodies": [
+        "WebhookController.sendWebhook"
+      ],
       "fixtureGroups": {
         "webhooks": 1
       },
@@ -3871,7 +3876,9 @@
         "POST /webhooks/send WebhookController.sendWebhook"
       ],
       "signatureSha256": "65c00b7f28620efdfe0d0e1cf19bd42312f65184c446bc728d358b3bc83830e2",
-      "changedBodies": [],
+      "changedBodies": [
+        "WebhookController.sendWebhook"
+      ],
       "pairedHandlers": [
         "WebhookController.getStatistics",
         "WebhookController.createAWebhook",
@@ -8781,9 +8788,9 @@
       "current": "21d88c636a4ca6cea09ee8196a497465e1ab69dbbcdd5d3c3bbe856097b28285"
     },
     "apps/backend/src/api/routes/webhooks.controller.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "9ef306e47cfa2d9acd97678517b35880cef9c45b142a85f8f828a0932dfbcb05",
-      "current": "efa17474402b6c64bfc8ce02d0a9886a92e22058b77a5057ff7aa39ccc681251"
+      "current": "8b085eb9cb35d925c8e43146b6f51e23045229b561e3365d9ae99b309fb5409a"
     },
     "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts": {
       "result": "changed",
@@ -13404,25 +13411,56 @@
     {
       "handler": "WebhookController.sendWebhook",
       "calls": [
-        [
-          "http.fetch",
-          [
-            "https://fixture.invalid/test.png",
-            {
-              "method": "POST",
-              "body": "{\"url\":\"https://fixture.invalid/test.png\",\"id\":\"body-1\",\"name\":\"Fixture\",\"email\":\"person@example.invalid\",\"provider\":\"LOCAL\",\"page\":1,\"limit\":10,\"integrationId\":\"channel-1\",\"postId\":\"post-1\",\"timezone\":\"UTC\",\"type\":\"draft\",\"posts\":[]}",
-              "headers": {
-                "Content-Type": "application/json"
-              },
-              "dispatcher": "<dispatcher>"
-            }
-          ]
-        ]
+        "http.fetch"
       ],
-      "output": [],
-      "result": {
-        "send": true
-      }
+      "classification": "TEST_DELIVERY_CORRECTION",
+      "cases": [
+        {
+          "status": 0,
+          "reference": {
+            "send": true
+          },
+          "current": {
+            "send": false
+          }
+        },
+        {
+          "status": 204,
+          "reference": {
+            "send": true
+          },
+          "current": {
+            "send": true
+          }
+        },
+        {
+          "status": 302,
+          "reference": {
+            "send": true
+          },
+          "current": {
+            "send": false
+          }
+        },
+        {
+          "status": 400,
+          "reference": {
+            "send": true
+          },
+          "current": {
+            "send": false
+          }
+        },
+        {
+          "status": 503,
+          "reference": {
+            "send": true
+          },
+          "current": {
+            "send": false
+          }
+        }
+      ]
     },
     {
       "handler": "PublicIntegrationsController.uploadSimple",

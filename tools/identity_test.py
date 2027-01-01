@@ -97,7 +97,14 @@ class Identity(unittest.TestCase):
                 'faq_postiz_gitroom_is_proudly_open_source', 'join_10000_entrepreneurs_who_use_postiz',
                 'billing_entrepreneurs_count', 'chat_onboarding_description',
             })
+            added = {'webhook_test_accepted', 'webhook_test_unconfirmed'} if path.parent.name in ('ar','en') else set()
+            self.assertEqual(set(after) - set(before), added)
+            for key in added:
+                self.assertTrue(after[key].strip())
+                self.assertNotIn('{{', after[key])
             for k, v in after.items():
+                if k in added:
+                    continue
                 if isinstance(v, str):
                     self.assertEqual(re.findall(r'{{.*?}}', before[k]), re.findall(r'{{.*?}}', v))
 

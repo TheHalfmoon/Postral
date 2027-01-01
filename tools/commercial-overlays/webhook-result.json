@@ -1,0 +1,34 @@
+{
+  "apps/backend/src/api/routes/webhooks.controller.ts": [
+    {
+      "old": "  async sendWebhook(@Body() body: any, @Query() query: OnlyURL) {\n    try {\n      await fetch(query.url, {\n        method: 'POST',\n        body: JSON.stringify(body),\n",
+      "new": "  async sendWebhook(@Body() body: any, @Query() query: OnlyURL) {\n    try {\n      const response = await fetch(query.url, {\n        redirect: 'error',\n        signal: AbortSignal.timeout(10000),\n        method: 'POST',\n        body: JSON.stringify(body),\n"
+    },
+    {
+      "old": "        dispatcher: getSsrfSafeDispatcher(),\n      });\n    } catch (err) {\n      /** sent **/\n    }\n\n    return { send: true };\n  }\n}\n",
+      "new": "        dispatcher: getSsrfSafeDispatcher(),\n      });\n      await response.body?.cancel().catch(() => undefined);\n      return { send: response.ok };\n    } catch {\n      return { send: false };\n    }\n  }\n}\n"
+    }
+  ],
+  "apps/frontend/src/components/webhooks/webhooks.tsx": [
+    {
+      "old": "  const sendTest = useCallback(async () => {\n    const url = form.getValues('url');\n    toast.show(t('webhook_sent', 'Webhook send'), 'success');\n    try {\n      await fetch(`/webhooks/send?url=${encodeURIComponent(url)}`, {\n        method: 'POST',\n        headers: {\n",
+      "new": "  const sendTest = useCallback(async () => {\n    const url = form.getValues('url');\n    try {\n      const response = await fetch(`/webhooks/send?url=${encodeURIComponent(url)}`, {\n        method: 'POST',\n        headers: {\n"
+    },
+    {
+      "old": "        ]),\n      });\n    } catch (e: any) {\n      /** empty **/\n    }\n  }, []);\n\n  return (\n",
+      "new": "        ]),\n      });\n      if (response.ok && (await response.json())?.send === true) {\n        toast.show(t('webhook_test_accepted', 'Webhook endpoint accepted the test'), 'success');\n        return;\n      }\n    } catch {\n      // The request may have reached the endpoint. Do not retry automatically.\n    }\n    toast.show(t('webhook_test_unconfirmed', 'Webhook test could not be confirmed'), 'warning');\n  }, [form, fetch, t, toast]);\n\n  return (\n"
+    }
+  ],
+  "libraries/react-shared-libraries/src/translation/locales/ar/translation.json": [
+    {
+      "old": "  \"webhook_updated_successfully\": \"تم تحديث الويب هوك بنجاح\",\n  \"webhook_added_successfully\": \"تمت إضافة الويب هوك بنجاح\",\n  \"webhook_sent\": \"تم إرسال الويب هوك\",\n  \"today\": \"اليوم\",\n",
+      "new": "  \"webhook_updated_successfully\": \"تم تحديث الويب هوك بنجاح\",\n  \"webhook_added_successfully\": \"تمت إضافة الويب هوك بنجاح\",\n  \"webhook_test_accepted\": \"قبلت وجهة الويب هوك طلب الاختبار\",\n  \"webhook_test_unconfirmed\": \"تعذر تأكيد وصول اختبار الويب هوك\",\n  \"webhook_sent\": \"تم إرسال الويب هوك\",\n  \"today\": \"اليوم\",\n"
+    }
+  ],
+  "libraries/react-shared-libraries/src/translation/locales/en/translation.json": [
+    {
+      "old": "  \"webhook_updated_successfully\": \"Webhook updated successfully\",\n  \"webhook_added_successfully\": \"Webhook added successfully\",\n  \"webhook_sent\": \"Webhook send\",\n  \"today\": \"Today\",\n",
+      "new": "  \"webhook_updated_successfully\": \"Webhook updated successfully\",\n  \"webhook_added_successfully\": \"Webhook added successfully\",\n  \"webhook_test_accepted\": \"Webhook endpoint accepted the test\",\n  \"webhook_test_unconfirmed\": \"Webhook test could not be confirmed\",\n  \"webhook_sent\": \"Webhook send\",\n  \"today\": \"Today\",\n"
+    }
+  ]
+}
