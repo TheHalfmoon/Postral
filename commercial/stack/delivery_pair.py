@@ -1,12 +1,56 @@
 """Use the real Temporal worker against one offline, request-checking provider boundary."""
 from datetime import datetime,timedelta,timezone
+import base64
+import json
 import os
+import subprocess
+from http.client import HTTPConnection
 from pathlib import Path
 import socket
 import time
 
 import check as app
-from journey import api,request
+from journey import HOST,WEB,api,request
+
+
+def upload(a,b,kind):
+    from sdk_pair import PNG
+    if kind=='image':
+        data=base64.b64decode(PNG)
+        ext='png'
+    else:
+        assert kind=='video'
+        ext='mp4'
+        path=app.LAB/'synthetic.mp4'
+        subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-f','lavfi','-i','testsrc2=size=320x240:rate=24',
+                        '-t','2','-an','-c:v','libx264','-pix_fmt','yuv420p','-threads','1',
+                        '-movflags','+faststart',path],check=True,timeout=20)
+        details=json.loads(subprocess.check_output(['ffprobe','-loglevel','error','-show_streams','-of','json',path],
+                                                    timeout=10))
+        stream,=details['streams']
+        assert stream['codec_name']=='h264' and int(stream['nb_frames'])==48
+        data=path.read_bytes()
+    mime=kind+'/'+ext
+    body=(f'--CaseMedia\r\nContent-Disposition: form-data; name="file"; filename="asset.{ext}"\r\n'
+          f'Content-Type: {mime}\r\n\r\n').encode()+data+b'\r\n--CaseMedia--\r\n'
+    conn=HTTPConnection(HOST,3000,timeout=20)
+    try:
+        conn.request('POST','/media/upload-simple',body,{'Cookie':a[0],'Origin':WEB,
+                     'Content-Type':'multipart/form-data; boundary=CaseMedia'})
+        response=conn.getresponse()
+        assert response.status==201
+        result=json.loads(response.read())
+    finally:
+        conn.close()
+    route='/media/'+result['id']+'/status'
+    request(route,cookie=b[0],status=404)
+    media=api(route,cookie=a[0])
+    url=media['path']
+    assert media['status']=='ready' and url.startswith(WEB+'/uploads/') and url.endswith('.'+ext)
+    directory=(app.LAB/'uploads').resolve()
+    file=(directory/url.removeprefix(WEB+'/uploads/')).resolve()
+    assert file.is_relative_to(directory) and file.read_bytes()==data
+    return {'id':media['id'],'path':url}
 
 
 def delivery(a,b,channel,service,await_workflow,capture):
@@ -24,13 +68,16 @@ def delivery(a,b,channel,service,await_workflow,capture):
     assert not log.exists()
     driver=Path(__file__).resolve().with_suffix('.cjs')
     env=dict(os.environ,EXCLUDE_QUEUE=','.join(excluded),NODE_OPTIONS=os.environ['NODE_OPTIONS']+' --require='+str(driver))
-    app.stop('orchestrator')
-    try:
-        app.start('orchestrator',['node','--experimental-require-module','dist/apps/orchestrator/src/main.js'],
-                  lambda: api('/health/status',port=3002)['status']=='ok',cwd=app.ROOT/'apps/orchestrator',env=env)
+    def exercise(kind):
+        media=[] if kind=='text' else [upload(a,b,kind)]
+        target={'kind':kind,'url':media[0]['path'] if media else None}
+        (app.LAB/'paired-target').write_text(json.dumps(target))
+        suffix='' if kind=='text' else '-'+kind
+        receipt='paired-receipt'+suffix
+        previous=log.read_text().splitlines() if log.exists() else []
         due=(datetime.now(timezone.utc)+timedelta(seconds=8)).strftime('%Y-%m-%dT%H:%M:%S.000Z')
-        text='Local only · اختبار'
-        post={'integration':{'id':channel},'settings':{'__type':'threads'},'value':[{'content':text,'image':[]}]}
+        text='Local only · اختبار'+suffix
+        post={'integration':{'id':channel},'settings':{'__type':'threads'},'value':[{'content':text,'image':media}]}
         ticket,=api('/posts',cookie=a[0],body={'date':due,'type':'schedule','tags':[],'shortLink':False,
                                                 'posts':[post]},status=201)
         key=ticket['postId']
@@ -38,7 +85,7 @@ def delivery(a,b,channel,service,await_workflow,capture):
         queued,=api(path,cookie=a[0])['posts']
         assert queued['state']=='QUEUE' and not queued['releaseId'] and queued['publishDate']==due
         run=await_workflow(key,'waiting')
-        assert not log.exists()
+        assert (log.read_text().splitlines() if log.exists() else [])==previous
         request(path,cookie=b[0],status=404)
         for _ in range(100):
             if app.sql("""SELECT state FROM "Post" WHERE id=:'id'""",id=key)!='QUEUE':
@@ -46,13 +93,22 @@ def delivery(a,b,channel,service,await_workflow,capture):
             time.sleep(.4)
         published,=api(path,cookie=a[0])['posts']
         assert published['state']=='PUBLISHED' and published['content']==text
-        assert published['releaseId']=='paired-receipt' and published['releaseURL']=='https://example.invalid/paired-receipt'
-        assert app.sql("""SELECT count(*) FROM "Post" WHERE "releaseId"='paired-receipt'
+        assert published['releaseId']==receipt and published['releaseURL']=='https://example.invalid/'+receipt
+        assert [row['id'] for row in published['image']]==[row['id'] for row in media]
+        assert app.sql("""SELECT count(*) FROM "Post" WHERE "releaseId"=:'receipt'
                        AND "integrationId"=:'channel' AND "publishDate"=:'due'::timestamp
-                       AND "updatedAt">="publishDate" """,channel=channel,due=due)=='1'
+                       AND "updatedAt">="publishDate" """,channel=channel,due=due,receipt=receipt)=='1'
         assert await_workflow(key,'completed')==run
-        calls=log.read_text().splitlines()
+        calls=log.read_text().splitlines()[len(previous):]
         assert calls==['create','status','publish','permalink']
+        print('PASS controlled publication',kind)
+        return key,published,text,due,calls
+
+    app.stop('orchestrator')
+    try:
+        app.start('orchestrator',['node','--experimental-require-module','dist/apps/orchestrator/src/main.js'],
+                  lambda: api('/health/status',port=3002)['status']=='ok',cwd=app.ROOT/'apps/orchestrator',env=env)
+        key,published,text,due,calls=exercise('text')
         report='/analytics/'+channel+'/posts?date=7'
         assert api(report,cookie=b[0])==[]
         summary,=api(report,cookie=a[0])
@@ -65,6 +121,12 @@ def delivery(a,b,channel,service,await_workflow,capture):
         capture('controlledDelivery',transport='offline',provider='threads',calls=calls,states=['QUEUE','PUBLISHED'],
                 receipt=published['releaseId'],url=published['releaseURL'],foreign=404,workerRetries=0,
                 metrics=metrics,providerReads=1)
+        results={}
+        for kind in ('image','video'):
+            _,post,_,_,events=exercise(kind)
+            results[kind]={'receipt':post['releaseId'],'url':post['releaseURL'],'calls':events}
+        capture('controlledMedia',transport='offline',provider='threads',results=results,
+                media=['png','h264'],videoFrames=48,byteVerified=True)
     finally:
         if 'orchestrator' in app.PROCESSES:
             app.stop('orchestrator')

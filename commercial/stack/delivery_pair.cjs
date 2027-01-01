@@ -1,7 +1,7 @@
 'use strict';
 // Preloaded only on a disposable worker under run.sh. No fetch fallback for external hosts.
 const {networkInterfaces,homedir}=require('node:os');
-const {appendFileSync}=require('node:fs');
+const {appendFileSync,readFileSync}=require('node:fs');
 const {join}=require('node:path');
 const assert=require('node:assert/strict');
 assert.deepEqual(Object.keys(networkInterfaces()),['lo']);
@@ -17,15 +17,25 @@ globalThis.fetch=async (input,options={})=>{
   assert.equal(target.origin,'https://graph.threads.net');
   const query=target.searchParams;
   const method=options.method||'GET';
+  const {kind,url}=JSON.parse(readFileSync(join(homedir(),'paired-target'),'utf8'));
+  assert(['text','image','video'].includes(kind));
+  const suffix=kind==='text'?'':'-'+kind;
+  const container='paired-container'+suffix,receipt='paired-receipt'+suffix;
   switch(target.pathname){
     case '/v1.0/paired-grant/threads':
       record('create');
       assert.equal(method,'POST');
-      assert.equal(options.body.get('media_type'),'TEXT');
-      assert.equal(options.body.get('text'),'Local only · اختبار');
-      assert.equal(options.body.get('access_token'),'fixture-long');
-      return Response.json({id:'paired-container'});
-    case '/v1.0/paired-container':
+      const params=kind==='text'?options.body:query;
+      assert.equal(params.get('media_type'),kind.toUpperCase());
+      assert.equal(params.get('text'),'Local only · اختبار'+suffix);
+      assert.equal(params.get('access_token'),'fixture-long');
+      if(kind!=='text'){
+        assert.equal(params.get(kind+'_url'),url);
+        assert.match(url,/^http:\/\/127\.0\.0\.1:4200\/uploads\//);
+        assert(!params.has(kind==='video'?'image_url':'video_url'));
+      }
+      return Response.json({id:container});
+    case '/v1.0/'+container:
       record('status');
       assert.equal(method,'GET');
       assert.equal(query.get('fields'),'status,error_message');
@@ -34,15 +44,15 @@ globalThis.fetch=async (input,options={})=>{
     case '/v1.0/paired-grant/threads_publish':
       record('publish');
       assert.equal(method,'POST');
-      assert.equal(query.get('creation_id'),'paired-container');
+      assert.equal(query.get('creation_id'),container);
       assert.equal(query.get('access_token'),'fixture-long');
-      return Response.json({id:'paired-receipt'});
-    case '/v1.0/paired-receipt':
+      return Response.json({id:receipt});
+    case '/v1.0/'+receipt:
       record('permalink');
       assert.equal(method,'GET');
       assert.equal(query.get('fields'),'id,permalink');
       assert.equal(query.get('access_token'),'fixture-long');
-      return Response.json({id:'paired-receipt',permalink:'https://example.invalid/paired-receipt'});
+      return Response.json({id:receipt,permalink:'https://example.invalid/'+receipt});
     default:
       record('unexpected');
       throw Error('Unexpected request to the controlled provider');
