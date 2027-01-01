@@ -18,7 +18,16 @@ function routeTo(allowed){
   return route=>{
     const url=new URL(route.request().url());
     const ok=allowed.includes(url.origin);
-    if(hosted) destinations.add(ok?url.origin:'blocked');
+    if(hosted) {
+      if (!ok && !destinations.has('blocked')) {
+        const group=['127.0.0.1','localhost','[::1]'].includes(url.hostname)?'local':
+          ['postiz','gitroom','googleapis','gstatic','stripe','sentry','github','gravatar','jsdelivr',
+           'facebook','plausible','youtube','datafa','googletagmanager','intercom','cloudflare']
+            .find(label=>url.hostname.split('.').includes(label)) || 'other';
+        report('denied',step,group,route.request().resourceType());
+      }
+      destinations.add(ok?url.origin:'blocked');
+    }
     return ok ? route.continue() : route.abort();
   };
 }
@@ -1247,6 +1256,14 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     const resetLink=await control('reset-inbox',tag);
     assert(resetLink.startsWith(web+'/auth/forgot/'));
     mark('recovery-race');
+    // An unknown mailbox receives the same public acknowledgement.
+    const unknown=await recovery.request.post(api+'/auth/forgot',{
+      data:{email:randomUUID()+'@example.invalid'},
+    });
+    assert.equal(unknown.status(),201);
+    assert.deepEqual(await unknown.json(),{forgot:true});
+    // Repeat on a disabled membership at both locales' narrow width.
+    if(width===375) assert.equal(await control('suspend',tag),true);
     const pages=[first,second];
     const replacements=pages.map(()=>randomBytes(20).toString('hex'));
     for(const [i,tab] of pages.entries()){
@@ -1270,6 +1287,8 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     await loser.getByTestId('recovery-error').waitFor();
     assert.equal(await loser.getByTestId('recovery-complete').count(),0);
     mark('recovery-session');
+    assert.equal(await control('reset-audit',tag),true);
+
     const priorSession=await ctx.request.get(api+'/commercial/overview',{maxRedirects:0});
     assert.equal(priorSession.status(),401);
     await winner.getByTestId('recovery-login').click();
@@ -1316,6 +1335,9 @@ async function main() {
         if(hosted) {
           await customer(browser,ctx,page,origin,settings,lang,width);
           mark('browser-origins');
+          for (const [address,label] of [[web,'web'],[api,'api'],[origin,'site']]) {
+            if(!destinations.has(address)) report('denied',step,label,'missing');
+          }
           assert.deepEqual([...destinations].sort(),[web,api,origin].sort());
           destinations.clear();
           report('origins',lang,width);

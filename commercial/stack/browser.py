@@ -52,6 +52,10 @@ def exercise(messages, other, sql, restart):
                         assert re.fullmatch('close-[a-z-]{1,26}', name)
                         print(f'Chromium step {name}', flush=True)
                         continue
+                    if op == 'denied':
+                        assert len(fields)==3 and all(re.fullmatch('[a-z-]{1,36}',v) for v in fields)
+                        print('Browser destination check', *fields, flush=True)
+                        continue
                     if op == 'failed':
                         step, status, line = fields
                         assert re.fullmatch('[a-z-]{1,32}', step)
@@ -106,6 +110,16 @@ def document_fixture(tag, kind):
 
 def control(op, tag, messages, other, sql, restart, personal):
     email = f'browser-{tag}@example.invalid'
+    if op == 'reset-audit':
+        assert sql("""SELECT count(*) FROM postral.audit a JOIN "User" u ON a.actor=u.id
+          WHERE a.org='platform' AND a.action='password-changed' AND a.target IS NULL
+            AND u.email=:'email' AND u."sessionsValidAfter" IS NOT NULL;""",email=email)=='1'
+        if tag.endswith('-375'):
+            assert sql("""WITH changed AS (UPDATE "UserOrganization" m SET disabled=false
+              FROM "User" u WHERE m."userId"=u.id AND u.email=:'email' AND m.disabled
+              AND m.role='SUPERADMIN' RETURNING m."organizationId")
+              SELECT count(*) FROM changed;""",email=email)=='1'
+        return True
     if op == 'reset-inbox':
         message, = [m for m in messages if m['To'] == email and m['Subject'] == 'Reset your password']
         html = message.get_body(preferencelist=('html',)).get_content()
