@@ -193,6 +193,7 @@ async function verify(env) {
 }
 
 (async () => {
+  require('./prepare-test.cjs');
   const modes = ['unset', 'test', 'live'];
   for (const mode of modes) {
     await verify(mode === 'unset' ? {} : {

@@ -1,5 +1,7 @@
 # Payment controls
 
+See [seller eligibility, provider documentation and test configuration](eligibility.md) for the Saudi, UAE and other jurisdiction checks.
+
 **Offline only.** The acquired Nest payment manager still resolves Stripe for web and RevenueCat for mobile. Public checkout, external synchronization, operator subscription creation, refunds, coupons and both webhook entry points remain closed. No setting or credential enables the provider transports in this revision. A blocked call returns HTTP status 503 through the Nest exception contract. Existing authentication, role and input checks may reject a request earlier.
 
 ## Customer behavior

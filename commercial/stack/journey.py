@@ -112,9 +112,21 @@ def preflight():
 
 
 def closed_payments(cookie):
-    for path in ("/billing/apply-discount", "/billing/finish-trial", "/stripe", "/payment/stripe", "/payment/revenuecat"):
-        result = api(path, cookie=cookie if path.startswith("/billing/") else "", body={}, status=503)
+    before = api("/commercial/subscription", cookie=cookie)
+    offer = {"billing": "STANDARD", "period": "MONTHLY"}
+    for route, body in [
+        ("apply-discount", {}), ("finish-trial", {}),
+        ("subscribe", offer), ("embedded", offer), ("prorate", offer),
+        ("sync", {"provider": "revenuecat"}), ("sync", {"provider": "stripe"}),
+        ("cancel", {"cancel": True}), ("cancel", {"cancel": False}),
+        ("portal", None), ("invoices", None), ("renewal", None),
+    ]:
+        result = api("/billing/" + route, cookie=cookie, body=body, status=503)
         assert result["code"] == "BILLING_DISABLED"
+    for path in ("/stripe", "/payment/stripe", "/payment/revenuecat"):
+        result = api(path, body={}, status=503)
+        assert result["code"] == "BILLING_DISABLED"
+    assert api("/commercial/subscription", cookie=cookie) == before
 
 
 def quotes(cookie):
