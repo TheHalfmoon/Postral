@@ -16,6 +16,7 @@ PASS renewal preserves plan, conflicting and foreign events rejected, inactive q
 PASS activation, duplicate, ordering, ownership, upgrade, downgrade, grace, renewal, refund, opt-in resume and cancellation
 PASS delayed failure keeps the original deadline and expired access stays closed
 PASS owner billing summary, trial and current quota, expired and cancelled access, bounded redacted history, sequence and provider drift
+PASS annual fixture activation, cancellation, resume and renewal, full 54-event reconciliation and drift
 PASS subscription transactions after PostgreSQL restart
 PASS Cloud self + permissions · FREE, actual channel limit, owner role, closed paid AI and no unrelated membership
 PASS Cloud controller + Prisma · preview gate, member permissions, stale organization and legacy billing refusal
@@ -32,7 +33,8 @@ PASS known-unsent recovery · grant revocation, late holds, ambiguous restore fe
 PASS opt-in Mastodon delivery · current owner and grants, future-only consent, concurrent claims, withdrawal, receipt binding, no automatic retry
 PASS Cloud controller + Prisma · concurrent trial replay, owner workspace and history, member revocation
 PASS operator subscription totals exclude cancellation and expired grace from imminent expiry
+PASS issuer document binding, duplicate import, changed bytes and amounts, owner download and member denial
 PASS campaign proposals, rollback, competing single and batch saves, scoped and independent approvals, edit invalidation, no dispatch and closure
 PASS Cloud controller + Prisma · counts, redaction, operator grant, single audit record and revocation
 PASS restored job authority differs from source database
-PASS logical backup and clean database restore · 112 tables, rows, sequences, triggers, constraints, Cloud functions, role, audit and quota
+PASS logical backup and clean database restore · 113 tables, rows, sequences, triggers, constraints, Cloud functions, role, audit and quota

@@ -159,17 +159,35 @@ def temporal():
                           timeout=5, stdout=sp.DEVNULL, stderr=sp.DEVNULL) == 0)
 
 
+def monitored(role):
+    probe = ROOT / 'commercial/stack/origins.cjs'
+    return dict(os.environ, POSTRAL_ORIGIN_PROBE=role,
+                NODE_OPTIONS=os.environ['NODE_OPTIONS'] + ' --require="' + str(probe) + '"')
+
+
+def locations():
+    allowed = {'started', '2525', '3000', '3002', '4200', '4300', '5432',
+               '6379', '7233', '11434', 'other-loopback'}
+    for role, required in [('backend', {'11434'}), ('orchestrator', {'2525'}), ('frontend', set())]:
+        seen = set((LAB / (role + '.origins')).read_text().splitlines())
+        assert seen <= allowed | {'invalid', 'external', 'upstream'}
+        print('Runtime destinations', role, sorted(seen))
+        assert 'started' in seen and required <= seen and seen <= allowed
+
+
 def nest(name, *, studio=False):
     args = ["node", "--experimental-require-module", f"dist/apps/{name}/src/main.js"]
     ready = (lambda: api("/auth/can-register")["register"] is True) if name == "backend" else (
         lambda: api("/health/status", port=3002)["status"] == "ok")
-    env = dict(os.environ, POSTRAL_STUDIO_MODEL="postral-test", POSTRAL_STUDIO_OFFLINE="1") if studio else None
+    env = monitored(name)
+    if studio:
+        env.update(POSTRAL_STUDIO_MODEL="postral-test", POSTRAL_STUDIO_OFFLINE="1")
     start(name, args, ready, cwd=ROOT / "apps" / name, env=env)
 
 
 def web():
     start("frontend", [BIN / "next", "start", "-H", HOST, "-p", "4200"],
-          lambda: request("/auth/login", port=4200)[0], cwd=ROOT / "apps/frontend")
+          lambda: request("/auth/login", port=4200)[0], cwd=ROOT / "apps/frontend", env=monitored("frontend"))
     page("/auth/login", ["Postral Login"])
     page("/auth", ["Postral Register"])
     _, headers = request("/launches", port=4200, status=307)
@@ -315,6 +333,7 @@ def main():
             if b and builds["frontend"]:
                 stage("Chromium customer journeys through Next, Nest and PostgreSQL",
                       lambda: browser_checks(messages, b))
+        stage("Runtime destinations of frontend, backend and worker", locations)
         for name, process in PROCESSES.items():
             if process.poll() is not None:
                 print("FAIL premature exit", name)

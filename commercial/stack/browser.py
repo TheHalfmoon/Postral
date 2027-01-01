@@ -25,6 +25,7 @@ PROGRESS = {
     'returning': 'returning login and trial expiry',
     'documents': 'issuer PDF invoice and receipt checks, amount, currency, ownership and digest',
     'recovery': 'local mail recovery, concurrent reset, prior session and password invalidation',
+    'origins': 'browser HTTP origins restricted to loopback site, web and API',
 }
 
 

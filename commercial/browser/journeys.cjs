@@ -13,6 +13,15 @@ const hosted = process.argv[2] === '--isolated';
 const siteOnly = process.argv[2] === '--site';
 const loopback = '127.0.0.1';
 const sharp = require('sharp');
+const destinations=new Set();
+function routeTo(allowed){
+  return route=>{
+    const url=new URL(route.request().url());
+    const ok=allowed.includes(url.origin);
+    if(hosted) destinations.add(ok?url.origin:'blocked');
+    return ok ? route.continue() : route.abort();
+  };
+}
 let step = 'setup', status = 0;
 const mark = value => {
   step = value; status = 0;
@@ -287,8 +296,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   const guestCtx=await browser.newContext(settings);
   try {
     guestCtx.setDefaultTimeout(15000);
-    await guestCtx.route('**/*',r=>[web,api].includes(new URL(r.request().url()).origin)?
-      r.continue():r.abort());
+    await guestCtx.route('**/*',routeTo([web,api]));
     const guest=await guestCtx.newPage();
     const guestTest=id=>guest.getByTestId(id);
     await guest.goto(web+'/auth?postralLocale='+lang);
@@ -632,8 +640,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   const prior=await browser.newContext({...settings,storageState:await ctx.storageState()});
   await page.goto('about:blank');
   try{
-    await prior.route('**/*',r=>[web,api].includes(new URL(r.request().url()).origin)?
-      r.continue():r.abort());
+    await prior.route('**/*',routeTo([web,api]));
     const probe=await prior.newPage();
     await probe.goto(web+'/billing');
     await probe.getByTestId('media-workspace').waitFor();
@@ -659,8 +666,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     {headers:{Cookie:formerSession},maxRedirects:0});
   try {
     personal.setDefaultTimeout(15000);
-    await personal.route('**/*',r=>[web,api].includes(new URL(r.request().url()).origin)?
-      r.continue():r.abort());
+    await personal.route('**/*',routeTo([web,api]));
     const tab=await personal.newPage();
     const field=id=>tab.getByTestId(id);
     const pass=randomBytes(18).toString('hex');
@@ -1230,8 +1236,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   const recovery=await browser.newContext(settings);
   try {
     recovery.setDefaultTimeout(15000);
-    await recovery.route('**/*',r=>[web,api].includes(new URL(r.request().url()).origin)?
-      r.continue():r.abort());
+    await recovery.route('**/*',routeTo([web,api]));
     const first=await recovery.newPage();
     const second=await recovery.newPage();
     await first.goto(web+'/auth/login?postralLocale='+lang);
@@ -1304,12 +1309,17 @@ async function main() {
       const ctx=await browser.newContext(settings);
       try {
         ctx.setDefaultTimeout(15000);
-        await ctx.route('**/*',r=>[origin,...(hosted?[web,api]:[])].includes(new URL(r.request().url()).origin)?
-          r.continue():r.abort());
+        await ctx.route('**/*',routeTo([origin,...(hosted?[web,api]:[])]));
         const page=await ctx.newPage();
         page.on('response',r=>{if(r.status()>=400 && r.url().startsWith(api+'/')) status=r.status();});
         await discover(page,origin,lang,width);
-        if(hosted) await customer(browser,ctx,page,origin,settings,lang,width);
+        if(hosted) {
+          await customer(browser,ctx,page,origin,settings,lang,width);
+          mark('browser-origins');
+          assert.deepEqual([...destinations].sort(),[web,api,origin].sort());
+          destinations.clear();
+          report('origins',lang,width);
+        }
       }finally{await ctx.close();}
     }
     report('complete');
