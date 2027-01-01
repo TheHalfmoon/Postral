@@ -109,7 +109,7 @@ paired='evidence/P05/paired.json'
 for name,record in read(paired)['cases'].items():
  # A recorded provider double can satisfy a comparison while the product
  # requirement still needs approval and a real account.
- if name.startswith('PR-FUNC-') and p.get(name)!='BLOCKED_EXTERNAL':
+ if name.startswith('PR-FUNC-') and p.get(name) not in ('VERIFIED','BLOCKED_EXTERNAL'):
   mark(name.split('-')[-1],'PARTIAL',paired,
        'Paired application case passed. '+record['contract']+' Broader workflow coverage remains open.')
 mark('3410 3411 3412 3413 3414','VERIFIED','docs/desktop.md',

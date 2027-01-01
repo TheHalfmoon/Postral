@@ -1,0 +1,154 @@
+"""Derive execution records without changing the source registers or awarding credit."""
+from pathlib import Path
+from collections import Counter
+import argparse
+import json
+from urllib.parse import quote
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT/'docs/commercial'
+REMOTE = 'https://github.com/TheHalfmoon/Postral/'
+ORIGINAL = 'docs/master-plan-v1/register.json'
+COMMERCIAL = 'docs/commercial/matrix.json'
+PAIRED = 'evidence/P05/paired.json'
+
+
+def read(file):
+    return json.loads((ROOT/file).read_bytes())
+
+
+def layers(orders):
+    pending = {}
+    for item in orders:
+        key = item['order']
+        deps = set(item['dependencies'])
+        if pending.setdefault(key,deps) != deps:
+            raise ValueError('Inconsistent dependencies for '+key)
+    levels = {}
+    while pending:
+        ready = sorted(key for key,deps in pending.items() if deps <= levels.keys())
+        if not ready:
+            raise ValueError('Missing predecessor or cycle: '+str(sorted(pending)))
+        for key in ready:
+            deps = pending.pop(key)
+            levels[key] = 1 + max((levels[d] for d in deps),default=-1)
+    return levels
+
+
+def link(file):
+    return REMOTE + ('tree' if (ROOT/file).is_dir() else 'blob') + '/main/' + quote(file)
+
+
+def tasks(v1, commercial, paired):
+    orders = {item['id']:item for item in v1['orders']}
+    levels = layers([*orders.values(),*commercial['rows']])
+    work = []
+    for group, rows, total in [('original',v1['requirements'],455),('commercial',commercial['rows'],516)]:
+        if len(rows)!=total or len({r['id'] for r in rows})!=total:
+            raise ValueError(group+' count or ID collision')
+        for r in rows:
+            key = r['id']
+            order = r['order']
+            original = group=='original'
+            status = r['status'] if original else r['readiness']
+            done = status=='VERIFIED'
+            name = r['behavior'] if original else r['capability']
+            proof = ([r['evidence']] if original else r['evidence']) if status!='NOT_STARTED' else []
+            evidence = [path for path in proof if (ROOT/path).exists()]
+            candidate = r['implementation']
+            if original:
+                spec = orders[order]
+                if set(spec['dependencies'])!=set(r['dependencies']):
+                    raise ValueError(key+' dependencies')
+                gap = r.get('scope','No admitted implementation evidence')+' / '+r['verification']
+                tests = [r['acceptance'],spec['positive'],spec['negative']]
+                if key in paired['cases'] and PAIRED not in evidence:
+                    evidence.append(PAIRED)
+            else:
+                gap = r['gap']
+                tests = [r['acceptance']]
+            if key=='DOC-dcbd68581f7d':
+                tests.append('Register, edit and remove an isolated sink. Trace acknowledged, rejected, redirected and interrupted sends and verify tenant isolation.')
+            if done and not evidence:
+                raise ValueError('Missing evidence '+key)
+            if not done and original and key in paired['cases']:
+                gap = 'Check remaining '+name+' behavior beyond '+paired['cases'][key]['contract']
+            # A link to a source record is not a passing run. Never invent a remote test.
+            reference = ORIGINAL if original else COMMERCIAL
+            work.append(dict(registry=group,id=key,order=order,layer=levels[order],
+                dependencies=r['dependencies'],decision=status,behavior=r['acceptance'],
+                component=r['source'],implementation=candidate,
+                evidence=evidence,missingFunctionality=None if done else gap,
+                missingEvidence=None if done else r['acceptance'],
+                changes=[] if done else [name+' — '+gap],
+                tests=tests,verification=link(evidence[0]) if evidence else None,
+                record=link(reference),pairedRun=paired['url'] if PAIRED in evidence else None))
+    return sorted(work,key=lambda x:(x['layer'],x['order'],x['id']))
+
+
+def classify(v1, paired):
+    decisions = {
+        'PR-FUNC-1609':('REFERENCE_DEFECT','Public preview failed twice on the original. Require successful RTL rendering in Postral.'),
+        'PR-FUNC-1627':('VERIFIED_INTENTIONAL_IMPROVEMENT','Reject non-success and interrupted delivery instead of reporting an acknowledgement.'),
+        'SRC-467fddd76c':('VERIFIED_INTENTIONAL_IMPROVEMENT','Check persistence, removal and failure acknowledgements with redirect refusal configured. Same underlying fix as PR-FUNC-1627.'),
+        'PR-FUNC-1630':('REFERENCE_DEFECT','Reference graph build and service injection failed. Postral command success is unilateral.'),
+    }
+    result = []
+    for r in v1['parity']:
+        key = r['id']
+        status = r['status']
+        if (key in paired['cases']) != (status=='VERIFIED'):
+            raise ValueError('Strict mismatch '+key)
+        kind = {'VERIFIED':'VERIFIED_EQUIVALENT','PARTIAL':'PARTIAL_IMPLEMENTATION',
+                'BLOCKED_EXTERNAL':'BLOCKED_EXTERNAL'}.get(status,'UNRESOLVED')
+        category, reason = decisions.get(key,(kind,r['comparison']['pendingRuntime'] or r['scope']))
+        if key in decisions and key!='PR-FUNC-1630':
+            delta = paired['differences'][key]
+            left,right = delta['reference'],delta['candidate']
+            if key=='PR-FUNC-1609':
+                assert left['browser']['statuses']==[500,500] and right['browser']['statuses']==[200]
+                assert right['browser']['css']=='rtl'
+            else:
+                field = 'send' if key.startswith('SRC-') else 'acknowledged'
+                assert left[field]==[True]*3 and right[field]==[True,False,False]
+                if field=='send':
+                    assert right['redirect']=='error'
+        result.append(dict(id=key,strict=status,classification=category,reason=reason,
+            evidence=r['evidence'] if key not in decisions else 'docs/commercial/rc3-review.md',
+            run=paired['url'] if key in paired['cases'] or key in decisions else None))
+    assert len(result)==len({r['id'] for r in result})==68
+    vocabulary = 'VERIFIED_EQUIVALENT VERIFIED_INTENTIONAL_IMPROVEMENT VERIFIED_IDENTITY_DIFFERENCE PARTIAL_IMPLEMENTATION REFERENCE_DEFECT BLOCKED_EXTERNAL UNRESOLVED'.split()
+    return dict(counts={k:sum(x['classification']==k for x in result) for k in vocabulary},cases=result)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--check',action='store_true')
+    parser.add_argument('--id')
+    args = parser.parse_args()
+    if not __debug__:
+        raise RuntimeError('Assertions required')
+    inputs = read(ORIGINAL),read(COMMERCIAL),read(PAIRED)
+    rows = tasks(*inputs)
+    parity = classify(inputs[0],inputs[2])
+    if args.id:
+        selected = [r for r in rows+parity['cases'] if r['id']==args.id]
+        if not selected:
+            parser.error('Unknown ID')
+        print(json.dumps(selected,ensure_ascii=False,indent=2))
+        return
+    for name,body in [('execution.jsonl',''.join(json.dumps(r,ensure_ascii=False,separators=(',',':'))+'\n' for r in rows)),
+                      ('classifications.json',json.dumps(parity,ensure_ascii=False,indent=2)+'\n')]:
+        path = OUT/name
+        if args.check:
+            if body!=path.read_text('utf8'):
+                raise SystemExit('Stale '+name)
+        else:
+            path.write_text(body,'utf8',newline='\n')
+    for group in ('original','commercial'):
+        print(group,Counter(r['decision'] for r in rows if r['registry']==group))
+    print(parity['counts'])
+
+
+if __name__=='__main__':
+    main()

@@ -1,0 +1,557 @@
+{
+  "counts": {
+    "VERIFIED_EQUIVALENT": 51,
+    "VERIFIED_INTENTIONAL_IMPROVEMENT": 2,
+    "VERIFIED_IDENTITY_DIFFERENCE": 0,
+    "PARTIAL_IMPLEMENTATION": 11,
+    "REFERENCE_DEFECT": 2,
+    "BLOCKED_EXTERNAL": 2,
+    "UNRESOLVED": 0
+  },
+  "cases": [
+    {
+      "id": "PR-FUNC-1601",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Register a new and duplicate address. Compare activation state and errors.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1602",
+      "strict": "PARTIAL",
+      "classification": "PARTIAL_IMPLEMENTATION",
+      "reason": "Sign in, reset a password and log out. Check session state and the mobile return on device.",
+      "evidence": "evidence/P12/loopback.tap",
+      "run": null
+    },
+    {
+      "id": "PR-FUNC-1603",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Create two organizations and compare memberships after reloading.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1604",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Switch organizations with an open draft. Verify the active calendar and persisted selection.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1605",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Run the same team edit as owner and reader. Compare denials and saved roles.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1606",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Invite, accept, change role and remove a member. Check both accounts after reload.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1607",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Rename a channel group and switch portfolios. Check scoped content and account visibility.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1608",
+      "strict": "BLOCKED_EXTERNAL",
+      "classification": "BLOCKED_EXTERNAL",
+      "reason": "Connect and disconnect a sandbox channel. Compare channel status after consent cancellation.",
+      "evidence": "docs/master-plan-v1/providers.md",
+      "run": null
+    },
+    {
+      "id": "PR-FUNC-1609",
+      "strict": "PARTIAL",
+      "classification": "REFERENCE_DEFECT",
+      "reason": "Public preview failed twice on the original. Require successful RTL rendering in Postral.",
+      "evidence": "docs/commercial/rc3-review.md",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1610",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Save a draft with incomplete channel settings. Reload and compare text, settings and media.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1611",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Reschedule a post across midnight. Compare the stored instant and worker delivery count.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1612",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Submit two scheduled items with distinct dates, then one invalid item. Compare writes and errors.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1613",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Activate, pause and resume a recurring item. Compare generated dates and duplicate counts.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1614",
+      "strict": "PARTIAL",
+      "classification": "PARTIAL_IMPLEMENTATION",
+      "reason": "Drag a post across a timezone boundary. Compare the date after refreshing both calendars.",
+      "evidence": "evidence/P05/roundtrip.json",
+      "run": null
+    },
+    {
+      "id": "PR-FUNC-1615",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Restart a worker during a synthetic job. Compare retry state and duplicate receipts.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1616",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Paginate published and failed posts. Compare ordering, remote links and status after restart.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1617",
+      "strict": "PARTIAL",
+      "classification": "PARTIAL_IMPLEMENTATION",
+      "reason": "Render and validate channel variants at and above each limit. Compare sandbox payloads.",
+      "evidence": "evidence/P11/webview.json",
+      "run": null
+    },
+    {
+      "id": "PR-FUNC-1618",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Upload, reuse and delete a fixture image. Check retained references and thumbnails.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1619",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Submit a sample video to a provider double. Compare processing, failure and retry state.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1620",
+      "strict": "BLOCKED_EXTERNAL",
+      "classification": "BLOCKED_EXTERNAL",
+      "reason": "Compare inline and attached image payloads, alt text and multi-image rejection.",
+      "evidence": "docs/master-plan-v1/providers.md",
+      "run": null
+    },
+    {
+      "id": "PR-FUNC-1621",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Seed two dated channel metrics. Compare aggregates and empty date ranges.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1622",
+      "strict": "PARTIAL",
+      "classification": "PARTIAL_IMPLEMENTATION",
+      "reason": "Replay a deterministic writing response and a timeout. Compare draft changes and credits.",
+      "evidence": "evidence/P06/tests.txt",
+      "run": null
+    },
+    {
+      "id": "PR-FUNC-1623",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Trigger a synthetic job result. Compare user-specific list, count and read state.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1624",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Resolve a review comment and edit the draft. Determine whether either workflow gates publishing.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1625",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Post and resolve a preview comment. Compare author, thread and resolved status.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1626",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Have two members comment and edit concurrently. Compare saved revisions and visibility.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1627",
+      "strict": "PARTIAL",
+      "classification": "VERIFIED_INTENTIONAL_IMPROVEMENT",
+      "reason": "Reject non-success and interrupted delivery instead of reporting an acknowledgement.",
+      "evidence": "docs/commercial/rc3-review.md",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1628",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Exercise v1 list, create and delete on fixtures. Compare status, pagination and errors.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1629",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Use an explicit local API base. Compare list, upload and deletion results with HTTP enabled locally.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1630",
+      "strict": "PARTIAL",
+      "classification": "REFERENCE_DEFECT",
+      "reason": "Reference graph build and service injection failed. Postral command success is unilateral.",
+      "evidence": "docs/commercial/rc3-review.md",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1631",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "List tools and call a read-only tool in an isolated client. Compare capabilities and errors.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1632",
+      "strict": "PARTIAL",
+      "classification": "PARTIAL_IMPLEMENTATION",
+      "reason": "Review permissions first. Compare approved popup flows using only a disposable browser profile.",
+      "evidence": "evidence/P17-extension/qualification.md",
+      "run": null
+    },
+    {
+      "id": "PR-FUNC-1633",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Compare error filters and statistics with a synthetic admin and ordinary user.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1634",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Round-trip a debug post group with attachments. Compare IDs, dates and unresolved references.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "PR-FUNC-1635",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Start isolated services from empty storage. Restart and compare retained drafts and worker health.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-e8b5b4e309",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Compare paginated errors and statistics for two roles.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-aabefa2539",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Compare per-post results and date filtering against seeded data.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-cca7d48191",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Create, list and delete one announcement. Check audience visibility.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-4632256eae",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "List and revoke a fixture grant. Check the refreshed list.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-3f601d3fb9",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Compare registration, activation, login and the mobile callback with a local identity double.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-f9c28788bf",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Create and disable a rule. Check trigger counts after editing it.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-89dfffe507",
+      "strict": "PARTIAL",
+      "classification": "PARTIAL_IMPLEMENTATION",
+      "reason": "Edit the recurrence interval and pause it. Compare the next job.",
+      "evidence": "evidence/P05/parity.json",
+      "run": null
+    },
+    {
+      "id": "SRC-c888fca02f",
+      "strict": "PARTIAL",
+      "classification": "PARTIAL_IMPLEMENTATION",
+      "reason": "Replay a cancellation against a billing double. Capture email and renewal state.",
+      "evidence": "evidence/P05/parity.json",
+      "run": null
+    },
+    {
+      "id": "SRC-e836a030de",
+      "strict": "PARTIAL",
+      "classification": "PARTIAL_IMPLEMENTATION",
+      "reason": "Submit a clip and compare list and detail during processing and failure.",
+      "evidence": "evidence/P05/parity.json",
+      "run": null
+    },
+    {
+      "id": "SRC-f556aad7b9",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Compare progress with seen enabled and disabled and inspect cache headers.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-7ba2cfab1a",
+      "strict": "PARTIAL",
+      "classification": "PARTIAL_IMPLEMENTATION",
+      "reason": "Stream a synthetic answer. Compare thread history and credit balance after interruption.",
+      "evidence": "evidence/P05/parity.json",
+      "run": null
+    },
+    {
+      "id": "SRC-8b367d888b",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Exercise provision and remove flows with isolated synthetic tenant data.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-e62f5266cd",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Edit channel group, nickname and activation. Compare the reloaded list.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-221b3d514a",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Compare multipart upload results and missing media behavior after deletion.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-81e1b460de",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Compare session progress after valid and empty multipart submissions.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-a72dbe8917",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Compare the queue status response and check actual worker state independently.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-e9bca5d376",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Use a synthetic connection link. Compare expiry and channel limit responses.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-e0b0b4253d",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Compare unread count and list after opening the same notification twice.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-7f8335d868",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Create, edit and remove a local test application. Compare lifecycle responses.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-5b16120d95",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Complete a consent round trip with a local client. Compare profile responses.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-b810080db8",
+      "strict": "PARTIAL",
+      "classification": "PARTIAL_IMPLEMENTATION",
+      "reason": "Replay a synthetic payment notification through a stub. Compare errors and receipts.",
+      "evidence": "evidence/P05/parity.json",
+      "run": null
+    },
+    {
+      "id": "SRC-221421dfb0",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Create a multi-channel draft, reschedule, comment and delete. Check storage and history.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-dd774eac4b",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Open a shared preview and submit a comment. Compare the returned thread.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-0ffb565ae7",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Compare status, content type and body on a fresh server.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-df133cdb7f",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Create, update and delete a set. Compare list membership after each write.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-01ec385214",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Change a role and a short-link preference. Compare permissions and saved values.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-a2eff5cb74",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Compare a missing default, assign one and verify it after editing.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-fc9d2dfe16",
+      "strict": "PARTIAL",
+      "classification": "PARTIAL_IMPLEMENTATION",
+      "reason": "Replay a recorded synthetic billing event via a double. Compare handling of duplicates.",
+      "evidence": "evidence/P05/parity.json",
+      "run": null
+    },
+    {
+      "id": "SRC-f897b1b617",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Import a fixture asset through an adapter double. Compare media references.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-5567af1f12",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Change organization and timezone. Compare persisted profile after logout and login.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-467fddd76c",
+      "strict": "PARTIAL",
+      "classification": "VERIFIED_INTENTIONAL_IMPROVEMENT",
+      "reason": "Check persistence, removal and failure acknowledgements with redirect refusal configured. Same underlying fix as PR-FUNC-1627.",
+      "evidence": "docs/commercial/rc3-review.md",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-ba5d8905cf",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Compare post lifecycle, upload status and analytics through v1.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    },
+    {
+      "id": "SRC-25ac2b8c44",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
+      "reason": "Compare health status and body with an available and disconnected Temporal fixture.",
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+    }
+  ]
+}

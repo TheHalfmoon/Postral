@@ -26,6 +26,8 @@ jobs:
           python3 -B commercial/founder.py --check
           python3 -B commercial/matrix.py --check
           python3 -B commercial/report.py --check
+          python3 -B commercial/execution.py --check
+          python3 -B commercial/execution_test.py
           python3 -B tools/github-report.py --check
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
