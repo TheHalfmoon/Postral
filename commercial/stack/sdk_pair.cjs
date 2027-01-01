@@ -58,7 +58,7 @@ async function main() {
   const media = await client.upload(Buffer.from(png, 'base64'), 'png');
   assert.ok(media.id && media.path.endsWith('/' + media.name));
   assert.match(media.name, /^[a-f0-9]+\.png$/);
-  assert.equal(media.type, 'image');
+  assert.equal(media.status, 'ready');
 
   phase = 'create draft';
   const content = 'SDK draft مرحبا';
@@ -97,7 +97,7 @@ async function main() {
   process.stdout.write(JSON.stringify({id, mediaId: media.id, mediaPath: media.path,
     api: {statuses, denied, invalid: invalid.message, first, second, foreign, after, state: item.state,
           content: item.content, createdBy: item.creationMethod, date: item.publishDate},
-    sdk: {channel, uploadType: media.type, deleted: removed.status, after, listed: posts.length}}));
+    sdk: {channel, uploadStatus: media.status, deleted: removed.status, after, listed: posts.length}}));
 }
 
 main().catch(() => {

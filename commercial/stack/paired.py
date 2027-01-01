@@ -113,6 +113,58 @@ def draft_values():
     return result
 
 
+def channels(a,b):
+    app.sql("""INSERT INTO "Customer" (id,name,"orgId","updatedAt") VALUES ('news-group','News',:'org',now());
+               INSERT INTO "Integration" (id,"internalId","organizationId",name,"providerIdentifier",type,token)
+               VALUES ('newsroom','slack-fixture',:'org','Local','slack','social','');""",org=a[1])
+    def load(cookie):
+        return [row for row in api('/integrations/list',cookie=cookie)['integrations'] if row['id']=='newsroom']
+    cookie=a[0]
+    change('PUT','/integrations/newsroom/group',cookie,{'group':'news-group'})
+    request('/integrations/newsroom/nickname',cookie=cookie,body={'name':'Editorial','picture':''},status=201)
+    states=[]
+    for action in ('disable','enable'):
+        request('/integrations/'+action,cookie=cookie,body={'id':'newsroom'},status=201)
+        item,=load(cookie)
+        assert item['name']=='Editorial' and item['customer']['name']=='News'
+        states.append(item['disabled'])
+    assert states==[True,False] and not load(b[0])
+    change('PUT','/integrations/newsroom/group',cookie,{'group':''})
+    assert load(cookie)[0]['customer'] is None
+    capture('SRC-e62f5266cd',group='News',nickname=item['name'],disabled=states,ungrouped=True,foreign=[])
+
+
+def media(a,b):
+    import base64
+    from sdk_pair import PNG
+    boundary='PostralCase'
+    data=(f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="sample.png"\r\n'
+          'Content-Type: image/png\r\n\r\n').encode()+base64.b64decode(PNG)+f'\r\n--{boundary}--\r\n'.encode()
+    conn=HTTPConnection(HOST,3000,timeout=20)
+    try:
+        conn.request('POST','/media/upload-simple',data,{'Cookie':a[0],'Origin':WEB,
+                     'Content-Type':'multipart/form-data; boundary='+boundary})
+        response=conn.getresponse()
+        assert response.status==201
+        result=json.loads(response.read())
+    finally:
+        conn.close()
+    key=result['id']
+    path='/media/'+key+'/status'
+    stored=api(path,cookie=a[0])
+    assert stored['id']==key and stored['path']==result['path']
+    assert stored['originalName']=='sample.png' and stored['name'].endswith('.png')
+    foreign,_=request(path,cookie=b[0],status=404)
+    removed=change('DELETE','/media/'+key,a[0])
+    assert removed['id']==key and removed['deletedAt']
+    missing,_=request(path,cookie=a[0],status=404)
+    assert missing==foreign and b'Media not found' in missing
+    assert app.sql("""SELECT count(*) FROM "Media" WHERE id=:'id' AND "deletedAt" IS NOT NULL
+                      AND "organizationId"=:'org'""",id=key,org=a[1])=='1'
+    capture('SRC-221b3d514a',statuses=[201,200,404,200,404],state=stored['status'],
+            name=stored['originalName'],missing=json.loads(missing),tenantIsolated=True)
+
+
 def browser():
     app.start('web', [app.BIN/'next','dev','--webpack','-H',HOST,'-p','4200'],
               lambda: request('/auth/login',port=4200)[0],cwd=app.ROOT/'apps/frontend',timeout=200,
@@ -180,6 +232,8 @@ def main():
                     blockedLogin=400,duplicateError=data.decode(),session=True)
         app.stage('browser account',visible)
         app.stage('public API and SDK',lambda:sdk_pair(a,b,capture))
+        app.stage('channel lifecycle',lambda:channels(a,b))
+        app.stage('multipart library lifecycle',lambda:media(a,b))
         app.stage('post analytics windows',lambda:metrics(a,b,capture))
         assert api('/health/status',port=3002)=={'status':'ok'}
         app.stop('temporal')

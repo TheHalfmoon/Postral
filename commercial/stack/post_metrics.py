@@ -42,6 +42,7 @@ def metrics(a, b, capture):
             windows={}
             for days,expected in [(1,[]),(7,['901']),(30,['901','902'])]:
                 items=api(path+str(days),cookie=a[0])
+                print('METRICS',days,len(items),len(seen),[len(item.get('analytics',[])) for item in items])
                 assert len(items)==len(expected)
                 rows=[]
                 for receipt,item in zip(expected,items,strict=True):
