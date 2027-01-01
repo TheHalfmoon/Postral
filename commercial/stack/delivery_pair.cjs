@@ -15,6 +15,12 @@ globalThis.fetch=async (input,options={})=>{
   const target=new URL(input?.url||input);
   if(target.hostname==='127.0.0.1'&&!target.pathname.endsWith('.mp4')) return direct(input,options);
   try{
+    // BskyAgent sends a Request after attaching authorization. Read what
+    // fetch would transmit, including any overrides supplied in init.
+    if(target.origin==='https://social.example.invalid'&&input instanceof Request){
+      const req=new Request(input,options);
+      options={method:req.method,headers:req.headers,body:new Uint8Array(await req.arrayBuffer())};
+    }
     return await dispatch(target,options);
   }catch(error){
     // Some providers recover from an ambiguous transfer by checking status.

@@ -57,6 +57,8 @@ def diagnostics(name):
     files = re.findall(r"(?:apps|libraries)/[A-Za-z0-9._/-]+\.tsx?:\d+:\d+", text)
     for step in re.findall(r"^FAILED_BROWSER (launch|login|register|duplicate|new|activation|email|submit|status|message) ", text, re.M):
         print("FAILED_BROWSER",step)
+    if name=='web' and 'ENOENT' in categories:
+        print('WEB missing stylesheet', 'default-stylesheet.css' in text)
     if categories or files:
         print(name, sorted(categories)[:10], files[:5])
 

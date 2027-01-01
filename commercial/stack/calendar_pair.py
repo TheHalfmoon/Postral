@@ -8,6 +8,22 @@ import check as app
 from journey import HOST, api, request
 
 
+def stylesheet_diagnostic():
+    # Report only a known bundled dependency path, never the raw server log.
+    import re
+    log=(app.LAB/'web.log').read_text(errors='replace')[-500000:]
+    text=re.sub(r'\x1b\[[0-9;]*m','',log)
+    for line in text.splitlines():
+        if 'default-stylesheet.css' not in line or 'ENOENT' not in line:
+            continue
+        root=str(app.ROOT) + '/'
+        relative=line.split(root,1)[-1].split('default-stylesheet.css')[0]
+        safe=re.fullmatch(r'(?:apps/frontend/)?(?:\.next/)?(?:dev/)?(?:server/)?(?:vendor-chunks/)?browser/',relative)
+        path=(relative if safe else '…/')+'default-stylesheet.css'
+        print('CALENDAR missing jsdom stylesheet',path)
+        break
+
+
 def drag(a, b, change, capture):
     from paired import submit, await_workflow
     before='2031-01-08T00:00:00.000Z'
@@ -39,6 +55,7 @@ def drag(a, b, change, capture):
             # Do not carry the authenticated route's webpack graph into the
             # independent preview case. Neither source tree is patched.
             app.diagnostics('web')
+            stylesheet_diagnostic()
             app.stop('web')
             app.start('web', [app.BIN/'next','dev','--webpack','-H',HOST,'-p','4200'],
                       lambda: request('/auth/login',port=4200)[0],

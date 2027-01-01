@@ -54,8 +54,11 @@ def commands(capture, diagnostics):
 
 def cli(token,*args,stdin='',expected=0):
     binary=Path(__file__).parent/'customer/node_modules/.bin/postral'
+    status=401 if expected==3 else 201 if args[0] in ('draft','upload') else 200
     process=subprocess.run([binary,*args],input=stdin,text=True,capture_output=True,
                            timeout=35,env={'PATH':os.environ['PATH'],'POSTRAL_ACCESS_TOKEN':token,
+                                           'NODE_OPTIONS':'--require='+str(Path(__file__).with_name('cli-status.cjs')),
+                                           'EXPECT_HTTP':str(status),
                                            'POSTRAL_API_ORIGIN':'http://127.0.0.1:3000'})
     assert process.returncode==expected and token not in process.stdout+process.stderr
     if expected==0:
@@ -113,7 +116,11 @@ def mcp(token,org):
     assert cli(token,'connected')=={'connected':True}
     profile=cli(token,'me')
     assert profile['organization']['id']==org and profile['user']['id']
+    assert profile['user']['id']==app.sql("""SELECT id FROM "User" WHERE email='cw02-b@example.invalid'""")
     assert cli(token,'groups')==[]
+    app.sql("""INSERT INTO "Customer" (id,name,"orgId","updatedAt","deletedAt") VALUES
+        ('cli-team','Local',:'org',now(),NULL),('cli-retired','Former',:'org',now(),now())""",org=org)
+    assert cli(token,'groups')==[{'id':'cli-team','name':'Local'}]
     library=cli(token,'media','1')
     entry,=[r for r in library['results'] if r['id']==uploaded['id']]
     assert entry['path']==uploaded['path']
@@ -192,7 +199,9 @@ def mcp(token,org):
         app.sql("""DELETE FROM "Clipping" WHERE id='cli-clip' AND "organizationId"=:'org' """,org=org)
         capture('scopedClips',listCount=1,detail='analysing',changed=False,revoked=401)
         assert effects()==saved
-        capture('scopedLibrary',workspace=True,user=True,connected=True,groups=[],media='ready',samePath=True,revoked=401)
+        assert app.sql("""SELECT count(*) FROM "Customer" WHERE "orgId"=:'org' AND "deletedAt" IS NULL""",org=org)=='1'
+        app.sql("""DELETE FROM "Customer" WHERE "orgId"=:'org' AND id IN ('cli-team','cli-retired')""",org=org)
+        capture('scopedLibrary',workspace=True,user=True,connected=True,groups=['Local'],media='ready',samePath=True,revoked=401)
         print('PASS scoped client grant, channel, media, draft and revocation with unchanged tenant counts')
         app.sql("""UPDATE "Post" SET "deletedAt"=now() WHERE id=:'post' AND "organizationId"=:'org';
                    UPDATE "Integration" SET "deletedAt"=now() WHERE id='cli-linked' AND "organizationId"=:'org' """,
