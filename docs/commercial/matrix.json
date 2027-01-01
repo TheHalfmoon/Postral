@@ -1154,15 +1154,26 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Account settings.",
+      "implementation": "Four account email preferences on the retained user record.",
+      "gap": "Confirm owner edits in both languages and persistence through restart. External mail transport and profile images remain separate.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Account settings — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/console.tsx",
+        "commercial/db/026.sql",
+        "commercial/db/console-test.cjs",
+        "commercial/db/results.txt",
+        "commercial/stack/browser.py"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-08-09",
@@ -1173,15 +1184,26 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Profile management.",
+      "implementation": "Account display name and short bio. Current membership, revision, independent account and redacted audit checks.",
+      "gap": "Confirm owner edits in both languages and persistence through restart. External mail transport and profile images remain separate.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Profile management — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/console.tsx",
+        "commercial/db/026.sql",
+        "commercial/db/console-test.cjs",
+        "commercial/db/results.txt",
+        "commercial/stack/browser.py"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-08-10",

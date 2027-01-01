@@ -585,11 +585,11 @@
   },
   "PR-UX-1400": {
     "evidence": "evidence/P03/scan.json",
-    "scope": "Source transformation scope only. Actual service traffic remains to be measured."
+    "scope": "Retained source replay and locale scan. Cloud traffic evidence is in commercial verification. Full binary and cross-edition visual review remain open."
   },
   "PR-PRIV-1500": {
-    "evidence": "evidence/P03/scan.json",
-    "scope": "Source transformation scope only. Actual service traffic remains to be measured."
+    "evidence": "docs/commercial/verification.md",
+    "scope": "Isolated Cloud profiles measured browser HTTP and Node destinations. Native transport, optional connectors and packaged installations remain outside that check."
   },
   "PR-FUNC-1600": {
     "evidence": "evidence/P05/counter.json",

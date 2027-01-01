@@ -1840,7 +1840,7 @@
         "P02"
       ],
       "status": "PARTIAL",
-      "scope": "Source transformation scope only. Actual service traffic remains to be measured.",
+      "scope": "Retained source replay and locale scan. Cloud traffic evidence is in commercial verification. Full binary and cross-edition visual review remain open.",
       "scenario": "P03"
     },
     {
@@ -1852,7 +1852,7 @@
       "need": "Control data transfers",
       "implementation": "apps/backend",
       "verification": "Fresh install records no upstream traffic, no private draft export",
-      "evidence": "evidence/P03/scan.json",
+      "evidence": "docs/commercial/verification.md",
       "source": [
         "apps/backend/src/api/routes/auth.controller.ts",
         "apps/backend/src/api/routes/oauth.controller.ts"
@@ -1866,7 +1866,7 @@
         "P02"
       ],
       "status": "PARTIAL",
-      "scope": "Source transformation scope only. Actual service traffic remains to be measured.",
+      "scope": "Isolated Cloud profiles measured browser HTTP and Node destinations. Native transport, optional connectors and packaged installations remain outside that check.",
       "scenario": "P04"
     },
     {

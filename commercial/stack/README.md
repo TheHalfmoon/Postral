@@ -2,6 +2,10 @@
 
 Run [Postral Cloud application check](../../.github/workflows/cloud.yml) manually on the public `TheHalfmoon/Postral` main branch. The job is limited to GitHub-hosted Ubuntu 24.04. Use the run URL, checked-out SHA, individual PASS or FAIL lines and final conclusion as evidence. A queued run and the presence of this workflow provide no qualification.
 
+## Personal settings
+
+In `/billing`, select **Edit preferences** under **My profile and email**. The name and bio belong to the signed-in account across its organizations. Choose which post results, streaks and product updates should generate email. Save once. A stale tab must reload before editing a more recent revision. The settings form does not replace the account picture, change credentials or grant access to any workspace.
+
 ## Queue capacity
 
 A top-level queued post occupies one slot until it leaves the queue. A full queue keeps the next approved draft unscheduled. Once capacity returns, refresh the reviews and confirm the schedule again. The worker checks active channels and queued posts against the current plan. A downgrade below current usage can block a due Mastodon delivery and return it to drafts. Review that draft again before rescheduling. Restored or uncertain deliveries still require separate reconciliation.

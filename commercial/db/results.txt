@@ -34,6 +34,7 @@ PASS schedule controller + Prisma · owner targets, reviewed UTC instant, stale 
 PASS worker downgrade checks for channels and scheduled slots, exact limits and blocked returns to draft
 PASS known-unsent recovery · grant revocation, late holds, ambiguous restore fenced, draft edits, fresh review and consent, deletion-safe audit
 PASS opt-in Mastodon delivery · current owner and grants, future-only consent, concurrent claims, withdrawal, receipt binding, no automatic retry
+PASS profile and email preferences, two conflicting writes, independent owner and suspended member refusal
 PASS Cloud controller + Prisma · concurrent trial replay, owner workspace and history, member revocation
 PASS operator subscription totals exclude cancellation and expired grace from imminent expiry
 PASS issuer document binding, duplicate import, changed bytes and amounts, owner download and member denial

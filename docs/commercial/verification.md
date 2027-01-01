@@ -2,6 +2,12 @@
 
 **No customer launch.** This extends [the founder-reviewed revision](https://github.com/TheHalfmoon/Postral/commit/beec674fb570e776c8bb8cabf77940fa49f012f2). The [current register and decision](readiness.md) and [searchable bilingual dashboard](dashboard.html) are generated from the same data. Open the HTML from a source checkout. Neither a local proof nor the existence of a feature grants commercial acceptance.
 
+## Personal profile and communication settings
+
+[Profile changes](https://github.com/TheHalfmoon/Postral/commit/1dd86a1661d19521d4f6e17dd23df2ea75ed8339) update the retained account name, short bio and four email preferences. A current direct session determines the actor. The same revision cannot overwrite a competing edit. An account audit stores the action and actor, with no copied name, bio, address or preference values.
+
+[PostgreSQL and mounted screen checks](https://github.com/TheHalfmoon/Postral/actions/runs/53080507327) passed at [7ae76096](https://github.com/TheHalfmoon/Postral/commit/7ae7609602da081eb7a96ade4daf75b4424ab639). Two competing member writes resulted in one success and one conflict. The owner's profile stayed unchanged. A different organization, wrong action, unknown fields, another actor's revision and a disabled membership all failed. The audit contained one event. The Arabic guest submission test passed again, as did the 113-table restore.
+
 ## Queue and channel admission
 
 [Worker checks](https://github.com/TheHalfmoon/Postral/commit/8b567ff02089509e702c8a13214531dc7e180646) run at consent and claim. [Two competing writers](https://github.com/TheHalfmoon/Postral/commit/30649e9826186737ae58323cc6664d788811cba2) used the last of 300 scheduled posts in a disposable cluster. The database recorded a lock wait before the first commit. The loser stayed approved in drafts and failed again after plan changes and restart. Releasing one slot admitted that revision. The same run observed one winner at channel five, rejected an additional reactivation after restart, and changed the plan through 15, 100 and five channels.
@@ -13,6 +19,12 @@
 [Local recovery](https://github.com/TheHalfmoon/Postral/commit/1a4796209574db37ef2cfb1962af24091eb677f8) passed [retained application checks](https://github.com/TheHalfmoon/Postral/actions/runs/53077145061) and [four Chromium profiles](https://github.com/TheHalfmoon/Postral/actions/runs/53077141567). Each profile submitted two different passwords against one emailed link. Exactly one succeeded. The earlier session received 401, the previous password failed, and the replacement recovered the same organization. This uses loopback mail. External mail delivery remains unqualified.
 
 [The origin probe](https://github.com/TheHalfmoon/Postral/commit/174ec3d59539c0651b0a327a262e598d059703cb) recorded only local Node connections but [failed the browser assertion](https://github.com/TheHalfmoon/Postral/actions/runs/53077418338). The profile check compares all routed requests with the isolated marketing, Next and Nest origins. Native transports outside the Node probe require separate evidence. The [full engineering rehearsal](https://github.com/TheHalfmoon/Postral/actions/runs/53077883772) passed on Ubuntu, Windows and Apple Silicon. These unsigned kits do not qualify customer installation.
+
+### External request investigation
+
+[Request classification](https://github.com/TheHalfmoon/Postral/actions/runs/53078215805) identified a Google Fonts stylesheet during password sign-in. [Deferring Stripe](https://github.com/TheHalfmoon/Postral/commit/f9056b6554b37713887dbc4b71405f36b5d58eb7) kept payment code lazy but [the stylesheet still appeared](https://github.com/TheHalfmoon/Postral/actions/runs/53078402522). The wallet package imported DM Sans. [The local font rule](https://github.com/TheHalfmoon/Postral/commit/7b1d2ee48dc39e329a65542b774ebe41f4ddb541) removed the import from compiled CSS. [The next profile](https://github.com/TheHalfmoon/Postral/actions/runs/53079130193) exposed the language menu's external flag image during onboarding.
+
+[Keyboard language controls](https://github.com/TheHalfmoon/Postral/commit/f64ddc5c768080c62f94e5ddf6140217f8ceb7c0) use language codes and native names. [An Arabic contribution assertion](https://github.com/TheHalfmoon/Postral/actions/runs/53080043369) exposed a mismatch when the initial language was Arabic and document direction still read LTR. [The correction](https://github.com/TheHalfmoon/Postral/commit/7ae7609602da081eb7a96ade4daf75b4424ab639) restores initial language detection and observes direction changes while the page remains open.
 
 ## Billing documents and reconciliation
 

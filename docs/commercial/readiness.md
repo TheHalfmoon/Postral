@@ -16,7 +16,7 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 15 | 0 | 4 | 13 |
 | Customer journeys | 25 | 18 | 0 | 6 | 1 |
-| Capabilities | 516 | 72 | 136 | 2 | 306 |
+| Capabilities | 516 | 72 | 138 | 2 | 304 |
 
 ## Preserved V1 records
 
@@ -95,7 +95,7 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CW01 · Discovery and provenance | 7 | 0 | 5 | 0 | 2 |
 | CW02 · Application integration | 15 | 6 | 2 | 0 | 7 |
-| CW03 · Organizations, workspaces and brands | 42 | 11 | 12 | 0 | 19 |
+| CW03 · Organizations, workspaces and brands | 42 | 11 | 14 | 0 | 17 |
 | CW04 · Subscriptions and limits | 53 | 3 | 32 | 0 | 18 |
 | CW05 · Public pages, onboarding and consoles | 51 | 34 | 1 | 0 | 16 |
 | CW06 · Content, media and approvals | 66 | 14 | 2 | 0 | 50 |
@@ -156,8 +156,8 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-08-05 | Optional supported identity providers | OPEN | Complete end-to-end verification and close differences for Optional supported identity providers. |
 | CP-08-06 | Session management | PARTIAL | Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison. |
 | CP-08-07 | Multi-factor authentication | OPEN | Complete end-to-end verification and close differences for Multi-factor authentication. |
-| CP-08-08 | Account settings | OPEN | Complete end-to-end verification and close differences for Account settings. |
-| CP-08-09 | Profile management | OPEN | Complete end-to-end verification and close differences for Profile management. |
+| CP-08-08 | Account settings | PARTIAL | Confirm owner edits in both languages and persistence through restart. External mail transport and profile images remain separate. |
+| CP-08-09 | Profile management | PARTIAL | Confirm owner edits in both languages and persistence through restart. External mail transport and profile images remain separate. |
 | CP-08-10 | Organization creation | PARTIAL | Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison. |
 | CP-08-11 | Workspace creation | VERIFIED | Verified for initial enrollment only. Additional clients and delegated workspace management remain separate. |
 | CP-08-12 | Invitations | VERIFIED | In-app workspace roles for existing accounts. No mail delivery or organization-level role grant. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `2343bdd7a0f5`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `5f03c977139a`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

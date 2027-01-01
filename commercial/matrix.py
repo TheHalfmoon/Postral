@@ -342,6 +342,13 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
             implementation='Public runners checked the commit, recovered a fresh SQLite backup, verified archive member hashes and produced three expiring unsigned kits. Two separate PostgreSQL restores recovered private images and preserved receipt safety.'
             evidence=['tools/ci-kit.py','.github/workflows/engineering.yml','commercial/db/worker-test.cjs',proof]
             gap='One-day expiration recorded in the GitHub API. No signed install, physical clone test, or claim of observed deletion.'
+        if key in ('CP-08-08','CP-08-09'):
+            status='PARTIAL'
+            implementation=('Four account email preferences on the retained user record.' if key=='CP-08-08' else
+                'Account display name and short bio. Current membership, revision, independent account and redacted audit checks.')
+            evidence=hosted+[routes+'commercial.routes.ts',ui+'commercial/console.tsx','commercial/db/026.sql',
+                'commercial/db/console-test.cjs','commercial/db/results.txt','commercial/stack/browser.py']
+            gap='Confirm owner edits in both languages and persistence through restart. External mail transport and profile images remain separate.'
         if key=='CP-08-04':
             status='PARTIAL'
             implementation='Local password recovery, English and Arabic, single-use mail link, concurrent submission, session revocation and sign-in with the new credential.'
