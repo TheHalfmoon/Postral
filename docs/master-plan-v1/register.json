@@ -7322,7 +7322,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P06/tests.txt",
+      "evidence": "docs/desktop.md",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -7334,8 +7334,8 @@
         "P07",
         "P13"
       ],
-      "status": "PARTIAL",
-      "scope": "SQLite domain and synthetic recovery cases only.",
+      "status": "VERIFIED",
+      "scope": "Packaged CLI backup and integrity-checked restore to a separate SQLite file on three clean hosts. The installed application retained its original profile. No graphical backup controls claimed.",
       "scenario": "P11"
     },
     {
@@ -7446,7 +7446,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11/webview.json",
+      "evidence": "docs/desktop.md",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -7459,7 +7459,7 @@
         "P13"
       ],
       "status": "PARTIAL",
-      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification.",
+      "scope": "Forced stop after a committed simulation, relaunch and exact snapshot. Interruption during an in-flight write remains open.",
       "scenario": "P11"
     },
     {
@@ -13252,7 +13252,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "docs/desktop.md",
       "source": [
         "jest.config.ts"
       ],
@@ -13265,7 +13265,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Three hosted desktop architectures. Windows 11 and corrupt-upgrade recovery remain open.",
       "scenario": "P21"
     },
     {
@@ -13524,8 +13525,8 @@
         "P12",
         "P18"
       ],
-      "status": "PARTIAL",
-      "scope": "Windows x64 independent install and removal preserved SQLite. The build job rehearsed a same-binary upgrade. Prior release upgrade and other architectures remain open.",
+      "status": "VERIFIED",
+      "scope": "Second-host engineering kits on Windows x64, macOS Intel and Apple Silicon. Installed 0.1.0, upgraded to 0.1.1, restored the earlier backup separately and removed the installed application with the profile intact.",
       "scenario": "P21"
     },
     {
@@ -13550,8 +13551,8 @@
         "P12",
         "P18"
       ],
-      "status": "PARTIAL",
-      "scope": "Windows x64 independent install and removal preserved SQLite. The build job rehearsed a same-binary upgrade. Prior release upgrade and other architectures remain open.",
+      "status": "VERIFIED",
+      "scope": "Second-host engineering kits on Windows x64, macOS Intel and Apple Silicon. Installed 0.1.0, upgraded to 0.1.1, restored the earlier backup separately and removed the installed application with the profile intact.",
       "scenario": "P21"
     },
     {
@@ -13576,8 +13577,8 @@
         "P12",
         "P18"
       ],
-      "status": "PARTIAL",
-      "scope": "Windows x64 independent install and removal preserved SQLite. The build job rehearsed a same-binary upgrade. Prior release upgrade and other architectures remain open.",
+      "status": "VERIFIED",
+      "scope": "Second-host engineering kits on Windows x64, macOS Intel and Apple Silicon. Installed 0.1.0, upgraded to 0.1.1, restored the earlier backup separately and removed the installed application with the profile intact.",
       "scenario": "P21"
     },
     {
@@ -13602,8 +13603,8 @@
         "P12",
         "P18"
       ],
-      "status": "PARTIAL",
-      "scope": "Windows x64 independent install and removal preserved SQLite. The build job rehearsed a same-binary upgrade. Prior release upgrade and other architectures remain open.",
+      "status": "VERIFIED",
+      "scope": "Second-host engineering kits on Windows x64, macOS Intel and Apple Silicon. Installed 0.1.0, upgraded to 0.1.1, restored the earlier backup separately and removed the installed application with the profile intact.",
       "scenario": "P21"
     },
     {
@@ -13615,7 +13616,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P06/tests.txt",
+      "evidence": "docs/desktop.md",
       "source": [
         "jest.config.ts"
       ],
@@ -13628,8 +13629,8 @@
         "P12",
         "P18"
       ],
-      "status": "PARTIAL",
-      "scope": "SQLite domain and synthetic recovery cases only.",
+      "status": "VERIFIED",
+      "scope": "Second-host engineering kits on Windows x64, macOS Intel and Apple Silicon. Installed 0.1.0, upgraded to 0.1.1, restored the earlier backup separately and removed the installed application with the profile intact.",
       "scenario": "P21"
     },
     {
@@ -13641,7 +13642,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P06/tests.txt",
+      "evidence": "docs/desktop.md",
       "source": [
         "jest.config.ts"
       ],
@@ -13655,7 +13656,7 @@
         "P18"
       ],
       "status": "PARTIAL",
-      "scope": "SQLite domain and synthetic recovery cases only.",
+      "scope": "Forced stop after a committed simulation, relaunch and exact snapshot. Interruption during an in-flight write remains open.",
       "scenario": "P21"
     },
     {

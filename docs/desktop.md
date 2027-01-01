@@ -96,3 +96,17 @@ The [Windows x64](https://github.com/TheHalfmoon/Postral/actions/runs/5316184688
 For 0.1.1 the second-host drivers require a strictly older package version when a prior kit is supplied. Without a prior kit the check counts as a reinstall only. The first kit's CLI backs up the bilingual draft. The incoming CLI restores it to a separate database, verifies SQLite integrity and compares the restored snapshot with the original. The desktop continues with the original profile for restart, scheduling and removal checks. These are engineering tests. A passing run for each target is required before claiming version upgrade and restore coverage.
 
 Before release, test a real previous release and database, missing-runtime behavior, offline installation, launch, restart and tray controls in a clean Windows client guest. Still open are code signing, release-profile performance and memory, assisted accessibility review, native notifications, login startup integration, media picker and preview, desktop backup and restore controls, update delivery and macOS/Linux qualification. No public distribution or provider acceptance is implied.
+
+### RC1 engineering qualification
+
+[Build and recovery observations](../evidence/P21/upgrade.json) compare the [0.1.0 kit](https://github.com/TheHalfmoon/Postral/commit/720ead9d7a7b082771b1673a3d4623493dfb2f14) and [0.1.1 kit](https://github.com/TheHalfmoon/Postral/commit/b09bcc8a412b8af0d9a08860b450b9f25c738473).
+
+| Platform | Clean-host evidence | Installed form |
+| --- | --- | --- |
+| Windows x64 | [Windows Server 2025](https://github.com/TheHalfmoon/Postral/actions/runs/53165202312/job/164637259314) | Per-user installer, WebView2, registration and uninstaller |
+| macOS Apple Silicon | [arm64](https://github.com/TheHalfmoon/Postral/actions/runs/53165562754/job/164635677092) | Application bundle and system WebKit |
+| macOS Intel | [x86_64](https://github.com/TheHalfmoon/Postral/actions/runs/53166491907/job/164638612508) | Application bundle and system WebKit |
+
+Each second host verified both kit manifests and member hashes. The earlier CLI backed up a bilingual draft. The new CLI restored a separate SQLite file, verified integrity and compared the complete draft snapshot. The application used the original profile across replacement, a local background simulation, forced termination after commit and restart. Removing the installed application preserved the workspace. Mac runs use the debug snapshot handler. Independent review limited acceptance to these engineering operations.
+
+CG23 covers installation, upgrade and removal on Windows and macOS. PR-REL-3410 through PR-REL-3414 cover architecture-level package tests. PR-UX-2117 covers the packaged CLI path. The order remains partial because corrupt-upgrade rollback is untested. The Windows host is not Windows 11. The test restricts the runtime search path but does not establish a host free of preinstalled development tools. Interrupting an in-flight write, graphical recovery, remote identity, workspace linkage, signing and public distribution remain open.

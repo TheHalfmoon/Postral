@@ -1,0 +1,46 @@
+{
+  "prior": "720ead9d7a7b082771b1673a3d4623493dfb2f14",
+  "current": "b09bcc8a412b8af0d9a08860b450b9f25c738473",
+  "checks": [
+    {
+      "platform": "Windows x64",
+      "source": "https://github.com/TheHalfmoon/Postral/actions/runs/53165202312",
+      "job": "https://github.com/TheHalfmoon/Postral/actions/runs/53165202312/job/164637259314",
+      "results": [
+        "PASS pinned revision, exact kit inventory and all member hashes b09bcc8a412b8af0d9a08860b450b9f25c738473 installer SHA256 15cb0ebfc1cdeab4a49cf10f15385d825718dbfb75e4a3c7bd2d5b126c43cc88",
+        "PASS pinned revision, exact kit inventory and all member hashes 720ead9d7a7b082771b1673a3d4623493dfb2f14 installer SHA256 e3af8b94edd8e270a3038813bd8cc9a2df709c862b9218f0657852f9ff770546",
+        "PASS fresh per-user installation, registration and installed hashes",
+        "PASS CLI backup, restore, integrity and exact draft snapshot",
+        "PASS upgrade 0.1.0 to 0.1.1",
+        "PASS preserved draft, close-to-tray simulation, forced stop, restart and two clean exits with empty search path and disconnected Docker endpoint",
+        "PASS clean uninstall with intact database and exact retained snapshot"
+      ]
+    },
+    {
+      "platform": "macOS arm64",
+      "source": "https://github.com/TheHalfmoon/Postral/actions/runs/53165206322",
+      "job": "https://github.com/TheHalfmoon/Postral/actions/runs/53165562754/job/164635677092",
+      "results": [
+        "PASS kit inventory, revision and hashes b09bcc8a412b8af0d9a08860b450b9f25c738473 arm64",
+        "PASS kit inventory, revision and hashes 720ead9d7a7b082771b1673a3d4623493dfb2f14 arm64",
+        "PASS CLI backup, restore, integrity and exact draft snapshot",
+        "PASS upgrade 0.1.0 to 0.1.1 arm64",
+        "PASS native webview restart, draft retention, background simulation and forced-stop recovery",
+        "PASS removal, exact bilingual snapshot retention and SQLite verification"
+      ]
+    },
+    {
+      "platform": "macOS x86_64",
+      "source": "https://github.com/TheHalfmoon/Postral/actions/runs/53165202312",
+      "job": "https://github.com/TheHalfmoon/Postral/actions/runs/53166491907/job/164638612508",
+      "results": [
+        "PASS kit inventory, revision and hashes b09bcc8a412b8af0d9a08860b450b9f25c738473 x86_64",
+        "PASS kit inventory, revision and hashes 720ead9d7a7b082771b1673a3d4623493dfb2f14 x86_64",
+        "PASS CLI backup, restore, integrity and exact draft snapshot",
+        "PASS upgrade 0.1.0 to 0.1.1 x86_64",
+        "PASS native webview restart, draft retention, background simulation and forced-stop recovery",
+        "PASS removal, exact bilingual snapshot retention and SQLite verification"
+      ]
+    }
+  ]
+}

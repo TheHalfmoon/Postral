@@ -1,8 +1,8 @@
 # Postral · Commercial readiness
 
-**Release on hold.** 15 of 32 release gates still need verification. Live payments, social publication and production deployment require separate authorization.
+**Release on hold.** 14 of 32 release gates still need verification. Live payments, social publication and production deployment require separate authorization.
 
-**الجاهزية التجارية** · عدد شروط الإطلاق التي لا تزال بحاجة إلى التحقق هو 15 من أصل 32. يتطلب تفعيل الدفع والنشر الفعلي وإطلاق الخدمة موافقة مستقلة.
+**الجاهزية التجارية** · عدد شروط الإطلاق التي لا تزال بحاجة إلى التحقق هو 14 من أصل 32. يتطلب تفعيل الدفع والنشر الفعلي وإطلاق الخدمة موافقة مستقلة.
 
 [Master plan](Plan.md) · [Independent review](review.md) · [Commercial matrix](matrix.json) · [Bilingual dashboard](dashboard.html) · [Evidence and active blockers](verification.md) · [Operating procedure](operations.md)
 
@@ -14,13 +14,13 @@ Only verified entries count toward completion. Partial work and external depende
 
 | Group | Total | Verified | Partial | External blocker | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Release gates | 32 | 17 | 0 | 4 | 11 |
+| Release gates | 32 | 18 | 0 | 4 | 10 |
 | Customer journeys | 25 | 19 | 0 | 6 | 0 |
-| Capabilities | 516 | 79 | 154 | 2 | 281 |
+| Capabilities | 516 | 84 | 156 | 2 | 274 |
 
 ## Preserved V1 records
 
-The [original report](../progress.md#requirements) records 33 verified requirements out of 455. The [comparison register](../parity.md) has 15 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
+The [original report](../progress.md#requirements) records 39 verified requirements out of 455. The [comparison register](../parity.md) has 15 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
 
 ## Release gates
 
@@ -48,7 +48,7 @@ The [original report](../progress.md#requirements) records 33 verified requireme
 | CG20 | Administrative console | VERIFIED | Independently audit redacted operator actions · An independent audit checked role denial, exact response fields, successful lookup count and revocation. See the linked run records in verification.md. |
 | CG21 | Marketing website | VERIFIED | Test every page in two languages, accessibility and destination configuration · All 116 renders, keyboard, automated accessibility and origin configuration checks passed at 32620f82. See the linked run records in verification.md. |
 | CG22 | API, SDK, CLI and MCP | OPEN | Round-trip each authorized client and revoke access |
-| CG23 | Desktop qualification | OPEN | Install, upgrade and remove on clean Windows and macOS hosts |
+| CG23 | Desktop qualification | VERIFIED | Install, upgrade and remove on clean Windows and macOS hosts · Windows x64, Intel Mac and Apple Silicon clean hosts installed 0.1.0, upgraded to 0.1.1 and removed it. Separate SQLite restores and post-commit restarts retained the bilingual workspace. See the linked run records in verification.md. |
 | CG24 | Mobile qualification | BLOCKED_EXTERNAL | Test signed builds, revocation and pairing on both mobile OS families |
 | CG25 | Backup and restoration | VERIFIED | Restore data and media with receipt fencing · Two clean logical restores recovered scoped media, including the digest, and fenced stale consent or preserved a confirmed test receipt. See the linked run records in verification.md. |
 | CG26 | Operational reliability | OPEN | Measure incident drills, latency and always-on delivery |
@@ -97,12 +97,12 @@ The [original report](../progress.md#requirements) records 33 verified requireme
 | CW02 · Application integration | 15 | 6 | 2 | 0 | 7 |
 | CW03 · Organizations, workspaces and brands | 42 | 15 | 10 | 0 | 17 |
 | CW04 · Subscriptions and limits | 53 | 4 | 31 | 0 | 18 |
-| CW05 · Public pages, onboarding and consoles | 51 | 36 | 0 | 0 | 15 |
+| CW05 · Public pages, onboarding and consoles | 51 | 39 | 0 | 0 | 12 |
 | CW06 · Content, media and approvals | 66 | 14 | 5 | 0 | 47 |
 | CW07 · Channels and publishing | 66 | 0 | 31 | 0 | 35 |
-| CW08 · Analytics, AI and developer tools | 124 | 2 | 18 | 0 | 104 |
+| CW08 · Analytics, AI and developer tools | 124 | 4 | 18 | 0 | 102 |
 | CW09 · Community and native clients | 15 | 0 | 7 | 1 | 7 |
-| CW10 · Operations, costs and privacy | 77 | 2 | 45 | 1 | 29 |
+| CW10 · Operations, costs and privacy | 77 | 2 | 47 | 1 | 27 |
 
 Expand a work order to look up a capability. The [matrix](matrix.json) records the source files, reference behavior, dependencies, acceptance test and available evidence for each ID.
 
@@ -294,9 +294,9 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-18-03 | Subscription status | VERIFIED | Aggregate inspection only. Publication case handling is tracked separately under CP-18-12 and CP-18-13. |
 | CP-18-04 | Trial status | VERIFIED | Aggregate inspection only. Publication case handling is tracked separately under CP-18-12 and CP-18-13. |
 | CP-18-05 | Revenue reporting | OPEN | Complete end-to-end verification and close differences for Revenue reporting. |
-| CP-18-06 | Usage reporting | OPEN | Complete end-to-end verification and close differences for Usage reporting. |
-| CP-18-07 | AI usage | OPEN | Complete end-to-end verification and close differences for AI usage. |
-| CP-18-08 | Storage consumption | OPEN | Complete end-to-end verification and close differences for Storage consumption. |
+| CP-18-06 | Usage reporting | VERIFIED | Ordinary and revoked sessions denied. Successful platform inspections are audited. These counters exclude external provider usage, model token costs, replicas and backups. |
+| CP-18-07 | AI usage | VERIFIED | Ordinary and revoked sessions denied. Successful platform inspections are audited. These counters exclude external provider usage, model token costs, replicas and backups. |
+| CP-18-08 | Storage consumption | VERIFIED | Ordinary and revoked sessions denied. Successful platform inspections are audited. These counters exclude external provider usage, model token costs, replicas and backups. |
 | CP-18-09 | Provider health | OPEN | Complete end-to-end verification and close differences for Provider health. |
 | CP-18-10 | Publishing queue health | VERIFIED | Aggregate inspection only. Publication case handling is tracked separately under CP-18-12 and CP-18-13. |
 | CP-18-11 | Failed job management | VERIFIED | Controlled PostgreSQL acceptance. Production provider and merchant access are assessed separately. |
@@ -489,10 +489,10 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-16-03 | Engagement | PARTIAL | Latest public counters for the confirmation cohort. No vendor period reconciliation or authorized live receipt. |
 | CP-16-04 | Impressions | OPEN | Complete end-to-end verification and close differences for Impressions. |
 | CP-16-05 | Reach | OPEN | Complete end-to-end verification and close differences for Reach. |
-| CP-16-06 | Clicks | OPEN | Complete end-to-end verification and close differences for Clicks. |
+| CP-16-06 | Clicks | VERIFIED | Controlled provider responses only. Reconnect-required grants return no cached totals. Service tests cover rejected credentials and stale refresh. No production account access. |
 | CP-16-07 | Content performance | PARTIAL | Latest public counters for the confirmation cohort. No vendor period reconciliation or authorized live receipt. |
 | CP-16-08 | Platform comparisons | OPEN | Complete end-to-end verification and close differences for Platform comparisons. |
-| CP-16-09 | Historical trends | OPEN | Complete end-to-end verification and close differences for Historical trends. |
+| CP-16-09 | Historical trends | VERIFIED | Controlled provider responses only. Reconnect-required grants return no cached totals. Service tests cover rejected credentials and stale refresh. No production account access. |
 | CP-16-10 | Publishing frequency | PARTIAL | Counts use local confirmation timestamps. Vendor period reconciliation and authorized account evidence remain open. |
 | CP-16-11 | Campaign analytics | OPEN | Complete end-to-end verification and close differences for Campaign analytics. |
 | CP-16-12 | Best-performing content | PARTIAL | Public Mastodon counters only. A vendor period report and authorized live receipt remain outstanding. |
@@ -656,12 +656,12 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-19-05 | Provider reconciliation | PARTIAL | Isolated database and synthetic transport. A live second host, provider lookup and reconciliation drill remain open. |
 | CP-19-06 | Database backups | PARTIAL | Complete end-to-end verification and close differences for Database backups. |
 | CP-19-07 | Restore verification | PARTIAL | Complete end-to-end verification and close differences for Restore verification. |
-| CP-19-08 | Media durability | OPEN | Complete end-to-end verification and close differences for Media durability. |
+| CP-19-08 | Media durability | PARTIAL | Cross-host recovery during a real job and reconciliation of external side effects remain open. |
 | CP-19-09 | Service health checks | PARTIAL | Complete end-to-end verification and close differences for Service health checks. |
 | CP-19-10 | Monitoring | PARTIAL | Complete end-to-end verification and close differences for Monitoring. |
 | CP-19-11 | Operational logging | PARTIAL | Complete end-to-end verification and close differences for Operational logging. |
 | CP-19-12 | Error reporting | OPEN | Complete end-to-end verification and close differences for Error reporting. |
-| CP-19-13 | Capacity planning | OPEN | Complete end-to-end verification and close differences for Capacity planning. |
+| CP-19-13 | Capacity planning | PARTIAL | Needs a representative mixed workload and a cross-host service interruption during a job. Loopback timings cannot establish production capacity. |
 | CP-19-14 | Deployment rollback | OPEN | Complete end-to-end verification and close differences for Deployment rollback. |
 | CP-19-15 | Database migrations | PARTIAL | Complete end-to-end verification and close differences for Database migrations. |
 | CP-19-16 | Tenant isolation | PARTIAL | Complete end-to-end verification and close differences for Tenant isolation. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `e781ed361d59`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `bf7ac18d91ac`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

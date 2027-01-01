@@ -5118,16 +5118,23 @@
         "apps/frontend/src/components/analytics",
         "apps/backend/src/api/routes/analytics.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Clicks.",
+      "implementation": "Google Business Profile website clicks with paginated calendar days, true zero, a missing reading and CSV reconciliation.",
+      "gap": "Controlled provider responses only. Reconnect-required grants return no cached totals. Service tests cover rejected credentials and stale refresh. No production account access.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "Clicks — Compare totals for a fixed period with provider records, true zero, missing metrics and expired access.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/origins.cjs",
+        "commercial/stack/browser.py",
+        "commercial/browser/journeys.cjs",
+        "commercial/analytics/report.test.mjs",
+        "apps/frontend/src/components/platform-analytics/daily.readings.tsx",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-16-07",
@@ -5192,16 +5199,23 @@
         "apps/frontend/src/components/analytics",
         "apps/backend/src/api/routes/analytics.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Historical trends.",
+      "implementation": "Threads current and prior windows. Sparse, zero and complete historical series checked against recorded daily provider values.",
+      "gap": "Controlled provider responses only. Reconnect-required grants return no cached totals. Service tests cover rejected credentials and stale refresh. No production account access.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "Historical trends — Compare totals for a fixed period with provider records, true zero, missing metrics and expired access.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/origins.cjs",
+        "commercial/stack/browser.py",
+        "commercial/browser/journeys.cjs",
+        "commercial/analytics/report.test.mjs",
+        "apps/frontend/src/components/platform-analytics/daily.readings.tsx",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-16-10",
@@ -5978,8 +5992,8 @@
         "apps/backend/src/api/routes/admin.controller.ts",
         "apps/frontend/src/components/admin"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Usage reporting.",
+      "implementation": "Platform totals for enabled channels, reconnect flags, retained images and Studio reservations.",
+      "gap": "Ordinary and revoked sessions denied. Successful platform inspections are audited. These counters exclude external provider usage, model token costs, replicas and backups.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -5987,8 +6001,16 @@
       ],
       "order": "CW05",
       "acceptance": "Usage reporting — Deny ordinary users. Verify a scoped operator action leaves a durable record without disclosing customer content.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/console.tsx",
+        "commercial/console/test.cjs",
+        "commercial/db/console-test.cjs",
+        "commercial/stack/browser.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-18-07",
@@ -5999,8 +6021,8 @@
         "apps/backend/src/api/routes/admin.controller.ts",
         "apps/frontend/src/components/admin"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for AI usage.",
+      "implementation": "Rolling 24-hour Studio reservation cohort including failures and incomplete attempts, without prompt bodies.",
+      "gap": "Ordinary and revoked sessions denied. Successful platform inspections are audited. These counters exclude external provider usage, model token costs, replicas and backups.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -6008,8 +6030,16 @@
       ],
       "order": "CW05",
       "acceptance": "AI usage — Deny ordinary users. Verify a scoped operator action leaves a durable record without disclosing customer content.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/console.tsx",
+        "commercial/console/test.cjs",
+        "commercial/db/console-test.cjs",
+        "commercial/stack/browser.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-18-08",
@@ -6020,8 +6050,8 @@
         "apps/backend/src/api/routes/admin.controller.ts",
         "apps/frontend/src/components/admin"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Storage consumption.",
+      "implementation": "Retained workspace WebP image count and byte total verified against the database.",
+      "gap": "Ordinary and revoked sessions denied. Successful platform inspections are audited. These counters exclude external provider usage, model token costs, replicas and backups.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -6029,8 +6059,16 @@
       ],
       "order": "CW05",
       "acceptance": "Storage consumption — Deny ordinary users. Verify a scoped operator action leaves a durable record without disclosing customer content.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/console.tsx",
+        "commercial/console/test.cjs",
+        "commercial/db/console-test.cjs",
+        "commercial/stack/browser.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-18-09",
@@ -6425,15 +6463,19 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Media durability.",
+      "implementation": "Two logical PostgreSQL restore drills recover the workspace image, digest and publication state.",
+      "gap": "Cross-host recovery during a real job and reconciliation of external side effects remain open.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW10",
       "acceptance": "Media durability — Fail a service during a job. Recover on another host with the browser closed and reconcile effects.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/restore.sh",
+        "commercial/db/worker-test.cjs",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-19-09",
@@ -6535,15 +6577,19 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Capacity planning.",
+      "implementation": "A two-tenant profile read exercise measures latency and resident memory at concurrency one and four. Sizing scenarios include workers and database tiers.",
+      "gap": "Needs a representative mixed workload and a cross-host service interruption during a job. Loopback timings cannot establish production capacity.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW10",
       "acceptance": "Capacity planning — Fail a service during a job. Recover on another host with the browser closed and reconcile effects.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "evidence/P20/cloud-reads.json",
+        "commercial/stack/check.py",
+        "commercial/economics/README.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-19-14",
@@ -11322,8 +11368,12 @@
     {
       "id": "CG23",
       "name": "Desktop qualification",
-      "status": "OPEN",
-      "proof": "Install, upgrade and remove on clean Windows and macOS hosts"
+      "status": "VERIFIED",
+      "proof": "Install, upgrade and remove on clean Windows and macOS hosts · Windows x64, Intel Mac and Apple Silicon clean hosts installed 0.1.0, upgraded to 0.1.1 and removed it. Separate SQLite restores and post-commit restarts retained the bilingual workspace. See the linked run records in verification.md.",
+      "acceptance": "Install, upgrade and remove on clean Windows and macOS hosts",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CG24",

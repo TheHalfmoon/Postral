@@ -475,6 +475,35 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
         implementation='An owner can copy held text to an empty composer for the same workspace, brand and channel. A new time and a separate review are required. Existing edits stay intact.'
         gap='This covers one text draft. Multi-target duplication, media and historical versions remain open.'
         evidence=[ui+'commercial/planner.tsx','commercial/console/test.cjs','commercial/browser/journeys.cjs','docs/commercial/verification.md']
+    if key in ('CP-18-06','CP-18-07','CP-18-08'):
+        status='VERIFIED'
+        implementation={
+            'CP-18-06':'Platform totals for enabled channels, reconnect flags, retained images and Studio reservations.',
+            'CP-18-07':'Rolling 24-hour Studio reservation cohort including failures and incomplete attempts, without prompt bodies.',
+            'CP-18-08':'Retained workspace WebP image count and byte total verified against the database.',
+        }[key]
+        gap='Ordinary and revoked sessions denied. Successful platform inspections are audited. These counters exclude external provider usage, model token costs, replicas and backups.'
+        evidence=['apps/backend/src/api/routes/commercial.routes.ts','apps/frontend/src/components/commercial/console.tsx',
+                  'commercial/console/test.cjs','commercial/db/console-test.cjs','commercial/stack/browser.py',
+                  'commercial/browser/journeys.cjs','docs/commercial/verification.md']
+    if key in ('CP-16-06','CP-16-09'):
+        status='VERIFIED'
+        implementation=('Google Business Profile website clicks with paginated calendar days, true zero, a missing reading and CSV reconciliation.' if key=='CP-16-06' else
+            'Threads current and prior windows. Sparse, zero and complete historical series checked against recorded daily provider values.')
+        gap='Controlled provider responses only. Reconnect-required grants return no cached totals. Service tests cover rejected credentials and stale refresh. No production account access.'
+        evidence=['commercial/stack/origins.cjs','commercial/stack/browser.py','commercial/browser/journeys.cjs',
+                  'commercial/analytics/report.test.mjs','apps/frontend/src/components/platform-analytics/daily.readings.tsx',
+                  'docs/commercial/verification.md']
+    if key=='CP-19-13':
+        status='PARTIAL'
+        implementation='A two-tenant profile read exercise measures latency and resident memory at concurrency one and four. Sizing scenarios include workers and database tiers.'
+        gap='Needs a representative mixed workload and a cross-host service interruption during a job. Loopback timings cannot establish production capacity.'
+        evidence=['evidence/P20/cloud-reads.json','commercial/stack/check.py','commercial/economics/README.md']
+    if key=='CP-19-08':
+        status='PARTIAL'
+        implementation='Two logical PostgreSQL restore drills recover the workspace image, digest and publication state.'
+        gap='Cross-host recovery during a real job and reconciliation of external side effects remain open.'
+        evidence=['commercial/db/restore.sh','commercial/db/worker-test.cjs','docs/commercial/verification.md']
     rc_checks={
         'CP-10-X01':('test.sh','Concurrent channel admission, upgrade to a sixth channel and downgrade enforcement after database restart.'),
         'CP-17-10':('clients-test.cjs','Owner exports preserve the correct client invitation and contribution history across peer approval and revocation.'),
@@ -519,6 +548,7 @@ gate_proofs=['Verify provenance and redistribution rights for every imported com
 journey_proofs=['Follow a working public link in both languages','Compare plan prices and limits with server catalog','Activate a new account and reject a duplicate','Claim exactly one trial and verify expiry','Reload and isolate the new workspace','Verify callback, selection, revocation and refresh','Recover a saved bilingual draft','Confirm upload, processing and retained bytes','Inspect the persisted instant and channel','Observe the worker with the browser offline','Compare actual delivery ID and operation identity','Verify durable status and no duplicated attempt','Compare provider period and totals including missing values','Accept once and reject a revoked invitation','Freeze the submitted revision and its attachments','Reject stale approval after an edit','Reconcile a sandbox receipt with the owner contract','Change tier and observe effective limits','Compare invoice amount, currency and ownership','Check access before and after cancellation','Validate complete scoped export and media','Verify removal, retention exceptions and session revocation','Switch clients and prove no draft or metric crosses scope','Audit redacted diagnosis without a second send','Reject unauthorized transfer and prevent publication before approval']
 # Independent dispositions apply only to the registered test and the cited revision.
 accepted={
+ 'CG23':'Windows x64, Intel Mac and Apple Silicon clean hosts installed 0.1.0, upgraded to 0.1.1 and removed it. Separate SQLite restores and post-commit restarts retained the bilingual workspace.',
  'CJ13':'Google Business Profile and Threads contract reads in four browser profiles. Daily page boundaries, missing versus zero, prior windows, exports, tenant exclusion and replacement account totals matched.',
  'CJ22':'Deleted a local personal trial, verified retained audit and identity records, removal of draft and media, and refusal of the original session after restart.',
  'CJ21':'Downloaded both Cloud workspace archives and verified scoped records, image bytes and access denials.',

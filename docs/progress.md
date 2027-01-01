@@ -40,9 +40,9 @@ The [register](master-plan-v1/register.json) covers 455 requirements and 68 pari
 | State | Requirements |
 | --- | --- |
 | BLOCKED_EXTERNAL | 7 |
-| NOT_STARTED | 171 |
-| PARTIAL | 244 |
-| VERIFIED | 33 |
+| NOT_STARTED | 170 |
+| PARTIAL | 239 |
+| VERIFIED | 39 |
 
 ## Work orders
 
@@ -165,9 +165,9 @@ This table keeps earlier failures and later reruns together. The [build history]
 | حالة المتطلبات | العدد |
 | --- | --- |
 | BLOCKED_EXTERNAL | 7 |
-| NOT_STARTED | 171 |
-| PARTIAL | 244 |
-| VERIFIED | 33 |
+| NOT_STARTED | 170 |
+| PARTIAL | 239 |
+| VERIFIED | 39 |
 
 تشمل المقارنة 68 بندًا، منها 68 بندًا بأمثلة منفذة. تطابق 164 مثالًا واختلف 12. تطابق تعريف 274 مسارًا من أصل 275، وأُضيف التحقق من صلاحية المسؤول إلى `POST /billing/sync`. لم يكتمل اختبار مسار كامل بعد.
 

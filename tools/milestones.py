@@ -110,6 +110,14 @@ for name,record in read(paired)['cases'].items():
  if name.startswith('PR-FUNC-'):
   mark(name.split('-')[-1],'PARTIAL',paired,
        'Paired application case passed. '+record['contract']+' Broader workflow coverage remains open.')
+mark('3410 3411 3412 3413 3414','VERIFIED','docs/desktop.md',
+     'Second-host engineering kits on Windows x64, macOS Intel and Apple Silicon. Installed 0.1.0, upgraded to 0.1.1, restored the earlier backup separately and removed the installed application with the profile intact.')
+mark('2117','VERIFIED','docs/desktop.md',
+     'Packaged CLI backup and integrity-checked restore to a separate SQLite file on three clean hosts. The installed application retained its original profile. No graphical backup controls claimed.')
+mark('2122 3415','PARTIAL','docs/desktop.md',
+     'Forced stop after a committed simulation, relaunch and exact snapshot. Interruption during an in-flight write remains open.')
+mark('3400','PARTIAL','docs/desktop.md',
+     'Three hosted desktop architectures. Windows 11 and corrupt-upgrade recovery remain open.')
 save(d/'progress.json',p);save(d/'credit.json',evidence)
 q={}
 q['gates']=[dict(id=k,name=name,status=status,reason=why) for k,name,status,why in [

@@ -60,8 +60,8 @@
     "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
   },
   "PR-UX-2122": {
-    "evidence": "evidence/P11/webview.json",
-    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+    "evidence": "docs/desktop.md",
+    "scope": "Forced stop after a committed simulation, relaunch and exact snapshot. Interruption during an in-flight write remains open."
   },
   "PR-UX-2124": {
     "evidence": "evidence/P11/webview.json",
@@ -236,8 +236,8 @@
     "scope": "SQLite domain and synthetic recovery cases only."
   },
   "PR-UX-2117": {
-    "evidence": "evidence/P06/tests.txt",
-    "scope": "SQLite domain and synthetic recovery cases only."
+    "evidence": "docs/desktop.md",
+    "scope": "Packaged CLI backup and integrity-checked restore to a separate SQLite file on three clean hosts. The installed application retained its original profile. No graphical backup controls claimed."
   },
   "PR-PERF-3306": {
     "evidence": "evidence/P20/reliability.json",
@@ -276,12 +276,12 @@
     "scope": "SQLite domain and synthetic recovery cases only."
   },
   "PR-REL-3414": {
-    "evidence": "evidence/P06/tests.txt",
-    "scope": "SQLite domain and synthetic recovery cases only."
+    "evidence": "docs/desktop.md",
+    "scope": "Second-host engineering kits on Windows x64, macOS Intel and Apple Silicon. Installed 0.1.0, upgraded to 0.1.1, restored the earlier backup separately and removed the installed application with the profile intact."
   },
   "PR-REL-3415": {
-    "evidence": "evidence/P06/tests.txt",
-    "scope": "SQLite domain and synthetic recovery cases only."
+    "evidence": "docs/desktop.md",
+    "scope": "Forced stop after a committed simulation, relaunch and exact snapshot. Interruption during an in-flight write remains open."
   },
   "PR-REL-3416": {
     "evidence": "evidence/P06/tests.txt",
@@ -457,19 +457,19 @@
   },
   "PR-REL-3410": {
     "evidence": "docs/desktop.md",
-    "scope": "Windows x64 independent install and removal preserved SQLite. The build job rehearsed a same-binary upgrade. Prior release upgrade and other architectures remain open."
+    "scope": "Second-host engineering kits on Windows x64, macOS Intel and Apple Silicon. Installed 0.1.0, upgraded to 0.1.1, restored the earlier backup separately and removed the installed application with the profile intact."
   },
   "PR-REL-3411": {
     "evidence": "docs/desktop.md",
-    "scope": "Windows x64 independent install and removal preserved SQLite. The build job rehearsed a same-binary upgrade. Prior release upgrade and other architectures remain open."
+    "scope": "Second-host engineering kits on Windows x64, macOS Intel and Apple Silicon. Installed 0.1.0, upgraded to 0.1.1, restored the earlier backup separately and removed the installed application with the profile intact."
   },
   "PR-REL-3412": {
     "evidence": "docs/desktop.md",
-    "scope": "Windows x64 independent install and removal preserved SQLite. The build job rehearsed a same-binary upgrade. Prior release upgrade and other architectures remain open."
+    "scope": "Second-host engineering kits on Windows x64, macOS Intel and Apple Silicon. Installed 0.1.0, upgraded to 0.1.1, restored the earlier backup separately and removed the installed application with the profile intact."
   },
   "PR-REL-3413": {
     "evidence": "docs/desktop.md",
-    "scope": "Windows x64 independent install and removal preserved SQLite. The build job rehearsed a same-binary upgrade. Prior release upgrade and other architectures remain open."
+    "scope": "Second-host engineering kits on Windows x64, macOS Intel and Apple Silicon. Installed 0.1.0, upgraded to 0.1.1, restored the earlier backup separately and removed the installed application with the profile intact."
   },
   "PR-REL-3403": {
     "evidence": "evidence/P05/reference.txt",
@@ -1134,5 +1134,9 @@
   "PR-UX-2104": {
     "evidence": "docs/commercial/verification.md",
     "scope": "Linux CLI, Rust queue, image conversion, interruption and loopback checks passed. No Linux GUI or installer qualification."
+  },
+  "PR-REL-3400": {
+    "evidence": "docs/desktop.md",
+    "scope": "Three hosted desktop architectures. Windows 11 and corrupt-upgrade recovery remain open."
   }
 }
