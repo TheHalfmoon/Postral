@@ -5697,19 +5697,18 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "PostgreSQL workspace creation, membership checks, owner review of a specific draft and audit trail. Full client isolation and dispatch approval remain open.",
-      "gap": "Complete end-to-end verification and close differences for Activity history.",
+      "implementation": "Owner exports preserve the correct client invitation and contribution history across peer approval and revocation.",
+      "gap": "Controlled PostgreSQL acceptance. Production provider and merchant access are assessed separately.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Activity history — Use two clients in one organization. Revoke one member and prove the other client is unaffected.",
       "evidence": [
-        "commercial/db/001.sql",
-        "commercial/db/results.txt",
-        "apps/backend/src/api/routes/commercial.routes.ts"
+        "commercial/db/clients-test.cjs",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-17-11",
@@ -6094,8 +6093,8 @@
         "apps/backend/src/api/routes/admin.controller.ts",
         "apps/frontend/src/components/admin"
       ],
-      "implementation": "Mastodon text only. OAuth binding, durable consent, a worker claim, redacted diagnostics, validated receipts, separate public metrics and rate-limit handling are wired. The transport was synthetic.",
-      "gap": "Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review.",
+      "implementation": "Scoped, redacted failure disposition and audit persist across a database client reconnect. Revoked operators and unrelated organizations lose access.",
+      "gap": "Controlled PostgreSQL acceptance. Production provider and merchant access are assessed separately.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -6104,17 +6103,10 @@
       "order": "CW05",
       "acceptance": "Failed job management — Deny ordinary users. Verify a scoped operator action leaves a durable record without disclosing customer content.",
       "evidence": [
-        "apps/backend/src/api/routes/commercial.routes.ts",
-        "apps/frontend/src/components/commercial/console.tsx",
-        "commercial/db/results.txt",
-        "apps/orchestrator/src/cloud-delivery.ts",
-        "commercial/db/008.sql",
-        "commercial/db/011.sql",
-        "commercial/db/delivery-test.cjs",
-        "commercial/db/worker-test.cjs",
+        "commercial/db/trace-test.cjs",
         "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-18-12",
@@ -7229,17 +7221,18 @@
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/subscriptions/pricing.ts"
       ],
-      "implementation": "Versioned experimental limits. Enforcement varies by resource.",
-      "gap": "Complete end-to-end verification and close differences for Configurable plans and channel caps.",
+      "implementation": "Concurrent channel admission, upgrade to a sixth channel and downgrade enforcement after database restart.",
+      "gap": "Controlled PostgreSQL acceptance. Production provider and merchant access are assessed separately.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Configurable plans and channel caps — Exhaust a limit concurrently, change plan and verify the authoritative decision after restart.",
       "evidence": [
-        "libraries/helpers/src/commercial/catalog.json"
+        "commercial/db/test.sh",
+        "docs/commercial/verification.md"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-10-X02",

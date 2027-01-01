@@ -475,6 +475,16 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
         implementation='An owner can copy held text to an empty composer for the same workspace, brand and channel. A new time and a separate review are required. Existing edits stay intact.'
         gap='This covers one text draft. Multi-target duplication, media and historical versions remain open.'
         evidence=[ui+'commercial/planner.tsx','commercial/console/test.cjs','commercial/browser/journeys.cjs','docs/commercial/verification.md']
+    rc_checks={
+        'CP-10-X01':('test.sh','Concurrent channel admission, upgrade to a sixth channel and downgrade enforcement after database restart.'),
+        'CP-17-10':('clients-test.cjs','Owner exports preserve the correct client invitation and contribution history across peer approval and revocation.'),
+        'CP-18-11':('trace-test.cjs','Scoped, redacted failure disposition and audit persist across a database client reconnect. Revoked operators and unrelated organizations lose access.'),
+    }
+    if key in rc_checks:
+        filename,implementation=rc_checks[key]
+        status='VERIFIED'
+        gap='Controlled PostgreSQL acceptance. Production provider and merchant access are assessed separately.'
+        evidence=['commercial/db/'+filename,'docs/commercial/verification.md']
     return dict(id=key,capability=label,reference=reference or 'Postral target for '+label+'. '+test,
       url=link or (manual+page+'.md' if page else site),source=sources,implementation=implementation,gap=gap,
       dependencies=[order(x) for x in deps[n]],order=order(n),acceptance=label+' — '+test,

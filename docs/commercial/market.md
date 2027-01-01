@@ -18,14 +18,4 @@ The main repository is AGPL-3.0. Supporting repositories include documentation, 
 
 ## Unit economics
 
-Run `python -B commercial/economics/model.py --check`. All values are illustrative USD planning inputs. [Scenario data](../../commercial/economics/scenarios.json) exposes assumed rates, capacity steps, itemized spend, trial exposure and usage volumes. No revenue, customer or vendor quote is represented as actual. Mix is 50% Creator, 30% Professional, 15% Business, 5% Agency. Use weighted monthly revenue of $30 per payer and annualize by twelve. Enterprise, indirect taxes, discounts and annual prepayments are excluded.
-
-| Paying | MRR | ARR | Cost per payer | Contribution margin | Heavy-use margin |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 10 | 300 | 3,600 | 27.20 | 9.34% | −248.03% |
-| 100 | 3,000 | 36,000 | 9.02 | 69.94% | −187.43% |
-| 1,000 | 30,000 | 360,000 | 7.38 | 75.38% | −181.98% |
-| 10,000 | 300,000 | 3,600,000 | 7.30 | 75.67% | −181.70% |
-| 100,000 | 3,000,000 | 36,000,000 | 7.30 | 75.67% | −181.70% |
-
-Assume 40 trial starts per 100 payers each month and fourteen days of consumption at the same rate, including support. Round capacity up by resource, initially one worker per 350 active equivalents, one web unit per 500 and one database unit per 1,000. These are hypotheses pending load tests. The first positive monthly contribution occurs at nine payers before engineering, sales, compliance and overhead. This is not company break-even. The stress scenario includes 35 generated video minutes, 120 GiB egress and 8,000 paid provider requests per active equivalent. Keep synthetic trial spend capped. Do not bundle paid video or expensive APIs at these prices. Price measured packs separately after obtaining supplier terms and target a minimum 70% contribution after support and fees. Keep Community free with operator-funded infrastructure.
+Use the [cost assumptions, measurement limits and price sources](../../commercial/economics/README.md) and [generated scenarios](../../commercial/economics/scenarios.json). Run `python -B commercial/economics/model.py --check` before quoting figures. Contribution excludes company overhead. Keep trial spend capped, separate expensive video and provider usage, and keep Community infrastructure operator-funded.

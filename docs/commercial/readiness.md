@@ -16,7 +16,7 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 17 | 0 | 4 | 11 |
 | Customer journeys | 25 | 18 | 0 | 6 | 1 |
-| Capabilities | 516 | 76 | 157 | 2 | 281 |
+| Capabilities | 516 | 79 | 154 | 2 | 281 |
 
 ## Preserved V1 records
 
@@ -95,9 +95,9 @@ The [original report](../progress.md#requirements) records 33 verified requireme
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CW01 · Discovery and provenance | 7 | 0 | 5 | 0 | 2 |
 | CW02 · Application integration | 15 | 6 | 2 | 0 | 7 |
-| CW03 · Organizations, workspaces and brands | 42 | 14 | 11 | 0 | 17 |
-| CW04 · Subscriptions and limits | 53 | 3 | 32 | 0 | 18 |
-| CW05 · Public pages, onboarding and consoles | 51 | 35 | 1 | 0 | 15 |
+| CW03 · Organizations, workspaces and brands | 42 | 15 | 10 | 0 | 17 |
+| CW04 · Subscriptions and limits | 53 | 4 | 31 | 0 | 18 |
+| CW05 · Public pages, onboarding and consoles | 51 | 36 | 0 | 0 | 15 |
 | CW06 · Content, media and approvals | 66 | 14 | 5 | 0 | 47 |
 | CW07 · Channels and publishing | 66 | 0 | 31 | 0 | 35 |
 | CW08 · Analytics, AI and developer tools | 124 | 2 | 18 | 0 | 104 |
@@ -176,7 +176,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-17-07 | Approval chains | OPEN | Complete end-to-end verification and close differences for Approval chains. |
 | CP-17-08 | Shared content calendars | OPEN | Complete end-to-end verification and close differences for Shared content calendars. |
 | CP-17-09 | Brand-specific media libraries | PARTIAL | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
-| CP-17-10 | Activity history | PARTIAL | Complete end-to-end verification and close differences for Activity history. |
+| CP-17-10 | Activity history | VERIFIED | Controlled PostgreSQL acceptance. Production provider and merchant access are assessed separately. |
 | CP-17-11 | Audit records | VERIFIED | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
 | CP-17-12 | Workspace ownership transfer | OPEN | Complete end-to-end verification and close differences for Workspace ownership transfer. |
 | CP-17-13 | Custom reporting | PARTIAL | Client and window selection tested. Custom columns and saved report configurations remain open. |
@@ -238,7 +238,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-09-X01 | Merchant eligibility and jurisdiction review | PARTIAL | Complete end-to-end verification and close differences for Merchant eligibility and jurisdiction review. |
 | CP-09-X02 | Payment off by default | PARTIAL | Complete end-to-end verification and close differences for Payment off by default. |
 | CP-09-X03 | Test and live state isolation | PARTIAL | Complete end-to-end verification and close differences for Test and live state isolation. |
-| CP-10-X01 | Configurable plans and channel caps | PARTIAL | Complete end-to-end verification and close differences for Configurable plans and channel caps. |
+| CP-10-X01 | Configurable plans and channel caps | VERIFIED | Controlled PostgreSQL acceptance. Production provider and merchant access are assessed separately. |
 | CP-10-X02 | Single fourteen-day trial | PARTIAL | Complete end-to-end verification and close differences for Single fourteen-day trial. |
 | CP-10-X03 | Server-authoritative entitlements | PARTIAL | Complete end-to-end verification and close differences for Server-authoritative entitlements. |
 | CP-10-X04 | Budgeted AI and video usage | PARTIAL | Complete end-to-end verification and close differences for Budgeted AI and video usage. |
@@ -299,7 +299,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-18-08 | Storage consumption | OPEN | Complete end-to-end verification and close differences for Storage consumption. |
 | CP-18-09 | Provider health | OPEN | Complete end-to-end verification and close differences for Provider health. |
 | CP-18-10 | Publishing queue health | VERIFIED | Aggregate inspection only. Publication case handling is tracked separately under CP-18-12 and CP-18-13. |
-| CP-18-11 | Failed job management | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
+| CP-18-11 | Failed job management | VERIFIED | Controlled PostgreSQL acceptance. Production provider and merchant access are assessed separately. |
 | CP-18-12 | Customer support workflows | VERIFIED | Publication incident records only. Staffing, direct notifications and provider reconciliation remain separate. |
 | CP-18-13 | Incident records | VERIFIED | Publication incident records only. Staffing, direct notifications and provider reconciliation remain separate. |
 | CP-18-14 | Service configuration | OPEN | Complete end-to-end verification and close differences for Service configuration. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `7f2eca5688ad`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `731fa865c14b`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

@@ -408,13 +408,20 @@ def control(op, tag, messages, other, sql, restart, personal):
           VALUES (:'google',:'location',:'org','North','gmb','social','analytics-fixture',false,false,false,'[]'),
                  (:'threads',:'account',:'org','South','threads','social','analytics-fixture',false,false,false,'[]'),
                  (:'foreign',:'outside',:'other','Foreign','gmb','social','',false,false,false,'[]');""",
-            google='google-'+tag,threads='threads-'+tag,foreign='foreign-'+tag,org=org,other=other[1],
+            google='google-'+tag,threads='threads-'+tag,foreign='foreign-'+tag,org=org,
+            other=sql("""SELECT "organizationId" FROM "Integration" WHERE id='cw02-disconnected'"""),
             location=f'accounts/99/locations/991{index}1',account=f'992{index}',outside=f'accounts/99/locations/993{index}')
         return True
     if op == 'analytics-reconnect':
-        assert sql("""UPDATE "Integration" SET "internalId"=:'location',"updatedAt"=clock_timestamp()
-          WHERE id=:'id' AND "organizationId"=:'org' RETURNING id;""",
-          location=f'accounts/99/locations/991{TAGS.index(tag)}2',id='google-'+tag,org=org)=='google-'+tag
+        # Account identity is immutable. Disconnect the old channel, then admit its replacement.
+        assert sql("""BEGIN;
+          UPDATE "Integration" SET disabled=true,"deletedAt"=now()
+            WHERE id=:'id' AND "organizationId"=:'org';
+          INSERT INTO "Integration"(id,"internalId","organizationId",name,"providerIdentifier",type,token,scopes)
+            SELECT :'replacement',:'location',"organizationId",name,"providerIdentifier",type,token,scopes
+            FROM "Integration" WHERE id=:'id' AND "organizationId"=:'org' RETURNING id;
+          COMMIT;""",replacement='replacement-'+tag,
+          location=f'accounts/99/locations/991{TAGS.index(tag)}2',id='google-'+tag,org=org)=='replacement-'+tag
         return True
     if op == 'issuer-fixture':
         # Applied fixture events alone do not imply a payment or issue a file.

@@ -1432,10 +1432,11 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   mark('analytics-freshness');
   assert.equal(await control('analytics-reconnect',tag),true);
   await page.reload();
-  await click('analytics-channel-'+google);
+  await click('analytics-channel-replacement-'+tag);
   await click('analytics-days-30');
-  await month.locator('summary').click();
-  assert.equal(await month.locator('strong').innerText(),amount(56));
+  const fresh=readings('replacement-'+tag,30);
+  await fresh.locator('summary').click();
+  assert.equal(await fresh.locator('strong').innerText(),amount(56));
   report('analytics',lang,width);
   mark('recovery-baseline');
   const originalCookie=await snapshotCookies(ctx);

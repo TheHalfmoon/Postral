@@ -268,3 +268,13 @@ python -B commercial/matrix.py --check
 python -B commercial/report.py --check
 python -B commercial/report_test.py
 ```
+
+## RC1 integrated acceptance
+
+[Application and PostgreSQL checks](https://github.com/TheHalfmoon/Postral/actions/runs/53161486450/job/164622833972) passed on [ac7f0fdf](https://github.com/TheHalfmoon/Postral/commit/ac7f0fdfe29f8d1076f669820fa58f6c2df86df8). Independent review traced each decision to its assertions and the hosted output.
+
+* CP-10-X01 exercised last-slot contention, sixth-channel admission under an upgrade, downgrade denial and a PostgreSQL restart.
+* CP-17-10 checked the invitation and contribution chronology in separate client exports after one client lost access and its peer retained approval.
+* CP-18-11 verified that a recorded failure and its redacted disposition survived reconnect. Ordinary users, unrelated organizations and a revoked operator could not inspect the incident.
+
+The same run exercised [migration safeguards](../rc1-compatibility.md) with locked application dependencies. Device routing and live vendor permission remain separate.
