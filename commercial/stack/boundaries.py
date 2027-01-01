@@ -70,9 +70,20 @@ def feed(a, b, change, capture):
     change('DELETE',path+'/'+key,a[0])
     assert not api(path,cookie=a[0])
     capture('fixedFeed',timerSeconds=3600,timersAfterEdit=1,paused='TERMINATED',deleted=True)
-    if candidate:
-        key=api(path,cookie=a[0],body=dict(form,intervalMinutes=15),status=201)['id']
-        route=path+'/'+key
+    key=api(path,cookie=a[0],body=dict(form,intervalMinutes=15),status=201)['id']
+    route=path+'/'+key
+    if not candidate:
+        # Apply the same two interval requests to the fixed-hour reference.
+        verify('RUNNING')
+        change('PUT',route,a[0],dict(form,intervalMinutes=45))
+        verify('RUNNING')
+        saved,=api(path,cookie=a[0])
+        assert 'intervalMinutes' not in saved
+        api(route+'/active',cookie=a[0],body={'active':False},status=201)
+        verify('TERMINATED')
+        change('DELETE',route,a[0])
+        assert not api(path,cookie=a[0])
+    else:
         verify('RUNNING',900)
         change('PUT',route,b[0],dict(form,intervalMinutes=12),status=404)
         assert not api(path,cookie=b[0])
@@ -91,6 +102,9 @@ def feed(a, b, change, capture):
         verify('TERMINATED',2700)
         assert not api(path,cookie=a[0])
         print('PASS feed interval migration, validation, isolation, 15 to 45 minutes, old client, pause, resume and delete')
+
+    capture('SRC-89dfffe507',requestedMinutes=[15,45],paused='TERMINATED',deleted=True,
+            timerSeconds=[900,2700] if candidate else [3600,3600],replaced=int(candidate))
 
 
 def clipping(a, b, capture):
