@@ -68,8 +68,8 @@ def delivery(a,b,channel,service,await_workflow,capture):
     assert not log.exists()
     driver=Path(__file__).resolve().with_suffix('.cjs')
     env=dict(os.environ,EXCLUDE_QUEUE=','.join(excluded),NODE_OPTIONS=os.environ['NODE_OPTIONS']+' --require='+str(driver))
-    def exercise(kind):
-        media=[] if kind=='text' else [upload(a,b,kind)]
+    def exercise(kind, reuse=None):
+        media=[] if kind=='text' else [reuse or upload(a,b,kind)]
         target={'kind':kind,'url':media[0]['path'] if media else None}
         (app.LAB/'paired-target').write_text(json.dumps(target))
         suffix='' if kind=='text' else '-'+kind
@@ -92,6 +92,17 @@ def delivery(a,b,channel,service,await_workflow,capture):
                 break
             time.sleep(.4)
         published,=api(path,cookie=a[0])['posts']
+        if kind=='declined':
+            assert published['state']=='ERROR' and published['content']==text
+            assert not published['releaseId'] and not published['releaseURL']
+            assert await_workflow(key,'completed')==run
+            assert app.sql("""SELECT count(*) FROM "Errors" e JOIN "Post" p ON p.id=e."postId"
+                           WHERE p.id=:'key' AND e.platform='threads' AND e.message=p.error
+                           AND e."createdAt">=p."publishDate" AND p."publishDate"=:'due'::timestamp
+                           AND p."releaseId" IS NULL AND p."releaseURL" IS NULL""",key=key,due=due)=='1'
+            calls=log.read_text().splitlines()[len(previous):]
+            assert calls==['create','status']
+            return key,published,text,due,calls
         assert published['state']=='PUBLISHED' and published['content']==text
         assert published['releaseId']==receipt and published['releaseURL']=='https://example.invalid/'+receipt
         assert [row['id'] for row in published['image']]==[row['id'] for row in media]
@@ -127,6 +138,10 @@ def delivery(a,b,channel,service,await_workflow,capture):
             results[kind]={'receipt':post['releaseId'],'url':post['releaseURL'],'calls':events}
         capture('controlledMedia',transport='offline',provider='threads',results=results,
                 media=['png','h264'],videoFrames=48,byteVerified=True)
+        video,=post['image']
+        _,declined,_,_,events=exercise('declined',{'id':video['id'],'path':video['path']})
+        capture('PR-FUNC-1619',media='h264',accepted=results['video'],provider='threads',transport='offline',calls=events,
+                states=['QUEUE',declined['state']],receipt=declined['releaseId'],errors=1,retries=0)
     finally:
         if 'orchestrator' in app.PROCESSES:
             app.stop('orchestrator')

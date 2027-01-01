@@ -18,7 +18,8 @@ globalThis.fetch=async (input,options={})=>{
   const query=target.searchParams;
   const method=options.method||'GET';
   const {kind,url}=JSON.parse(readFileSync(join(homedir(),'paired-target'),'utf8'));
-  assert(['text','image','video'].includes(kind));
+  assert(['text','image','video','declined'].includes(kind));
+  const format=kind==='declined'?'video':kind;
   const suffix=kind==='text'?'':'-'+kind;
   const container='paired-container'+suffix,receipt='paired-receipt'+suffix;
   switch(target.pathname){
@@ -26,13 +27,13 @@ globalThis.fetch=async (input,options={})=>{
       record('create');
       assert.equal(method,'POST');
       const params=kind==='text'?options.body:query;
-      assert.equal(params.get('media_type'),kind.toUpperCase());
+      assert.equal(params.get('media_type'),format.toUpperCase());
       assert.equal(params.get('text'),'Local only · اختبار'+suffix);
       assert.equal(params.get('access_token'),'fixture-long');
       if(kind!=='text'){
-        assert.equal(params.get(kind+'_url'),url);
+        assert.equal(params.get(format+'_url'),url);
         assert.match(url,/^http:\/\/127\.0\.0\.1:4200\/uploads\//);
-        assert(!params.has(kind==='video'?'image_url':'video_url'));
+        assert(!params.has(format==='video'?'image_url':'video_url'));
       }
       return Response.json({id:container});
     case '/v1.0/'+container:
@@ -40,6 +41,7 @@ globalThis.fetch=async (input,options={})=>{
       assert.equal(method,'GET');
       assert.equal(query.get('fields'),'status,error_message');
       assert.equal(query.get('access_token'),'fixture-long');
+      if(kind==='declined') return Response.json({status:'ERROR',error_message:'Invalid video dimensions'});
       return Response.json({status:'FINISHED'});
     case '/v1.0/paired-grant/threads_publish':
       record('publish');
