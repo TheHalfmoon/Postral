@@ -15,7 +15,7 @@ Only verified entries count toward completion. Partial work and external depende
 | Group | Total | Verified | Partial | External blocker | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 17 | 0 | 4 | 11 |
-| Customer journeys | 25 | 18 | 0 | 6 | 1 |
+| Customer journeys | 25 | 19 | 0 | 6 | 0 |
 | Capabilities | 516 | 79 | 154 | 2 | 281 |
 
 ## Preserved V1 records
@@ -75,7 +75,7 @@ The [original report](../progress.md#requirements) records 33 verified requireme
 | CJ10 | Worker processes the scheduled publication | VERIFIED | Observe the worker with the browser offline · Actual worker timer with no browser, a restarted database and an isolated transport. No provider delivery credit. See the linked run records in verification.md. |
 | CJ11 | Provider confirms delivery | BLOCKED_EXTERNAL | Compare actual delivery ID and operation identity |
 | CJ12 | Customer views publishing history | VERIFIED | Verify durable status and no duplicated attempt · Scoped history persisted across restart with no second attempt after acknowledgement loss. See the linked run records in verification.md. |
-| CJ13 | Customer retrieves analytics | OPEN | Compare provider period and totals including missing values |
+| CJ13 | Customer retrieves analytics | VERIFIED | Compare provider period and totals including missing values · Google Business Profile and Threads contract reads in four browser profiles. Daily page boundaries, missing versus zero, prior windows, exports, tenant exclusion and replacement account totals matched. See the linked run records in verification.md. |
 | CJ14 | Customer invites a teammate | VERIFIED | Accept once and reject a revoked invitation · Two activated accounts, last-seat denial, single acceptance, wrong recipient and stale acceptance denial. A refreshed inbox lost brand access on revocation. See the linked run records in verification.md. |
 | CJ15 | Teammate submits content for approval | VERIFIED | Freeze the submitted revision and its attachments · The contributor submitted one text with an explicitly shared image. Neither the image digest nor the submitted copy could change before or after the decision. See the linked run records in verification.md. |
 | CJ16 | Manager approves a revision | VERIFIED | Reject stale approval after an edit · A second tab edited the text. The prior approval failed with conflict and the owner approved the new revision. See the linked run records in verification.md. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `1aef78121323`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `92570b1a0b47`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

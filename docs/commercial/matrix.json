@@ -11504,8 +11504,12 @@
     {
       "id": "CJ13",
       "name": "Customer retrieves analytics",
-      "status": "OPEN",
-      "proof": "Compare provider period and totals including missing values"
+      "status": "VERIFIED",
+      "proof": "Compare provider period and totals including missing values · Google Business Profile and Threads contract reads in four browser profiles. Daily page boundaries, missing versus zero, prior windows, exports, tenant exclusion and replacement account totals matched. See the linked run records in verification.md.",
+      "acceptance": "Compare provider period and totals including missing values",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CJ14",

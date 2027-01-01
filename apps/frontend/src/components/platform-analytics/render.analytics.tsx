@@ -102,18 +102,24 @@ export const RenderAnalytics: FC<{
   const t = useT();
 
   const load = useCallback(async () => {
-    return (await fetch(`/analytics/${integration.id}?date=${date}`)).json();
+    const response = await fetch(`/analytics/${integration.id}?date=${date}`, { cache: 'no-store' });
+    if (!response.ok) throw new Error('Analytics request failed');
+    const metrics = await response.json();
+    if (!Array.isArray(metrics)) throw new Error('Invalid analytics response');
+    return metrics;
   }, [integration, date]);
 
-  const { data, isLoading } = useSWR(
-    `/analytics-${integration?.id}-${date}`,
+  const { data, isLoading, isValidating, error, mutate } = useSWR(
+    ['channel-analytics', integration.id, integration.internalId, date],
     load,
     {
       refreshInterval: 0,
       refreshWhenHidden: false,
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-      revalidateIfStale: false,
+      revalidateOnFocus: true,
+      revalidateOnReconnect: true,
+      shouldRetryOnError: false,
+      dedupingInterval: 0,
+      revalidateIfStale: true,
       refreshWhenOffline: false,
       revalidateOnMount: true,
     }
@@ -162,12 +168,23 @@ export const RenderAnalytics: FC<{
     ordered.find((metric) => metric.label === selected && isSeries(metric)) ||
     ordered.find((metric) => isSeries(metric));
 
-  if (isLoading) {
+  if (error) {
+    return (
+      <div role="alert">
+        <p>{locale.startsWith('ar') ? 'تعذّر تحميل التحليلات.' : 'Could not load analytics.'}</p>
+        <button type="button" onClick={() => void mutate()}>
+          {locale.startsWith('ar') ? 'إعادة المحاولة' : 'Try again'}
+        </button>
+      </div>
+    );
+  }
+
+  if (isLoading || isValidating) {
     return <Skeleton />;
   }
 
   if (!metrics.length) {
-    return <EmptyState onRefresh={refreshChannel(integration as any)} />;
+    return <div data-testid="analytics-empty"><EmptyState onRefresh={refreshChannel(integration as any)} /></div>;
   }
 
   return (

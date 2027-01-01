@@ -278,3 +278,9 @@ python -B commercial/report_test.py
 * CP-18-11 verified that a recorded failure and its redacted disposition survived reconnect. Ordinary users, unrelated organizations and a revoked operator could not inspect the incident.
 
 The same run exercised [migration safeguards](../rc1-compatibility.md) with locked application dependencies. Device routing and live vendor permission remain separate.
+
+### CJ13 customer analytics
+
+[Hosted Chromium and API checks](https://github.com/TheHalfmoon/Postral/actions/runs/53162434042/job/164625869856) at [2201253e](https://github.com/TheHalfmoon/Postral/commit/2201253e140e435894ac671d63fd7b88e93de6fd) passed in English and Arabic at widths 1366 and 375. Each profile selected the organization's account and compared a 30-day Google Business Profile contract across three pages and CSV. A measured zero remained distinct from an absent day. The total was 28, then 56 after replacing the account. Threads returned 150 versus 90 for the immediately preceding non-overlapping period. The driver checked dates and account identity at the recording boundary. Provider traffic stayed isolated.
+
+The [browser](../../commercial/browser/journeys.cjs), [provider boundaries](../../commercial/stack/origins.cjs) and [service tests](../../commercial/analytics/report.test.mjs) cover the registered retrieval journey. These fixtures supply daily data and preconfigured account records. Live permission, OAuth renewal, quota and production consistency require separate evidence.

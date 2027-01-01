@@ -1510,6 +1510,22 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   const fresh=readings('replacement-'+tag,30);
   await fresh.locator('summary').click();
   assert.equal(await fresh.locator('strong').innerText(),amount(56));
+  mark('analytics-expired');
+  assert.equal(await control('analytics-expire',tag),true);
+  const retry=page.waitForResponse(r=>r.request().method()==='GET' && r.url()===api+'/analytics/replacement-'+tag+'?date=30');
+  await click('analytics-days-7');
+  await readings('replacement-'+tag,7).waitFor({state:'detached'});
+  await visible('analytics-empty');
+  await click('analytics-days-30');
+  const filtered=await retry;
+  assert.equal(filtered.status(),200);
+  assert.deepEqual(await filtered.json(),[]);
+  await visible('analytics-empty');
+  assert.equal(await fresh.count(),0);
+  assert.equal(await page.getByRole('button',{name:lang==='ar'?'تنزيل CSV':'Download CSV',exact:true}).count(),0);
+  const expiredHistory=await page.evaluate(async url=>(await fetch(url,{credentials:'include'})).json(),
+    api+'/analytics/'+threads+'?date=30');
+  assert.deepEqual(expiredHistory,[]);
   report('analytics',lang,width);
   mark('recovery-baseline');
   const originalCookie=await snapshotCookies(ctx);

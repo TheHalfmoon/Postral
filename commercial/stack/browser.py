@@ -422,6 +422,12 @@ def control(op, tag, messages, other, sql, restart, personal):
             other=sql("""SELECT "organizationId" FROM "Integration" WHERE id='cw02-disconnected'"""),
             location=f'accounts/99/locations/991{index}1',account=f'992{index}',outside=f'accounts/99/locations/993{index}')
         return True
+    if op == 'analytics-expire':
+        expired = sql("""UPDATE "Integration" SET "tokenExpiration"=now()-interval '1 hour',
+          "refreshNeeded"=true WHERE "organizationId"=:'org' AND id IN (:'google',:'threads')
+          RETURNING id""",org=org,google='replacement-'+tag,threads='threads-'+tag).splitlines()
+        assert sorted(expired)==["replacement-"+tag,"threads-"+tag]
+        return True
     if op == 'analytics-reconnect':
         # Account identity is immutable. Disconnect the old channel, then admit its replacement.
         assert sql("""BEGIN;
