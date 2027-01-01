@@ -157,8 +157,8 @@ def main():
                 "Expected a distinct prior revision")
         first_kit = root / "previous"
         first_setup, first_version = unpack(root.parent / "prior-kit/kit.tar.gz", first_kit, prior)
-        require(tuple(map(int, first_version.split("."))) <= tuple(map(int, version.split("."))),
-                "Refusing a package downgrade")
+        require(tuple(map(int, first_version.split("."))) < tuple(map(int, version.split("."))),
+                "Upgrade requires an older package version")
     install_package(first_kit, first_setup, first_version)
     print("PASS fresh per-user installation, registration and installed hashes", flush=True)
     powershell = system / "WindowsPowerShell/v1.0/powershell.exe"
@@ -173,14 +173,22 @@ def main():
                   "ForEach-Object { 'ready' }")
         return run(powershell, "-NoProfile", "-NonInteractive", "-Command", script).strip()
 
+    backup = root / "before-setup.db"
+    restored = root / "restored.db"
     # The first launch must create the default SQLite profile on its own.
     for attempt in range(3):
         active_kit = first_kit if attempt == 0 else kit
         if attempt == 1:
+            run(first_kit / "postral.exe", "--db", db, "backup", backup)
             before = digest(db.read_bytes())
             install_package(kit, setup, version)
             require(digest(db.read_bytes()) == before, "Setup changed the closed profile")
-            print("PASS cross-revision setup" if prior else "PASS same-kit reinstall", flush=True)
+            cli = kit / "postral.exe"
+            run(cli, "restore", backup, restored)
+            run(cli, "--db", restored, "verify")
+            require(json.loads(run(cli, "--db", restored, "snapshot")) == saved,
+                    "Restored workspace differs from the pre-install draft")
+            print("PASS CLI backup, restore, integrity and exact draft snapshot", flush=True)
         args = [str(desktop), "--background"]
         if attempt != 1:
             args.append("--exit-on-close")
@@ -200,6 +208,9 @@ def main():
                             and saved["posts"][0]["body"] == draft["body"], "Lost draft")
                 else:
                     require(invoke(op="snapshot") == saved, "Restart changed the workspace")
+                if attempt == 1:
+                    print(f"PASS upgrade {first_version} to {version}" if prior
+                          else "PASS same-kit reinstall", flush=True)
                 close_studio(app)
                 if attempt == 1:
                     approved = invoke(op="approve", rev=draft["rev"], **target)

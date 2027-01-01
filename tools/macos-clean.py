@@ -108,13 +108,24 @@ def check(kit, home, revision):
     require(snapshot['brands'] == [dict(id=item['id'], name=name)] and
             snapshot['posts'][0]['body'] == body and draft['state'] == 'draft', 'Unexpected workspace')
     launch(1)
+    backup = home / 'before-setup.db'
+    restored = home / 'restored.db'
+    run(cli, '--db', database, 'backup', backup)
     installed.rename(home / 'Prior.app')
     binary, version = install(current[0])
-    require(first_version <= version, 'Refusing a package downgrade')
+    if prior:
+        require(first_version < version, 'Upgrade requires an older package version')
     cli = current[1]
     launch(1)
     require(invoke(op='snapshot') == snapshot, 'Replacement lost workspace data')
-    print('PASS cross-revision replacement' if prior else 'PASS same-kit reinstall', platform.machine())
+    run(cli, 'restore', backup, restored)
+    run(cli, '--db', restored, 'verify')
+    require(json.loads(run(cli, '--db', restored, 'snapshot').stdout) == snapshot,
+            'Restored workspace differs from the pre-install draft')
+    print('PASS CLI backup, restore, integrity and exact draft snapshot')
+    old = '.'.join(map(str, first_version))
+    new = '.'.join(map(str, version))
+    print(f'PASS upgrade {old} to {new}' if prior else 'PASS same-kit reinstall', platform.machine())
 
     approved = invoke(op='approve', rev=draft['rev'], **target)
     job = invoke(op='schedule', rev=approved['rev'], at=int(time.time()) + 5, **target)

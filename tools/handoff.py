@@ -13,7 +13,10 @@ assert not git('status','--porcelain').strip()
 head=git('rev-parse','HEAD').decode().strip()
 assert head==git('rev-parse','refs/heads/main').decode().strip()
 proof=json.loads(P('evidence/P24/binaries.json').read_text())
-paths=[w/'target/debug/postral-desktop.exe',w/'target/release/postral.exe',w/'target/debug/postral-personal.exe',w/'desktop/Postral-0.1.0-x64-setup.exe',w/'Postral-Draft.zip',P('prototype/index.html')]
+version=json.loads(P('native/tauri.conf.json').read_text('utf8'))['version']
+paths=[w/'target/debug/postral-desktop.exe',w/'target/release/postral.exe',w/'target/debug/postral-personal.exe',w/f'desktop/Postral-{version}-x64-setup.exe',w/'Postral-Draft.zip',P('prototype/index.html')]
+if paths[3].name not in proof:
+ raise SystemExit(f'Missing verified installer evidence for {paths[3].name} in evidence/P24/binaries.json')
 for p in paths:assert proof[p.name]['sha256']==sha(p),p
 for p in paths[3:5]:shutil.copyfile(p,out/p.name)
 shutil.copyfile(paths[-1],out/'Postral-Studio.html')

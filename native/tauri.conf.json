@@ -1,6 +1,6 @@
 {
   "productName": "Postral",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "app.postral.studio",
   "mainBinaryName": "postral-desktop",
   "build": { "frontendDist": "ui" },

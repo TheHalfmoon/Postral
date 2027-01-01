@@ -71,7 +71,7 @@ Packaging uses NSIS 3.11 from the Tauri binary releases distribution. On first u
 
 ## Qualification
 
-The unsigned installer is `Postral-0.1.0-x64-setup.exe`. `evidence/P11/package.json` records hashes of the package, portable binary and staged page. `evidence/P11/webview.json` identifies the tested binary and observed checks. Compare the executable hashes after every rebuild. Timing includes startup, the CDP connection and selector discovery in a hidden debug build. These samples do not establish release-profile launch time or memory performance.
+The engineering build now targets `Postral-0.1.1-x64-setup.exe`. The historical installer evidence below covers `Postral-0.1.0-x64-setup.exe`. `evidence/P11/package.json` records hashes of the package, portable binary and staged page. `evidence/P11/webview.json` identifies the tested binary and observed checks. Compare the executable hashes after every rebuild. Timing includes startup, the CDP connection and selector discovery in a hidden debug build. These samples do not establish release-profile launch time or memory performance.
 
 The [hosted Windows Server 2025 check](https://github.com/TheHalfmoon/Postral/actions/runs/53084114962) ran [the installer lifecycle](../tools/windows-lifecycle.ps1) on a disposable x64 profile. It installed a 0.0.0 test package, created a native SQLite profile, upgraded to the current package and removed it. Both packages used the same debug binary. The check verified installed file hashes, current-user registration and shortcut target at each version. It verified their removal and the retained database digest and integrity. No setup ran on a developer PC.
 
@@ -88,5 +88,11 @@ A second hosted machine checked out only the test driver. It downloaded the kit 
 The desktop created its default database and a WebView2 child. The CLI wrote Arabic content and scheduled a synthetic job. The installed background worker processed it. The test observed two normal exits, identical application state after restart, removal of the installed directory, shortcut and uninstall entry, and database integrity and content after removal. The unsigned installer SHA-256 was `124617d7432bf43a702f6d42c1c54a36c349ba60d8006cbb29e7b12a3570301d` from source `ade08baa7182132f1e83da432d18be4bf5b670f7`. The artifact expires after one day.
 
 This covers the clean-host sequence for PR-UX-2105 and PR-UX-2123 on this package only. The separate operating system and release gates remain open. PR-UX-2124 and PR-UX-2125 still need a machine without preinstalled tooling.
+
+### Version upgrade and restore
+
+The [Windows x64](https://github.com/TheHalfmoon/Postral/actions/runs/53161846887/job/164626385014) and [Intel Mac](https://github.com/TheHalfmoon/Postral/actions/runs/53162987639/job/164627558232) checks replaced revision `62f2a835` with `720ead9d`. Both packages were 0.1.0. Those runs demonstrate retention across revisions only.
+
+For 0.1.1 the second-host drivers require a strictly older package version when a prior kit is supplied. Without a prior kit the check counts as a reinstall only. The first kit's CLI backs up the bilingual draft. The incoming CLI restores it to a separate database, verifies SQLite integrity and compares the restored snapshot with the original. The desktop continues with the original profile for restart, scheduling and removal checks. These are engineering tests. A passing run for each target is required before claiming version upgrade and restore coverage.
 
 Before release, test a real previous release and database, missing-runtime behavior, offline installation, launch, restart and tray controls in a clean Windows client guest. Still open are code signing, release-profile performance and memory, assisted accessibility review, native notifications, login startup integration, media picker and preview, desktop backup and restore controls, update delivery and macOS/Linux qualification. No public distribution or provider acceptance is implied.
