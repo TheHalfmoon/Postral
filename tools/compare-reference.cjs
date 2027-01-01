@@ -43,12 +43,12 @@ assert.equal(controllers.length, 33);
 const extra = {
   2: [route('auth')], 3: [route('users')], 4: [route('users')], 5: [route('settings'), route('admin')],
   6: [route('settings')], 7: [route('integrations')],
-  9: [counter, links], 10: [route('posts'), postDto], 11: [route('posts'), postDto],
+  9: [counter, links, route('posts')], 10: [route('posts'), postDto], 11: [route('posts'), postDto],
   14: [minify, route('posts')], 15: [route('posts')], 16: [minify, route('posts')],
   17: [counter, ...providers.map(p => p.file)], 18: [route('media')],
   19: [route('media'), providers.find(p => p.file.endsWith('/youtube.provider.ts')).file],
   20: providers.filter(p => ['wordpress', 'listmonk', 'x'].includes(p.id)).map(p => p.file),
-  24: [route('posts')], 25: [route('public')], 26: [route('posts'), route('settings')],
+  21: [route('posts')], 24: [route('posts')], 25: [route('public')], 26: [route('posts'), route('settings')],
   28: [publicV1], 32: ['apps/extension/custom-vite-plugins.ts'], 34: [route('posts'), route('third-party')],
 };
 const files = [...new Set([...parity.flatMap(r => r.source), ...Object.values(extra).flat()])].sort();
@@ -646,6 +646,64 @@ async function clientExamples(org, user) {
     assert.equal(output[1], 200);
     return output;
   }));
+  // Assert the service contract independently, including argument order and
+  // error propagation. Agreement alone can conceal a shared regression.
+  const tag = { name: 'فريق', color: '#445566' };
+  const range = { startDate: '2026-01-01', endDate: '2026-01-31', customer: 'client-one' };
+  const query = { page: 2, limit: 10, integrations: ['channel-1'], customer: range.customer };
+  const search = { ...range, keywords: 'فريق', cursor: 20 };
+  for (const [group, action, args, expected, operation = action, key] of [
+    ['postMetrics', 'getStatistics', ['post-1'], [org.id, 'post-1']],
+    ['postHistory', 'getMissingContent', ['post-1'], [org.id, 'post-1']],
+    ['postHistory', 'getReleaseURL', ['post-1'], [org.id, 'post-1']],
+    ['postHistory', 'updateReleaseId', ['post-1', 'release-1'], [org.id, 'post-1', 'release-1']],
+    ['tags', 'getTags', [], [org.id], 'getTags', 'tags'],
+    ['tags', 'createTag', [tag], [org.id, tag]],
+    ['tags', 'editTag', [tag, 'tag-1'], ['tag-1', org.id, tag]],
+    ['tags', 'deleteTag', ['tag-1'], ['tag-1', org.id]],
+    ['calendarQuery', 'getPosts', [range], [org.id, range], 'getPostsMinified'],
+    ['slots', 'findSlot', [], [org.id], 'findFreeDateTime', 'date'],
+    ['calendarQuery', 'getPostsList', [query], [org.id, query]],
+    ['calendarQuery', 'searchPosts', [search], [org.id, search]],
+  ]) {
+    const { pair } = methods(route('posts'), 'PostsController', action);
+    for (const reject of [false, true]) {
+      record(group, route('posts'), { action, args, reject }, await Promise.all(pair.map(async fn => {
+        const calls = [];
+        const failure = Error('fixture service unavailable');
+        const value = key === 'tags' ? [tag] : key === 'date' ? '2026-01-02T12:00:00Z' : { id: 'fixture' };
+        const receiver = { _postsService: { async [operation](...params) {
+          calls.push(json(params));
+          if (reject) throw failure;
+          return json(value);
+        } } };
+        let response;
+        try {
+          response = json(await fn.call(receiver, ...json([org, ...args])));
+          assert(!reject, 'Handler swallowed a service failure');
+          assert.deepEqual(response, key ? { [key]: value } : value);
+        } catch (error) {
+          if (!reject || error !== failure) throw error;
+          response = { error: failure.message };
+        }
+        assert.deepEqual(calls, [expected]);
+        return { calls, response };
+      })));
+    }
+  }
+  const short = methods(route('posts'), 'PostsController', 'shouldShortlink');
+  for (const ask of [false, true]) {
+    const messages = ['رابط https://example.invalid', 'Second message'];
+    record('shortDecision', route('posts'), { ask, messages }, await Promise.all(short.pair.map(async fn => {
+      const calls = [];
+      const response = await fn.call({ _shortLinkService: { askShortLinkedin(values) {
+        calls.push(json(values)); return ask;
+      } } }, { messages: json(messages) });
+      assert.deepEqual(calls, [messages]);
+      assert.deepEqual(json(response), { ask });
+      return { calls, response };
+    })));
+  }
   for (const [group, action, operation, args] of [
     ['slots', 'findSlotIntegration', 'findFreeDateTime', [org, 'channel-1']],
     ['comment', 'createComment', 'createPublicComment', [org, user, 'post-1', { comment: 'مراجعة' }, '192.0.2.1']],
@@ -775,9 +833,9 @@ const casesByFeature = {
   19: ['video'], 24: ['resolve'], 26: ['comment'], 30: ['config'], 31: ['mcp'], 34: ['export'],
   3: ['users'], 7: ['integrations'], 18: ['media'], 22: ['copilot'], 25: ['public'],
   28: ['public.integrations'], 33: ['admin'],
-  2: ['auth'], 6: ['settings'], 9: ['length', 'links'], 10: ['posts'], 11: ['posts'],
-  12: ['posts'], 13: ['autopost'], 14: ['calendar'], 16: ['history'],
-  17: ['limit', 'length', 'inlineImages'], 20: ['inlineImages'], 21: ['analytics'],
+  2: ['auth'], 6: ['settings'], 9: ['shortDecision', 'length', 'links'], 10: ['tags', 'posts'], 11: ['posts'],
+  12: ['posts'], 13: ['autopost'], 14: ['calendarQuery', 'calendar'], 16: ['postHistory', 'history'],
+  17: ['limit', 'length', 'inlineImages'], 20: ['inlineImages'], 21: ['postMetrics', 'analytics'],
   23: ['notifications'], 27: ['webhooks'], 29: ['sdk'],
 };
 const notes = {

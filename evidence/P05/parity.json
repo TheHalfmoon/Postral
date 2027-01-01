@@ -38,7 +38,7 @@
       "UsersController.getSelf"
     ],
     "fixtures": {
-      "MATCH": 138,
+      "MATCH": 164,
       "DIFFERENT": 12
     },
     "groups": {
@@ -82,7 +82,12 @@
       "registration": 2,
       "channels": 1,
       "select": 1,
-      "slots": 1,
+      "postMetrics": 2,
+      "postHistory": 6,
+      "tags": 8,
+      "calendarQuery": 6,
+      "slots": 3,
+      "shortDecision": 2,
       "comment": 1,
       "resolve": 2,
       "export": 1,
@@ -102,15 +107,17 @@
       "BREAKING_DEFAULT": 2
     },
     "coverage": {
-      "pairedHandlers": 46,
+      "pairedHandlers": 59,
       "changedHandlersWithoutPair": [],
-      "fixtureLinks": 204,
+      "fixtureLinks": 230,
       "rowsByFixtureCount": {
-        "1": 39,
-        "2": 17,
-        "3": 3,
-        "6": 6,
+        "1": 37,
+        "2": 15,
+        "3": 5,
+        "6": 5,
+        "8": 2,
         "14": 2,
+        "16": 1,
         "58": 1
       }
     },
@@ -592,25 +599,30 @@
       ],
       "supplemental": [
         "libraries/helpers/src/utils/count.length.ts",
-        "libraries/helpers/src/utils/strip.links.ts"
+        "libraries/helpers/src/utils/strip.links.ts",
+        "apps/backend/src/api/routes/posts.controller.ts"
       ],
       "counts": {
         "same": 20,
-        "namespaceOnly": 79,
+        "namespaceOnly": 80,
         "changed": 7
       },
       "scope": [
         "source",
+        "route signatures",
         "isolated fixtures"
       ],
-      "contracts": {},
+      "contracts": {
+        "MATCH": 1
+      },
       "changedBodies": [],
       "fixtureGroups": {
         "length": 10,
-        "links": 4
+        "links": 4,
+        "shortDecision": 2
       },
       "fixtures": {
-        "MATCH": 14
+        "MATCH": 16
       },
       "observation": "Composer and provider guidance changed. Link helper comment examples changed but compiled behavior matched the tested inputs.",
       "pendingRuntime": "Edit a bilingual thread with links and attachments. Compare rendered previews after save.",
@@ -641,10 +653,11 @@
       },
       "changedBodies": [],
       "fixtureGroups": {
+        "tags": 8,
         "posts": 6
       },
       "fixtures": {
-        "MATCH": 6
+        "MATCH": 14
       },
       "observation": "The handler accepts incomplete channel settings for drafts but rejects an empty-content flag on both sides.",
       "pendingRuntime": "Save a draft with incomplete channel settings. Reload and compare text, settings and media.",
@@ -791,10 +804,11 @@
       },
       "changedBodies": [],
       "fixtureGroups": {
-        "calendar": 2
+        "calendar": 2,
+        "calendarQuery": 6
       },
       "fixtures": {
-        "MATCH": 2
+        "MATCH": 8
       },
       "observation": "Calendar JSON compression and expansion retained the fixture date, tags, text and channel.",
       "pendingRuntime": "Drag a post across a timezone boundary. Compare the date after refreshing both calendars.",
@@ -839,10 +853,10 @@
       },
       "changedBodies": [],
       "fixtureGroups": {
-        "slots": 1
+        "slots": 3
       },
       "fixtures": {
-        "MATCH": 1
+        "MATCH": 3
       },
       "pendingRuntime": "Restart a worker during a synthetic job. Compare retry state and duplicate receipts.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -873,10 +887,11 @@
       },
       "changedBodies": [],
       "fixtureGroups": {
-        "history": 2
+        "history": 2,
+        "postHistory": 6
       },
       "fixtures": {
-        "MATCH": 2
+        "MATCH": 8
       },
       "observation": "Paginated post compression and expansion matched. No provider receipts or storage queries ran.",
       "pendingRuntime": "Paginate published and failed posts. Compare ordering, remote links and status after restart.",
@@ -1165,9 +1180,11 @@
       "source": [
         "apps/backend/src/api/routes/analytics.controller.ts"
       ],
-      "supplemental": [],
+      "supplemental": [
+        "apps/backend/src/api/routes/posts.controller.ts"
+      ],
       "counts": {
-        "namespaceOnly": 1
+        "namespaceOnly": 2
       },
       "scope": [
         "source",
@@ -1175,14 +1192,15 @@
         "isolated fixtures"
       ],
       "contracts": {
-        "MATCH": 1
+        "MATCH": 2
       },
       "changedBodies": [],
       "fixtureGroups": {
-        "analytics": 1
+        "analytics": 1,
+        "postMetrics": 2
       },
       "fixtures": {
-        "MATCH": 1
+        "MATCH": 3
       },
       "pendingRuntime": "Seed two dated channel metrics. Compare aggregates and empty date ranges.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -3500,9 +3518,22 @@
       "signatureSha256": "70de635a36d9eeb7c5eb244af45d4b1ad9e60c7cb8b3f4d50486768f83f952d5",
       "changedBodies": [],
       "pairedHandlers": [
+        "PostsController.getStatistics",
+        "PostsController.getMissingContent",
+        "PostsController.getReleaseURL",
+        "PostsController.updateReleaseId",
+        "PostsController.shouldShortlink",
         "PostsController.createComment",
         "PostsController.resolveComment",
+        "PostsController.getTags",
+        "PostsController.createTag",
+        "PostsController.editTag",
+        "PostsController.deleteTag",
+        "PostsController.getPosts",
+        "PostsController.findSlot",
         "PostsController.findSlotIntegration",
+        "PostsController.getPostsList",
+        "PostsController.searchPosts",
         "PostsController.getPostGroupDebugExport",
         "PostsController.createPost"
       ]
@@ -6046,6 +6077,1034 @@
         ],
         200
       ],
+      "result": "MATCH"
+    },
+    {
+      "group": "postMetrics",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "getStatistics",
+        "args": [
+          "post-1"
+        ],
+        "reject": false
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1",
+            "post-1"
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1",
+            "post-1"
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "postMetrics",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "getStatistics",
+        "args": [
+          "post-1"
+        ],
+        "reject": true
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1",
+            "post-1"
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1",
+            "post-1"
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "postHistory",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "getMissingContent",
+        "args": [
+          "post-1"
+        ],
+        "reject": false
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1",
+            "post-1"
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1",
+            "post-1"
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "postHistory",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "getMissingContent",
+        "args": [
+          "post-1"
+        ],
+        "reject": true
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1",
+            "post-1"
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1",
+            "post-1"
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "postHistory",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "getReleaseURL",
+        "args": [
+          "post-1"
+        ],
+        "reject": false
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1",
+            "post-1"
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1",
+            "post-1"
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "postHistory",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "getReleaseURL",
+        "args": [
+          "post-1"
+        ],
+        "reject": true
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1",
+            "post-1"
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1",
+            "post-1"
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "postHistory",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "updateReleaseId",
+        "args": [
+          "post-1",
+          "release-1"
+        ],
+        "reject": false
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1",
+            "post-1",
+            "release-1"
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1",
+            "post-1",
+            "release-1"
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "postHistory",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "updateReleaseId",
+        "args": [
+          "post-1",
+          "release-1"
+        ],
+        "reject": true
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1",
+            "post-1",
+            "release-1"
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1",
+            "post-1",
+            "release-1"
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "tags",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "getTags",
+        "args": [],
+        "reject": false
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1"
+          ]
+        ],
+        "response": {
+          "tags": [
+            {
+              "name": "فريق",
+              "color": "#445566"
+            }
+          ]
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1"
+          ]
+        ],
+        "response": {
+          "tags": [
+            {
+              "name": "فريق",
+              "color": "#445566"
+            }
+          ]
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "tags",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "getTags",
+        "args": [],
+        "reject": true
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1"
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1"
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "tags",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "createTag",
+        "args": [
+          {
+            "name": "فريق",
+            "color": "#445566"
+          }
+        ],
+        "reject": false
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1",
+            {
+              "name": "فريق",
+              "color": "#445566"
+            }
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1",
+            {
+              "name": "فريق",
+              "color": "#445566"
+            }
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "tags",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "createTag",
+        "args": [
+          {
+            "name": "فريق",
+            "color": "#445566"
+          }
+        ],
+        "reject": true
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1",
+            {
+              "name": "فريق",
+              "color": "#445566"
+            }
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1",
+            {
+              "name": "فريق",
+              "color": "#445566"
+            }
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "tags",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "editTag",
+        "args": [
+          {
+            "name": "فريق",
+            "color": "#445566"
+          },
+          "tag-1"
+        ],
+        "reject": false
+      },
+      "reference": {
+        "calls": [
+          [
+            "tag-1",
+            "org-1",
+            {
+              "name": "فريق",
+              "color": "#445566"
+            }
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "tag-1",
+            "org-1",
+            {
+              "name": "فريق",
+              "color": "#445566"
+            }
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "tags",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "editTag",
+        "args": [
+          {
+            "name": "فريق",
+            "color": "#445566"
+          },
+          "tag-1"
+        ],
+        "reject": true
+      },
+      "reference": {
+        "calls": [
+          [
+            "tag-1",
+            "org-1",
+            {
+              "name": "فريق",
+              "color": "#445566"
+            }
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "tag-1",
+            "org-1",
+            {
+              "name": "فريق",
+              "color": "#445566"
+            }
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "tags",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "deleteTag",
+        "args": [
+          "tag-1"
+        ],
+        "reject": false
+      },
+      "reference": {
+        "calls": [
+          [
+            "tag-1",
+            "org-1"
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "tag-1",
+            "org-1"
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "tags",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "deleteTag",
+        "args": [
+          "tag-1"
+        ],
+        "reject": true
+      },
+      "reference": {
+        "calls": [
+          [
+            "tag-1",
+            "org-1"
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "tag-1",
+            "org-1"
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "calendarQuery",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "getPosts",
+        "args": [
+          {
+            "startDate": "2026-01-01",
+            "endDate": "2026-01-31",
+            "customer": "client-one"
+          }
+        ],
+        "reject": false
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1",
+            {
+              "startDate": "2026-01-01",
+              "endDate": "2026-01-31",
+              "customer": "client-one"
+            }
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1",
+            {
+              "startDate": "2026-01-01",
+              "endDate": "2026-01-31",
+              "customer": "client-one"
+            }
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "calendarQuery",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "getPosts",
+        "args": [
+          {
+            "startDate": "2026-01-01",
+            "endDate": "2026-01-31",
+            "customer": "client-one"
+          }
+        ],
+        "reject": true
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1",
+            {
+              "startDate": "2026-01-01",
+              "endDate": "2026-01-31",
+              "customer": "client-one"
+            }
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1",
+            {
+              "startDate": "2026-01-01",
+              "endDate": "2026-01-31",
+              "customer": "client-one"
+            }
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "slots",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "findSlot",
+        "args": [],
+        "reject": false
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1"
+          ]
+        ],
+        "response": {
+          "date": "2026-01-02T12:00:00Z"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1"
+          ]
+        ],
+        "response": {
+          "date": "2026-01-02T12:00:00Z"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "slots",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "findSlot",
+        "args": [],
+        "reject": true
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1"
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1"
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "calendarQuery",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "getPostsList",
+        "args": [
+          {
+            "page": 2,
+            "limit": 10,
+            "integrations": [
+              "channel-1"
+            ],
+            "customer": "client-one"
+          }
+        ],
+        "reject": false
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1",
+            {
+              "page": 2,
+              "limit": 10,
+              "integrations": [
+                "channel-1"
+              ],
+              "customer": "client-one"
+            }
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1",
+            {
+              "page": 2,
+              "limit": 10,
+              "integrations": [
+                "channel-1"
+              ],
+              "customer": "client-one"
+            }
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "calendarQuery",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "getPostsList",
+        "args": [
+          {
+            "page": 2,
+            "limit": 10,
+            "integrations": [
+              "channel-1"
+            ],
+            "customer": "client-one"
+          }
+        ],
+        "reject": true
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1",
+            {
+              "page": 2,
+              "limit": 10,
+              "integrations": [
+                "channel-1"
+              ],
+              "customer": "client-one"
+            }
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1",
+            {
+              "page": 2,
+              "limit": 10,
+              "integrations": [
+                "channel-1"
+              ],
+              "customer": "client-one"
+            }
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "calendarQuery",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "searchPosts",
+        "args": [
+          {
+            "startDate": "2026-01-01",
+            "endDate": "2026-01-31",
+            "customer": "client-one",
+            "keywords": "فريق",
+            "cursor": 20
+          }
+        ],
+        "reject": false
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1",
+            {
+              "startDate": "2026-01-01",
+              "endDate": "2026-01-31",
+              "customer": "client-one",
+              "keywords": "فريق",
+              "cursor": 20
+            }
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1",
+            {
+              "startDate": "2026-01-01",
+              "endDate": "2026-01-31",
+              "customer": "client-one",
+              "keywords": "فريق",
+              "cursor": 20
+            }
+          ]
+        ],
+        "response": {
+          "id": "fixture"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "calendarQuery",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "action": "searchPosts",
+        "args": [
+          {
+            "startDate": "2026-01-01",
+            "endDate": "2026-01-31",
+            "customer": "client-one",
+            "keywords": "فريق",
+            "cursor": 20
+          }
+        ],
+        "reject": true
+      },
+      "reference": {
+        "calls": [
+          [
+            "org-1",
+            {
+              "startDate": "2026-01-01",
+              "endDate": "2026-01-31",
+              "customer": "client-one",
+              "keywords": "فريق",
+              "cursor": 20
+            }
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "org-1",
+            {
+              "startDate": "2026-01-01",
+              "endDate": "2026-01-31",
+              "customer": "client-one",
+              "keywords": "فريق",
+              "cursor": 20
+            }
+          ]
+        ],
+        "response": {
+          "error": "fixture service unavailable"
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "shortDecision",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "ask": false,
+        "messages": [
+          "رابط https://example.invalid",
+          "Second message"
+        ]
+      },
+      "reference": {
+        "calls": [
+          [
+            "رابط https://example.invalid",
+            "Second message"
+          ]
+        ],
+        "response": {
+          "ask": false
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "رابط https://example.invalid",
+            "Second message"
+          ]
+        ],
+        "response": {
+          "ask": false
+        }
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "shortDecision",
+      "path": "apps/backend/src/api/routes/posts.controller.ts",
+      "input": {
+        "ask": true,
+        "messages": [
+          "رابط https://example.invalid",
+          "Second message"
+        ]
+      },
+      "reference": {
+        "calls": [
+          [
+            "رابط https://example.invalid",
+            "Second message"
+          ]
+        ],
+        "response": {
+          "ask": true
+        }
+      },
+      "current": {
+        "calls": [
+          [
+            "رابط https://example.invalid",
+            "Second message"
+          ]
+        ],
+        "response": {
+          "ask": true
+        }
+      },
       "result": "MATCH"
     },
     {

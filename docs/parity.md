@@ -1,13 +1,13 @@
 # P05 · Reference comparison
 
-**Partial.** Of 150 isolated examples, 138 matched the imported application. The twelve
+**Partial.** Of 176 isolated examples, 164 matched the imported application. The twelve
 differences include **two changes that can break existing clients**. Check the mobile
 callback and SDK server address before migrating clients. The seven filename corrections
 and one optional diagnostic service are intentional. Two messages use the new product name. No further differences appeared
 in these examples.
 
 The [report](../evidence/P05/parity.json) covers all 35 features and 33 controller files
-in the [register](master-plan-v1/register.json). The runner invoked 46 of the 275 original
+in the [register](master-plan-v1/register.json). The runner invoked 59 of the 275 original
 HTTP handlers on both sides. All 68 comparisons still have an open runtime case. No paired
 full-stack journey has passed. Keep the TypeScript implementation available.
 
@@ -46,23 +46,25 @@ objects. A valid MP4 served through an opaque URL can still fail this filename r
 | Check | Result | Limit |
 | --- | --- | --- |
 | 35 requested capabilities and 33 controller files | 68 rows compared | Several features use the same handler. A paired helper or validation case covers only one part of a workflow. |
-| 331 distinct paths | 57 identical, 198 namespace edits, 55 other edits, 21 absent | The 19 authentication images and two testimonial components remain recorded. The earlier guidance file was a false AI match. Its removal remains in Git history. |
+| 331 distinct paths | 57 identical, 192 namespace edits, 61 other edits, 21 absent | The 19 authentication images and two testimonial components remain recorded. The earlier guidance file was a false AI match. Its removal remains in Git history. |
 | Nest declarations in 33 files | 275 endpoints in order, 274 identical declarations. POST /billing/sync adds the admin permission | Six decorated handler bodies changed. Guards, filters and middleware were not run. |
 | Counter, slicer, links and post codecs | 18 of 18 examples matched | Both sides use the same installed dependencies. Calendar and history tests round-trip synthetic JSON. |
 | Provider methods | 42 length cases across 36 adapter entries and six inline-image cases matched | Includes inherited methods and X account and article variants. Registration, payloads and live support remain open. |
-| Controller bodies | 57 of 60 examples matched | Includes membership filtering, queue slots, unavailable AI, admin denial, group projection and health failures. Services, validation results, exceptions and redirects are test doubles. |
+| Controller bodies | 83 of 86 examples matched | Includes membership filtering, queue slots, unavailable AI, admin denial, group projection and health failures. Services, validation results, exceptions and redirects are test doubles. |
 | SDK list request construction | One of two examples matched | A recording function intercepted requests before transport. |
 | YouTube single-video validation | 7 of 14 examples matched | The previous method accepted any path containing lowercase mp4. Postral checks the last filename before query and fragment, handles uppercase MP4 and rejects a bare hostname or extension. File content and provider acceptance still need independent checks. |
 | CLI, MCP and extension build | 6 of 6 examples matched | Config diagnostics with synthetic settings, event-stream negotiation and in-memory Arabic and English locale packaging. The original extension background worker was never loaded. |
 | Compose service selection | One of two examples matched | The development services agree after renaming. Spotlight is optional under the diagnostics profile in Postral. The comparison uses Compose configuration only. No services started. |
 
+The posts controller now has 26 additional paired cases. Twelve handlers each passed a successful call and propagated the exact service error. The cases cover post statistics, missing content, release lookup and update, four tag actions, calendar, list, search and slot selection. The runner checks argument order and the organization on each call. Short-link decisions preserved both boolean values and the input messages. These fixtures bypass transport, guards, DTO validation and storage.
+
 ## Where coverage is thin
 
-The 68 rows contain 204 links to 150 examples. **39 rows have a single example**.
-Another 17 have two, three have three, six have six, two have 14 and one has 58.
+The 68 rows contain 230 links to 176 examples. **37 rows have a single example**.
+Another 15 have two, five have three, five have six, two have eight, two have 14, one has 16 and one has 58.
 Examples shared by multiple rows count once in the execution totals.
 
-**229 handlers have no paired invocation.** All six changed handler bodies now have a paired invocation. The earlier callback check and the following isolated checks leave important integration work open.
+**216 handlers have no paired invocation.** All six changed handler bodies now have a paired invocation. The earlier callback check and the following isolated checks leave important integration work open.
 
 | Handler | Paired observation | Remaining runtime check |
 | --- | --- | --- |
@@ -76,7 +78,7 @@ blocks legacy workflow starts in Cloud preview. The [worker guard tests](../comm
 use recorded Temporal calls. Neither those checks nor a Cloud-only browser run proves
 the same behavior on the imported stack.
 
-The separate [PostgreSQL comparison](pg-roundtrip.md) tests real persistence. Unversioned saves preserve the original behavior. The opt-in single-draft version check intentionally rejects a stale edit. Its additional cases are outside the 150 isolated comparisons.
+The separate [PostgreSQL comparison](pg-roundtrip.md) tests real persistence. Unversioned saves preserve the original behavior. The opt-in single-draft version check intentionally rejects a stale edit. Its additional cases are outside the 176 isolated comparisons.
 
 The bulk scheduling row now links to the actual contract. The
 [post DTO](../libraries/nestjs-libraries/src/dtos/posts/create.post.dto.ts) allows an array of posts

@@ -14602,7 +14602,8 @@
         "result": "SOURCE_DIFFERENCE",
         "fixtureGroups": {
           "length": 10,
-          "links": 4
+          "links": 4,
+          "shortDecision": 2
         },
         "pendingRuntime": "Edit a bilingual thread with links and attachments. Compare rendered previews after save.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
@@ -14623,6 +14624,7 @@
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
         "fixtureGroups": {
+          "tags": 8,
           "posts": 6
         },
         "pendingRuntime": "Save a draft with incomplete channel settings. Reload and compare text, settings and media.",
@@ -14729,7 +14731,8 @@
       "comparison": {
         "result": "NAMESPACE_ONLY",
         "fixtureGroups": {
-          "calendar": 2
+          "calendar": 2,
+          "calendarQuery": 6
         },
         "pendingRuntime": "Drag a post across a timezone boundary. Compare the date after refreshing both calendars.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
@@ -14765,7 +14768,7 @@
       "comparison": {
         "result": "NAMESPACE_ONLY",
         "fixtureGroups": {
-          "slots": 1
+          "slots": 3
         },
         "pendingRuntime": "Restart a worker during a synthetic job. Compare retry state and duplicate receipts.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
@@ -14786,7 +14789,8 @@
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
         "fixtureGroups": {
-          "history": 2
+          "history": 2,
+          "postHistory": 6
         },
         "pendingRuntime": "Paginate published and failed posts. Compare ordering, remote links and status after restart.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
@@ -14998,7 +15002,8 @@
       "comparison": {
         "result": "NAMESPACE_ONLY",
         "fixtureGroups": {
-          "analytics": 1
+          "analytics": 1,
+          "postMetrics": 2
         },
         "pendingRuntime": "Seed two dated channel metrics. Compare aggregates and empty date ranges.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
