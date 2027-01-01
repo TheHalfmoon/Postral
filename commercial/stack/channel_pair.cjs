@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 // application code, the SDK message builder and Axios serialization intact.
 if(process.env.POSTRAL_CHAT_FIXTURE==='1' && require('node:worker_threads').isMainThread){
   const os=require('node:os');
-  const {appendFileSync}=require('node:fs');
+  const {appendFileSync,readFileSync,existsSync}=require('node:fs');
   const {join}=require('node:path');
   const home=os.homedir();
   assert.match(home,/^\/tmp\/postral-cloud\.[a-zA-Z0-9]{8}$/);
@@ -36,9 +36,57 @@ if(process.env.POSTRAL_CHAT_FIXTURE==='1' && require('node:worker_threads').isMa
     });
   };
   const {getSsrfSafeAxios}=load(join(process.cwd(),'dist/libraries/nestjs-libraries/src/dtos/webhooks/ssrf.safe.dispatcher.js'));
+  // Resolve the SDK's own Axios dependency, including pnpm's nested installation.
+  // Exercise publishCast and its wire serializer before acknowledging a cast.
+  const sdkAxios=require('node:module').createRequire(load.resolve('@neynar/nodejs-sdk'))('axios');
+  sdkAxios.defaults.adapter=async config=>verify('wrapcast',()=>{
+    const target=new URL(config.url,config.baseURL);
+    assert.equal(target.origin,'https://api.neynar.com');
+    assert.match(target.pathname,/^\/v2\/farcaster\/cast\/?$/);
+    assert.equal(config.method,'post');
+    assert.equal(config.headers.get('x-api-key'),'offline-neynar');
+    const body=JSON.parse(config.data);
+    assert.equal(body.signer_uuid,'recording-wrapcast');
+    assert.equal(body.channel_id,'local');
+    assert.equal(body.text,'Recording 530 اختبار');
+    assert.deepEqual(body.embeds,[]);
+    const data={success:true,cast:{hash:'0x'+'ab'.repeat(20),author:{username:'localnews',fid:530}}};
+    return {data,status:200,statusText:'OK',headers:{},config};
+  });
   const client=getSsrfSafeAxios();
   client.defaults.adapter=async config=>{
     const reply=data=>({data,status:200,statusText:'OK',headers:{},config});
+    const shot=join(home,'paired-shot-url');
+    if(existsSync(shot)&&config.url===readFileSync(shot,'utf8')){
+      assert.equal(config.method,'get');
+      assert.equal(config.responseType,'stream');
+      appendFileSync(join(home,'paired-channels'),'dribbble:read\n');
+      const data=require('node:stream').Readable.from([readFileSync(join(home,'shot.png'))]);
+      return {...reply(data),headers:{'content-type':'image/png'}};
+    }
+    if(config.url==='https://api.dribbble.com/v2/shots'){
+      const chunks=[];
+      await require('node:stream/promises').pipeline(config.data,new (require('node:stream').Writable)({
+        write(chunk,encoding,next){chunks.push(chunk);next();}
+      }));
+      return verify('dribbble',()=>{
+        assert.equal(config.method,'post');
+        assert.equal(config.headers.get('Authorization'),'Bearer recording-dribbble');
+        const boundary=config.data.getBoundary();
+        assert.equal(config.headers.get('Content-Type'),'multipart/form-data; boundary='+boundary);
+        const parts=Buffer.concat(chunks).toString('latin1').split('--'+boundary);
+        assert.equal(parts.length,5);
+        const filename=readFileSync(shot,'utf8').split('/').at(-1);
+        const [header,bytes]=parts[1].slice(2,-2).split(/\r\n\r\n(.*)/s);
+        assert([filename,'shot.png'].some(name=>header===
+          'Content-Disposition: form-data; name="image"; filename="'+name+'"\r\nContent-Type: image/png'));
+        assert.deepEqual(Buffer.from(bytes,'latin1'),readFileSync(join(home,'shot.png')));
+        assert.equal(parts[2].trim(),'Content-Disposition: form-data; name="title"\r\n\r\nLocal artwork');
+        assert.equal(Buffer.from(parts[3].trim(),'latin1').toString('utf8'),
+          'Content-Disposition: form-data; name="description"\r\n\r\nRecording 531 اختبار');
+        return {status:201,statusText:'Created',headers:{location:'https://api.dribbble.com/v2/shots/6031'},config,data:{}};
+      });
+    }
     if(config.url==='https://www.moltbook.com/api/v1/posts'){
       return verify('moltbook',()=>{
         assert.equal(config.method,'post');

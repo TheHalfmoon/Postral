@@ -6,6 +6,32 @@ const {join}=require('node:path');
 const assert=require('node:assert/strict');
 assert.deepEqual(Object.keys(networkInterfaces()),['lo']);
 assert.notEqual(process.getuid(),0);
+// Only the uploaded test image may stand in for a public image host.
+// The provider still runs its own sharp check on the exact uploaded bytes.
+if(process.cwd().endsWith('/apps/backend')&&require('node:worker_threads').isMainThread){
+  assert.match(homedir(),/^\/tmp\/postral-cloud\.[a-zA-Z0-9]{8}$/);
+  assert.equal(process.env.TEMPORAL_ADDRESS,'127.0.0.1:7233');
+  const {existsSync,readFileSync}=require('node:fs');
+  const load=require('node:module').createRequire(join(process.cwd(),'dist/apps/backend/src/main.js'));
+  load('reflect-metadata');
+  const {getSsrfSafeAxios}=load(join(process.cwd(),'dist/libraries/nestjs-libraries/src/dtos/webhooks/ssrf.safe.dispatcher.js'));
+  const shot=join(homedir(),'paired-shot-url');
+  getSsrfSafeAxios().interceptors.request.use(request=>{
+    if(existsSync(shot)&&request.url===readFileSync(shot,'utf8')){
+      request.adapter=async config=>{
+        assert.match(config.url,/^http:\/\/127\.0\.0\.1:4200\/uploads\/[^?#]+\.png$/);
+        assert.equal(config.method,'get');
+        assert.equal(config.responseType,'arraybuffer');
+        const data=readFileSync(join(homedir(),'shot.png'));
+        assert.equal(data.readUInt32BE(16),400);
+        assert.equal(data.readUInt32BE(20),300);
+        appendFileSync(join(homedir(),'paired-shot-validation'),'400x300\n');
+        return {status:200,statusText:'OK',headers:{'content-type':'image/png'},config,data};
+      };
+    }
+    return request;
+  });
+}
 const direct=globalThis.fetch;
 globalThis.fetch=async (url,options={})=>{
   if (url==='https://reel.farm/api/v1/videos?limit=1') {

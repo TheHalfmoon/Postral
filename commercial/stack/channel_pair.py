@@ -32,6 +32,8 @@ CHANNELS = {
     'telegram': ('fixturechat','6027','https://t.me/fixturechat/6027'),
     'discord': ('528','6028','https://discord.com/channels/528/8028/6028'),
     'moltbook': ('529','6029','https://www.moltbook.com/post/6029'),
+    'wrapcast': ('530','0x'+'ab'*20,'https://warpcast.com/localnews/0x'+'ab'*20),
+    'dribbble': ('531','6031','https://dribbble.com/shots/6031'),
     'x': ('513','6013','https://twitter.com/fixture/status/6013'),
     'bluesky': ('did:plc:abcdefghijklmnopqrstuvwx',
                 'at://did:plc:abcdefghijklmnopqrstuvwx/app.bsky.feed.post/3kftjoqu4hl2u',
@@ -46,7 +48,7 @@ CHANNELS = {
 }
 
 
-def publish(a,b,await_workflow,capture,image,video):
+def publish(a,b,await_workflow,capture,image,video,shot):
     # Start all timers first. LinkedIn uses a durable wait between arming
     # and confirming the creation. Check they share no grants or receipts.
     # Use the built application's own instance settings format and transient
@@ -122,6 +124,11 @@ def publish(a,b,await_workflow,capture,image,video):
                        AND "organizationId"=:'org' """,channel=channel,org=a[1])
         if provider=='skool':
             settings.update(group='group-local',title='Local news',label='local')
+        if provider=='wrapcast':
+            settings.update(subreddit=[dict(value=dict(id='local'))])
+        if provider=='dribbble':
+            settings.update(title='Local artwork')
+            media=[shot]
         if provider=='telegram':
             app.sql("""UPDATE "Integration" SET token='-1005027' WHERE id=:'channel'
                        AND "organizationId"=:'org' """,channel=channel,org=a[1])
@@ -190,6 +197,9 @@ def publish(a,b,await_workflow,capture,image,video):
             results[provider]['media']='inline'
         if media==[video]:
             results[provider]['media']='h264'
+        if provider=='dribbble':
+            assert (app.LAB/'paired-shot-validation').read_text().splitlines()==['400x300']
+            results[provider]['dimensions']=[400,300]
         if provider=='mastodon':
             report='/analytics/'+channel+'/posts?date=7'
             assert api(report,cookie=b[0])==[]
@@ -215,6 +225,7 @@ def publish(a,b,await_workflow,capture,image,video):
             'wordpress':['types','publish'],
             'lemmy':['login','publish'],
             'discord':['guild','publish'],
+            'dribbble':['read','publish'],
             'reddit':['rate','publish'],
             'youtube':['session','probe','probe','upload'],
             'tiktok':['init','upload','check'],

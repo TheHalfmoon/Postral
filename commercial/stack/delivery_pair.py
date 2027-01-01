@@ -16,7 +16,7 @@ from journey import HOST,WEB,api,request
 def upload(a,b,kind,fixture=None):
     from sdk_pair import PNG
     if kind=='image':
-        data=base64.b64decode(PNG)
+        data=fixture.read_bytes() if fixture else base64.b64decode(PNG)
         ext='png'
     elif fixture:
         assert kind=='video'
@@ -75,7 +75,7 @@ def delivery(a,b,channel,service,await_workflow,capture,diagnostics):
     assert not log.exists() and not invalid.exists()
     driver=Path(__file__).resolve().with_suffix('.cjs')
     env=dict(os.environ,EXCLUDE_QUEUE=','.join(excluded),VK_ID='local-vk',TWITCH_CLIENT_ID='local-chat',
-             DISCORD_BOT_TOKEN_ID='offline-chat',TELEGRAM_TOKEN='offline-telegram',POSTRAL_CHAT_FIXTURE='1',
+             NEYNAR_SECRET_KEY='offline-neynar',DISCORD_BOT_TOKEN_ID='offline-chat',TELEGRAM_TOKEN='offline-telegram',POSTRAL_CHAT_FIXTURE='1',
              NODE_OPTIONS=os.environ['NODE_OPTIONS']+' --require='+str(driver)
                           +' --require='+str(driver.with_name('channel_pair.cjs')))
     def exercise(kind, reuse=None):
@@ -166,7 +166,12 @@ def delivery(a,b,channel,service,await_workflow,capture,diagnostics):
         (app.LAB/'paired-channel-image').write_text(image['path'])
         clip={'id':video['id'],'path':video['path']}
         (app.LAB/'paired-channel-video').write_text(clip['path'])
-        app.stage('recording channels',lambda:publish(a,b,await_workflow,capture,image,clip))
+        shotfile=app.LAB/'shot.png'
+        subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-f','lavfi','-i','testsrc=size=400x300',
+                        '-frames:v','1','-threads','1',shotfile],check=True,timeout=15)
+        shot=upload(a,b,'image',shotfile)
+        (app.LAB/'paired-shot-url').write_text(shot['path'])
+        app.stage('recording channels',lambda:publish(a,b,await_workflow,capture,image,clip,shot))
         from content_limits import limits
         app.stage('registered content limits',lambda:limits(
             a,b,image,clip,capture,diagnostics))
