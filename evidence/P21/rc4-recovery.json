@@ -1,0 +1,176 @@
+[
+  {
+    "architecture": "win-x64",
+    "driver": "f1d771e911e8772b2d9b0ab9d5783e3860f3c17b",
+    "job": "https://github.com/TheHalfmoon/Postral/actions/runs/53198096391/job/164740188802",
+    "build": 53198096391,
+    "previous": 53161846887,
+    "corruptRefused": true,
+    "upgrade": [
+      "0.1.0",
+      "0.1.1"
+    ],
+    "wal": {
+      "bulk": {
+        "commit_frames": 0,
+        "complete_wal_frames": 128,
+        "exact_recovery": true,
+        "exit_code": 1,
+        "recovered_counts": {
+          "audit": 121,
+          "brands": 1,
+          "posts": 121,
+          "revisions": 121
+        },
+        "recovered_version": 2,
+        "replayed": 0,
+        "retried_drafts": 120,
+        "retry_counts": {
+          "audit": 241,
+          "brands": 1,
+          "posts": 241,
+          "revisions": 241
+        }
+      },
+      "cli_sha256": "65ea820b68da661395e4a923c1797fcb62f8768e5b5e2f6fb3210fd825ad7dbe",
+      "migration": {
+        "backfilled_attempts": 120,
+        "commit_frames": 0,
+        "complete_wal_frames": 256,
+        "exact_recovery": true,
+        "exit_code": 1,
+        "recovered_counts": {
+          "audit": 121,
+          "brands": 1,
+          "posts": 121,
+          "revisions": 121
+        },
+        "recovered_version": 1,
+        "retry_counts": {
+          "audit": 121,
+          "brands": 1,
+          "posts": 121,
+          "revisions": 121
+        },
+        "retry_version": 2
+      },
+      "sqlite_fixture": "3.49.1"
+    }
+  },
+  {
+    "architecture": "mac-arm64",
+    "driver": "f1d771e911e8772b2d9b0ab9d5783e3860f3c17b",
+    "job": "https://github.com/TheHalfmoon/Postral/actions/runs/53198112888/job/164738743145",
+    "build": 53191732182,
+    "previous": 53161850893,
+    "corruptRefused": true,
+    "upgrade": [
+      "0.1.0",
+      "0.1.1"
+    ],
+    "wal": {
+      "bulk": {
+        "commit_frames": 0,
+        "complete_wal_frames": 246,
+        "exact_recovery": true,
+        "exit_code": -9,
+        "recovered_counts": {
+          "audit": 121,
+          "brands": 1,
+          "posts": 121,
+          "revisions": 121
+        },
+        "recovered_version": 2,
+        "replayed": 0,
+        "retried_drafts": 120,
+        "retry_counts": {
+          "audit": 241,
+          "brands": 1,
+          "posts": 241,
+          "revisions": 241
+        }
+      },
+      "cli_sha256": "32c0c5f596bf853f069d4683fc2130222359d5db7674dffd699facc85143b1bf",
+      "migration": {
+        "backfilled_attempts": 120,
+        "commit_frames": 0,
+        "complete_wal_frames": 263,
+        "exact_recovery": true,
+        "exit_code": -9,
+        "recovered_counts": {
+          "audit": 121,
+          "brands": 1,
+          "posts": 121,
+          "revisions": 121
+        },
+        "recovered_version": 1,
+        "retry_counts": {
+          "audit": 121,
+          "brands": 1,
+          "posts": 121,
+          "revisions": 121
+        },
+        "retry_version": 2
+      },
+      "sqlite_fixture": "3.55.0"
+    }
+  },
+  {
+    "architecture": "mac-x64",
+    "driver": "ebdd0650bbf8cd4761763e2b5856a1e0f1acbe06",
+    "job": "https://github.com/TheHalfmoon/Postral/actions/runs/53198296901/job/164739330165",
+    "build": 53165202312,
+    "previous": 53161846887,
+    "corruptRefused": true,
+    "upgrade": [
+      "0.1.0",
+      "0.1.1"
+    ],
+    "wal": {
+      "bulk": {
+        "commit_frames": 0,
+        "complete_wal_frames": 4,
+        "exact_recovery": true,
+        "exit_code": -9,
+        "recovered_counts": {
+          "audit": 121,
+          "brands": 1,
+          "posts": 121,
+          "revisions": 121
+        },
+        "recovered_version": 2,
+        "replayed": 0,
+        "retried_drafts": 120,
+        "retry_counts": {
+          "audit": 241,
+          "brands": 1,
+          "posts": 241,
+          "revisions": 241
+        }
+      },
+      "cli_sha256": "37d69c91019b15650bcf0b93e7fec92ca5f1f49e945b4db4493f3fe6eb509f85",
+      "migration": {
+        "backfilled_attempts": 120,
+        "commit_frames": 0,
+        "complete_wal_frames": 134,
+        "exact_recovery": true,
+        "exit_code": -9,
+        "recovered_counts": {
+          "audit": 121,
+          "brands": 1,
+          "posts": 121,
+          "revisions": 121
+        },
+        "recovered_version": 1,
+        "retry_counts": {
+          "audit": 121,
+          "brands": 1,
+          "posts": 121,
+          "revisions": 121
+        },
+        "retry_version": 2
+      },
+      "sqlite_fixture": "3.53.4"
+    }
+  }
+]

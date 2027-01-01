@@ -7466,7 +7466,7 @@
         "P13"
       ],
       "status": "PARTIAL",
-      "scope": "Forced stop after a committed simulation, relaunch and exact snapshot. Interruption during an in-flight write remains open.",
+      "scope": "Desktop relaunch after a committed simulation. Interrupted writes passed on the packaged CLI. Desktop interruption during a write remains open.",
       "scenario": "P11"
     },
     {
@@ -13678,7 +13678,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "docs/desktop.md",
+      "evidence": "evidence/P21/rc4-recovery.json",
       "source": [
         "jest.config.ts"
       ],
@@ -13691,8 +13691,8 @@
         "P12",
         "P18"
       ],
-      "status": "PARTIAL",
-      "scope": "Forced stop after a committed simulation, relaunch and exact snapshot. Interruption during an in-flight write remains open.",
+      "status": "VERIFIED",
+      "scope": "Three clean desktop architectures. Corrupt kit refused without changing the previous profile, upgrade and restore, interruption of packaged SQLite migration and bulk write, exact recovery, retry and uninstall. Internal builds only.",
       "scenario": "P21"
     },
     {

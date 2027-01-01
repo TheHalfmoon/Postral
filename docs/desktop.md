@@ -6,7 +6,7 @@ Use the optional `previous` input in [engineering](../.github/workflows/engineer
 
 On a disposable host, the drivers check each archive against its revision, platform and manifest. The first installed app creates a workspace. Its companion CLI saves a bilingual draft. The current installer runs in place on Windows, while macOS replaces the app bundle in the temporary home. The new app opens the existing profile before the CLI compares the complete workspace snapshot. The installed worker then simulates a scheduled post in the background. The driver force-stops only that app after the commit, reopens it, compares the snapshot again and checks integrity and data retention after removal.
 
-These checks cover local data only. Studio has no SaaS login or remote workspace connection. The forced stop occurs after commit and does not test interruption during a write. Record the revision pair and hosted results for Windows, Intel Mac and Apple Silicon separately before claiming upgrade coverage.
+These checks cover local data only. Studio has no SaaS login or remote workspace connection. The desktop forced stop occurs after commit. The [RC4 recovery records](../evidence/P21/rc4-recovery.json) also exercise interrupted writes with the packaged CLI on Windows x64, Intel Mac and Apple Silicon. The clean driver refuses a damaged archive and checks that the installed binary and user database are unchanged. A fresh disposable database uses test triggers to hold a migration and a bulk transaction open while pages spill. The driver terminates the CLI, inspects uncommitted WAL frames, compares the exact schema and rows, then retries. This leaves interruption during a GUI write untested.
 
 ## macOS engineering bundle
 

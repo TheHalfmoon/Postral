@@ -32,7 +32,7 @@ redis/usr/bin/redis-server --version
 version=1.5.1
 archive="temporal_cli_${version}_linux_amd64.tar.gz"
 digest=ddc95e08b0b076efd4ea9733a3f488eb7d2be875f8834e616cd2a37358b4852d
-curl -fsSL --retry 3 "https://github.com/temporalio/cli/releases/download/v$version/$archive" -o "$archive"
+curl -fsSL --retry 3 --retry-all-errors --retry-max-time 90 --connect-timeout 15 "https://github.com/temporalio/cli/releases/download/v$version/$archive" -o "$archive"
 printf '%s  %s\n' "$digest" "$archive" | sha256sum --check -
 tar -xzf "$archive" temporal
 test -x temporal

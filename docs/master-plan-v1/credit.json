@@ -61,7 +61,7 @@
   },
   "PR-UX-2122": {
     "evidence": "docs/desktop.md",
-    "scope": "Forced stop after a committed simulation, relaunch and exact snapshot. Interruption during an in-flight write remains open."
+    "scope": "Desktop relaunch after a committed simulation. Interrupted writes passed on the packaged CLI. Desktop interruption during a write remains open."
   },
   "PR-UX-2124": {
     "evidence": "evidence/P11/webview.json",
@@ -280,8 +280,8 @@
     "scope": "Second-host engineering kits on Windows x64, macOS Intel and Apple Silicon. Installed 0.1.0, upgraded to 0.1.1, restored the earlier backup separately and removed the installed application with the profile intact."
   },
   "PR-REL-3415": {
-    "evidence": "docs/desktop.md",
-    "scope": "Forced stop after a committed simulation, relaunch and exact snapshot. Interruption during an in-flight write remains open."
+    "evidence": "evidence/P21/rc4-recovery.json",
+    "scope": "Three clean desktop architectures. Corrupt kit refused without changing the previous profile, upgrade and restore, interruption of packaged SQLite migration and bulk write, exact recovery, retry and uninstall. Internal builds only."
   },
   "PR-REL-3416": {
     "evidence": "evidence/P06/tests.txt",

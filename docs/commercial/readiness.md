@@ -20,7 +20,7 @@ Only verified entries count toward completion. Partial work and external depende
 
 ## Preserved V1 records
 
-The [original report](../progress.md#requirements) records 44 verified requirements out of 455. The [comparison register](../parity.md) has 56 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
+The [original report](../progress.md#requirements) records 45 verified requirements out of 455. The [comparison register](../parity.md) has 56 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
 
 ## Release gates
 
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `c0b578591e6d`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `5b6fe5f208ac`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

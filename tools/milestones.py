@@ -166,8 +166,17 @@ mark('3410 3411 3412 3413 3414','VERIFIED','docs/desktop.md',
      'Second-host engineering kits on Windows x64, macOS Intel and Apple Silicon. Installed 0.1.0, upgraded to 0.1.1, restored the earlier backup separately and removed the installed application with the profile intact.')
 mark('2117','VERIFIED','docs/desktop.md',
      'Packaged CLI backup and integrity-checked restore to a separate SQLite file on three clean hosts. The installed application retained its original profile. No graphical backup controls claimed.')
-mark('2122 3415','PARTIAL','docs/desktop.md',
-     'Forced stop after a committed simulation, relaunch and exact snapshot. Interruption during an in-flight write remains open.')
+mark('2122','PARTIAL','docs/desktop.md',
+     'Desktop relaunch after a committed simulation. Interrupted writes passed on the packaged CLI. Desktop interruption during a write remains open.')
+recovery=read('evidence/P21/rc4-recovery.json')
+assert {x['architecture'] for x in recovery}=={'win-x64','mac-arm64','mac-x64'} and len(recovery)==3
+for x in recovery:
+ assert x['upgrade']==['0.1.0','0.1.1'] and x['corruptRefused']
+ for operation in ('migration','bulk'):
+  step=x['wal'][operation]
+  assert step['exact_recovery'] and step['exit_code'] and step['complete_wal_frames']>=2 and not step['commit_frames']
+mark('3415','VERIFIED','evidence/P21/rc4-recovery.json',
+     'Three clean desktop architectures. Corrupt kit refused without changing the previous profile, upgrade and restore, interruption of packaged SQLite migration and bulk write, exact recovery, retry and uninstall. Internal builds only.')
 mark('3400','PARTIAL','docs/desktop.md',
      'Three hosted desktop architectures. Windows 11 and corrupt-upgrade recovery remain open.')
 save(d/'progress.json',p);save(d/'credit.json',evidence)
