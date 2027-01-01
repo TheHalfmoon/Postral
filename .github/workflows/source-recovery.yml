@@ -78,6 +78,7 @@ jobs:
           CARGO_INCREMENTAL: 0
         run: |
           set -eu
+          python3 -B tools/milestones.py
           python3 -B tools/check_start.py
           python3 -B tools/identity_test.py -v
           python3 -B tools/github-report.py --check
@@ -95,4 +96,4 @@ jobs:
           assert len(gates) == 32 and gates['CG31'] != 'VERIFIED'
           print('PASS source recovery only. Distribution remains blocked.')
           PY
-          git diff --exit-code --quiet
+          git diff --exit-code --stat

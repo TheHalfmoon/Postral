@@ -4,7 +4,7 @@ import re,json,hashlib
 from acceptance import bind
 d=Path('docs/master-plan-v1')
 def read(n):return json.loads((d/n).read_text('utf-8'))
-def write(n,v):(d/n).write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n','utf8')
+def write(n,v):(d/n).write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n','utf8',newline='\r\n')
 if not (d/'tree.sha256').is_file() or not (d/'tree.json').is_file() or hashlib.sha256((d/'tree.json').read_bytes()).hexdigest()!=(d/'tree.sha256').read_text().strip():
  raise SystemExit('Missing or stale inventory. Run python tools/tree.py first')
 tree={f for f,size,h in read('tree.json')}

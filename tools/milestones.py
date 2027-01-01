@@ -4,7 +4,7 @@ from pathlib import Path as P
 from continuation import assess
 d=P('docs/master-plan-v1')
 def read(f):return json.loads(P(f).read_text('utf-8-sig'))
-def save(f,v):P(f).write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n','utf8')
+def save(f,v):P(f).write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n','utf8',newline='\r\n')
 r=read(d/'register.json')
 p={}
 def txt(path):return P('evidence',path).read_text('utf-8-sig')
