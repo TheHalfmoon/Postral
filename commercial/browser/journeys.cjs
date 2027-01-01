@@ -1569,6 +1569,41 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await refuseSchedule(changedCampaign);
   assert.equal(await control('campaign-proof',tag),true);
   report('campaign',lang,width);
+  const checks={
+    'en-1366':['summary','repurpose','tone'],
+    'en-375':['caption','hashtags','thread'],
+    'ar-1366':['quality','translate','accessibility'],
+    'ar-375':['adapt','altText','rewrite'],
+  };
+  const savedIds=await reviewIds();
+  for(const task of checks[tag]){
+    mark('studio-tool-'+task);
+    await page.goto(web+'/studio');
+    await visible('studio-space');
+    await test('studio-space').selectOption(spaceId);
+    await test('studio-task').selectOption(task);
+    await test('studio-language').selectOption(lang);
+    await test('studio-voice').fill('Friendly');
+    await test('studio-platform').fill('Threads');
+    await test('studio-brief').fill('Workspace test '+task+' · صورة قارب في الميناء');
+    assert(await test('studio-generate').isDisabled());
+    await test('studio-consent').check();
+    const ready=page.waitForResponse(r=>r.url()===api+'/commercial/studio' && r.request().method()==='POST');
+    await click('studio-generate');
+    const response=await ready;
+    assert.equal(response.status(),201);
+    assert.equal(response.request().postDataJSON().task,task);
+    const field=['altText','quality','accessibility'].includes(task)?'studio-advice':'studio-output';
+    await page.waitForFunction(({field,suggestion})=>{
+      const el=document.querySelector('[data-testid="'+field+'"]');
+      return (el?.value||el?.textContent||'').includes(suggestion);
+    },{field,suggestion});
+    assert(!await test('studio-consent').isChecked());
+    await size(page);
+  }
+  await call('studio',429,'draft',{...prompt,requestId:randomUUID()});
+  assert.deepEqual(await reviewIds(),savedIds);
+  report('studio-tools',lang,width);
   mark('expiry');
   assert.equal(await control('expire',tag),true);
   assert.equal((await call('overview')).contract.state,'expired');

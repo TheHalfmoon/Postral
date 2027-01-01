@@ -170,7 +170,7 @@ test('edits and failures require fresh consent, and each send has a unique reque
   assert.deepEqual(reads, ['/commercial/overview', '/commercial/studio']);
   assert.equal(screen.queryByText(reader.name), null);
   assert.equal(screen.getByLabelText('Workspace').value, owner.id);
-  assert.equal(screen.getByLabelText('Task').options.length, 7);
+  assert.equal(screen.getByLabelText('Task').options.length, 14);
   const check = screen.getByRole('checkbox');
   const send = button('Generate draft');
   assert.equal(send.disabled, true);

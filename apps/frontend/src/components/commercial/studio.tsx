@@ -22,6 +22,13 @@ const tasks = [
   ['hashtags', 'Suggest hashtags', 'اقتراح وسوم'],
   ['thread', 'Write a thread', 'كتابة سلسلة'],
   ['campaign', 'Plan a campaign', 'تخطيط حملة'],
+  ['summary', 'Summarize', 'تلخيص النص'],
+  ['repurpose', 'Repurpose as a post', 'تحويل النص إلى منشور'],
+  ['tone', 'Change the tone', 'تغيير نبرة النص'],
+  ['caption', 'Write a caption from a brief', 'كتابة تعليق من وصف'],
+  ['accessibility', 'Review accessibility', 'مراجعة سهولة الوصول'],
+  ['quality', 'Review writing quality', 'مراجعة جودة الكتابة'],
+  ['altText', 'Suggest alternative text', 'اقتراح نص بديل'],
 ] as const;
 
 export function WritingStudio() {
@@ -130,6 +137,9 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
     account.spaces.length === 1 ? account.spaces[0].id : ''
   );
   const [task, setTask] = useState('post');
+  const advisory = ['accessibility', 'quality', 'altText'].includes(task);
+  const [advice, setAdvice] = useState<{ task: string; body: string }>();
+  const adviceLabel = tasks.find(([id]) => id === advice?.task);
   const [language, setLanguage] = useState(ar ? 'ar' : 'en');
   const [text, setText] = useState('');
   const [voice, setVoice] = useState('');
@@ -159,11 +169,12 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
       !frozen &&
       text.trim() &&
       text.length <= 4000 &&
+      (task !== 'tone' || voice.trim()) &&
       voice.length <= 160 &&
       platform.length <= 60 &&
       remaining !== 0
   );
-  const hasWork = !!(attempt || text || draft || voice || platform);
+  const hasWork = !!(attempt || advice || text || draft || voice || platform);
 
   useEffect(() => () => pending.current?.abort(), []);
 
@@ -222,6 +233,14 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
       )
         throw Error();
       if (!controller.signal.aborted) {
+        if (advisory) {
+          // A review is not a replacement draft or an approval. Retain the
+          // previous draft's request ID and campaign choices for manual review.
+          setAdvice({ task, body: result.draft });
+          setRemaining(result.remaining);
+          return;
+        }
+        setAdvice(undefined);
         setDraft(result.draft);
         // Bind the choice to the completed generation, not the next task selector.
         const parts = result.proposals;
@@ -284,6 +303,7 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
     setVoice('');
     setPlatform('');
     setDraft('');
+    setAdvice(undefined);
     setAttempt(undefined);
     setCampaign(false);
     setCampaignResult(false);
@@ -381,7 +401,10 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
                 </label>
               </div>
               <label>
-                {t('Source text or idea', 'النص الأصلي أو الفكرة')}
+                {task === 'altText' || task === 'caption'
+                  ? t('Describe the media in words. Only the text brief is used.',
+                      'صِف الوسائط بالكلمات. يُستخدم النص فقط.')
+                  : t('Source text or idea', 'النص الأصلي أو الفكرة')}
                 <textarea
                   dir="auto"
                   required
@@ -399,9 +422,13 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
                 <small dir="ltr">{text.length} / 4000</small>
               </label>
               <label>
-                {t('Brand voice (optional)', 'أسلوب العلامة (اختياري)')}
+                {task === 'tone'
+                  ? t('Target tone (required)', 'النبرة المطلوبة (إلزامي)')
+                  : t('Brand voice (optional)', 'أسلوب العلامة (اختياري)')}
                 <input
                   dir="auto"
+                  required={task === 'tone'}
+                  data-testid="studio-voice"
                   maxLength={160}
                   spellCheck={false}
                   value={voice}
@@ -415,6 +442,7 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
                   dir="auto"
                   maxLength={60}
                   spellCheck={false}
+                  data-testid="studio-platform"
                   value={platform}
                   onChange={(e) => setPlatform(e.target.value)}
                 />
@@ -444,7 +472,7 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
                 )}
               </span>
             </label>
-            {draft && model && (
+            {draft && model && !advisory && (
               <p>
                 {t(
                   'A new result will replace your edited draft. Copy it first if you want to keep it.',
@@ -459,6 +487,8 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
             >
               {busy
                 ? t('Writing…', 'جارٍ الكتابة…')
+                : advisory
+                ? t('Get suggestions', 'عرض الاقتراحات')
                 : t('Generate draft', 'إنشاء مسودة')}
             </button>
             {issue !== undefined && (
@@ -500,6 +530,15 @@ function DraftDesk({ account, model, ar }: Studio & { ar: boolean }) {
                 </>
               )}
             </p>
+            {advice && adviceLabel && (
+              <section aria-live="polite">
+                <h3>{ar ? adviceLabel[2] : adviceLabel[1]}</h3>
+                <p>{t('Suggestion for your last brief. Your draft is unchanged.',
+                  'اقتراح للتعليمات الأخيرة. لم تتغيّر مسودتك.')}</p>
+                <textarea data-testid="studio-advice" readOnly dir="auto" rows={5}
+                  aria-label={ar ? adviceLabel[2] : adviceLabel[1]} value={advice.body} />
+              </section>
+            )}
             {campaignResult && !proposals && transfer !== 'saved' && (
               <p data-testid="studio-campaign-fallback">
                 {t(

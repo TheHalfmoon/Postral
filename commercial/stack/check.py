@@ -299,8 +299,20 @@ def studio_protocol():
                 system, user = payload['messages']
                 assert system['role'] == 'system' and user['role'] == 'user'
                 assert set(json.loads(user['content'])) == {'text', 'voice', 'platform'}
-                assert 'campaign drafts' in system['content'] and 'Do not schedule' in system['content']
-                assert 'separated by one blank line' in system['content']
+                fields=json.loads(user['content'])
+                if fields['text'].startswith('Workspace test '):
+                    task=fields['text'].split()[2]
+                    expected={'summary':'Summarize the source','repurpose':'Repurpose the source',
+                              'tone':'Rewrite the source','caption':'Write a caption',
+                              'accessibility':'Review accessibility','quality':'Review editorial quality',
+                              'altText':'Suggest concise alternative text','thread':'Propose a numbered thread',
+                              'hashtags':'Suggest up to five','translate':'Translate the text',
+                              'adapt':'Adapt the draft','rewrite':'Edit the supplied draft'}
+                    assert fields['platform']=='Threads' and fields['voice']=='Friendly'
+                    assert system['content'].startswith(expected[task])
+                else:
+                    assert 'campaign drafts' in system['content'] and 'Do not schedule' in system['content']
+                    assert 'separated by one blank line' in system['content']
                 language, = [lang for lang in ('English', 'Arabic') if 'in ' + lang + '.' in system['content']]
             except Exception:
                 languages.append('invalid')
@@ -452,7 +464,7 @@ def browser_checks(messages, other):
         assert after>before
         print("CLOUD_MEDIA",json.dumps(dict(before_bytes=before,after_bytes=after,
                                             retained_delta_bytes=after-before)))
-        assert sorted(languages) == ['Arabic'] * 4 + ['English'] * 4
+        assert sorted(languages) == ['Arabic'] * 10 + ['English'] * 10
 
 
 def check_dependencies(*expected_down):

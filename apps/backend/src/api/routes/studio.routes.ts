@@ -11,6 +11,13 @@ import { directSession } from './commercial-session';
 
 const tasks = {
   post: 'Write one concise social media post.',
+  summary: 'Summarize the source in up to three sentences. Preserve qualifications, dates, names and numbers. Do not add conclusions.',
+  repurpose: 'Repurpose the source as a standalone social post. Use a different opening and structure, retain attribution and essential caveats, and respect the stated platform.',
+  tone: 'Rewrite the source in the supplied voice. Preserve facts, obligations, links and mentions. Do not introduce new promises.',
+  caption: 'Write a caption using only the text brief. Do not claim to see or hear media. Do not infer unseen details or produce invented dialogue.',
+  accessibility: 'Review accessibility of the supplied text. Identify concrete obstacles involving wording, links, emoji and hashtag readability. Give a short suggested fix for each. Do not claim compliance.',
+  quality: 'Review editorial quality of the supplied text. Flag ambiguity, unsupported claims and repetition. Give specific editing suggestions. Do not assert external verification.',
+  altText: 'Suggest concise alternative text based only on the supplied description. Preserve essential visible words described by the author. Do not infer identities, sensitive attributes or visual details. If insufficient, request a description.',
   rewrite: 'Edit the supplied draft for clarity while retaining its meaning.',
   translate: 'Translate the text faithfully. Preserve mentions, URLs and line breaks.',
   adapt: 'Adapt the draft to the named platform, preserving facts and source attribution.',
@@ -22,7 +29,8 @@ const requestSchema = z.object({
   expectedOrg: z.string().min(1).max(128),
   spaceId: z.string().uuid(),
   requestId: z.string().uuid(),
-  task: z.enum(['post','rewrite','translate','adapt','hashtags','thread','campaign']),
+  task: z.enum(['post','rewrite','translate','adapt','hashtags','thread','campaign',
+    'summary','repurpose','tone','caption','accessibility','quality','altText']),
   language: z.enum(['en','ar']),
   text: z.string().trim().min(1).max(4000),
   voice: z.string().max(160),
@@ -102,6 +110,8 @@ export class StudioRoutes {
     const parsed = requestSchema.safeParse(body);
     if (!parsed.success) throw new BadRequestException('Check the draft and consent');
     const data = parsed.data;
+    if (data.task === 'tone' && !data.voice.trim())
+      throw new BadRequestException('Specify a target tone');
     if (data.expectedOrg !== org.id) throw new ConflictException('Organization changed');
     let remaining: number;
     try {

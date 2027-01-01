@@ -1,8 +1,8 @@
 {
   "scope": "Publishing only. IMPLEMENTED indicates a source post method. ISOLATED_VERIFIED requires an offline paired worker receipt. No end-to-end customer, consent or vendor acceptance is implied.",
   "operations": "channels.json",
-  "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53197642395",
-  "candidate": "afb37553830eac196fafa90c3b6c3e152aa8f0e2",
+  "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53198240869",
+  "candidate": "ebdd0650bbf8cd4761763e2b5856a1e0f1acbe06",
   "proof": "evidence/P05/paired.json",
   "providers": [
     {

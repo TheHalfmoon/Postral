@@ -26,6 +26,7 @@ PROGRESS = {
     'export': 'two downloaded workspace archives, scoped drafts and synthetic metrics, image digest and foreign data exclusion',
     'studio': 'loopback campaign response, explicit consent, workspace checks and edited draft without scheduling',
     'campaign': 'three reviewed proposals saved together, approval isolation, edit invalidation and zero dispatch',
+    'studio-tools': 'consented prompt variants, readback, quota exhaustion and no implicit saves',
     'returning': 'returning login and trial expiry',
     'documents': 'issuer PDF invoice and receipt checks, amount, currency, ownership and digest',
     'analytics': 'Google Business and Threads account reads, daily pagination, history, CSV, reconnection and tenant scoping',

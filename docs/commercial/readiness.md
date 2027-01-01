@@ -16,7 +16,7 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 19 | 0 | 4 | 9 |
 | Customer journeys | 25 | 19 | 0 | 6 | 0 |
-| Capabilities | 516 | 118 | 185 | 2 | 211 |
+| Capabilities | 516 | 120 | 185 | 2 | 209 |
 
 ## Preserved V1 records
 
@@ -100,7 +100,7 @@ The [original report](../progress.md#requirements) records 45 verified requireme
 | CW05 · Public pages, onboarding and consoles | 51 | 39 | 0 | 0 | 12 |
 | CW06 · Content, media and approvals | 66 | 16 | 19 | 0 | 31 |
 | CW07 · Channels and publishing | 66 | 0 | 36 | 0 | 30 |
-| CW08 · Analytics, AI and developer tools | 124 | 29 | 19 | 0 | 76 |
+| CW08 · Analytics, AI and developer tools | 124 | 31 | 19 | 0 | 74 |
 | CW09 · Community and native clients | 15 | 0 | 7 | 1 | 7 |
 | CW10 · Operations, costs and privacy | 77 | 2 | 48 | 1 | 26 |
 
@@ -515,7 +515,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-05d31bf7806c | public-api / List Integrations | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-b0694c529b4e | public-api / List Groups (Customers) | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-748586afa85c | public-api / Connect Channel (OAuth) | OPEN | Complete end-to-end verification and close differences for public-api / Connect Channel (OAuth). |
-| DOC-3b37d6195f33 | public-api / Connect Channel (Link) | OPEN | Complete end-to-end verification and close differences for public-api / Connect Channel (Link). |
+| DOC-3b37d6195f33 | public-api / Connect Channel (Link) | VERIFIED | Local scoped API operation only. No external account connection or real publishing. |
 | DOC-d44055d1c7ba | public-api / Get Settings &amp; Tools | OPEN | Complete end-to-end verification and close differences for public-api / Get Settings &amp; Tools. |
 | DOC-e9339bb3b17e | public-api / Trigger a Tool | OPEN | Complete end-to-end verification and close differences for public-api / Trigger a Tool. |
 | DOC-cb9c2113174e | public-api / Delete Channel | OPEN | Complete end-to-end verification and close differences for public-api / Delete Channel. |
@@ -524,7 +524,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-23dd07ff89cc | public-api / Find Available Slot | OPEN | Complete end-to-end verification and close differences for public-api / Find Available Slot. |
 | DOC-311812d68ca0 | public-api / List Posts | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-0d19ea45b784 | public-api / Create Post | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
-| DOC-2443666ca576 | public-api / Delete Post | OPEN | Complete end-to-end verification and close differences for public-api / Delete Post. |
+| DOC-2443666ca576 | public-api / Delete Post | VERIFIED | Local scoped API operation only. No external account connection or real publishing. |
 | DOC-24bf13d503f7 | public-api / Delete Post by Group | OPEN | Complete end-to-end verification and close differences for public-api / Delete Post by Group. |
 | DOC-a3ebd2bc6b8f | public-api / Get Missing Content | OPEN | Complete end-to-end verification and close differences for public-api / Get Missing Content. |
 | DOC-7440a206ff2f | public-api / Update Release ID | OPEN | Complete end-to-end verification and close differences for public-api / Update Release ID. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `1024a9d1a84e`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `9e8cee75d715`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

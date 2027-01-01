@@ -9728,16 +9728,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Connect Channel (Link).",
+      "implementation": "Scoped POST returned an expiring same-origin Threads URL. The Redis record matched the organization and channel. A revoked grant could not issue a new link.",
+      "gap": "Local scoped API operation only. No external account connection or real publishing.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Connect Channel (Link) — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-d44055d1c7ba",
@@ -9919,16 +9923,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Delete Post.",
+      "implementation": "Scoped DELETE returned the draft ID. Only that draft was soft deleted. Withdrawal prevented a second deletion.",
+      "gap": "Local scoped API operation only. No external account connection or real publishing.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Delete Post — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-24bf13d503f7",

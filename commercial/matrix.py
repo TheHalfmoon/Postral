@@ -646,6 +646,12 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
         implementation='Two retained post IDs, old timer termination, replacement deadlines, outsider denial, post-restart snapshot and cancellation matched.'
         gap='Full history across revisions and delivery outcomes remains open.'
         evidence=['commercial/stack/paired.py','evidence/P05/paired.json']
+    if key in ('DOC-2443666ca576','DOC-3b37d6195f33'):
+        status='VERIFIED'
+        implementation=('Scoped DELETE returned the draft ID. Only that draft was soft deleted. Withdrawal prevented a second deletion.' if key=='DOC-2443666ca576' else
+                        'Scoped POST returned an expiring same-origin Threads URL. The Redis record matched the organization and channel. A revoked grant could not issue a new link.')
+        evidence=['commercial/stack/developer_pair.py','evidence/P05/paired.json','docs/commercial/rc4-evidence.md']
+        gap='Local scoped API operation only. No external account connection or real publishing.'
     rc4_scope={
         'CP-08-X02':('commercial/db/clients-test.cjs','Two scoped brands with separate drafts and reports','Audit disabled members across the complete management lifecycle.'),
         'CP-09-15':('commercial/db/console-test.cjs','Time and tier restricted discount code with tamper rejection','Verify actual redemption and the merchant event history.'),
