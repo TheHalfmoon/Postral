@@ -590,3 +590,54 @@ test('campaign tools require a completed campaign and three structured proposals
     cleanup();
   }
 });
+
+for (const task of ['summary', 'repurpose', 'tone', 'caption', 'accessibility', 'quality', 'altText']) {
+  test(task + ' requires fresh consent, keeps edits on failure and separates advice', async () => {
+    const advisory = ['accessibility', 'quality', 'altText'].includes(task);
+    const { posts } = mount({
+      reply: (n) => n === 1 ? { ok: false, status: 503 } : {
+        ok: true, json: async () => ({ draft: 'Checked ' + task, remaining: 3 }),
+      },
+    });
+    const space = await screen.findByTestId('studio-space');
+    if (!space.value) change(space, owner.id);
+    change(field('task'), task);
+    change(field('brief'), 'A boat in a bay');
+    change(field('output'), 'Keep my edits');
+    click('consent');
+    if (task === 'tone') assert.equal(field('generate').disabled, true);
+    change(field('voice'), 'Calm');
+    change(field('platform'), 'Threads');
+    assert.equal(field('consent').checked, false);
+    click('consent');
+    click('generate');
+    await screen.findByRole('alert');
+    assert.equal(field('output').value, 'Keep my edits');
+    assert.equal(field('consent').checked, false);
+    click('consent');
+    click('generate');
+    await waitFor(() =>
+      assert.equal(field(advisory ? 'advice' : 'output').value, 'Checked ' + task)
+    );
+    assert.equal(posts.length, 2);
+    const [first, second] = posts.map(({ options }) => JSON.parse(options.body));
+    assert.notEqual(first.requestId, second.requestId);
+    for (const body of [first, second]) {
+      assert.equal(body.task, task);
+      assert.equal(body.consent, true);
+      assert.equal(body.text, 'A boat in a bay');
+      assert.equal(body.voice, 'Calm');
+      assert.equal(body.platform, 'Threads');
+      assert.ok(!JSON.stringify(body).includes('Keep my edits'));
+    }
+    assert.equal(screen.queryByTestId('studio-campaign'), null);
+    if (advisory) {
+      assert.equal(field('output').value, 'Keep my edits');
+      assert.equal(field('advice').readOnly, true);
+      assert.equal(screen.queryByTestId('studio-prepare'), null);
+    } else {
+      assert.equal(screen.queryByTestId('studio-advice'), null);
+      assert.equal(field('output').readOnly, false);
+    }
+  });
+}

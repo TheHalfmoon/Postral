@@ -382,6 +382,7 @@ async function run(db) {
   console.log('PASS platform usage, Studio reservation window, revoked access and durable operator inspection');
   await require('./documents-test.cjs')(db,billing,org,owner,member,rejected);
   await require('./campaign-test.cjs')(db,routes,controllerClass,rejected);
+  await require('./writing-test.cjs')(db,routes,controllerClass,rejected);
   console.log('PASS Cloud controller + Prisma · counts, redaction, operator grant, single audit record and revocation');
 }
 
