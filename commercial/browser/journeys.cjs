@@ -577,6 +577,15 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await click('review-approve');
   await click('review-confirm');
   await click('review-schedule');
+  assert.equal(await control('queue-limit',tag),true);
+  const quotaResponse=page.waitForResponse(r=>r.url()===api+'/commercial/schedule' && r.request().method()==='POST');
+  await click('schedule-confirm');
+  assert.equal((await quotaResponse).status(),429);
+  await visible('review-edit-error');
+  assert.match(await test('review-edit-error').innerText(),lang==='ar'?/ممتلئة/:/queue is full/);
+  assert.equal(await control('queue-release',tag),true);
+  await page.reload();
+  await click('review-schedule');
   await click('schedule-confirm');
   const checkHold=async()=>{
     await test('planner-held-item').nth(1).waitFor();

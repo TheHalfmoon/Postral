@@ -1,4 +1,5 @@
 """Supervise Chromium inside the isolated stack. Only fixed progress fields leave this process."""
+from pathlib import Path
 import hashlib
 import json
 import os
@@ -16,7 +17,7 @@ PROGRESS = {
     'revision': 'paired channels, two tabs, isolated edit and stale approval denial',
     'membership': 'revoked membership, refused cross-tenant enrollment and single audit',
     'closure': 'personal trial deletion, content removal, shared account refusal and stale session denied after restart',
-    'persistence': 'two separate approvals and UTC holds, media digest, cookies and restart',
+    'persistence': 'two separate approvals, queue limit denial and retry, UTC holds, media digest, cookies and restart',
     'operator': 'persisted history, redacted diagnosis, single audit, revoked access and no retry',
     'clients': 'two workspace switches, scoped drafts, 7 and 30 day reports from isolated Mastodon reads, zero and missing counts',
     'export': 'two downloaded workspace archives, scoped drafts and synthetic metrics, image digest and foreign data exclusion',
@@ -187,6 +188,26 @@ def control(op, tag, messages, other, sql, restart, personal):
           ON h.org=a.org AND h.job::text=a.target WHERE a.org=:'org' AND a.actor=:'actor'
           AND a.action='inspect-publication' AND h.status='rejected';""",actor=actor,org=org) == expected
         assert sql("SELECT count(*) FROM postral.delivery WHERE org=:'org';",org=org) == '0'
+        return True
+    if op == 'queue-limit':
+        original = sql("SELECT version FROM postral.contract WHERE org=:'org';",org=org)
+        assert original
+        # The profile has one existing hold. Give only this tenant a
+        # one-slot fixture for the following browser submission.
+        assert sql("""WITH fixture AS (
+          INSERT INTO postral.catalog(version,body)
+            SELECT :'id',jsonb_set(body,'{plans,creator,limits,scheduled}','1') ||
+                   jsonb_build_object('version',:'id'::text)
+              FROM postral.catalog WHERE version=:'version' RETURNING version)
+          UPDATE postral.contract SET version=fixture.version FROM fixture
+            WHERE org=:'org' AND plan='creator' RETURNING org;""",
+            org=org,id=channel,version=original)==org
+        return True
+    if op == 'queue-release':
+        assert sql("""SELECT count(*) FROM postral.dispatch WHERE org=:'org';""",org=org)=='1'
+        assert sql("""UPDATE postral.contract SET version=:'original' WHERE org=:'org' AND version=:'id' RETURNING org;""",
+          org=org,id=channel,original=json.loads(Path('libraries/helpers/src/commercial/catalog.json').read_bytes())['version'])==org
+        assert sql("DELETE FROM postral.catalog WHERE version=:'id' RETURNING version;",id=channel)==channel
         return True
     if op == 'fill':
         assert not api('/commercial/overview', cookie=other[0])['spaces']

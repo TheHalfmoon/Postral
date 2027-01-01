@@ -1,6 +1,6 @@
 import {
   BadRequestException, Body, ConflictException, Controller, ForbiddenException,
-  Get, Header, Headers, NotFoundException, Post, Res, StreamableFile, UseGuards,
+  Get, Header, Headers, HttpException, NotFoundException, Post, Res, StreamableFile, UseGuards,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { getCookieUrlFromDomain } from '@postral/helpers/subdomain/subdomain.management';
@@ -609,6 +609,10 @@ export class CommercialRoutes {
     } catch (error) {
       const code = (error as {meta?: {code?: string}}).meta?.code;
       if (code === '42501') throw new ForbiddenException();
+      const detail = (error as {meta?: {message?: string}}).meta?.message;
+      if (code === '23514' && detail?.includes('scheduled post limit reached')) {
+        throw new HttpException('Scheduled post limit reached', 429);
+      }
       if (code && ['23505','23514','P0001'].includes(code)) {
         throw new ConflictException('Check the current approval, date, channel and plan');
       }

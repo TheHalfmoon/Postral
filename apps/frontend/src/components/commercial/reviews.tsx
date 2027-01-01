@@ -120,7 +120,7 @@ function ReviewPanel({
   const [index, setIndex] = useState(0);
   const [version, setVersion] = useState(0);
   const [problem, setProblem] = useState<
-    'load' | 'scope' | 'stale' | 'unknown' | 'schedule' | 'edit'
+    'load' | 'scope' | 'stale' | 'unknown' | 'schedule' | 'edit' | 'full'
   >();
   const [intent, setIntent] = useState<{
     item: Draft;
@@ -308,6 +308,10 @@ function ReviewPanel({
         }
       );
       if (operation.signal.aborted) return;
+      if (schedule && response.status === 429) {
+        setProblem('full');
+        return;
+      }
       if (response.status === 409 || response.status === 403) {
         setItems(undefined);
         setProblem(response.status === 409 ? 'stale' : 'scope');
@@ -362,6 +366,10 @@ function ReviewPanel({
     schedule: t(
       'The schedule could not be confirmed. Refresh the held queue and drafts before trying again.',
       'تعذّر تأكيد الجدولة. حدّث قائمة الانتظار والمسودات قبل المحاولة مجددًا.'
+    ),
+    full: t(
+      'The queue is full. Your approved draft is saved. Refresh and schedule it when a slot opens.',
+      'قائمة الانتظار ممتلئة. حُفظت المسودة المعتمدة. حدّث القائمة وجدول المسودة عند توفر مكان.'
     ),
     stale: t(
       'This draft or its destination changed. Refresh and review the latest version before deciding.',
