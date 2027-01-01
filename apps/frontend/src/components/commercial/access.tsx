@@ -39,6 +39,8 @@ function Coast() {
 
 export function CloudAccess({ mode, ar = false, code, termsUrl, privacyUrl }: AccessProps) {
   const request = useFetch();
+  const [ready,setReady] = useState(false);
+  React.useEffect(()=>setReady(true),[]);
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<'inbox' | 'active'>();
   const [error, setError] = useState('');
@@ -205,7 +207,7 @@ export function CloudAccess({ mode, ar = false, code, termsUrl, privacyUrl }: Ac
                   <a href={privacyUrl} rel="noreferrer">{t('Privacy Policy', 'سياسة الخصوصية')}</a>
                 </small>}
                 {error && <div data-testid="alert" role="alert">{error} {resend && resendLink}</div>}
-                <button className={styles.primary} disabled={pending} data-testid={activating ? 'activate' : 'submit'} type="submit">
+                <button className={styles.primary} disabled={!ready || pending} data-testid={activating ? 'activate' : 'submit'} type="submit">
                   {pending ? t('Please wait…', 'يرجى الانتظار…') : activating ? activate : registering ? create : signIn}
                 </button>
               </form>
@@ -231,6 +233,8 @@ export function CloudAccess({ mode, ar = false, code, termsUrl, privacyUrl }: Ac
 export function CloudRecovery({ code, ar=false }: { code?:string; ar?:boolean }) {
   const request=useFetch();
   const pending=React.useRef<AbortController | null>(null);
+  const [ready,setReady]=useState(false);
+  React.useEffect(()=>setReady(true),[]);
   const [busy,setBusy]=useState(false);
   const [done,setDone]=useState(false);
   const [error,setError]=useState('');
@@ -301,7 +305,7 @@ export function CloudRecovery({ code, ar=false }: { code?:string; ar?:boolean })
                 <input data-testid="recovery-email" type="email" name="email" autoComplete="email" required disabled={busy}/>
               </label>}
             {error && <div role="alert" data-testid="recovery-error">{error}</div>}
-            <button type="submit" data-testid="recovery-submit" disabled={busy} className={styles.primary}>
+            <button type="submit" data-testid="recovery-submit" disabled={!ready || busy} className={styles.primary}>
               {busy?t('Please wait…','يرجى الانتظار…'):code?t('Change password','تغيير كلمة المرور'):t('Send reset link','إرسال رابط إعادة التعيين')}
             </button>
           </form>}

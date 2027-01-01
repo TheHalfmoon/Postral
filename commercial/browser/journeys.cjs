@@ -691,16 +691,13 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     const probe=await prior.newPage();
     await probe.goto(web+'/billing');
     await probe.getByTestId('media-workspace').waitFor();
+    // A 401 in the mounted app can replace its document. Use a same-origin
+    // blank document to keep the suspended browser's actual cookies in play.
+    await probe.route(web+'/revocation-check',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>Check</title>'}));
+    await probe.goto(web+'/revocation-check');
+    assert.deepEqual(await call('preferences',200,undefined,undefined,probe),savedProfile);
     assert.equal(await control('suspend',tag),true);
-    const denied=await probe.evaluate(async ({api,org,workspace})=>{
-      const response=await fetch(api+'/commercial/trial',{
-        method:'POST',credentials:'include',
-        headers:{'Content-Type':'application/json','x-postral-action':'trial'},
-        body:JSON.stringify({expectedOrg:org,name:workspace}),
-      });
-      return response.status;
-    },{api,org,workspace});
-    assert.equal(denied,401);
+    await call('trial',401,'trial',{expectedOrg:org,name:workspace},probe);
     await call('preferences',401,'preferences',{...savedProfile,name:'Disabled edit',expectedOrg:org},probe);
     assert.equal(await control('reactivate',tag),true);
   }finally{await prior.close();}
@@ -841,7 +838,13 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await ctx.clearCookies();
   await page.goto(site+'/'+lang+'/sign-in');
   await page.locator('a.cta[href*="/auth/login"]').click();
+  mark('returning-form');
+  const loginResponse=page.waitForResponse(r=>r.url()===api+'/auth/login' && r.request().method()==='POST');
   await enroll(false);
+  mark('returning-response');
+  const loginResult=await loginResponse;
+  assert(loginResult.status()>=200 && loginResult.status()<300);
+  mark('returning-workspace');
   await locale('media-workspace');
   await session();
   await checkWorkspace();
