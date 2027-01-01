@@ -101,7 +101,7 @@ jobs:
         run: bash commercial/db/test.sh
 
   rehearsal:
-    if: inputs.application_only != true && github.repository == 'TheHalfmoon/Postral' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    if: inputs.application_only != true && !(inputs.windows_only && inputs.macos_only) && github.repository == 'TheHalfmoon/Postral' && github.ref == 'refs/heads/main' && !github.event.repository.private
     strategy:
       fail-fast: false
       matrix:

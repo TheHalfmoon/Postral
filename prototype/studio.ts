@@ -223,7 +223,12 @@ async function mutate(q:Request){
 }
 // Never use keyboard shortcuts for approval, scheduling or cancellation.
 document.addEventListener('keydown', e=>{
-  if(e.defaultPrevented||e.isComposing||e.altKey||e.key!=='Enter'||e.ctrlKey===e.metaKey)return
+  if(e.defaultPrevented||e.isComposing||e.key!=='Enter')return
+  if(e.target instanceof Element&&e.target.closest('[data-do="approve"],[data-do="cancel"],#schedule')){
+    if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)e.preventDefault()
+    return
+  }
+  if(e.altKey||e.ctrlKey===e.metaKey)return
   // Suppress native Enter activation on a focused review or schedule button.
   e.preventDefault()
   if(e.repeat||pending||error)return
