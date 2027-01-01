@@ -123,6 +123,26 @@
 .editor p {
   margin: 0;
 }
+.compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-block: 18px;
+}
+.compare .text {
+  margin-block: 0 8px;
+}
+.compare .unsaved {
+  border-inline-start-color: #93512b;
+  background: #fff4ea;
+}
+.compare button {
+  min-height: 44px;
+}
+.reviews :is(button, textarea, select):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
 .reviews [role='alert'] {
   padding: 14px;
   border-radius: 10px;

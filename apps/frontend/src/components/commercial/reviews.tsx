@@ -105,7 +105,7 @@ async function readDrafts(
 
 // Reset the whole review, including an unconfirmed action, before rendering a different tenant.
 export function DraftReviews(props: Props) {
-  return <ReviewPanel key={props.orgId} {...props} />;
+  return <ReviewPanel key={JSON.stringify([props.orgId, props.selectedDraftId])} {...props} />;
 }
 
 function ReviewPanel({
@@ -128,6 +128,8 @@ function ReviewPanel({
   }>();
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<{ item: Draft; text: string }>();
+  // A rejected edit lives only in this panel, bound to a reauthorized revision.
+  const [recovery, setRecovery] = useState<{ item: Draft; text: string }>();
   const [editResult, setEditResult] = useState<
     'saved' | 'changed' | 'denied'
   >();
@@ -146,6 +148,7 @@ function ReviewPanel({
     setIndex(0);
     setIntent(undefined);
     setEditing(undefined);
+    setRecovery(undefined);
     setEditResult(undefined);
     setProblem(undefined);
     (async () => {
@@ -184,6 +187,7 @@ function ReviewPanel({
     const operation = new AbortController();
     const content = editing.text.trim();
     pending.current = operation;
+    setRecovery(undefined);
     setSaving(true);
     try {
       const response = await request('/commercial/edits', {
@@ -248,6 +252,18 @@ function ReviewPanel({
         throw Error();
       setItems(rows);
       setIndex(position);
+      if (
+        response.status === 409 &&
+        editable(fresh) &&
+        fresh.group === item.group &&
+        fresh.publishDate === item.publishDate &&
+        fresh.campaignId === item.campaignId &&
+        fresh.campaignIndex === item.campaignIndex &&
+        Date.parse(fresh.revision) > Date.parse(item.revision) &&
+        fresh.content.trim() !== content
+      ) {
+        setRecovery({ item: fresh, text: editing.text });
+      }
       setEditResult(
         response.status === 403 ? 'denied' : conflict ? 'changed' : 'saved'
       );
@@ -402,7 +418,7 @@ function ReviewPanel({
         <button
           type="button"
           className={styles.secondary}
-          disabled={loading || saving || !!editing}
+          disabled={loading || saving || !!editing || !!recovery}
           onClick={() => {
             setIntent(undefined);
             setItems(undefined);
@@ -441,10 +457,11 @@ function ReviewPanel({
             <select
               data-testid="review-draft"
               value={index}
-              disabled={saving || !!editing}
+              disabled={saving || !!editing || !!recovery}
               onChange={(e) => {
                 setIntent(undefined);
                 setEditing(undefined);
+                  setRecovery(undefined);
                 setEditResult(undefined);
                 setIndex(Number(e.target.value));
               }}
@@ -529,6 +546,38 @@ function ReviewPanel({
                   )}
             </p>
           )}
+          {recovery?.item === item && (
+            <div className={styles.compare}>
+              <strong>{t('Latest saved version', 'أحدث نسخة محفوظة')}</strong>
+              <div data-testid="review-latest" className={styles.text} dir="auto">{item.content}</div>
+              {!editing && (
+                <>
+                  <strong>{t('Your unsaved text', 'نصك غير المحفوظ')}</strong>
+                  <div data-testid="review-unsaved" className={[styles.text, styles.unsaved].join(' ')} dir="auto">{recovery.text}</div>
+                  <p>{t(
+                    'Your text is kept only in this tab until you leave or reload. Compare the versions before saving.',
+                    'نحتفظ بنصك في علامة التبويب هذه فقط حتى تغادرها أو تعيد تحميلها. قارن النسختين قبل الحفظ.'
+                  )}</p>
+                  <div className={styles.actions}>
+                    <button type="button" data-testid="review-restore" className={styles.approve}
+                      onClick={() => {
+                        setEditResult(undefined);
+                        setEditing(recovery);
+                      }}>
+                      {t('Continue editing my text', 'متابعة تعديل نصي')}
+                    </button>
+                    <button type="button" data-testid="review-discard" className={styles.secondary}
+                      onClick={() => {
+                        setRecovery(undefined);
+                        setEditResult(undefined);
+                      }}>
+                      {t('Discard my text', 'تجاهل نصي')}
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
           {editing?.item === item ? (
             <form
               className={styles.editor}
@@ -590,13 +639,16 @@ function ReviewPanel({
                   className={styles.secondary}
                   data-testid="review-edit-cancel"
                   disabled={saving}
-                  onClick={() => setEditing(undefined)}
+                  onClick={() => {
+                    if (recovery?.item === item) setEditResult('changed');
+                    setEditing(undefined);
+                  }}
                 >
                   {t('Cancel', 'إلغاء')}
                 </button>
               </div>
             </form>
-          ) : (
+          ) : recovery?.item === item ? null : (
             <>
               <div className={styles.text} dir="auto">
                 {item.content}

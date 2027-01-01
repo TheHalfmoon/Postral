@@ -441,6 +441,75 @@ test('edit conflicts and access loss reload once, discard the editor and never r
   }
 });
 
+test('a conflict keeps both texts separate until deliberate editing against a newer version', async () => {
+  const remote = { ...edited, content: 'تعديل الزميل' };
+  const merged = { ...edited, revision: '2030-01-01T00:00:00.002Z', content: 'Reviewed · تمت المراجعة' };
+  const { calls } = mount([
+    list([editable]), response(409, {}), list([second, remote]),
+    editReply(merged), list([merged]),
+  ], true);
+  await beginEdit();
+  editClick('-save');
+  await screen.findByTestId('review-restore');
+  assert.equal(screen.getByTestId('review-latest').textContent,remote.content);
+  assert.equal(screen.getByTestId('review-unsaved').textContent,edited.content);
+  assert.equal(screen.getByRole('combobox').disabled,true);
+  assert.equal(screen.queryByTestId('review-approve'),null);
+  actOn('متابعة تعديل نصي');
+  assert.equal(screen.getByTestId('review-edit-text').value,edited.content);
+  assert.equal(screen.getByTestId('review-latest').textContent,remote.content);
+  editClick('-cancel');
+  actOn('متابعة تعديل نصي');
+  typeText(merged.content);
+  assert.equal(calls.length,3);
+  editClick('-save');
+  await screen.findByTestId('review-edit-saved');
+  assert.equal(JSON.parse(calls[3].options.body).revision,remote.revision);
+  assert.equal(JSON.parse(calls[3].options.body).content,merged.content);
+  assert.equal(screen.queryByTestId('review-unsaved'),null);
+  assert.equal(screen.getByRole('combobox').disabled,false);
+  assert.ok(screen.getByTestId('review-approve'));
+});
+
+test('an explicit discard or a workspace change clears the local conflict without retrying', async () => {
+  for(const discard of [true,false]) {
+    const remote = {...edited,content:'Peer caption'};
+    const {calls,change}=mount([list([editable]),response(409,{}),list([remote]),list([], 'org-B')]);
+    await beginEdit();
+    editClick('-save');
+    await screen.findByTestId('review-restore');
+    if(discard) {
+      actOn('Discard my text');
+      assert.ok(screen.getByTestId('review-approve'));
+    } else {
+      change('org-B');
+      await screen.findByText('No text drafts available for review.');
+    }
+    assert.equal(screen.queryByTestId('review-unsaved'),null);
+    assert.equal(screen.queryByTestId('review-restore'),null);
+    assert.equal(calls.filter(c=>c.options.method==='POST').length,1);
+    cleanup();
+  }
+});
+
+test('conflict recovery requires a later revision with unchanged destination, group, time and authorization', async () => {
+  for(const [code,overrides] of [
+    [403,{}], [409,{group:second.id}], [409,{channelId:'missing'}],
+    [409,{revision:editable.revision}], [409,{publishDate:'2031-01-01T00:00:00Z'}],
+    [409,{campaignId:editable.group,campaignIndex:1}],
+  ]) {
+    const remote = {...edited,content:'Peer caption',...overrides};
+    const {calls}=mount([list([editable]),response(code,{}),list([remote])]);
+    await beginEdit();
+    editClick('-save');
+    await screen.findByTestId('review-edit-error');
+    assert.equal(screen.queryByTestId('review-restore'),null);
+    assert.equal(screen.queryByTestId('review-unsaved'),null);
+    assert.equal(calls.length,3);
+    cleanup();
+  }
+});
+
 test('mismatched receipt, revision, approval or owner readback cannot present an edit as saved', async () => {
   for (const result of [
     [editReply({ ...edited, id: 'another' })],
