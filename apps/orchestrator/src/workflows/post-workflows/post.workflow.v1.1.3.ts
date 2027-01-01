@@ -153,6 +153,12 @@ export async function postWorkflowV113({
     return;
   }
 
+  // Starting a schedule is asynchronous. A later save can return the post
+  // to drafts before the worker even reads it. Leave that newer edit intact.
+  if (firstPost.state === 'DRAFT' && patched('post-v113-draft-at-start')) {
+    return;
+  }
+
   if (!postNow && firstPost.state !== 'QUEUE') {
     await changeState(firstPost.id, 'ERROR', 'Already posted', [firstPost]);
     return;
@@ -179,6 +185,12 @@ export async function postWorkflowV113({
 
   if (!post) {
     await changeState(postId, 'ERROR', 'No Post');
+    return;
+  }
+
+  // The timer can also wake while cancellation is still in flight.
+  // Repeat runs use PUBLISHED, so only a draft suppresses those runs.
+  if (post.state === 'DRAFT' && patched('post-v113-draft-after-wait')) {
     return;
   }
 

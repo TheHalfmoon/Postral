@@ -15,6 +15,11 @@ def compare(directory, candidate):
             brand=result['diagnostics']['limitBrand']
             assert brand==('Postiz' if side=='reference' else 'Postral')
             print('INTENTIONAL',side,'connection limit product name',brand)
+        late=result['diagnostics']['lateStart']
+        expected={'state':'ERROR','error':'Already posted','unchanged':False} if side=='reference' else {
+            'state':'DRAFT','error':None,'unchanged':True}
+        assert late==expected,late
+        print('INTENTIONAL',side,'late scheduled worker after draft save',late)
         if 'passwordReset' in result['observations']:
             denied=result['diagnostics']['immediateResetReplayDenied']
             print('RESET',side,'immediate replay denied',denied)

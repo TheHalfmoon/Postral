@@ -16,6 +16,37 @@ const workflowSource = new vm.Script(ts.transpileModule(readFileSync(workflowPat
   compilerOptions: {target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS},
 }).outputText, {filename:workflowPath});
 
+test('V113 preserves a newly saved draft before startup and after the timer',async()=>{
+  async function run(first,latest,postNow,modern) {
+    const events=[];
+    const activities={
+      getPost:()=>({id:'pending',state:first,publishDate:'2023-01-01T00:00:00Z'}),
+      getPostsList:()=>[{id:'pending',state:latest,integration:{refreshNeeded:true}}],
+      inAppNotification:()=>events.push('notification'),
+      changeState:(_,state,reason)=>events.push([state,reason]),
+    };
+    const modules={
+      '@temporalio/workflow':{proxyActivities:()=>activities,defineSignal:()=>{},setHandler:()=>{},
+        sleep:async()=>events.push('timer'),patched:()=>modern},
+      '@temporalio/common':{},lodash:{},dayjs:{default:()=>({isBefore:()=>true})},
+      '@postral/nestjs-libraries/services/make.is':{},
+      '@postral/nestjs-libraries/temporal/temporal.search.attribute':{},
+    };
+    const exports={};
+    workflowSource.runInNewContext({exports,require:name=>modules[name]});
+    await exports.postWorkflowV113({postNow,taskQueue:'fixture',postId:'pending',organizationId:'fixture'});
+    return events;
+  }
+  assert.deepEqual(await run('DRAFT','DRAFT',false,true),[]);
+  assert.deepEqual(await run('QUEUE','DRAFT',false,true),['timer']);
+  assert.deepEqual(await run('PUBLISHED','DRAFT',true,true),[]);
+  const failure=['notification',['ERROR','Refresh channel needed']];
+  assert.deepEqual(await run('PUBLISHED','PUBLISHED',true,true),failure);
+  // Histories without markers retain the original sequence of commands.
+  assert.deepEqual(await run('DRAFT','DRAFT',false,false),[['ERROR','Already posted']]);
+  assert.deepEqual(await run('QUEUE','DRAFT',false,false),['timer',...failure]);
+});
+
 async function publicationFailure(step, kind, marker=true, protect=marker) {
   const attempts=[];
   let now=0;

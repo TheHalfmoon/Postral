@@ -83,6 +83,14 @@
     {
       "old": "    }\n\n    // process global plug\n    if (todo.type === 'global') {\n      for (const _ of iterate) {\n        try {\n          const process = await processPlug({\n            ...todo,\n            postId: postsResults[0].postId,\n          });\n          if (process) {\n            const toDelete = list\n              .reduce((all, current, index) => {\n                if (current.plugId === todo.plugId) {\n                  all.push(index);\n                }\n\n                return all;\n              }, [])\n              .reverse();\n\n            for (const index of toDelete) {\n              list.splice(index, 1);\n            }\n          }\n        } catch (err) {\n          const handle = await handleActivityError(err);\n\n          if (handle.type === 'stop' || handle.type === 'bad-body') {\n            break;\n          }\n\n          continue;\n        }\n\n        break;\n      }\n",
       "new": "    }\n\n    // Only a confirmed negative threshold check should schedule another\n    // check. A lost receipt could mean the action already published.\n    if (todo.type === 'global') {\n      const removeRemaining = () => {\n        for (let i = list.length - 1; i >= 0; i--) {\n          if (list[i].plugId === todo.plugId && (!protectPlug || list[i].type === 'global')) {\n            list.splice(i, 1);\n          }\n        }\n      };\n      for (const _ of iterate) {\n        try {\n          const processed = await actions.processPlug({\n            ...todo,\n            postId: postsResults[0].postId,\n          });\n          if (processed || (protectPlug && processed !== false)) removeRemaining();\n        } catch (err) {\n          if (protectPlug && isCancellation(err)) throw err;\n          const handle = await handleActivityError(err);\n          if (protectPlug && handle.type !== 'retry') {\n            removeRemaining();\n            break;\n          }\n          if (handle.type === 'stop' || handle.type === 'bad-body') break;\n          continue;\n        }\n        break;\n      }\n"
+    },
+    {
+      "old": "  if (!postNow && firstPost.state !== 'QUEUE') {",
+      "new": "  // Starting a schedule is asynchronous. A later save can return the post\n  // to drafts before the worker even reads it. Leave that newer edit intact.\n  if (firstPost.state === 'DRAFT' && patched('post-v113-draft-at-start')) {\n    return;\n  }\n\n  if (!postNow && firstPost.state !== 'QUEUE') {"
+    },
+    {
+      "old": "  // if refresh is needed from last time, let's inform the user",
+      "new": "  // The timer can also wake while cancellation is still in flight.\n  // Repeat runs use PUBLISHED, so only a draft suppresses those runs.\n  if (post.state === 'DRAFT' && patched('post-v113-draft-after-wait')) {\n    return;\n  }\n\n  // if refresh is needed from last time, let's inform the user"
     }
   ]
 }

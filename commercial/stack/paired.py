@@ -985,6 +985,20 @@ def thread_preview(a):
     capture('PR-FUNC-1609',**result,linkedReply=True,sameRoot=True)
 
 
+def late_start(a):
+    # Deliver a delayed workflow-start command only after the replacement
+    # DRAFT has committed. All provider queues stay disabled on this runner.
+    draft=submit(a[0],'Keep this draft','2030-04-01T00:00:00.000Z')
+    key=draft['id']
+    app.run('late-start',[app.TEMPORAL,'workflow','execute','--workflow-id','late-test-'+key,
+            '--type','postWorkflowV113','--task-queue','main','--input',
+            json.dumps({'taskQueue':'threads','postId':key,'organizationId':a[1]})],timeout=60)
+    current,=api('/posts/'+key,cookie=a[0])['posts']
+    assert not current['releaseId'] and not current['releaseURL'] and current['content']==draft['content']
+    diagnostics['lateStart']={'state':current['state'],'error':current['error'],
+                              'unchanged':current['updatedAt']==draft['updatedAt']}
+
+
 def browser():
     app.start('web', [app.BIN/'next','dev','--webpack','-H',HOST,'-p','4200'],
               lambda: request('/auth/login',port=4200)[0],cwd=app.ROOT/'apps/frontend',timeout=200,
@@ -1074,6 +1088,7 @@ def main():
         app.stage('test webhook outcomes',lambda:webhook(a))
         app.stage('recurrence and pause',lambda:recurring(a))
         app.stage('isolated enterprise provisioning',lambda:enterprise(a))
+        app.stage('late workflow start after saving draft',lambda:late_start(a))
         app.stage('paginated publishing history',lambda:history(a))
         app.stage('connection link expiry and limit',lambda:connect_limit(a))
         assert api('/health/status',port=3002)=={'status':'ok'}
