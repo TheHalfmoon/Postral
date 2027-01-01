@@ -6452,15 +6452,20 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
+      "implementation": "Loopback probes with bounded status codes, timing and JSON lines. Tests cover partial outages, privacy and recovery. No cross-host failover or production monitoring claim.",
       "gap": "Complete end-to-end verification and close differences for Service health checks.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW10",
       "acceptance": "Service health checks — Fail a service during a job. Recover on another host with the browser closed and reconcile effects.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/health.py",
+        "commercial/stack/health_test.py",
+        "commercial/stack/check.py",
+        "docs/commercial/operations.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-19-10",
@@ -6471,15 +6476,20 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
+      "implementation": "Loopback probes with bounded status codes, timing and JSON lines. Tests cover partial outages, privacy and recovery. No cross-host failover or production monitoring claim.",
       "gap": "Complete end-to-end verification and close differences for Monitoring.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW10",
       "acceptance": "Monitoring — Fail a service during a job. Recover on another host with the browser closed and reconcile effects.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/health.py",
+        "commercial/stack/health_test.py",
+        "commercial/stack/check.py",
+        "docs/commercial/operations.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-19-11",
@@ -6490,15 +6500,20 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
+      "implementation": "Loopback probes with bounded status codes, timing and JSON lines. Tests cover partial outages, privacy and recovery. No cross-host failover or production monitoring claim.",
       "gap": "Complete end-to-end verification and close differences for Operational logging.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW10",
       "acceptance": "Operational logging — Fail a service during a job. Recover on another host with the browser closed and reconcile effects.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/health.py",
+        "commercial/stack/health_test.py",
+        "commercial/stack/check.py",
+        "docs/commercial/operations.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-19-12",

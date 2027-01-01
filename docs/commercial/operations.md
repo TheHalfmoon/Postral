@@ -2,6 +2,14 @@
 
 **Release decision — hold.** Work orders CW02–CW11 use synthetic tenants in disposable environments. Production requires a separate decision. This procedure describes qualification and incident response. No public service, paid account, uptime history, production backup or staffed support coverage is implied.
 
+## Local service monitoring
+
+On a machine running the Cloud stack at its documented loopback ports, run `python3 -B commercial/stack/health.py`. Exit status 0 means every probe responded as expected within five seconds. Exit status 1 means at least one failed. Add `--interval 30` for one JSON line every 30 seconds after the previous sample finishes. Stop with Ctrl+C. The monitor records UTC time, a fixed service name, duration in milliseconds and status. It never prints response bodies or authentication details. Capture stdout in the operator's existing log system.
+
+The checks cover the login page on 4200, the registration policy on 3000, worker namespace access on 3002, a PostgreSQL SSL negotiation response on 5432 and a Redis PING on 6379. A closed registration policy can be healthy. An authenticated Redis endpoint will report unexpected because this probe sends no credentials. Database negotiation alone cannot prove schema integrity, writable storage or query availability. A worker health response cannot prove delivery or the presence of a poller on each queue. Confirm those using a separate test job and its durable receipt. Do not rely on the retained monitor controller's static queue message.
+
+On timeout, unavailability or an unexpected response, inspect the named service in the restricted operator console. Recheck after recovery. Do not replay an uncertain send. This utility provides local observations only and has no external paging, retention or failover service.
+
 ## Recovering post-publication actions
 
 A confirmed main post can outlive a failed webhook, repost or reply. Check the receiver or the destination account against the original post ID and action time before considering a manual retry. Never republish the main post to repair a follow-up. Disable a pending global action or disable its channel to stop later lookups. This cannot recall a request already in flight. New V113 commands use one Temporal attempt per webhook or action, with explicit token rejection handled separately for provider actions. A negative threshold check may run again.

@@ -16,7 +16,7 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 17 | 0 | 4 | 11 |
 | Customer journeys | 25 | 18 | 0 | 6 | 1 |
-| Capabilities | 516 | 76 | 151 | 2 | 287 |
+| Capabilities | 516 | 76 | 154 | 2 | 284 |
 
 ## Preserved V1 records
 
@@ -102,7 +102,7 @@ The [original report](../progress.md#requirements) records 26 verified requireme
 | CW07 · Channels and publishing | 66 | 0 | 31 | 0 | 35 |
 | CW08 · Analytics, AI and developer tools | 124 | 2 | 18 | 0 | 104 |
 | CW09 · Community and native clients | 15 | 0 | 4 | 1 | 10 |
-| CW10 · Operations, costs and privacy | 77 | 2 | 42 | 1 | 32 |
+| CW10 · Operations, costs and privacy | 77 | 2 | 45 | 1 | 29 |
 
 Expand a work order to look up a capability. The [matrix](matrix.json) records the source files, reference behavior, dependencies, acceptance test and available evidence for each ID.
 
@@ -657,9 +657,9 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-19-06 | Database backups | PARTIAL | Complete end-to-end verification and close differences for Database backups. |
 | CP-19-07 | Restore verification | PARTIAL | Complete end-to-end verification and close differences for Restore verification. |
 | CP-19-08 | Media durability | OPEN | Complete end-to-end verification and close differences for Media durability. |
-| CP-19-09 | Service health checks | OPEN | Complete end-to-end verification and close differences for Service health checks. |
-| CP-19-10 | Monitoring | OPEN | Complete end-to-end verification and close differences for Monitoring. |
-| CP-19-11 | Operational logging | OPEN | Complete end-to-end verification and close differences for Operational logging. |
+| CP-19-09 | Service health checks | PARTIAL | Complete end-to-end verification and close differences for Service health checks. |
+| CP-19-10 | Monitoring | PARTIAL | Complete end-to-end verification and close differences for Monitoring. |
+| CP-19-11 | Operational logging | PARTIAL | Complete end-to-end verification and close differences for Operational logging. |
 | CP-19-12 | Error reporting | OPEN | Complete end-to-end verification and close differences for Error reporting. |
 | CP-19-13 | Capacity planning | OPEN | Complete end-to-end verification and close differences for Capacity planning. |
 | CP-19-14 | Deployment rollback | OPEN | Complete end-to-end verification and close differences for Deployment rollback. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `56bb7ba7f4d7`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `3f864c84a577`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

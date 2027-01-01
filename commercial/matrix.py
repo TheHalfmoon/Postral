@@ -272,6 +272,10 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
             status='PARTIAL'
             implementation='Dedicated Cloud schema, tenant fixtures and a 101-table logical restore on the disposable host. Media and cross-host recovery unqualified.'
             evidence=['commercial/db/restore.sh','commercial/db/results.txt']
+        if key in ('CP-19-09','CP-19-10','CP-19-11'):
+            status='PARTIAL'
+            evidence=['commercial/stack/health.py','commercial/stack/health_test.py','commercial/stack/check.py','docs/commercial/operations.md']
+            implementation='Loopback probes with bounded status codes, timing and JSON lines. Tests cover partial outages, privacy and recovery. No cross-host failover or production monitoring claim.'
         if key=='CP-19-X02':
             status='PARTIAL';evidence=['docs/commercial/operations.md']
             implementation='Proposed service objectives and rollback procedure. No production measurements.'

@@ -13,6 +13,8 @@ import sys
 import time
 import traceback
 
+import asyncio
+from health import sample
 from browser import exercise
 from journey import HOST, WEB, api, closed_payments, draft, mailbox, owner, page, preflight, quotes, request, trial
 
@@ -270,6 +272,14 @@ def browser_checks(messages, other):
         assert sorted(languages) == ['Arabic'] * 4 + ['English'] * 4
 
 
+def check_dependencies(*expected_down):
+    result = asyncio.run(sample())
+    print(json.dumps(result, separators=(",", ":")))
+    failed = {row["service"] for row in result["checks"] if row["state"] != "ok"}
+    if failed != set(expected_down):
+        raise RuntimeError("Unexpected service availability")
+
+
 def main():
     if not stage("isolated namespace and free ports", configure):
         return
@@ -305,6 +315,8 @@ def main():
         backend = builds["backend"] and stage("Nest registration policy", lambda: nest("backend"))
         if builds["orchestrator"] and stage("orchestrator health", lambda: nest("orchestrator")):
             stage("Temporal main and priority email queues to local SMTP", lambda: worker(messages))
+            if backend and builds["frontend"]:
+                stage("Cloud dependency health", check_dependencies)
         if backend:
             stage("trial CORS preflight from Next origin", preflight)
             a = stage("first account", lambda: owner("a", messages))
@@ -325,7 +337,11 @@ def main():
             if a and b and "orchestrator" in PROCESSES:
                 def resume():
                     stop("orchestrator")
+                    if builds["frontend"]:
+                        stage("Health detects stopped worker", lambda: check_dependencies("orchestrator"))
                     nest("orchestrator")
+                    if builds["frontend"]:
+                        stage("Health detects worker recovery", check_dependencies)
                     worker(messages, "-again")
                     assert api("/user/self", cookie=a[0])["orgId"] == a[1]
                     assert api("/user/self", cookie=b[0])["orgId"] == b[1]
