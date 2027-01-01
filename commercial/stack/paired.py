@@ -31,14 +31,14 @@ def service(name):
               if name=='backend' else None)
 
 
-def change(method, path, cookie, body=None):
+def change(method, path, cookie, body=None, *, status=200):
     conn = HTTPConnection(HOST, 3000, timeout=15)
     try:
         conn.request(method, path, json.dumps(body) if body else None, {
             'Cookie': cookie, 'Origin': WEB, 'Content-Type': 'application/json'})
         response = conn.getresponse()
         raw = response.read()
-        assert response.status == 200, response.status
+        assert response.status == status, response.status
         return json.loads(raw) if raw else None
     finally:
         conn.close()
@@ -208,6 +208,9 @@ def administration(a,b):
         assert totals=={'total':2,'perSocial':[{'provider':p,'count':1} for p in ('mastodon','threads')]}
         capture('SRC-e8b5b4e309',pages=pages,emptyEnd=True,totals=totals,reader=[400,400,400])
         filtered={q:ids(q) for q in ('unknownFirst=true','platform=threads','email=CW02-A','email=cw02-b')}
+        for query in filtered:
+            denied,_=request(path+'?'+query,cookie=b[0],status=400)
+            assert b'Unauthorized' in denied
         assert list(filtered.values())==[['older','newer'],['older'],pages,[]]
         daily=api(window.replace('to=2025-04-02','to=2025-04-01'),cookie=a[0])['errors']
         assert daily=={'total':1,'perSocial':[{'provider':'threads','count':1}]}
@@ -215,7 +218,7 @@ def administration(a,b):
     finally:
         app.sql("""UPDATE "User" SET "isSuperAdmin"=false WHERE email='cw02-a@example.invalid'""")
     request(window,cookie=a[0],status=400)
-    capture('PR-FUNC-1633',filters=filtered,oneDay=daily,readerDenied=True,demoted=400)
+    capture('PR-FUNC-1633',filters=filtered,oneDay=daily,readerDenied=True,deniedFilters=len(filtered),demoted=400)
 
 
 def comments(a):
@@ -315,6 +318,109 @@ def consent(a,b,client):
             redirect=saved['redirectUrl'],removed=True,foreign=False)
 
 
+def cookies(headers):
+    from http.cookies import SimpleCookie
+    jar=SimpleCookie()
+    for header in headers.get_all('Set-Cookie'):
+        jar.load(header)
+    return jar
+
+
+def membership(a,b,messages):
+    from urllib.parse import urlsplit,parse_qs
+    from journey import MARKER,calendar
+    path='/settings/team'
+    email='cw02-b@example.invalid'
+    def role():
+        team=api(path,cookie=a[0])['users']
+        return {item['user']['email']:item['role'] for item in team}.get(email)
+    def orgs(cookie):
+        return {row['id'] for row in api('/user/organizations',cookie=cookie)}
+    assert role() is None and orgs(b[0])=={b[1]}
+    invitation=api(path,cookie=a[0],body={'email':email,'role':'USER','sendEmail':False},status=201)
+    assert invitation['url'].startswith(WEB+'/?org=')
+    token,=parse_qs(urlsplit(invitation['url']).query)['org']
+    assert api('/user/join-org',cookie=b[0],body={'org':token})=={'id':a[1]}
+    assert role()=='USER' and orgs(b[0])=={a[1],b[1]}
+
+    def select(cookie,org):
+        _,headers=request('/user/change-org',cookie=cookie,body={'id':org})
+        selected=cookies(headers)['showorg']
+        assert selected.value==org and selected['secure'] and selected['httponly'] and selected['expires']
+        active=b[0]+'; '+selected.OutputString(attrs=[])
+        assert api('/user/self',cookie=active)['orgId']==org
+        return active
+
+    visitor=select(b[0],a[1])
+    item,=calendar(visitor,'01')
+    route='/posts/'+item['i']
+    draft,=api(route,cookie=visitor)['posts']
+    assert draft['content']==MARKER
+    home=select(visitor,b[1])
+    assert calendar(home,'01')==[]
+    request(route,cookie=home,status=404)
+    visitor=select(home,a[1])
+    assert calendar(visitor,'01')==[item]
+    reopened,=api(route,cookie=visitor)['posts']
+    assert reopened['id']==draft['id'] and reopened['content']==draft['content']
+    capture('PR-FUNC-1604',reloadedDraft=MARKER,calendarCounts=[1,0,1],selectionCookie=True,homeDraft=404)
+
+    target=path+'/'+api('/user/self',cookie=visitor)['id']
+    edit={'role':'ADMIN'}
+    denial=change('PUT',target,visitor,edit,status=402)
+    assert denial['statusCode']==402 and role()=='USER'
+    preference='/settings/shortlink'
+    assert api(preference,cookie=visitor)=={'shortlink':'ASK'}
+    request(preference,cookie=visitor,body={'shortlink':'YES'},status=402)
+    assert api(preference,cookie=a[0])=={'shortlink':'ASK'}
+    assert change('PUT',target,a[0],edit)['role']=='ADMIN'
+    assert role()=='ADMIN' and api('/user/self',cookie=visitor)['role']=='ADMIN'
+    capture('PR-FUNC-1605',reader=402,owner=200,roles=['USER','ADMIN'],message=denial['message'])
+    request(preference,cookie=visitor,body={'shortlink':'YES'},status=201)
+    assert api(preference,cookie=a[0])=={'shortlink':'YES'}
+    assert api(preference,cookie=home)=={'shortlink':'ASK'}
+    capture('SRC-01ec385214',role=role(),preference=['ASK','YES'],other='ASK',writes=[402,201])
+    change('DELETE',target,a[0])
+    assert role() is None and orgs(home)=={b[1]}
+    _,headers=request('/user/self',cookie=visitor,status=403)
+    assert headers['reload']=='true'
+    capture('PR-FUNC-1606',joined=True,roles=['USER','ADMIN',None],organizationCounts=[1,2,1],
+            invitation='link',staleSelection=403)
+    reset_profile(home,email,b[1],messages)
+
+
+def reset_profile(cookie,email,org,messages):
+    import re
+    zone='Asia/Riyadh'
+    request('/user/timezone',cookie=cookie,body={'timezoneName':zone},status=201)
+    assert api('/user/self',cookie=cookie)['timezoneName']==zone
+    assert api('/auth/forgot',body={'email':email},status=201)=={'forgot':True}
+    mail,=[m for m in messages if m['To']==email and m['Subject']=='Reset your password']
+    html=mail.get_body(preferencelist=('html',)).get_content()
+    link,=re.findall(re.escape(WEB)+r'/auth/forgot/([^"]+)"',html)
+    password=secrets.token_urlsafe(24)
+    reset={'token':link,'password':password,'repeatPassword':password}
+    assert [api('/auth/forgot-return',body=reset,status=201)['reset'] for _ in range(2)]==[True,False]
+    request('/user/self',cookie=cookie,status=401)
+    def login():
+        data,headers=request('/auth/login',body={'provider':'LOCAL','email':email,'password':password})
+        assert json.loads(data)['login']
+        session=cookies(headers)['auth'].OutputString(attrs=[])
+        profile=api('/user/self',cookie=session)
+        assert profile['timezoneName']==zone and profile['orgId']==org
+        return session
+    _,headers=request('/user/logout',cookie=login(),body={})
+    assert headers['logout']=='true'
+    cleared=cookies(headers)
+    for field in ('auth','showorg'):
+        assert cleared[field].value=='' and int(cleared[field]['max-age'])<=0
+    request('/user/self',status=401)
+    login()
+    capture('SRC-5567af1f12',timezone=zone,returnedToOwnOrganization=True,
+            logoutClears=['auth','showorg'],anonymous=401,relogin=True)
+    capture('passwordReset',accepted=[True,False],oldSession=401,login=200,logout=200)
+
+
 def browser():
     app.start('web', [app.BIN/'next','dev','--webpack','-H',HOST,'-p','4200'],
               lambda: request('/auth/login',port=4200)[0],cwd=app.ROOT/'apps/frontend',timeout=200,
@@ -391,6 +497,7 @@ def main():
         app.stage('channel lifecycle',lambda:channels(a,b))
         app.stage('multipart library lifecycle',lambda:media(a,b))
         app.stage('post analytics windows',lambda:metrics(a,b,capture))
+        app.stage('membership and password recovery',lambda:membership(a,b,messages))
         assert api('/health/status',port=3002)=={'status':'ok'}
         app.stop('temporal')
         assert api('/health/status',port=3002,status=500)=={'status':'error'}
