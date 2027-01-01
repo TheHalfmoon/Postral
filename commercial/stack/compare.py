@@ -11,7 +11,9 @@ def compare(directory, candidate):
     left = read('reference', 'b951c4a4d88371733c160b680253590bb045d373')
     right = read('candidate', candidate)
     required = {'PR-FUNC-1601','PR-FUNC-1603','SRC-0ffb565ae7','SRC-25ac2b8c44',
-                'SRC-a72dbe8917','SRC-df133cdb7f','SRC-a2eff5cb74','PR-FUNC-1610','PR-FUNC-1635','SRC-e0b0b4253d','SRC-aabefa2539','PR-FUNC-1628','PR-FUNC-1629','SRC-221b3d514a','SRC-e62f5266cd','configuredCallback'}
+                'SRC-a72dbe8917','SRC-df133cdb7f','SRC-a2eff5cb74','PR-FUNC-1610','PR-FUNC-1635','SRC-e0b0b4253d','SRC-aabefa2539','PR-FUNC-1628','PR-FUNC-1629','SRC-221b3d514a','SRC-e62f5266cd','configuredCallback',
+                'SRC-cca7d48191','SRC-e8b5b4e309','PR-FUNC-1633','SRC-7f8335d868',
+                'SRC-5b16120d95','SRC-4632256eae','SRC-dd774eac4b','PR-FUNC-1625','SRC-3f601d3fb9'}
     for key in sorted(required & left.keys() & right.keys()):
         assert left[key] == right[key], key
         print('MATCH',key,json.dumps(left[key],ensure_ascii=False,sort_keys=True))

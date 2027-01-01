@@ -167,6 +167,154 @@ def media(a,b):
             name=stored['originalName'],missing=json.loads(missing),tenantIsolated=True)
 
 
+def administration(a,b):
+    # Exercise both roles against identical records. Fixed dates keep aggregate windows reproducible.
+    app.sql("""UPDATE "User" SET "isSuperAdmin"=true WHERE email='cw02-a@example.invalid';
+               INSERT INTO "Errors" (id,platform,message,"postId","organizationId","createdAt","updatedAt")
+               SELECT e.id,e.platform,e.message,p.id,:'org',e.stamp::timestamp,now()
+               FROM "Post" p CROSS JOIN (VALUES
+               ('older','threads','An unknown error occurred','2025-04-01 12:00'),
+               ('newer','mastodon','Known issue','2025-04-02 12:00')
+               ) e(id,platform,message,stamp)
+               WHERE p."organizationId"=:'org' AND p."deletedAt" IS NULL""",org=a[1])
+    try:
+        path='/announcements'
+        notice={'title':'Maintenance','description':'Brief outage','color':'WARNING'}
+        request(path,cookie=b[0],body=notice,status=400)
+        assert api(path,cookie=b[0])==[]
+        created=api(path,cookie=a[0],body=notice,status=201)
+        assert all(created[k]==v for k,v in notice.items())
+        assert api(path,cookie=b[0])==api(path,cookie=a[0])==[created]
+        assert change('DELETE',path+'/'+created['id'],a[0])['id']==created['id']
+        assert api(path,cookie=b[0])==api(path,cookie=a[0])==[]
+        capture('SRC-cca7d48191',notice=notice,visible=[0,1,0],nonAdminWrite=400)
+        path='/admin/errors'
+        window='/admin/stats?from=2025-04-01&to=2025-04-02'
+        for target in (path+'?limit=1&page=0',path+'/platforms',window):
+            denied,_=request(target,cookie=b[0],status=400)
+            assert b'Unauthorized' in denied
+        def ids(query):
+            result=api(path+'?'+query,cookie=a[0])
+            return [i['id'] for i in result['items']]
+        pages=[]
+        for index in (0,1):
+            result=api(path+'?limit=1&page='+str(index),cookie=a[0])
+            item,=result['items']
+            assert result['page']==index and result['total']==2 and result['hasMore']==(index==0)
+            assert item['organization']['id']==a[1]
+            pages.append(item['id'])
+        assert pages==['newer','older'] and ids('page=2&limit=1')==[]
+        totals=api(window,cookie=a[0])['errors']
+        assert totals=={'total':2,'perSocial':[{'provider':p,'count':1} for p in ('mastodon','threads')]}
+        capture('SRC-e8b5b4e309',pages=pages,emptyEnd=True,totals=totals,reader=[400,400,400])
+        filtered={q:ids(q) for q in ('unknownFirst=true','platform=threads','email=CW02-A','email=cw02-b')}
+        assert list(filtered.values())==[['older','newer'],['older'],pages,[]]
+        daily=api(window.replace('to=2025-04-02','to=2025-04-01'),cookie=a[0])['errors']
+        assert daily=={'total':1,'perSocial':[{'provider':'threads','count':1}]}
+        assert api(path+'/platforms',cookie=a[0])==['mastodon','threads']
+    finally:
+        app.sql("""UPDATE "User" SET "isSuperAdmin"=false WHERE email='cw02-a@example.invalid'""")
+    request(window,cookie=a[0],status=400)
+    capture('PR-FUNC-1633',filters=filtered,oneDay=daily,readerDenied=True,demoted=400)
+
+
+def comments(a):
+    from journey import MARKER
+    key=app.sql("""SELECT id FROM "Post" WHERE "organizationId"=:'org' AND "deletedAt" IS NULL""",org=a[1])
+    path='/public/posts/'+key
+    post,=api(path)
+    assert post['content']==MARKER and post['integration']['providerIdentifier']=='threads'
+    path+='/comments'
+    assert api(path)=={'comments':[]}
+    request(path,body={'content':'Anonymous'},status=400)
+    root=api(path,body={'content':'Ready?','displayName':'Visitor'},status=201)
+    reply=api(path,body={'content':'Yes','displayName':'Editor','parentId':root['id']},status=201)
+    def thread():
+        rows={r['id']:r for r in api(path)['comments']}
+        assert set(rows)=={root['id'],reply['id']}
+        assert all(row['postId']==key for row in rows.values())
+        assert rows[reply['id']]['parentId']==root['id'] and rows[root['id']]['parentId'] is None
+        return rows[root['id']],rows[reply['id']]
+    rows=thread()
+    authors=[[r['name'],r['content']] for r in rows]
+    assert authors==[['Visitor','Ready?'],['Editor','Yes']] and all(r['resolvedAt'] is None for r in rows)
+    capture('SRC-dd774eac4b',preview=post['content'],missingAuthor=400,thread=authors)
+    states=[]
+    for value in (True,False,True):
+        result=change('PUT','/posts/comments/'+root['id']+'/resolve',a[0],{'resolved':value})
+        current,child=thread()
+        assert result['resolvedAt']==current['resolvedAt'] and child==rows[1]
+        assert current['name']==rows[0]['name'] and current['content']==rows[0]['content']
+        states.append(bool(current['resolvedAt']))
+    assert states==[True,False,True]
+    capture('PR-FUNC-1625',authors=authors,linkedReply=True,resolution=states)
+
+
+def local_client(a,b):
+    # Enroll before the existing persistence restart. Enable claims only for the synthetic app.
+    path='/user/oauth-app'
+    payload={'name':'Local reader','redirectUrl':WEB+'/return'}
+    client=api(path,cookie=a[0],body=payload,status=201)
+    assert client['clientSecret'] and client['clientId']
+    request(path,cookie=a[0],body=payload,status=400)
+    edited=change('PUT',path,a[0],{'name':'Review client'})
+    assert edited['id']==client['id'] and edited['name']=='Review client'
+    assert api(path,cookie=b[0]) is False
+    os.environ['OPENAI_OAUTH_CLIENT_ID']=client['clientId']
+    return client
+
+
+def consent(a,b,client):
+    from urllib.parse import parse_qs,urlsplit,urlencode
+    path='/user/oauth-app'
+    authorized='/user/approved-apps'
+    saved=api(path,cookie=a[0])
+    assert saved['id']==client['id'] and saved['name']=='Review client' and 'clientSecret' not in saved
+    params={'client_id':client['clientId'],'state':'review + answer'}
+    screen=api('/oauth/authorize?'+urlencode(dict(params,response_type='code')))
+    assert screen['app']['name']==saved['name'] and screen['state']==params['state']
+    assert 'clientSecret' not in screen['app']
+    def choose(action):
+        body=dict(params,action=action,organization_id=b[1])
+        url=api('/oauth/authorize',cookie=b[0],body=body,status=201)['redirect']
+        assert url.split('?')[0]==client['redirectUrl']
+        result=parse_qs(urlsplit(url).query)
+        assert result['state']==[params['state']]
+        return result
+    denial=choose('deny')
+    assert denial['error']==['access_denied'] and 'code' not in denial
+    assert api(authorized,cookie=b[0])==[]
+    code,=choose('approve')['code']
+    token=api('/oauth/token',body={'grant_type':'authorization_code','code':code,
+              'client_id':client['clientId'],'client_secret':client['clientSecret']})
+    assert token['id']==b[1] and token['token_type']=='bearer'
+    def profile(status):
+        conn=HTTPConnection(HOST,3000,timeout=15)
+        try:
+            conn.request('GET','/oauth/userinfo',headers={'Authorization':'Bearer '+token['access_token']})
+            response=conn.getresponse()
+            assert response.status==status,response.status
+            return json.loads(response.read())
+        finally:
+            conn.close()
+    active=profile(200)
+    assert active['email']=='cw02-b@example.invalid' and active['email_verified'] is True
+    assert active['sub']==app.sql("""SELECT id FROM "User" WHERE email='cw02-b@example.invalid'""")
+    grant,=api(authorized,cookie=b[0])
+    assert grant['oauthApp']['name']==saved['name'] and 'accessToken' not in grant
+    assert api(authorized,cookie=a[0])==[]
+    assert change('DELETE',authorized+'/'+grant['id'],b[0])=={'success':True}
+    assert api(authorized,cookie=b[0])==[]
+    capture('SRC-4632256eae',grantCounts=[0,1,0],name=grant['oauthApp']['name'],foreignCount=0)
+    assert profile(401)['error']=='invalid_token'
+    capture('SRC-5b16120d95',deny=denial['error'],state=screen['state'],subjectMatched=True,
+            verified=active['email_verified'],profileStatuses=[200,401])
+    assert change('DELETE',path,a[0])=={'success':True}
+    assert api(path,cookie=a[0]) is False
+    capture('SRC-7f8335d868',name=client['name'],duplicate=400,afterRestart=saved['name'],
+            redirect=saved['redirectUrl'],removed=True,foreign=False)
+
+
 def browser():
     app.start('web', [app.BIN/'next','dev','--webpack','-H',HOST,'-p','4200'],
               lambda: request('/auth/login',port=4200)[0],cwd=app.ROOT/'apps/frontend',timeout=200,
@@ -207,9 +355,12 @@ def main():
                          'password':secrets.token_urlsafe(24),'company':'Duplicate'},status=400)
         assert data==b'Email already exists'
         assert app.sql('SELECT count(*) FROM "Organization"')=='2'
+        capture('SRC-3f601d3fb9',provider='LOCAL',activation=[True,False],signIn=[400,200],
+                authCookie=['Secure','HttpOnly'],duplicate=400,callback=observations['configuredCallback'])
         app.stage('set lifecycle',lambda:records(a,b))
         app.stage('signature lifecycle',lambda:signatures(a,b))
         app.stage('notification read state',lambda:notifications(a,b))
+        client=app.stage('register local OAuth app',lambda:local_client(a,b))
         def drafts():
             initial=[]
             def reload_all():
@@ -227,6 +378,9 @@ def main():
             assert app.sql("""SELECT count(*) FROM "UserOrganization" WHERE "organizationId"=:'org'
                               AND NOT disabled AND role='SUPERADMIN';""",org=org)=='1'
         capture('PR-FUNC-1603',organizations=2,owners=[1,1],sameSessionAfterRestart=True)
+        app.stage('consent and revocation',lambda:consent(a,b,client))
+        app.stage('preview comments',lambda:comments(a))
+        app.stage('platform administration',lambda:administration(a,b))
         def visible():
             result=browser()
             assert app.sql('SELECT count(*) FROM "Organization"')=='3'
