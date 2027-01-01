@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const {chromium} = require(process.env.POSTRAL_PLAYWRIGHT || 'playwright')
 const dist = path.join(__dirname,'dist')
 const evidence = path.resolve(__dirname,'../../evidence/P17-extension')
-const executablePath = process.argv[2] || path.join(process.env.LOCALAPPDATA,'ms-playwright/chromium-1243/chrome-win64/chrome.exe')
+const executablePath = process.argv[2]
 
 async function run() {
   const context = await chromium.launchPersistentContext('',{

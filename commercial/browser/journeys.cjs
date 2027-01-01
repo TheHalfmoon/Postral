@@ -604,16 +604,35 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   mark('popup-import');
   await click('popup-open');
   const brand=await test('popup-brand').textContent();
-  const offline=await browser.newContext({offline:true,locale:lang,acceptDownloads:true});
+  const dist=require('node:path').resolve('extensions/local-draft/dist');
+  const manifest=JSON.parse(require('node:fs').readFileSync(dist+'/manifest.json','utf8'));
+  assert.deepEqual(Object.keys(manifest).sort(),
+    ['action','content_security_policy','description','icons','manifest_version','name','version']);
+  assert.match(manifest.content_security_policy.extension_pages,/connect-src 'none'/);
+  const offline=await browser.browserType().launchPersistentContext('',{
+    channel:'chromium',headless:true,offline:true,locale:lang,acceptDownloads:true,
+    viewport:{width:384,height:600},
+    args:['--disable-background-networking','--disable-extensions-except='+dist,'--load-extension='+dist]
+  });
   let exported;
   try {
     const popup=await offline.newPage();
     const external=[];
     popup.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.resourceType());});
-    await popup.goto(require('node:url').pathToFileURL(require('node:path').resolve(
-      'extensions/local-draft/dist/popup.html')).href);
+    await popup.goto('chrome://extensions/');
+    const id=await popup.locator('extensions-item').filter({hasText:'Postral Draft'}).getAttribute('id');
+    assert.match(id,/^[a-p]{32}$/);
+    await popup.goto('chrome-extension://'+id+'/popup.html');
+    assert.equal(await popup.evaluate(()=>chrome.runtime.id),id);
+    assert.equal(await popup.locator('html').getAttribute('dir'),lang==='ar'?'rtl':'ltr');
     await popup.locator('#brand').fill(brand);
-    await popup.locator('[value=threads]').check();
+    for(const [account,limit] of [['x',280],['threads',500]]){
+      await popup.locator('[value='+account+']').check();
+      await popup.locator('#body').fill('z'.repeat(limit));
+      assert(await popup.locator('#save').isEnabled());
+      await popup.locator('#body').fill('z'.repeat(limit+1));
+      assert(await popup.locator('#save').isDisabled());
+    }
     await popup.locator('#body').fill(text);
     assert.equal(await popup.locator('#preview').textContent(),text);
     const pending=popup.waitForEvent('download',{timeout:10000});
