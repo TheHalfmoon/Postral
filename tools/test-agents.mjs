@@ -90,7 +90,11 @@ function testAgents() {
   assert.deepEqual(created.result.structuredContent, { id: draft.id, brand, state: 'draft', rev: 1 });
   assert.deepEqual(retry.result, created.result);
   assert.equal(conflict.result.isError, true);
-  assert.equal(writer.draft({ ...draft, brand: other, op: 'approve' }).body, draft.body);
+  assert.throws(() => writer.draft({ ...draft, brand: other, op: 'approve' }), /Brand mismatch/);
+  const same = writer.draft({ ...draft, brand, op: 'approve' });
+  assert.equal(same.body, draft.body);
+  assert.equal(same.brand, brand);
+  assert.equal(same.state, 'draft');
   assert.deepEqual(readonly.history(draft.id).map(x => x.event), ['draft']);
   const [revoked] = invoke([tool('draft', { ...draft, id: 'after-revoke' })]);
   assert.equal(revoked.error.code, -32602);
