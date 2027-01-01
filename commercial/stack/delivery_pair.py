@@ -173,6 +173,9 @@ def delivery(a,b,channel,service,await_workflow,capture,diagnostics):
         if log.exists():
             print('DELIVERY calls',len(log.read_text().splitlines()))
         service('orchestrator')
+        transport=app.LAB/'paired-xrpc'
+        if transport.exists():
+            print('RECORDER XRPC',transport.read_text().splitlines()[:10])
         if invalid.exists():
             print('RECORDER invalid',invalid.read_text().splitlines()[:10])
             raise AssertionError('Request outside the recording contract')

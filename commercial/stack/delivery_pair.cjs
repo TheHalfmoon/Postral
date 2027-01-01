@@ -17,9 +17,20 @@ globalThis.fetch=async (input,options={})=>{
   try{
     // BskyAgent sends a Request after attaching authorization. Read what
     // fetch would transmit, including any overrides supplied in init.
-    if(target.origin==='https://social.example.invalid'&&input instanceof Request){
-      const req=new Request(input,options);
-      options={method:req.method,headers:req.headers,body:new Uint8Array(await req.arrayBuffer())};
+    if(target.origin==='https://social.example.invalid'){
+      // XRPC can use URL plus lowercase method or an authenticated
+      // Request from a separate fetch implementation. Reconstruct the
+      // wire request so that standard fetch method normalization applies.
+      const method=options.method??input?.method;
+      const headers=options.headers??input?.headers;
+      const body=options.body??input?.body;
+      const req=new Request(target,{method,headers,body,duplex:'half'});
+      const bytes=new Uint8Array(await req.arrayBuffer());
+      const label=['POST','GET','PUT'].includes(req.method)?req.method:'other';
+      const shape=[label,input?.url?'request':'url',bytes.length?'body':'empty',
+                   req.headers.has('authorization')?'auth':'anonymous'];
+      appendFileSync(join(homedir(),'paired-xrpc'),shape.join(' ')+'\n');
+      options={method:req.method,headers:req.headers,body:bytes};
     }
     return await dispatch(target,options);
   }catch(error){
