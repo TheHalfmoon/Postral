@@ -2,7 +2,13 @@
 
 **No customer launch.** This extends [the founder-reviewed revision](https://github.com/TheHalfmoon/Postral/commit/beec674fb570e776c8bb8cabf77940fa49f012f2). The [current register and decision](readiness.md) and [searchable bilingual dashboard](dashboard.html) are generated from the same data. Open the HTML from a source checkout. Neither a local proof nor the existence of a feature grants commercial acceptance.
 
+## Native application continuation
+
+The [initial macOS bundle](https://github.com/TheHalfmoon/Postral/commit/f9990be2b39d55a37c00ce6e24e48ea15dad6a66) used Application Support for the desktop. The [first Arm run](https://github.com/TheHalfmoon/Postral/actions/runs/53151643882) passed Rust tests, the server loopback checks, compilation and package signature checks. It timed out during the first launch. PR-UX-2102 is partial. The [shared profile resolver](https://github.com/TheHalfmoon/Postral/commit/4b9ea221d998c6ea5aaa1ed42e0fb02771f6cfe7) addresses an independent review finding that the CLI could open a different database by default. The unit test covers new, inherited and conflicting profiles without changing the contents. See [desktop procedures](../desktop.md) and [CLI defaults](../local-api.md).
+
 ## Follow-up safety and account reports
+
+The [analytics correction](https://github.com/TheHalfmoon/Postral/commit/2025bf4647dcd4f299918bbf8c8d830bd7b5f7ff) passed [hosted application checks](https://github.com/TheHalfmoon/Postral/actions/runs/53151316448), including the sparse account report, pinned comparisons, paired SDK, provider suite and 115-table restore. PR-FUNC-2315 is partial.
 
 [Publication changes](https://github.com/TheHalfmoon/Postral/commit/6861dee9ea00502428018c725e6ed973fc237edf) passed [hosted checks](https://github.com/TheHalfmoon/Postral/actions/runs/53150668970). Independent review found three ways for an action to outlive its intended authorization or timing. A lost acknowledgement could repeat a write, a disabled account could still run a queued action, and delays accumulated between checks. The [workflow harness](../../commercial/db/held-test.cjs) records activity queues, retry settings, marker decisions and timers. An uncertain global action stops further checks for its own ID. Another action still reaches its threshold. The [dispatch tests](../../commercial/db/plug-test.cjs) exercise lookup and Bluesky actions with isolated transports. These tests do not replay production Temporal histories or guarantee exactly-once receipt.
 

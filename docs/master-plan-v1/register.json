@@ -6006,7 +6006,7 @@
       "need": "Understand channel constraints",
       "implementation": "libraries/nestjs-libraries",
       "verification": "Validate every registered adapter and sandbox receipt separately",
-      "evidence": "evidence/P10",
+      "evidence": "commercial/providers/evidence.json",
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts",
         "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts",
@@ -6053,7 +6053,8 @@
         "P02",
         "P06"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Google Business Profile has 45 isolated cases for location discovery, publication receipts, errors and daily metrics. Authorized sandbox and visibility checks remain open.",
       "scenario": "P10"
     },
     {
@@ -6950,7 +6951,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "docs/commercial/verification.md",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -6962,7 +6963,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Apple Silicon CLI, Rust queue and loopback tests passed. The application compiled and the ad hoc bundle passed signature checks. Interactive acceptance and distribution remain open.",
       "scenario": "P11"
     },
     {

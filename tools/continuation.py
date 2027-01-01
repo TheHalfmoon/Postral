@@ -132,6 +132,10 @@ def assess(read, mark):
          'Sharp uses libvips for bounded Cloud image decoding and resizing. No native replacement or comparative benchmark.')
     mark('2301 2302 2303 2304 2305 2306 2307 2309 2310 2311 2313 2314', 'PARTIAL', 'commercial/providers/evidence.json',
          'Isolated methods with synthetic provider input and responses. No authorized sandbox receipt.')
+    mark('2315', 'PARTIAL', 'commercial/providers/evidence.json',
+         'Google Business Profile has 45 isolated cases for location discovery, publication receipts, errors and daily metrics. Authorized sandbox and visibility checks remain open.')
+    mark('2102', 'PARTIAL', 'docs/commercial/verification.md',
+         'Apple Silicon CLI, Rust queue and loopback tests passed. The application compiled and the ad hoc bundle passed signature checks. Interactive acceptance and distribution remain open.')
     mark('2329', 'PARTIAL', 'docs/commercial/channels.json',
          'Separate operation-level evidence and unavailable sandbox results for all 36 inventoried providers. Nothing authorized for launch.')
     mark('2103 2104', 'PARTIAL', 'docs/commercial/verification.md',

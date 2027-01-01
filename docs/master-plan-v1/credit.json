@@ -1095,6 +1095,14 @@
     "evidence": "commercial/providers/evidence.json",
     "scope": "Isolated methods with synthetic provider input and responses. No authorized sandbox receipt."
   },
+  "PR-FUNC-2315": {
+    "evidence": "commercial/providers/evidence.json",
+    "scope": "Google Business Profile has 45 isolated cases for location discovery, publication receipts, errors and daily metrics. Authorized sandbox and visibility checks remain open."
+  },
+  "PR-UX-2102": {
+    "evidence": "docs/commercial/verification.md",
+    "scope": "Apple Silicon CLI, Rust queue and loopback tests passed. The application compiled and the ad hoc bundle passed signature checks. Interactive acceptance and distribution remain open."
+  },
   "PR-FUNC-2329": {
     "evidence": "docs/commercial/channels.json",
     "scope": "Separate operation-level evidence and unavailable sandbox results for all 36 inventoried providers. Nothing authorized for launch."
