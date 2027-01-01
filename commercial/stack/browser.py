@@ -17,6 +17,7 @@ PROGRESS = {
     'revision': 'paired channels, two tabs, isolated edit and stale approval denial',
     'membership': 'revoked membership, refused cross-tenant enrollment and single audit',
     'closure': 'personal trial deletion, content removal, shared account refusal and stale session denied after restart',
+    'preferences': 'personal name, bio and email settings, stale and revoked edits refused, one audit after restart',
     'persistence': 'two separate approvals, queue limit denial and retry, UTC holds, media digest, cookies and restart',
     'operator': 'persisted history, redacted diagnosis, single audit, revoked access and no retry',
     'clients': 'two workspace switches, scoped drafts, 7 and 30 day reports from isolated Mastodon reads, zero and missing counts',
@@ -188,6 +189,18 @@ def control(op, tag, messages, other, sql, restart, personal):
           ON h.org=a.org AND h.job::text=a.target WHERE a.org=:'org' AND a.actor=:'actor'
           AND a.action='inspect-publication' AND h.status='rejected';""",actor=actor,org=org) == expected
         assert sql("SELECT count(*) FROM postral.delivery WHERE org=:'org';",org=org) == '0'
+        return True
+    if op == 'profile-audit':
+        assert sql("""SELECT count(*) FROM postral.audit a JOIN "User" u ON u.id=a.actor
+          WHERE u.email=:'email' AND a.org='platform' AND a.action='preferences-updated'
+          AND a.target IS NULL;""",email=email)=='1'
+        before = api('/commercial/preferences',cookie=other[0])
+        current = sql("""SELECT p.revision FROM postral.account_preferences p JOIN "User" u USING(id)
+          WHERE u.email=:'email';""",email=email)
+        assert current and current!=before['revision']
+        request('/commercial/preferences',cookie=other[0],action='preferences',status=409,
+                body={**before,'expectedOrg':other[1],'name':'Unrelated account','revision':current})
+        assert api('/commercial/preferences',cookie=other[0])==before
         return True
     if op == 'queue-limit':
         original = sql("SELECT version FROM postral.contract WHERE org=:'org';",org=org)

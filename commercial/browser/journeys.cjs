@@ -211,6 +211,24 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   const org = before.orgId;
   await call('operations',403);
   await call('trial',409,'trial',{name:workspace,expectedOrg:randomUUID()});
+  mark('account-preferences');
+  const originalProfile=await call('preferences');
+  assert.deepEqual(Object.keys(originalProfile).sort(),['bio','failure','info','name','revision','streak','success']);
+  const profileName='Editor محرر '+tag, bio='قصة قصيرة · '+tag;
+  const proposed={...originalProfile,name:profileName,bio,info:!originalProfile.info,expectedOrg:org};
+  await call('preferences',400,'preferences',{...proposed,userId:randomUUID()});
+  await call('preferences',409,'preferences',{...proposed,expectedOrg:randomUUID()});
+  await click('preferences-open');
+  await test('profile-name').fill(profileName);
+  await test('profile-bio').fill(bio);
+  await click('mail-info');
+  await click('preferences-save');
+  await visible('preferences-saved');
+  await size(page);
+  await call('preferences',409,'preferences',{...proposed,name:'Stale edit'});
+  const savedProfile=await call('preferences');
+  assert.notEqual(savedProfile.revision,originalProfile.revision);
+  assert.deepEqual(savedProfile,{...originalProfile,name:profileName,bio,info:proposed.info,revision:savedProfile.revision});
   await page.reload();
   await locale('trial-workspace');
   assert.equal((await call('overview')).orgId,org);
@@ -683,6 +701,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
       return response.status;
     },{api,org,workspace});
     assert.equal(denied,401);
+    await call('preferences',401,'preferences',{...savedProfile,name:'Disabled edit',expectedOrg:org},probe);
     assert.equal(await control('reactivate',tag),true);
   }finally{await prior.close();}
   report('membership',lang,width);
@@ -799,6 +818,9 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await locale('media-workspace');
   await session();
   await checkWorkspace();
+  assert.deepEqual(await call('preferences'),savedProfile);
+  assert.equal(await control('profile-audit',tag),true);
+  report('preferences',lang,width);
   const [restoredTeam]=(await call('team')).spaces;
   assert.equal(restoredTeam.limit,1);
   assert.equal(restoredTeam.used,1);

@@ -160,6 +160,7 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
         <PublishingHistory key={'history-' + data.orgId} orgId={data.orgId} ar={ar} activity={activity} />
         <WorkspaceMedia key={'media-' + data.orgId} orgId={data.orgId} ar={ar} spaces={data.spaces.filter(s => s.role === 'owner')} />
       </>}
+      <Preferences key={'preferences-' + data.orgId} org={data.orgId} ar={ar} />
       {owner && <CloseAccount key={'close-' + owner.orgId} orgId={owner.orgId} name={owner.name} ar={ar} />}
     </>}
     {data && 'recentFailures' in data && <>
@@ -193,6 +194,80 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
   </main>;
 }
 
+
+type PreferencesData = {
+  name:string; bio:string; revision:string;
+  success:boolean; failure:boolean; streak:boolean; info:boolean;
+};
+
+function Preferences({org,ar}:{org:string;ar:boolean}) {
+  const request=useFetch();
+  const [fields,setFields]=useState<PreferencesData>();
+  const [state,setState]=useState<'closed'|'loading'|'editing'|'saving'|'saved'|'error'|'stale'>('closed');
+  const t=(en:string,arabic:string)=>ar?arabic:en;
+  const labels={
+    success:t('Successful posts','نجاح النشر'), failure:t('Failed posts','فشل النشر'),
+    streak:t('Posting streaks','استمرارية النشر'), info:t('Product updates','تحديثات المنتج'),
+  };
+  const keys=['success','failure','streak','info'] as const;
+  const busy=state==='loading'||state==='saving';
+  async function exchange(save:boolean) {
+    if(busy) return;
+    setState(save?'saving':'loading');
+    try {
+      const response=await request('/commercial/preferences',save?{
+        method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','x-postral-action':'preferences'},
+        body:JSON.stringify({...fields,expectedOrg:org}),
+      }:{method:'GET',cache:'no-store'});
+      if(response.status===409){setState('stale');return;}
+      if(response.status!==(save?201:200)) throw Error();
+      const next=await response.json();
+      if(typeof next?.name!=='string'||typeof next.bio!=='string'||typeof next.revision!=='string'||
+         !/^[a-f0-9]{64}$/.test(next.revision)||keys.some(key=>typeof next[key]!=='boolean')) throw Error();
+      setFields(next);
+      setState(save?'saved':'editing');
+    } catch {setState('error');}
+  }
+  function edit(patch:Partial<PreferencesData>){
+    if(fields){setFields({...fields,...patch});setState('editing');}
+  }
+  return <section>
+    <h2>{t('My profile and email','ملفي الشخصي والبريد الإلكتروني')}</h2>
+    <p>{t('These settings apply to your account in every organization.','تنطبق هذه الإعدادات على حسابك في جميع المؤسسات.')}</p>
+    {state==='closed' && <button type="button" data-testid="preferences-open" onClick={()=>exchange(false)}>
+      {t('Edit preferences','تعديل التفضيلات')}</button>}
+    {state==='loading' && <p role="status">{t('Loading…','جارٍ التحميل…')}</p>}
+    {state==='saved' && <p role="status" data-testid="preferences-saved">{t('Preferences saved.','حُفظت التفضيلات.')}</p>}
+    {(state==='error'||state==='stale') && <div role="alert">
+      {state==='stale'?t('Your settings changed elsewhere. Reload before editing.','تغيّرت إعداداتك في مكان آخر. أعد تحميلها قبل التعديل.'):
+        t('Check your access and reload to verify your settings.','تحقق من صلاحياتك وأعد التحميل لمراجعة الإعدادات.')}
+      <button type="button" onClick={()=>exchange(false)}>{t('Reload settings','إعادة تحميل الإعدادات')}</button>
+    </div>}
+    {fields && <form className={styles.preferences} onSubmit={event=>{event.preventDefault();if(state==='editing') void exchange(true);}}>
+      <fieldset disabled={busy||state==='stale'||state==='error'}>
+        <label>{t('Display name','اسم العرض')}
+          <input data-testid="profile-name" dir="auto" required minLength={3} maxLength={80}
+            value={fields.name} onChange={e=>edit({name:e.target.value})} />
+        </label>
+        <label>{t('Short bio','نبذة قصيرة')}
+          <input data-testid="profile-bio" dir="auto" maxLength={500}
+            value={fields.bio} onChange={e=>edit({bio:e.target.value})} />
+        </label>
+        <p>{t('Email me about','أرسل إليّ بريدًا بشأن')}</p>
+        {keys.map(key=><label key={key}>
+          <input type="checkbox" data-testid={'mail-'+key} checked={fields[key]}
+            onChange={e=>edit({[key]:e.target.checked})} /> {labels[key]}
+        </label>)}
+        <button data-testid="preferences-save" disabled={state!=='editing'||fields.name.trim().length<3}>
+          {state==='saving'?t('Saving…','جارٍ الحفظ…'):t('Save preferences','حفظ التفضيلات')}
+        </button>
+        <button type="button" onClick={()=>{setFields(undefined);setState('closed');}}>
+          {t('Close without further changes','إغلاق دون تغييرات إضافية')}
+        </button>
+      </fieldset>
+    </form>}
+  </section>;
+}
 
 function Diagnosis({ar}:{ar:boolean}) {
   const request=useFetch();

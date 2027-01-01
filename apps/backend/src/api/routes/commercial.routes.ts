@@ -38,6 +38,55 @@ export class CommercialRoutes {
     if (process.env.POSTRAL_CLOUD_PREVIEW !== '1') throw new NotFoundException();
   }
 
+  @Get('/preferences')
+  @Header('Cache-Control', 'private, no-store')
+  async preferences(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal) {
+    this.enabled();
+    const [row] = await this.db.$queryRaw<object[]>`
+      SELECT name,bio,success,failure,streak,info,revision FROM postral.account_preferences
+      WHERE id=${user.id} AND postral.member_role(${org.id},id) IS NOT NULL`;
+    if (!row) throw new ForbiddenException();
+    return row;
+  }
+
+  @Post('/preferences')
+  @Header('Cache-Control', 'private, no-store')
+  async savePreferences(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,
+                        @Headers('x-postral-action') action: string, @Body() input: unknown) {
+    this.enabled();
+    if (action !== 'preferences') throw new ForbiddenException();
+    const parsed = z.object({
+      expectedOrg: z.string().min(1).max(128), revision: z.string().regex(/^[0-9a-f]{64}$/),
+      name: z.string().trim().min(3).max(80).regex(/^[^<>\p{Cc}]+$/u),
+      bio: z.string().trim().max(500).regex(/^[^<>\p{Cc}]*$/u),
+      success: z.boolean(), failure: z.boolean(), streak: z.boolean(), info: z.boolean(),
+    }).strict().safeParse(input);
+    if (!parsed.success) throw new BadRequestException('Invalid preferences');
+    const data = parsed.data;
+    if (data.expectedOrg !== org.id) throw new ConflictException('Organization changed');
+    return this.db.$transaction(async tx => {
+      const [access] = await tx.$queryRaw<object[]>`
+        SELECT u.id FROM "User" u JOIN "UserOrganization" m ON m."userId"=u.id
+        JOIN "Organization" o ON m."organizationId"=o.id
+        WHERE u.id=${user.id} AND o.id=${org.id} AND u.activated AND NOT m.disabled
+          AND u."deletedAt" IS NULL AND o."deletedAt" IS NULL
+        FOR UPDATE OF u FOR SHARE OF m,o`;
+      if (!access) throw new ForbiddenException();
+      const changed = await tx.$executeRaw`
+        UPDATE "User" u SET name=${data.name},bio=${data.bio},
+          "sendSuccessEmails"=${data.success},"sendFailureEmails"=${data.failure},
+          "sendStreakEmails"=${data.streak},"sendInfoEmails"=${data.info},
+          "updatedAt"=clock_timestamp() AT TIME ZONE 'UTC'
+        FROM postral.account_preferences p WHERE p.id=u.id AND p.id=${user.id} AND p.revision=${data.revision}`;
+      if (changed !== 1) throw new ConflictException('Refresh account preferences');
+      await tx.$executeRaw`INSERT INTO postral.audit(org,actor,action)
+        VALUES ('platform',${user.id},'preferences-updated')`;
+      const [saved] = await tx.$queryRaw<object[]>`
+        SELECT name,bio,success,failure,streak,info,revision FROM postral.account_preferences WHERE id=${user.id}`;
+      return saved;
+    });
+  }
+
   @Post('/close-account')
   @Header('Cache-Control', 'private, no-store')
   async closeAccount(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,

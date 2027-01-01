@@ -52,3 +52,9 @@
 .closure label { flex: 1 1 14rem; min-width: 0; }
 .closure input { margin-top: 4px; border: 1px solid #738988; }
 .closure button[type='submit'] { background: #942d1f; color: white; }
+
+.preferences fieldset { min-width: 0; width: min(100%, 36rem); }
+.preferences label { display: block; margin-block: .5rem; }
+.preferences input { border: 1px solid var(--border); }
+.preferences input[type=checkbox] { display: inline-block; min-height: 0; width: 1.15rem; height: 1.15rem; padding: 0; vertical-align: middle; accent-color: var(--ink); }
+.preferences button { margin-inline-end: .5rem; margin-top: .5rem; }
