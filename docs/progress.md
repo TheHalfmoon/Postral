@@ -12,7 +12,7 @@ Studio can save, approve and schedule synthetic text. The native queue records s
 
 [EGM continuation](master-plan-v1/implementation_readiness_report.md) · [Acceptance cases](master-plan-v1/continuation.md) · [Independent recheck](../evidence/P22/continuation-recheck.md) · [Test scope review](../evidence/P22/reliability-review.md)
 
-All 68 [comparisons](parity.md) have records. 68 include executable examples. 162 examples matched and 14 differed. Of 275 route declarations, 274 matched. `POST /billing/sync` adds an admin permission check. The independent stacks matched 24 registered runtime cases.
+All 68 [comparisons](parity.md) have records. 68 include executable examples. 162 examples matched and 14 differed. Of 275 route declarations, 274 matched. `POST /billing/sync` adds an admin permission check. The independent stacks matched 50 registered runtime cases.
 
 [Draft persistence](pg-roundtrip.md) · [Scheduling](scheduling.md) · [Load and recovery](reliability.md) · [Native media](native-media.md) · [Local SDK](sdk.md) · [Mastodon delivery and metrics](provider-delivery.md)
 
@@ -169,7 +169,7 @@ This table keeps earlier failures and later reruns together. The [build history]
 | PARTIAL | 239 |
 | VERIFIED | 39 |
 
-تشمل المقارنة 68 بندًا، منها 68 بندًا بأمثلة منفذة. تطابق 162 مثالًا واختلف 14. تطابق تعريف 274 مسارًا من أصل 275، وأُضيف التحقق من صلاحية المسؤول إلى `POST /billing/sync`. لم يكتمل اختبار مسار كامل بعد.
+تشمل المقارنة 68 بندًا، منها 68 بندًا بأمثلة منفذة. تطابق 162 مثالًا واختلف 14. تطابق تعريف 274 مسارًا من أصل 275، وأُضيف التحقق من صلاحية المسؤول إلى `POST /billing/sync`. تطابقت 50 حالة تشغيلية مسجلة بين البيئتين.
 
 اجتاز موصل ماستودون اختبارات محلية معزولة لإرسال النص وقراءة الإحصاءات. لم يُنشر أي محتوى حقيقي.
 

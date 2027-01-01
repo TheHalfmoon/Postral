@@ -78,7 +78,7 @@ lines += ['## Next engineering work', '', *['- '+s for s in q['next']], '',
 lines += table(['البوابة', 'الحالة', 'نتيجة التحقق'], (
     [g['id'], {'PASS':'اجتاز','PARTIAL':'جزئي','BLOCKED':'متعذّر','FAIL':'أخفق','NOT_APPLICABLE':'لا ينطبق'}[g['status']],g['reasonAr']] for g in q['gates']))
 lines += table(['حالة المتطلبات', 'العدد'], sorted(counts.items()))
-lines += [f"تشمل المقارنة {paired['rows']} بندًا، منها {paired['rowsWithFixtures']} بندًا بأمثلة منفذة. تطابق {matched} مثالًا واختلف {changed}. تطابق تعريف {unchanged} مسارًا من أصل {paired['routes']}، وأُضيف التحقق من صلاحية المسؤول إلى `POST /billing/sync`. لم يكتمل اختبار مسار كامل بعد.", '',
+lines += [f"تشمل المقارنة {paired['rows']} بندًا، منها {paired['rowsWithFixtures']} بندًا بأمثلة منفذة. تطابق {matched} مثالًا واختلف {changed}. تطابق تعريف {unchanged} مسارًا من أصل {paired['routes']}، وأُضيف التحقق من صلاحية المسؤول إلى `POST /billing/sync`. تطابقت {sum(x['status']=='VERIFIED' for x in r['parity'])} حالة تشغيلية مسجلة بين البيئتين.", '',
           'اجتاز موصل ماستودون اختبارات محلية معزولة لإرسال النص وقراءة الإحصاءات. لم يُنشر أي محتوى حقيقي.', '',
           '### العمل التالي', '', *['- '+s for s in q['nextAr']], '',
           '---', 'Regenerate with `python tools/github-report.py`. Check with `python tools/github-report.py --check`.', '']

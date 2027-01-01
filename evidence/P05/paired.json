@@ -1,16 +1,158 @@
 {
   "reference": "b951c4a4d88371733c160b680253590bb045d373",
-  "candidate": "9451a3706daa937c301369002bbcb7c5a4a17098",
-  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53168721504",
+  "candidate": "2751fec99427b2d3465bfc4e20ab5eccd337e484",
+  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53174070374",
   "jobs": {
-    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53168721504/job/164645652400",
-    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53168721504/job/164645652734",
-    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53168721504/job/164647145899"
+    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53174070374/job/164662535313",
+    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53174070374/job/164662535526",
+    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53174070374/job/164665167025"
   },
   "supporting": {
+    "clipRecovery": {
+      "foreign": 404,
+      "replayStable": true,
+      "states": [
+        "analysing",
+        "failed"
+      ],
+      "submit": 503
+    },
     "configuredCallback": {
       "location": "fixture://return?code=sample+%2B&state=state%261",
       "status": 302
+    },
+    "controlledConnection": {
+      "callbacks": [
+        409,
+        428,
+        201,
+        400
+      ],
+      "calls": [
+        "code",
+        "exchange",
+        "profile"
+      ],
+      "foreign": 0,
+      "provider": "threads",
+      "transport": "offline",
+      "visible": [
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    "controlledContent": {
+      "providers": {
+        "mastodon": {
+          "checks": [
+            [
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              true,
+              false
+            ],
+            [
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              false
+            ]
+          ],
+          "foreign": 400,
+          "rejections": [
+            "post is too long, please fix it",
+            "Your post should have at least one character or one image.",
+            "post is too long, please fix it"
+          ]
+        },
+        "threads": {
+          "checks": [
+            [
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              true,
+              false
+            ],
+            [
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ]
+          ],
+          "foreign": 400,
+          "rejections": [
+            "post is too long, please fix it",
+            "Your post should have at least one character or one image.",
+            "made_with_ai must be a boolean value"
+          ]
+        }
+      },
+      "writes": 0
+    },
+    "controlledDelivery": {
+      "calls": [
+        "create",
+        "status",
+        "publish",
+        "permalink"
+      ],
+      "foreign": 404,
+      "metrics": {
+        "Likes": 0,
+        "Quotes": 2,
+        "Replies": 3,
+        "Reposts": 1,
+        "Views": 14
+      },
+      "provider": "threads",
+      "providerReads": 1,
+      "receipt": "paired-receipt",
+      "states": [
+        "QUEUE",
+        "PUBLISHED"
+      ],
+      "transport": "offline",
+      "url": "https://example.invalid/paired-receipt",
+      "workerRetries": 0
+    },
+    "fixedFeed": {
+      "deleted": true,
+      "paused": "TERMINATED",
+      "timerSeconds": 3600,
+      "timersAfterEdit": 1
+    },
+    "passwordReset": {
+      "accepted": [
+        true,
+        false
+      ],
+      "login": 200,
+      "logout": 200,
+      "oldSession": 401
     }
   },
   "cases": {
@@ -45,6 +187,72 @@
         "sameSessionAfterRestart": true
       }
     },
+    "PR-FUNC-1604": {
+      "contract": "Switch organizations with an open draft. Verify the active calendar and persisted selection.",
+      "observations": {
+        "calendarCounts": [
+          1,
+          0,
+          1
+        ],
+        "homeDraft": 404,
+        "reloadedDraft": "Postral • مسودة 🗓️",
+        "selectionCookie": true
+      }
+    },
+    "PR-FUNC-1605": {
+      "contract": "Run the same team edit as owner and reader. Compare denials and saved roles.",
+      "observations": {
+        "message": "Only an admin of this organization can do this.",
+        "owner": 200,
+        "reader": 402,
+        "roles": [
+          "USER",
+          "ADMIN"
+        ]
+      }
+    },
+    "PR-FUNC-1606": {
+      "contract": "Invite, accept, change role and remove a member. Check both accounts after reload.",
+      "observations": {
+        "invitation": "link",
+        "joined": true,
+        "organizationCounts": [
+          1,
+          2,
+          1
+        ],
+        "roles": [
+          "USER",
+          "ADMIN",
+          null
+        ],
+        "staleSelection": 403
+      }
+    },
+    "PR-FUNC-1607": {
+      "contract": "Rename a channel group and switch portfolios. Check scoped content and account visibility.",
+      "observations": {
+        "foreignCount": 0,
+        "portfolios": [
+          [
+            "Daily",
+            "cw02-disconnected",
+            1
+          ],
+          [
+            "Features",
+            "newsroom",
+            0
+          ],
+          [
+            "Daily",
+            "cw02-disconnected",
+            1
+          ]
+        ]
+      }
+    },
     "PR-FUNC-1610": {
       "contract": "Save a draft with incomplete channel settings. Reload and compare text, settings and media.",
       "observations": {
@@ -54,6 +262,164 @@
           "__type": "threads"
         },
         "state": "DRAFT"
+      }
+    },
+    "PR-FUNC-1611": {
+      "contract": "Reschedule a post across midnight. Compare the stored instant and worker delivery count.",
+      "observations": {
+        "after": "2030-02-19T00:05:00.000Z",
+        "before": "2030-02-18T23:55:00.000Z",
+        "cancelled": 1,
+        "disconnected": true,
+        "dueDayDelta": -1,
+        "exactTargetPreserved": true,
+        "noEarlyExecution": true,
+        "providerReceipts": 0,
+        "workerErrors": 1
+      }
+    },
+    "PR-FUNC-1612": {
+      "contract": "Submit two scheduled items with distinct dates, then one invalid item. Compare writes and errors.",
+      "observations": {
+        "dates": [
+          "2030-02-18T23:55:00.000Z",
+          "2030-02-20T12:05:00.000Z"
+        ],
+        "invalid": "Integration with id missing not found",
+        "states": [
+          "QUEUE",
+          "QUEUE"
+        ],
+        "writes": 2
+      }
+    },
+    "PR-FUNC-1613": {
+      "contract": "Activate, pause and resume a recurring item. Compare generated dates and duplicate counts.",
+      "observations": {
+        "afterRemoval": 0,
+        "dates": [
+          "2030-03-01T11:00:00.000Z",
+          "2030-03-03T11:00:00.000Z",
+          "2030-03-05T11:00:00.000Z"
+        ],
+        "duplicates": 0,
+        "states": [
+          "QUEUE",
+          "DRAFT",
+          "QUEUE"
+        ],
+        "storedRoots": 1
+      }
+    },
+    "PR-FUNC-1615": {
+      "contract": "Restart a worker during a synthetic job. Compare retry state and duplicate receipts.",
+      "observations": {
+        "activityRetries": 0,
+        "providerReceipts": 0,
+        "sameRun": true,
+        "workerErrors": 1,
+        "workerRestartedDuringTimer": true
+      }
+    },
+    "PR-FUNC-1616": {
+      "contract": "Paginate published and failed posts. Compare ordering, remote links and status after restart.",
+      "observations": {
+        "afterRestart": true,
+        "boundary": [
+          [
+            "history-99",
+            "ERROR",
+            null,
+            null,
+            "We couldn't post to Mastodon because your News channel is disabled.",
+            "2023-04-02T01:39:00.000Z"
+          ],
+          [
+            "history-100",
+            "PUBLISHED",
+            "https://example.invalid/history/100",
+            "external-100",
+            null,
+            "2023-04-02T01:40:00.000Z"
+          ]
+        ],
+        "failed": 51,
+        "ordering": "ascending by minute",
+        "pages": [
+          100,
+          2,
+          0
+        ],
+        "published": 51
+      }
+    },
+    "PR-FUNC-1618": {
+      "contract": "Upload, reuse and delete a fixture image. Check retained references and thumbnails.",
+      "observations": {
+        "alt": "Sample image",
+        "libraryStatus": 404,
+        "referencesAfterDeletion": 3,
+        "thumbnail": null
+      }
+    },
+    "PR-FUNC-1621": {
+      "contract": "Seed two dated channel metrics. Compare aggregates and empty date ranges.",
+      "observations": {
+        "aggregation": "sum",
+        "oneDay": [],
+        "points": [
+          5,
+          11
+        ],
+        "previous": null,
+        "spacingDays": 1,
+        "views": "16"
+      }
+    },
+    "PR-FUNC-1623": {
+      "contract": "Trigger a synthetic job result. Compare user-specific list, count and read state.",
+      "observations": {
+        "content": "We couldn't post to threads for Disconnected because you need to reconnect it. Please enable it and try again.",
+        "counts": [
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "job": "Refresh channel needed"
+      }
+    },
+    "PR-FUNC-1624": {
+      "contract": "Resolve a review comment and edit the draft. Determine whether either workflow gates publishing.",
+      "observations": {
+        "resolutionRetainedAfterEdit": true,
+        "scheduleWithOpenReview": true,
+        "scheduleWithResolvedReview": true,
+        "terminalOutcomes": [
+          [
+            false,
+            "ERROR",
+            "Refresh channel needed",
+            1
+          ],
+          [
+            true,
+            "ERROR",
+            "Refresh channel needed",
+            1
+          ]
+        ]
       }
     },
     "PR-FUNC-1625": {
@@ -75,6 +441,17 @@
           false,
           true
         ]
+      }
+    },
+    "PR-FUNC-1626": {
+      "contract": "Have two members comment and edit concurrently. Compare saved revisions and visibility.",
+      "observations": {
+        "comment": "Needs review",
+        "content": "Version two",
+        "members": 2,
+        "revisionChanged": true,
+        "samePost": true,
+        "visibleToBoth": true
       }
     },
     "PR-FUNC-1628": {
@@ -144,10 +521,48 @@
         "uploadStatus": "ready"
       }
     },
+    "PR-FUNC-1631": {
+      "contract": "List tools and call a read-only tool in an isolated client. Compare capabilities and errors.",
+      "observations": {
+        "protocol": "2025-03-26",
+        "revoked": 401,
+        "scopedChannels": [
+          "cli-linked"
+        ],
+        "tools": [
+          "ask_postiz",
+          "deletePostTool",
+          "generateImageTool",
+          "generateVideoOptions",
+          "generateVideoTool",
+          "groupList",
+          "integrationAnalyticsTool",
+          "integrationConnectTool",
+          "integrationList",
+          "integrationSchedulePostTool",
+          "integrationSchema",
+          "mediaListTool",
+          "mediaStatusTool",
+          "postAnalyticsTool",
+          "postAttachmentsTool",
+          "postDateTool",
+          "postSettingsTool",
+          "postsListTool",
+          "triggerTool",
+          "uploadFromUrlTool",
+          "uploadWidgetStatusTool",
+          "uploadWidgetTicketTool",
+          "uploadWidgetTool",
+          "videoFunctionTool",
+          "videoStatusTool"
+        ]
+      }
+    },
     "PR-FUNC-1633": {
       "contract": "Compare error filters and statistics with a synthetic admin and ordinary user.",
       "observations": {
         "demoted": 400,
+        "deniedFilters": 4,
         "filters": {
           "email=CW02-A": [
             "newer",
@@ -174,6 +589,18 @@
         "readerDenied": true
       }
     },
+    "PR-FUNC-1634": {
+      "contract": "Round-trip a debug post group with attachments. Compare IDs, dates and unresolved references.",
+      "observations": {
+        "exportDate": "2030-02-09T00:10:00.000Z",
+        "memberDenied": 403,
+        "newGroup": true,
+        "newPost": true,
+        "remapped": true,
+        "retainedImage": true,
+        "unresolved": 400
+      }
+    },
     "PR-FUNC-1635": {
       "contract": "Start isolated services from empty storage. Restart and compare retained drafts and worker health.",
       "observations": {
@@ -183,12 +610,39 @@
         "workerMail": 1
       }
     },
+    "SRC-01ec385214": {
+      "contract": "Change a role and a short-link preference. Compare permissions and saved values.",
+      "observations": {
+        "other": "ASK",
+        "preference": [
+          "ASK",
+          "YES"
+        ],
+        "role": "ADMIN",
+        "writes": [
+          402,
+          201
+        ]
+      }
+    },
     "SRC-0ffb565ae7": {
       "contract": "Compare status, content type and body on a fresh server.",
       "observations": {
         "body": "App is running!",
         "contentType": "text/html",
         "status": 200
+      }
+    },
+    "SRC-221421dfb0": {
+      "contract": "Create a multi-channel draft, reschedule, comment and delete. Check storage and history.",
+      "observations": {
+        "channels": 2,
+        "commentRetained": true,
+        "deletedStatus": 404,
+        "moved": "2030-02-09T00:10:00.000Z",
+        "otherUnaffected": true,
+        "receipt": null,
+        "siblings": 1
       }
     },
     "SRC-221b3d514a": {
@@ -258,6 +712,19 @@
         "name": "Review client"
       }
     },
+    "SRC-5567af1f12": {
+      "contract": "Change organization and timezone. Compare persisted profile after logout and login.",
+      "observations": {
+        "anonymous": 401,
+        "logoutClears": [
+          "auth",
+          "showorg"
+        ],
+        "relogin": true,
+        "returnedToOwnOrganization": true,
+        "timezone": "Asia/Riyadh"
+      }
+    },
     "SRC-5b16120d95": {
       "contract": "Complete a consent round trip with a local client. Compare profile responses.",
       "observations": {
@@ -282,6 +749,36 @@
         "name": "Local reader",
         "redirect": "http://127.0.0.1:4200/return",
         "removed": true
+      }
+    },
+    "SRC-81e1b460de": {
+      "contract": "Compare session progress after valid and empty multipart submissions.",
+      "observations": {
+        "counts": [
+          0,
+          0,
+          1
+        ],
+        "file": "widget.png",
+        "state": "ready",
+        "statuses": [
+          401,
+          400,
+          201,
+          401
+        ]
+      }
+    },
+    "SRC-8b367d888b": {
+      "contract": "Exercise provision and remove flows with isolated synthetic tenant data.",
+      "observations": {
+        "channels": [
+          1,
+          0
+        ],
+        "originalUnchanged": true,
+        "owner": "SUPERADMIN",
+        "provisioned": true
       }
     },
     "SRC-a2eff5cb74": {
@@ -344,6 +841,16 @@
             }
           ]
         }
+      }
+    },
+    "SRC-ba5d8905cf": {
+      "contract": "Compare post lifecycle, upload status and analytics through v1.",
+      "observations": {
+        "deleted": true,
+        "draft": "DRAFT",
+        "empty": [],
+        "media": "ready",
+        "views": "16"
       }
     },
     "SRC-cca7d48191": {
@@ -446,6 +953,181 @@
           ],
           "total": 2
         }
+      }
+    },
+    "SRC-e9bca5d376": {
+      "contract": "Use a synthetic connection link. Compare expiry and channel limit responses.",
+      "observations": {
+        "expired": "This connection link expired, please ask for a new one",
+        "limit": "This {product} workspace reached the channel limit of its plan, it has to be upgraded before another channel can be added",
+        "provider": "threads",
+        "statuses": [
+          201,
+          200,
+          400,
+          404
+        ]
+      }
+    },
+    "SRC-f556aad7b9": {
+      "contract": "Compare progress with seen enabled and disabled and inspect cache headers.",
+      "observations": {
+        "cache": "no-store",
+        "states": [
+          [
+            "analysing",
+            false
+          ],
+          [
+            "analysing",
+            false
+          ],
+          [
+            "failed",
+            false
+          ],
+          [
+            "failed",
+            true
+          ],
+          [
+            "failed",
+            false
+          ]
+        ]
+      }
+    },
+    "SRC-f897b1b617": {
+      "contract": "Import a fixture asset through an adapter double. Compare media references.",
+      "observations": {
+        "bytes": 68,
+        "foreign": [
+          404,
+          404
+        ],
+        "image": "png",
+        "sameStoredReference": true,
+        "status": "ready"
+      }
+    },
+    "SRC-f9c28788bf": {
+      "contract": "Create and disable a rule. Check trigger counts after editing it.",
+      "observations": {
+        "activated": [
+          true,
+          false,
+          false
+        ],
+        "keywords": [
+          "opening"
+        ],
+        "remaining": 0,
+        "seededRuns": 3,
+        "stats": {
+          "failed": 1,
+          "sent": 0,
+          "skipped": 2
+        }
+      }
+    }
+  },
+  "differences": {
+    "PR-FUNC-1609": {
+      "candidate": {
+        "browser": {
+          "ar": "تحديث جديد",
+          "css": "rtl",
+          "direction": "rtl",
+          "en": "Updated thread Read story",
+          "image": [
+            1,
+            1
+          ],
+          "link": "https://example.invalid/story",
+          "statuses": [
+            200
+          ]
+        },
+        "linkedMedia": true,
+        "linkedReply": true,
+        "reply": "<p dir=\"rtl\">تحديث جديد</p>",
+        "root": "<p>Updated thread <a href=\"https://example.invalid/story\">Read story</a></p>",
+        "sameRoot": true
+      },
+      "reference": {
+        "browser": {
+          "statuses": [
+            500,
+            500
+          ]
+        },
+        "linkedMedia": true,
+        "linkedReply": true,
+        "reply": "<p>تحديث جديد</p>",
+        "root": "<p>Updated thread <a href=\"https://example.invalid/story\">Read story</a></p>",
+        "sameRoot": true
+      }
+    },
+    "PR-FUNC-1627": {
+      "candidate": {
+        "acknowledged": [
+          true,
+          false,
+          false
+        ],
+        "attempts": 3,
+        "outcomes": [
+          "202",
+          "503",
+          "interrupted"
+        ],
+        "payload": {
+          "event": "review",
+          "message": "Ready?",
+          "sequence": 3
+        }
+      },
+      "reference": {
+        "acknowledged": [
+          true,
+          true,
+          true
+        ],
+        "attempts": 3,
+        "outcomes": [
+          "202",
+          "503",
+          "interrupted"
+        ],
+        "payload": {
+          "event": "review",
+          "message": "Ready?",
+          "sequence": 3
+        }
+      }
+    },
+    "SRC-467fddd76c": {
+      "candidate": {
+        "channel": "cw02-disconnected",
+        "redirect": "error",
+        "remaining": 0,
+        "send": [
+          true,
+          false,
+          false
+        ],
+        "updated": true
+      },
+      "reference": {
+        "channel": "cw02-disconnected",
+        "redirect": "default",
+        "remaining": 0,
+        "send": [
+          true,
+          true,
+          true
+        ],
+        "updated": true
       }
     }
   }

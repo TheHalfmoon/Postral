@@ -510,6 +510,42 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
         implementation='Two logical PostgreSQL restore drills recover the workspace image, digest and publication state.'
         gap='Cross-host recovery during a real job and reconciliation of external side effects remain open.'
         evidence=['commercial/db/restore.sh','commercial/db/worker-test.cjs','docs/commercial/verification.md']
+    rc2_clients={
+        'DOC-ea153fee8c79':'Install the packed CLI, read the scoped workspace and reject a revoked grant.',
+        'DOC-5933e9d6e8b6':'Use an approved OAuth grant through the environment and verify CLI rejection after withdrawal.',
+        'DOC-383ef249201c':'Create and reload a draft by date, verify ID, body and state, deny subsequent reads and creates.',
+        'DOC-a12634c55e6b':'Compare empty and populated channel listings with exact name, identifier and disabled state.',
+        'DOC-71332b0329ab':'Upload a PNG, check ready status and reject replay after withdrawal without another media row.',
+        'DOC-ff3fe2b66612':'Initialize an isolated MCP session and use the scoped integration list before and after revocation.',
+        'DOC-c838641fbfa9':'Negotiate protocol and tool capabilities over HTTP, retain session and require 401 on withdrawal.',
+        'DOC-1f4a7738735a':'Compare discovered names and execute integrationList with a known channel and no write.',
+        'DOC-0f07d84d89fc':'Run the integrationList read example and repeat with the withdrawn grant.',
+    }
+    if key in rc2_clients:
+        status='VERIFIED'
+        implementation=rc2_clients[key]
+        gap='Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate.'
+        evidence=['commercial/stack/developer_pair.py','commercial/stack/paired.py','evidence/P05/paired.json',
+                  'commercial/cli/postral.cjs' if 'cli /' in label else 'libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts']
+    if key in ('CP-17-01','CP-17-08'):
+        status='VERIFIED'
+        implementation='Two clients retain separate access in one organization. The shared calendar is visible to a member before removal. Stale access fails and the owner calendar and separate home draft survive.'
+        gap='Scoped membership and client controls. Production invitations and delegated provider access need separate review.'
+        evidence=['commercial/db/clients-test.cjs','commercial/stack/paired.py','evidence/P05/paired.json']
+    rc2_partial={
+        'CP-08-18':'Password replacement and replay. Repeat recovery for disabled members and verify audit visibility.',
+        'CP-08-X01':'Organization switching and stale membership denial. Verify the full audit trail.',
+        'CP-12-25':'Controlled Threads grant, visible account and disconnection. Verify approved and withdrawn external grants through receipts and insights.',
+        'CP-13-11':'Two scheduled items and invalid input. Reconcile multilingual revisions and history after restart.',
+        'CP-13-13':'Recurring dates and duplicate checks. Verify full two-channel revision history after restart.',
+        'CP-13-21':'Rendered bilingual preview with an attachment. Verify history and calendar after restart.',
+        'CP-13-24':'Concurrent edits and review comments. Verify revision history after restart.',
+        'CP-13-25':'Resolved and unresolved review behavior. Verify the complete client approval timeline after restart.',
+    }
+    if key in rc2_partial:
+        status='PARTIAL'
+        implementation,gap=rc2_partial[key].split('. ',1)
+        evidence=['commercial/stack/paired.py','commercial/stack/compare.py','evidence/P05/paired.json']
     rc_checks={
         'CP-10-X01':('test.sh','Concurrent channel admission, upgrade to a sixth channel and downgrade enforcement after database restart.'),
         'CP-17-10':('clients-test.cjs','Owner exports preserve the correct client invitation and contribution history across peer approval and revocation.'),

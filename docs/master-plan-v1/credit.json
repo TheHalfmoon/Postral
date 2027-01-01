@@ -1,7 +1,7 @@
 {
   "PR-FUNC-1607": {
-    "evidence": "evidence/P11/webview.json",
-    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Rename a channel group and switch portfolios. Check scoped content and account visibility. Broader workflow coverage remains open."
   },
   "PR-FUNC-1609": {
     "evidence": "evidence/P11/webview.json",
@@ -12,24 +12,24 @@
     "scope": "Paired application case passed. Save a draft with incomplete channel settings. Reload and compare text, settings and media. Broader workflow coverage remains open."
   },
   "PR-FUNC-1611": {
-    "evidence": "evidence/P11/webview.json",
-    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Reschedule a post across midnight. Compare the stored instant and worker delivery count. Broader workflow coverage remains open."
   },
   "PR-FUNC-1614": {
     "evidence": "evidence/P05/roundtrip.json",
     "scope": "Paired PostgreSQL service and calendar persistence with two organizations. Temporal and metrics substituted."
   },
   "PR-FUNC-1615": {
-    "evidence": "evidence/P11/webview.json",
-    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Restart a worker during a synthetic job. Compare retry state and duplicate receipts. Broader workflow coverage remains open."
   },
   "PR-FUNC-1617": {
     "evidence": "evidence/P11/webview.json",
     "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
   },
   "PR-FUNC-1624": {
-    "evidence": "evidence/P11/webview.json",
-    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Resolve a review comment and edit the draft. Determine whether either workflow gates publishing. Broader workflow coverage remains open."
   },
   "PR-UX-2101": {
     "evidence": "evidence/P11/webview.json",
@@ -144,8 +144,8 @@
     "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
   },
   "PR-FUNC-1612": {
-    "evidence": "evidence/P06/tests.txt",
-    "scope": "SQLite domain and synthetic recovery cases only."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Submit two scheduled items with distinct dates, then one invalid item. Compare writes and errors. Broader workflow coverage remains open."
   },
   "PR-SYS-1700": {
     "evidence": "evidence/P06/tests.txt",
@@ -304,8 +304,8 @@
     "scope": "Local consent gate and synthetic Ollama endpoint. Model quality not evaluated."
   },
   "PR-FUNC-1618": {
-    "evidence": "evidence/P17/release.txt",
-    "scope": "FFmpeg and ffprobe CLI fixtures. No integrated library or publishing handoff."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Upload, reuse and delete a fixture image. Check retained references and thumbnails. Broader workflow coverage remains open."
   },
   "PR-SYS-1800": {
     "evidence": "evidence/P09/native-media.md",
@@ -344,8 +344,8 @@
     "scope": "Local UTM and request mapping only. No transport."
   },
   "PR-FUNC-1634": {
-    "evidence": "evidence/P08/migration.json",
-    "scope": "Minimized export. Text drafts and staged metadata, no media bytes or provider sessions."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Round-trip a debug post group with attachments. Compare IDs, dates and unresolved references. Broader workflow coverage remains open."
   },
   "PR-DATA-2005": {
     "evidence": "evidence/P08/migration.json",
@@ -372,8 +372,8 @@
     "scope": "Local client and restricted tool scope, selected test fixtures."
   },
   "PR-FUNC-1631": {
-    "evidence": "evidence/P17/release.txt",
-    "scope": "Local client and restricted tool scope, selected test fixtures."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. List tools and call a read-only tool in an isolated client. Compare capabilities and errors. Broader workflow coverage remains open."
   },
   "PR-FUNC-1629": {
     "evidence": "evidence/P05/paired.json",
@@ -676,36 +676,36 @@
     "scope": "Paired application case passed. Register a new and duplicate address. Compare activation state and errors. Broader workflow coverage remains open."
   },
   "PR-FUNC-1604": {
-    "evidence": "evidence/P05/parity.json",
-    "scope": "Isolated TypeScript fixtures only. Switch organizations with an open draft. Verify the active calendar and persisted selection."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Switch organizations with an open draft. Verify the active calendar and persisted selection. Broader workflow coverage remains open."
   },
   "PR-FUNC-1605": {
-    "evidence": "evidence/P05/parity.json",
-    "scope": "Isolated TypeScript fixtures only. Run the same team edit as owner and reader. Compare denials and saved roles."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Run the same team edit as owner and reader. Compare denials and saved roles. Broader workflow coverage remains open."
   },
   "PR-FUNC-1606": {
-    "evidence": "evidence/P05/parity.json",
-    "scope": "Isolated TypeScript fixtures only. Invite, accept, change role and remove a member. Check both accounts after reload."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Invite, accept, change role and remove a member. Check both accounts after reload. Broader workflow coverage remains open."
   },
   "PR-FUNC-1613": {
-    "evidence": "evidence/P05/parity.json",
-    "scope": "Isolated TypeScript fixtures only. Activate, pause and resume a recurring item. Compare generated dates and duplicate counts."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Activate, pause and resume a recurring item. Compare generated dates and duplicate counts. Broader workflow coverage remains open."
   },
   "PR-FUNC-1616": {
-    "evidence": "evidence/P05/parity.json",
-    "scope": "Isolated TypeScript fixtures only. Paginate published and failed posts. Compare ordering, remote links and status after restart."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Paginate published and failed posts. Compare ordering, remote links and status after restart. Broader workflow coverage remains open."
   },
   "PR-FUNC-1623": {
-    "evidence": "evidence/P05/parity.json",
-    "scope": "Isolated TypeScript fixtures only. Trigger a synthetic job result. Compare user-specific list, count and read state."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Trigger a synthetic job result. Compare user-specific list, count and read state. Broader workflow coverage remains open."
   },
   "PR-FUNC-1625": {
     "evidence": "evidence/P05/paired.json",
     "scope": "Paired application case passed. Post and resolve a preview comment. Compare author, thread and resolved status. Broader workflow coverage remains open."
   },
   "PR-FUNC-1626": {
-    "evidence": "evidence/P05/parity.json",
-    "scope": "Isolated TypeScript fixtures only. Have two members comment and edit concurrently. Compare saved revisions and visibility."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Have two members comment and edit concurrently. Compare saved revisions and visibility. Broader workflow coverage remains open."
   },
   "PR-FUNC-1627": {
     "evidence": "evidence/P05/parity.json",
@@ -840,8 +840,8 @@
     "scope": "Linux standalone Rust/C conversion of bounded static PNG input. Separate from FFmpeg and the desktop uploader."
   },
   "PR-FUNC-1621": {
-    "evidence": "evidence/P17/provider-delivery.json",
-    "scope": "Opt-in Mastodon text and metrics. Synthetic transport and ledger checks. The separate Cloud worker is tested offline. Native scheduling integration and provider qualification remain open."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Seed two dated channel metrics. Compare aggregates and empty date ranges. Broader workflow coverage remains open."
   },
   "PR-REL-1901": {
     "evidence": "evidence/P17/provider-delivery.json",

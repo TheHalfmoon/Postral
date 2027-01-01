@@ -1448,15 +1448,19 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Account recovery.",
+      "implementation": "Password replacement and replay",
+      "gap": "Repeat recovery for disabled members and verify audit visibility.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Account recovery — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/paired.py",
+        "commercial/stack/compare.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-09-01",
@@ -3362,8 +3366,8 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/integration.manager.ts"
       ],
-      "implementation": "See the per-operation channel inventory. No provider is qualified.",
-      "gap": "Complete end-to-end verification and close differences for Account disconnection.",
+      "implementation": "Controlled Threads grant, visible account and disconnection",
+      "gap": "Verify approved and withdrawn external grants through receipts and insights.",
       "dependencies": [
         "CW03",
         "CW04",
@@ -3372,9 +3376,11 @@
       "order": "CW07",
       "acceptance": "Account disconnection — Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
-        "docs/commercial/channels.json"
+        "commercial/stack/paired.py",
+        "commercial/stack/compare.py",
+        "evidence/P05/paired.json"
       ],
-      "readiness": "OPEN"
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-12-26",
@@ -3890,15 +3896,19 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Bulk scheduling.",
+      "implementation": "Two scheduled items and invalid input",
+      "gap": "Reconcile multilingual revisions and history after restart.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Bulk scheduling — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/paired.py",
+        "commercial/stack/compare.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-12",
@@ -3928,15 +3938,19 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Recurring posts.",
+      "implementation": "Recurring dates and duplicate checks",
+      "gap": "Verify full two-channel revision history after restart.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Recurring posts — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/paired.py",
+        "commercial/stack/compare.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-14",
@@ -4089,15 +4103,19 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Post previews.",
+      "implementation": "Rendered bilingual preview with an attachment",
+      "gap": "Verify history and calendar after restart.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Post previews — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/paired.py",
+        "commercial/stack/compare.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-22",
@@ -4164,15 +4182,19 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Team comments.",
+      "implementation": "Concurrent edits and review comments",
+      "gap": "Verify revision history after restart.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Team comments — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/paired.py",
+        "commercial/stack/compare.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-25",
@@ -4183,15 +4205,19 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Client review.",
+      "implementation": "Resolved and unresolved review behavior",
+      "gap": "Verify the complete client approval timeline after restart.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Client review — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/paired.py",
+        "commercial/stack/compare.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-26",
@@ -5516,15 +5542,19 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Multiple organizations.",
+      "implementation": "Two clients retain separate access in one organization. The shared calendar is visible to a member before removal. Stale access fails and the owner calendar and separate home draft survive.",
+      "gap": "Scoped membership and client controls. Production invitations and delegated provider access need separate review.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Multiple organizations — Use two clients in one organization. Revoke one member and prove the other client is unaffected.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/clients-test.cjs",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-17-02",
@@ -5679,15 +5709,19 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Shared content calendars.",
+      "implementation": "Two clients retain separate access in one organization. The shared calendar is visible to a member before removal. Stale access fails and the owner calendar and separate home draft survive.",
+      "gap": "Scoped membership and client controls. Production invitations and delegated provider access need separate review.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Shared content calendars — Use two clients in one organization. Revoke one member and prove the other client is unaffected.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/clients-test.cjs",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-17-09",
@@ -7150,15 +7184,19 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Multiple organizations per user.",
+      "implementation": "Organization switching and stale membership denial",
+      "gap": "Verify the full audit trail.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Multiple organizations per user — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/paired.py",
+        "commercial/stack/compare.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-08-X02",
@@ -10736,16 +10774,21 @@
       "source": [
         "apps/commands/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for cli / Introduction.",
+      "implementation": "Install the packed CLI, read the scoped workspace and reject a revoked grant.",
+      "gap": "Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "cli / Introduction — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json",
+        "commercial/cli/postral.cjs"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-5933e9d6e8b6",
@@ -10755,16 +10798,21 @@
       "source": [
         "apps/commands/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for cli / Authentication.",
+      "implementation": "Use an approved OAuth grant through the environment and verify CLI rejection after withdrawal.",
+      "gap": "Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "cli / Authentication — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json",
+        "commercial/cli/postral.cjs"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-383ef249201c",
@@ -10774,16 +10822,21 @@
       "source": [
         "apps/commands/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for cli / Managing Posts.",
+      "implementation": "Create and reload a draft by date, verify ID, body and state, deny subsequent reads and creates.",
+      "gap": "Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "cli / Managing Posts — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json",
+        "commercial/cli/postral.cjs"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-a12634c55e6b",
@@ -10793,16 +10846,21 @@
       "source": [
         "apps/commands/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for cli / Integrations.",
+      "implementation": "Compare empty and populated channel listings with exact name, identifier and disabled state.",
+      "gap": "Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "cli / Integrations — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json",
+        "commercial/cli/postral.cjs"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-ba9686035963",
@@ -10831,16 +10889,21 @@
       "source": [
         "apps/commands/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for cli / Media Upload.",
+      "implementation": "Upload a PNG, check ready status and reject replay after withdrawal without another media row.",
+      "gap": "Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "cli / Media Upload — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json",
+        "commercial/cli/postral.cjs"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-47f228c58794",
@@ -10907,16 +10970,21 @@
       "source": [
         "libraries/nestjs-libraries/src/chat/start.mcp.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for mcp / Introduction.",
+      "implementation": "Initialize an isolated MCP session and use the scoped integration list before and after revocation.",
+      "gap": "Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "mcp / Introduction — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json",
+        "libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-c838641fbfa9",
@@ -10926,16 +10994,21 @@
       "source": [
         "libraries/nestjs-libraries/src/chat/start.mcp.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for mcp / Client Setup.",
+      "implementation": "Negotiate protocol and tool capabilities over HTTP, retain session and require 401 on withdrawal.",
+      "gap": "Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "mcp / Client Setup — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json",
+        "libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-1f4a7738735a",
@@ -10945,16 +11018,21 @@
       "source": [
         "libraries/nestjs-libraries/src/chat/start.mcp.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for mcp / Tools Reference.",
+      "implementation": "Compare discovered names and execute integrationList with a known channel and no write.",
+      "gap": "Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "mcp / Tools Reference — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json",
+        "libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-0f07d84d89fc",
@@ -10964,16 +11042,21 @@
       "source": [
         "libraries/nestjs-libraries/src/chat/start.mcp.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for mcp / Examples.",
+      "implementation": "Run the integrationList read example and repeat with the withdrawn grant.",
+      "gap": "Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "mcp / Examples — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json",
+        "libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-4eb15e0754e6",

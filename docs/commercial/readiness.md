@@ -16,11 +16,11 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 18 | 0 | 4 | 10 |
 | Customer journeys | 25 | 19 | 0 | 6 | 0 |
-| Capabilities | 516 | 84 | 159 | 2 | 271 |
+| Capabilities | 516 | 95 | 167 | 2 | 252 |
 
 ## Preserved V1 records
 
-The [original report](../progress.md#requirements) records 39 verified requirements out of 455. The [comparison register](../parity.md) has 24 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
+The [original report](../progress.md#requirements) records 39 verified requirements out of 455. The [comparison register](../parity.md) has 50 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
 
 ## Release gates
 
@@ -95,12 +95,12 @@ The [original report](../progress.md#requirements) records 39 verified requireme
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CW01 · Discovery and provenance | 7 | 0 | 5 | 0 | 2 |
 | CW02 · Application integration | 15 | 6 | 2 | 0 | 7 |
-| CW03 · Organizations, workspaces and brands | 42 | 15 | 10 | 0 | 17 |
+| CW03 · Organizations, workspaces and brands | 42 | 17 | 12 | 0 | 13 |
 | CW04 · Subscriptions and limits | 53 | 4 | 34 | 0 | 15 |
 | CW05 · Public pages, onboarding and consoles | 51 | 39 | 0 | 0 | 12 |
-| CW06 · Content, media and approvals | 66 | 14 | 5 | 0 | 47 |
-| CW07 · Channels and publishing | 66 | 0 | 31 | 0 | 35 |
-| CW08 · Analytics, AI and developer tools | 124 | 4 | 18 | 0 | 102 |
+| CW06 · Content, media and approvals | 66 | 14 | 10 | 0 | 42 |
+| CW07 · Channels and publishing | 66 | 0 | 32 | 0 | 34 |
+| CW08 · Analytics, AI and developer tools | 124 | 13 | 18 | 0 | 93 |
 | CW09 · Community and native clients | 15 | 0 | 7 | 1 | 7 |
 | CW10 · Operations, costs and privacy | 77 | 2 | 47 | 1 | 27 |
 
@@ -166,15 +166,15 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-08-15 | Account deletion | VERIFIED | Personal Cloud trials only. Excludes paid, shared, connected or invitation-bearing accounts and workloads with dispatch history. Cross-host erasure and backup expiry remain open. |
 | CP-08-16 | Data export | VERIFIED | Current Cloud workspace scope only. Excludes organization billing and historical posts without a matching channel assignment. |
 | CP-08-17 | Subscription management | PARTIAL | Compare real sandbox statements and authorized lifecycle changes. Payments are disabled. |
-| CP-08-18 | Account recovery | OPEN | Complete end-to-end verification and close differences for Account recovery. |
-| CP-17-01 | Multiple organizations | OPEN | Complete end-to-end verification and close differences for Multiple organizations. |
+| CP-08-18 | Account recovery | PARTIAL | Repeat recovery for disabled members and verify audit visibility. |
+| CP-17-01 | Multiple organizations | VERIFIED | Scoped membership and client controls. Production invitations and delegated provider access need separate review. |
 | CP-17-02 | Multiple brands | VERIFIED | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
 | CP-17-03 | Client workspaces | VERIFIED | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
 | CP-17-04 | Team management | VERIFIED | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
 | CP-17-05 | Role-based access | VERIFIED | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
 | CP-17-06 | Client approvals | PARTIAL | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
 | CP-17-07 | Approval chains | OPEN | Complete end-to-end verification and close differences for Approval chains. |
-| CP-17-08 | Shared content calendars | OPEN | Complete end-to-end verification and close differences for Shared content calendars. |
+| CP-17-08 | Shared content calendars | VERIFIED | Scoped membership and client controls. Production invitations and delegated provider access need separate review. |
 | CP-17-09 | Brand-specific media libraries | PARTIAL | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
 | CP-17-10 | Activity history | VERIFIED | Controlled PostgreSQL acceptance. Production provider and merchant access are assessed separately. |
 | CP-17-11 | Audit records | VERIFIED | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
@@ -183,7 +183,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-17-14 | Configurable branding where appropriate | OPEN | Complete end-to-end verification and close differences for Configurable branding where appropriate. |
 | CP-17-15 | Enterprise onboarding | OPEN | Complete end-to-end verification and close differences for Enterprise onboarding. |
 | CP-17-16 | Account lifecycle management | OPEN | Complete end-to-end verification and close differences for Account lifecycle management. |
-| CP-08-X01 | Multiple organizations per user | OPEN | Complete end-to-end verification and close differences for Multiple organizations per user. |
+| CP-08-X01 | Multiple organizations per user | PARTIAL | Verify the full audit trail. |
 | CP-08-X02 | Multiple brands per organization | OPEN | Complete end-to-end verification and close differences for Multiple brands per organization. |
 | CP-08-X03 | Tenant-scoped object storage | PARTIAL | Qualify retries following a decoder failure, all supported formats and deletion. |
 | DOC-c44ce20babe5 | general / Settings | OPEN | Complete end-to-end verification and close differences for general / Settings. |
@@ -329,9 +329,9 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-13-08 | Multi-platform scheduling | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
 | CP-13-09 | Content calendar | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
 | CP-13-10 | Drag-and-drop scheduling | OPEN | Complete end-to-end verification and close differences for Drag-and-drop scheduling. |
-| CP-13-11 | Bulk scheduling | OPEN | Complete end-to-end verification and close differences for Bulk scheduling. |
+| CP-13-11 | Bulk scheduling | PARTIAL | Reconcile multilingual revisions and history after restart. |
 | CP-13-12 | CSV import | OPEN | Complete end-to-end verification and close differences for CSV import. |
-| CP-13-13 | Recurring posts | OPEN | Complete end-to-end verification and close differences for Recurring posts. |
+| CP-13-13 | Recurring posts | PARTIAL | Verify full two-channel revision history after restart. |
 | CP-13-14 | Evergreen content | OPEN | Complete end-to-end verification and close differences for Evergreen content. |
 | CP-13-15 | Content queues | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
 | CP-13-16 | Hashtag groups | OPEN | Complete end-to-end verification and close differences for Hashtag groups. |
@@ -339,11 +339,11 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-13-18 | Content categories | OPEN | Complete end-to-end verification and close differences for Content categories. |
 | CP-13-19 | Campaigns | OPEN | Complete end-to-end verification and close differences for Campaigns. |
 | CP-13-20 | Link previews | OPEN | Complete end-to-end verification and close differences for Link previews. |
-| CP-13-21 | Post previews | OPEN | Complete end-to-end verification and close differences for Post previews. |
+| CP-13-21 | Post previews | PARTIAL | Verify history and calendar after restart. |
 | CP-13-22 | Content approval | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
 | CP-13-23 | Approval history | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
-| CP-13-24 | Team comments | OPEN | Complete end-to-end verification and close differences for Team comments. |
-| CP-13-25 | Client review | OPEN | Complete end-to-end verification and close differences for Client review. |
+| CP-13-24 | Team comments | PARTIAL | Verify revision history after restart. |
+| CP-13-25 | Client review | PARTIAL | Verify the complete client approval timeline after restart. |
 | CP-13-26 | Publishing history | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
 | CP-13-27 | Failed post management | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
 | CP-14-01 | Media library | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
@@ -417,7 +417,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-12-22 | OAuth authorization | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
 | CP-12-23 | Account selection | PARTIAL | Complete end-to-end verification and close differences for Account selection. |
 | CP-12-24 | Authorization renewal | PARTIAL | Complete end-to-end verification and close differences for Authorization renewal. |
-| CP-12-25 | Account disconnection | OPEN | Complete end-to-end verification and close differences for Account disconnection. |
+| CP-12-25 | Account disconnection | PARTIAL | Verify approved and withdrawn external grants through receipts and insights. |
 | CP-12-26 | Text publishing | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
 | CP-12-27 | Image publishing | PARTIAL | Complete end-to-end verification and close differences for Image publishing. |
 | CP-12-28 | Video publishing | PARTIAL | Complete end-to-end verification and close differences for Video publishing. |
@@ -577,18 +577,18 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-768df19cf764 | public-api / Moltbook Settings | OPEN | Complete end-to-end verification and close differences for public-api / Moltbook Settings. |
 | DOC-fbdbb0e93f65 | public-api / MeWe Settings | OPEN | Complete end-to-end verification and close differences for public-api / MeWe Settings. |
 | DOC-ef3752f70cea | public-api / Tumblr Settings | OPEN | Complete end-to-end verification and close differences for public-api / Tumblr Settings. |
-| DOC-ea153fee8c79 | cli / Introduction | OPEN | Complete end-to-end verification and close differences for cli / Introduction. |
-| DOC-5933e9d6e8b6 | cli / Authentication | OPEN | Complete end-to-end verification and close differences for cli / Authentication. |
-| DOC-383ef249201c | cli / Managing Posts | OPEN | Complete end-to-end verification and close differences for cli / Managing Posts. |
-| DOC-a12634c55e6b | cli / Integrations | OPEN | Complete end-to-end verification and close differences for cli / Integrations. |
+| DOC-ea153fee8c79 | cli / Introduction | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
+| DOC-5933e9d6e8b6 | cli / Authentication | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
+| DOC-383ef249201c | cli / Managing Posts | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
+| DOC-a12634c55e6b | cli / Integrations | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
 | DOC-ba9686035963 | cli / Analytics | OPEN | Complete end-to-end verification and close differences for cli / Analytics. |
-| DOC-71332b0329ab | cli / Media Upload | OPEN | Complete end-to-end verification and close differences for cli / Media Upload. |
+| DOC-71332b0329ab | cli / Media Upload | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
 | DOC-47f228c58794 | cli / Clipping | OPEN | Complete end-to-end verification and close differences for cli / Clipping. |
 | DOC-e220c88d6515 | cli / Platform Examples | OPEN | Complete end-to-end verification and close differences for cli / Platform Examples. |
-| DOC-ff3fe2b66612 | mcp / Introduction | OPEN | Complete end-to-end verification and close differences for mcp / Introduction. |
-| DOC-c838641fbfa9 | mcp / Client Setup | OPEN | Complete end-to-end verification and close differences for mcp / Client Setup. |
-| DOC-1f4a7738735a | mcp / Tools Reference | OPEN | Complete end-to-end verification and close differences for mcp / Tools Reference. |
-| DOC-0f07d84d89fc | mcp / Examples | OPEN | Complete end-to-end verification and close differences for mcp / Examples. |
+| DOC-ff3fe2b66612 | mcp / Introduction | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
+| DOC-c838641fbfa9 | mcp / Client Setup | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
+| DOC-1f4a7738735a | mcp / Tools Reference | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
+| DOC-0f07d84d89fc | mcp / Examples | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
 | DELTA-MCP | Single-platform agent endpoints | OPEN | Complete end-to-end verification and close differences for Single-platform agent endpoints. |
 | DELTA-INSTA | Instagram freshness after reconnect | OPEN | Complete end-to-end verification and close differences for Instagram freshness after reconnect. |
 
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `33adb534d5a7`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `3d51138e5120`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
