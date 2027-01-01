@@ -36,7 +36,7 @@ def stage(label, fn):
         FAILED.append(label)
         where = [f"{Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(error.__traceback__)
                  if Path(f.filename).name in ("journey.py", "check.py", "browser.py", "paired.py", "post_metrics.py", "sdk_pair.py",
-                                              "billing_pair.py", "boundaries.py", "developer_pair.py")]
+                                              "billing_pair.py", "boundaries.py", "developer_pair.py", "delivery_pair.py")]
         print(f"FAIL {label} | {type(error).__name__} | {' > '.join(where)}")
         return None
     print(f"PASS {label} | {time.monotonic() - before:.1f}s")
