@@ -67,6 +67,17 @@ See [provider eligibility and request boundaries](../../commercial/payment/eligi
 emit("founder-actions.md", brief)
 
 portal = {key: row for key,*row in table('providers/portals.psv',4)}
+paired = json.loads(Path('evidence/P05/paired.json').read_bytes())
+batch = paired['supporting']['controlledChannels']
+threads = paired['supporting']['controlledDelivery']
+assert batch['grants']=='synthetic' and threads['provider']=='threads'
+assert threads['states']==['QUEUE','PUBLISHED'] and threads['receipt'] and threads['url']
+assert set(batch['results'])==set(batch['requests']) and 'threads' not in batch['results']
+for proof in (threads,batch):
+    assert proof['foreign']==404 and proof['transport']=='offline' and proof['workerRetries']==0
+isolated = dict(batch['requests'],threads=threads['calls'])
+assert all(r['receipt'] and r['url'] for r in batch['results'].values())
+qualification = []
 channels = json.loads((docs/'channels.json').read_bytes())['channels']
 assert len(channels) == len(portal) == 36 and {c['id'] for c in channels} == portal.keys()
 guide = """# Channel setup for authorized test accounts
@@ -100,13 +111,19 @@ for channel in channels:
     sandbox = {'whop':'Sandbox documented', 'medium':'No sandbox documented by provider'}.get(key,'Unconfirmed')
     cost = 'Metered credits' if key=='x' else 'Confirm price and quota'
     hints = ", ".join(channel['fields']) or method
-    setup.append([key, url, callback, keys, channel['registered'], perms, hints])
+    calls = isolated.get(key, [])
+    assert not calls or channel['registered']
+    qualification.append(dict(id=key,registered=channel['registered'],source=channel['file'],
+        IMPLEMENTED=channel['methodHints']['post'],ISOLATED_VERIFIED=bool(calls),
+        SANDBOX_VERIFIED=False,LIVE_VERIFIED=False,offlineRequests=calls,
+        evidence=('controlledDelivery' if key=='threads' else 'controlledChannels') if calls else None))
+    setup.append([key, url, callback, keys, channel['registered'], perms, hints, bool(calls)])
     config = ', '.join(keys) or 'No direct adapter environment keys'
     target = '{FRONTEND_URL}'+callback if callback else 'Verify connection method before registration'
     guide += f"""
 ## {key}
 
-[{account}]({url}) · [{active} adapter](../../{channel['file']}) · Live unqualified
+[{account}]({url}) · [{active} adapter](../../{channel['file']}) · {"Worker receipt verified offline" if calls else "No paired worker receipt"} · Sandbox and live unqualified
 
 - {targets.get(key,'CP-12-20')} · CP-12-21 · CP-12-25 · CG10 · CG14 · CG15. Required only to offer this channel.
 - {channel['prerequisites']} {review}.
@@ -116,6 +133,12 @@ for channel in channels:
 - Configuration **{config}**.
 - Sandbox **{sandbox}**. Cost **{cost}**.
 """
+assert {item['id'] for item in qualification if item['ISOLATED_VERIFIED']}==set(isolated)
+assert len(qualification)==len({item['id'] for item in qualification})==36
+emit('rc4-providers.json',json.dumps(dict(
+    scope='Publishing only. IMPLEMENTED indicates a source post method. ISOLATED_VERIFIED requires an offline paired worker receipt. No end-to-end customer, consent or vendor acceptance is implied.',
+    operations='channels.json',run=paired['url'],candidate=paired['candidate'],
+    proof='evidence/P05/paired.json',providers=qualification),indent=2)+'\n')
 emit('provider-setup.md',guide)
 template = (source/'founder.html').read_text('utf8')
 emit('founder-actions.html', template.replace('/*DATA*/',json.dumps([actions,setup],ensure_ascii=False).replace('<',r'\u003c')))

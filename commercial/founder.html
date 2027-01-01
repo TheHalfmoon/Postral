@@ -42,8 +42,9 @@ function cards(){
 const select=q('select');
 channels.forEach(([key])=>element('option',key,select));
 function provider(){
- const [,url,path,keys,active,grant,method]=channels[select.selectedIndex];
+ const [,url,path,keys,active,grant,method,receipt]=channels[select.selectedIndex];
  q('#status').textContent=active?t('Registered adapter · live access unverified','موصل مسجل · الوصول الفعلي غير مؤكد'):t('Unregistered · keep disabled','غير مسجل · اتركه معطلا');
+ if(active) q('#status').textContent+=' · '+(receipt?t('Offline worker receipt verified','تم التحقق من إيصال النشر في بيئة معزولة'):t('No paired worker receipt','لم يتم التحقق من إيصال النشر في المقارنة'))+' · '+t('Sandbox unverified','بيئة اختبار المزوّد غير مؤكدة');
  q('pre').textContent=['# '+(grant||method),path?'# https://app.example.invalid'+path:'# '+t('Confirm account setup','تحقق من إعداد الحساب'),...keys.map(k=>k+'=')].join('\n');
  q('#portal').textContent=t('Developer reference ↗','مرجع المطور ↗');q('#portal').href=url
 }

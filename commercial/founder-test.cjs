@@ -21,6 +21,9 @@ const {pathToFileURL}=require('node:url');
         assert.equal(await page.locator('option').count(),36);
         for(const key of ['mastodon-custom','x','instagram-standalone','tiktok-business','dribbble']){
           await page.selectOption('select',key);
+          const status=await page.locator('#status').textContent();
+          if(key==='x')assert(status.includes(lang==='en'?'Offline worker receipt verified':'تم التحقق من إيصال النشر'));
+          if(key==='mastodon-custom')assert(status.includes(lang==='en'?'keep disabled':'اتركه معطلا'));
           const text=await page.locator('pre').textContent();
           assert(!text.includes('DISABLE_SSRF_PROTECTION'));
           if(key==='dribbble')assert(text.includes('DRIBBBLE_CLIENT_ID=')&&!text.includes('PINTEREST'));
