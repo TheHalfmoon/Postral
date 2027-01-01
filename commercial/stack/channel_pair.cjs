@@ -106,6 +106,36 @@ module.exports=(target,options,image,record)=>{
     assert.equal(target.pathname+target.search,'/api/chat.getPermalink?channel=C811&message_ts=1700000000.000611');
     return Response.json({ok:true,permalink:'https://local.slack.com/archives/C811/p1700000000000611'});
   }
+  if(target.href==='https://api.medium.com/v1/users/518/posts'){
+    check('POST','medium','publish');
+    assert.equal(token,'Bearer recording-medium');
+    assert.deepEqual(JSON.parse(options.body),{title:'Local news',contentFormat:'markdown',
+      content:'Recording 518 اختبار',tags:['local'],publishStatus:'public'});
+    return Response.json({data:{id:'6018',url:'https://medium.com/@fixture/local-news-6018'}},{status:201});
+  }
+  if(target.origin==='https://blog.example.invalid'){
+    assert.equal(token,'Basic '+Buffer.from('author:offline').toString('base64'));
+    if(target.pathname==='/wp-json/wp/v2/types'){
+      check('GET','wordpress','types');
+      return Response.json({post:{rest_base:'posts',name:'Posts'},page:{rest_base:'pages',name:'Pages'}});
+    }
+    check('POST','wordpress','publish');
+    assert.equal(target.pathname,'/wp-json/wp/v2/posts');
+    assert.deepEqual(JSON.parse(options.body),{title:'Local news',content:'Recording 519 اختبار',
+      slug:'local-news',status:'publish',categories:[7],tags:[9]});
+    return Response.json({id:6019,link:'https://blog.example.invalid/local-news/'},{status:201});
+  }
+  if(target.href==='https://gql-beta.hashnode.com/'){
+    check('POST','hashnode','publish');
+    assert.equal(token,'recording-hashnode');
+    const {query}=JSON.parse(options.body);
+    assert.match(query,/mutation\s*\{\s*publishPost\s*\(/);
+    assert.match(query,/publicationId:\s*"8020"/);
+    assert.match(query,/title:\s*"Local news"/);
+    assert.match(query,/contentMarkdown:\s*"Recording 520 اختبار"/);
+    assert.match(query,/slug:\s*"javascript"/);
+    return Response.json({data:{publishPost:{post:{id:'6020',url:'https://fixture.hashnode.dev/local-news'}}}});
+  }
   if(target.href==='https://dev.to/api/articles'){
     check('POST','devto','publish');
     assert.equal(headers.get('api-key'),'recording-devto');

@@ -1,5 +1,6 @@
 """Check scheduled posts against the actual retained adapters with no external network."""
 from datetime import datetime, timedelta, timezone
+import base64
 import json
 import time
 import subprocess
@@ -19,6 +20,9 @@ CHANNELS = {
     'reddit': ('510','rc610','https://www.reddit.com/r/local/comments/rc610/'),
     'slack': ('511','1700000000.000611','https://local.slack.com/archives/C811/p1700000000000611'),
     'devto': ('512','6012','https://dev.to/local/test-6012'),
+    'medium': ('518','6018','https://medium.com/@fixture/local-news-6018'),
+    'wordpress': ('519','6019','https://blog.example.invalid/local-news/'),
+    'hashnode': ('520','6020','https://fixture.hashnode.dev/local-news'),
     'x': ('513','6013','https://twitter.com/fixture/status/6013'),
     'bluesky': ('did:plc:abcdefghijklmnopqrstuvwx',
                 'at://did:plc:abcdefghijklmnopqrstuvwx/app.bsky.feed.post/3kftjoqu4hl2u',
@@ -83,6 +87,19 @@ def publish(a,b,await_workflow,capture,image,video):
                                                         type='self',is_flair_required=False))])
         if provider=='devto':
             settings.update(title='Local news',tags=[])
+        if provider=='medium':
+            settings.update(title='Local news',subtitle='Local article',
+                            tags=[dict(label='Local',value='local')])
+        if provider=='wordpress':
+            settings.update(title='Local news',type='posts',status='publish',categories=[7],tags=[9])
+            site=dict(domain='https://blog.example.invalid',username='author',password='offline')
+            encoded=base64.b64encode(json.dumps(site).encode()).decode()
+            app.sql("""UPDATE "Integration" SET token=:'encoded'
+                       WHERE id=:'channel' AND "organizationId"=:'org' """,
+                    encoded=encoded,channel=channel,org=a[1])
+        if provider=='hashnode':
+            settings.update(title='Local news',publication='8020',
+                            tags=[dict(label='JavaScript',value='56744721958ef13879b94cad')])
         if provider=='slack':
             settings.update(channel='C811')
         if provider=='pinterest':
@@ -166,6 +183,7 @@ def publish(a,b,await_workflow,capture,image,video):
             'instagram-standalone':['create','check','publish','link'],
             'pinterest':['owner','publish'],
             'listmonk':['create','start'],
+            'wordpress':['types','publish'],
             'reddit':['rate','publish'],
             'youtube':['session','probe','probe','upload'],
             'tiktok':['init','upload','check'],
