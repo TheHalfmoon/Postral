@@ -47,6 +47,9 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
       assert(mastodonEnabled());
       if (!lost) {
         const {integrationId}=await db.post.findUniqueOrThrow({where:{id:postId}});
+        await require('./provider-loopback.cjs')({
+          db, controller, org, owner, deliverNext, unlock, integrationId, job, postId, account, token, content,
+        });
         const rollbackLimit=new Error('discard rate limit');
         await assert.rejects(db.$transaction(async tx=>{
           await tx.$executeRaw`INSERT INTO postral.delivery_pause VALUES(${account},now()+interval '1 hour')`;
@@ -83,6 +86,8 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
         // credentials response. Roll back to exercise the same job normally.
         for (const [change, mutate] of [
           ['pause',tx=>tx.$executeRaw`INSERT INTO postral.delivery_pause VALUES(${account},now()+interval '1 day')`],
+          ['expired',tx=>tx.$executeRaw`UPDATE "Integration" SET "tokenExpiration"=now()-interval '1 hour' WHERE id=${integrationId}`],
+          ['disconnected',tx=>tx.$executeRaw`UPDATE "Integration" SET disabled=true WHERE id=${integrationId}`],
           ['scopes',tx=>tx.$executeRaw`UPDATE "Integration" SET scopes=NULL WHERE id=${integrationId}`],
           ['token',tx=>tx.$executeRaw`UPDATE postral.mastodon_grant SET token_hash=sha256('replacement'::bytea)
              WHERE channel=${integrationId}`],

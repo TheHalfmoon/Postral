@@ -88,7 +88,7 @@ async function run() {
     await pg.restart();
     await verify();
     await require('../db/schedule-test.cjs')(db, routes, org, owner, member, spaceId);
-    // The only injected transport consumes Request objects in memory.
+    // The injected transports use memory or a fixed loopback HTTP listener.
     // Force any accidental fallback to a network request to fail the run.
     let unexpected = 0;
     global.fetch = async () => { unexpected++; throw Error('No provider network'); };
@@ -143,7 +143,7 @@ async function collect(prefix) {
 
 (process.argv[2]==='--isolated-snapshots' ? collect(process.argv[3]) : run()).catch(error => {
   const locations = error.stack?.split('\n')
-    .filter(line => /(?:storage|media-test|contribution-test|receipt-test|closure-test|clients-test|legacy-media|schedule-test|delivery-test|trace-test|worker-test|database)\.cjs:\d+:\d+/.test(line))
+    .filter(line => /(?:storage|media-test|contribution-test|receipt-test|closure-test|clients-test|legacy-media|schedule-test|delivery-test|trace-test|worker-test|provider-loopback|database)\.cjs:\d+:\d+/.test(line))
     .map(line => line.match(/[\w-]+\.cjs:\d+:\d+/)?.[0]);
   console.error(error.name, error.code || error.errorCode || error.getStatus?.(), error.meta?.code, locations);
   process.exitCode = 1;

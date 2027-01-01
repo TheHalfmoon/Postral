@@ -19,7 +19,26 @@ export async function deliverNext(
   const client = mastodonApi('live', account, send, Date.now);
   let result = 'rejected';
   let remote: string | null = null;
-  if (remoteId(account) && content.trim() && Array.from(content).length <= 500) {
+  // The OAuth callback can replace a grant with identical token bytes.
+  // Remember the exact PostgreSQL row version only for this HTTP exchange.
+  // A reconnect or any other concurrent channel edit wins over a late denial.
+  const [binding] = await db.$queryRaw<{ channel: string; version: string }[]>`
+    SELECT i.id AS channel, i.xmin::text || '/' || i.ctid::text AS version
+    FROM postral.delivery d JOIN postral.dispatch x USING (org,post,revision)
+    JOIN public."Integration" i ON (i."organizationId",i.id,i."internalId")=(d.org,x.channel,d.account)
+    JOIN postral.mastodon_grant g ON (g.org,g.channel,g.account)=(d.org,i.id,d.account)
+    WHERE d.job=${job}::uuid AND d.status='sending' AND d.instance=postral.instance_id()
+      AND g.stored_hash=sha256(convert_to(i.token,'UTF8'))
+      AND encode(g.token_hash,'hex')=${claim.token_digest}
+      AND NOT i."refreshNeeded" AND NOT i.disabled AND i."deletedAt" IS NULL
+      AND (i."tokenExpiration" IS NULL OR i."tokenExpiration">clock_timestamp() AT TIME ZONE 'UTC')`;
+  if (!binding) {
+    const [local] = await db.$queryRaw<{ current: boolean }[]>`
+      SELECT instance=postral.instance_id() AS current FROM postral.delivery
+      WHERE job=${job}::uuid AND status='sending'`;
+    if (!local?.current) result = 'uncertain';
+  }
+  if (binding && remoteId(account) && content.trim() && Array.from(content).length <= 500) {
     const token = await unlock(claim.token).catch(() => '');
     if (token && createHash('sha256').update(token).digest('hex') === claim.token_digest && !/[\s\x00-\x1f]/.test(token) && mastodonEnabled()) {
       result = 'uncertain';
@@ -31,6 +50,8 @@ export async function deliverNext(
           const [current] = await db.$queryRaw<{ allowed: boolean | null }[]>`
             SELECT e.external_account=d.account AND d.account=${account}
               AND e.token_digest=${claim.token_digest} AND e.instant=d.publish_at
+              AND EXISTS (SELECT FROM public."Integration" i WHERE i.id=${binding.channel}
+                AND i.xmin::text || '/' || i.ctid::text = ${binding.version})
               AND e.rev=d.revision AND d.publish_at<=clock_timestamp()
               AND d.publish_at>=clock_timestamp()-interval '15 minutes'
               AND NOT EXISTS (SELECT FROM postral.delivery_pause pause
@@ -48,6 +69,19 @@ export async function deliverNext(
           if (!current) throw new Error('Lost publication claim');
           return current.allowed === true && mastodonEnabled();
         });
+        if (attempt.status === 'reconnect') {
+          // Do not leave the customer with a connected-looking account after
+          // an explicit refusal or account mismatch. Never record the bearer.
+          await db.$executeRaw`
+            UPDATE public."Integration" i SET "refreshNeeded"=true
+            FROM postral.delivery d JOIN postral.dispatch x USING(org,post,revision)
+            JOIN postral.mastodon_grant g ON (g.org,g.channel,g.account)=(d.org,x.channel,d.account)
+            WHERE d.job=${job}::uuid AND d.status='sending' AND d.instance=postral.instance_id()
+              AND i.id=${binding.channel} AND i.xmin::text || '/' || i.ctid::text = ${binding.version}
+              AND (i."organizationId",i.id,i."internalId")=(d.org,x.channel,d.account)
+              AND g.stored_hash=sha256(convert_to(i.token,'UTF8'))
+              AND encode(g.token_hash,'hex')=${claim.token_digest}`;
+        }
         if (attempt.status === 'rate-limited') {
           // Keep this attempt terminal. Delay only new claims on this account,
           // including claims by another process after a restart.
