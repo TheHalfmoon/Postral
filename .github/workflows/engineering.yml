@@ -38,6 +38,12 @@ jobs:
         with:
           node-version: '22.24.0'
           package-manager-cache: false
+      - name: Replay retained handler comparisons when native rehearsal is skipped
+        if: inputs.application_only
+        run: |
+          test ! -e node_modules
+          npm ci --prefix tools/ci-deps --ignore-scripts --no-audit --no-fund
+          NODE_PATH="$GITHUB_WORKSPACE/tools/ci-deps/node_modules" node tools/compare-reference.cjs --check
       - name: Prepare the retained application without running install scripts
         run: |
           npm install --prefix "$RUNNER_TEMP/pm" --no-audit --no-fund --ignore-scripts pnpm@10.6.1
