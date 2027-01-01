@@ -2,6 +2,10 @@
 
 Run [Postral Cloud application check](../../.github/workflows/cloud.yml) manually on the public `TheHalfmoon/Postral` main branch. The job is limited to GitHub-hosted Ubuntu 24.04. Use the run URL, checked-out SHA, individual PASS or FAIL lines and final conclusion as evidence. A queued run and the presence of this workflow provide no qualification.
 
+## Queue capacity
+
+A top-level queued post occupies one slot until it leaves the queue. A full queue keeps the next approved draft unscheduled. Once capacity returns, refresh the reviews and confirm the schedule again. The worker checks active channels and queued posts against the current plan. A downgrade below current usage can block a due Mastodon delivery and return it to drafts. Review that draft again before rescheduling. Restored or uncertain deliveries still require separate reconciliation.
+
 ## Recover a local password
 
 From `/auth/login`, select the forgotten password link and enter the email for an active local account. Open the most recent email within 20 minutes. Use matching passwords of at least eight characters and at most 72 UTF-8 bytes. Once the reset succeeds, sign in again on each device. All prior links and sessions are invalid. Request a fresh link after upgrading from a release without the reset epoch. Identity provider accounts use their own recovery process.

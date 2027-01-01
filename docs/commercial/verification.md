@@ -2,6 +2,12 @@
 
 **No customer launch.** This extends [the founder-reviewed revision](https://github.com/TheHalfmoon/Postral/commit/beec674fb570e776c8bb8cabf77940fa49f012f2). The [current register and decision](readiness.md) and [searchable bilingual dashboard](dashboard.html) are generated from the same data. Open the HTML from a source checkout. Neither a local proof nor the existence of a feature grants commercial acceptance.
 
+## Queue and channel admission
+
+[Worker checks](https://github.com/TheHalfmoon/Postral/commit/8b567ff02089509e702c8a13214531dc7e180646) run at consent and claim. [Two competing writers](https://github.com/TheHalfmoon/Postral/commit/30649e9826186737ae58323cc6664d788811cba2) used the last of 300 scheduled posts in a disposable cluster. The database recorded a lock wait before the first commit. The loser stayed approved in drafts and failed again after plan changes and restart. Releasing one slot admitted that revision. The same run observed one winner at channel five, rejected an additional reactivation after restart, and changed the plan through 15, 100 and five channels.
+
+[Engineering checks](https://github.com/TheHalfmoon/Postral/actions/runs/53079374509) on [2631daae](https://github.com/TheHalfmoon/Postral/commit/2631daae65314252c0896dd91fa5b09d1759e6b2) also lowered each limit independently after consent. At equality the approved record remained eligible. Above the cap the worker returned no credentials, archived the blocked job and restored the draft. Test-only catalog edits rolled back before normal competition. The 113-table logical restore and receipt protection checks passed.
+
 ## Password recovery and runtime connections
 
 [Local recovery](https://github.com/TheHalfmoon/Postral/commit/1a4796209574db37ef2cfb1962af24091eb677f8) passed [retained application checks](https://github.com/TheHalfmoon/Postral/actions/runs/53077145061) and [four Chromium profiles](https://github.com/TheHalfmoon/Postral/actions/runs/53077141567). Each profile submitted two different passwords against one emailed link. Exactly one succeeded. The earlier session received 401, the previous password failed, and the replacement recovered the same organization. This uses loopback mail. External mail delivery remains unqualified.

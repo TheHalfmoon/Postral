@@ -16,7 +16,7 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 15 | 0 | 4 | 13 |
 | Customer journeys | 25 | 18 | 0 | 6 | 1 |
-| Capabilities | 516 | 70 | 138 | 2 | 306 |
+| Capabilities | 516 | 72 | 136 | 2 | 306 |
 
 ## Preserved V1 records
 
@@ -96,7 +96,7 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | CW01 · Discovery and provenance | 7 | 0 | 5 | 0 | 2 |
 | CW02 · Application integration | 15 | 6 | 2 | 0 | 7 |
 | CW03 · Organizations, workspaces and brands | 42 | 11 | 12 | 0 | 19 |
-| CW04 · Subscriptions and limits | 53 | 1 | 34 | 0 | 18 |
+| CW04 · Subscriptions and limits | 53 | 3 | 32 | 0 | 18 |
 | CW05 · Public pages, onboarding and consoles | 51 | 34 | 1 | 0 | 16 |
 | CW06 · Content, media and approvals | 66 | 14 | 2 | 0 | 50 |
 | CW07 · Channels and publishing | 66 | 0 | 28 | 0 | 38 |
@@ -225,7 +225,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-09-24 | Paddle | OPEN | Complete end-to-end verification and close differences for Paddle. |
 | CP-09-25 | Lemon Squeezy | OPEN | Complete end-to-end verification and close differences for Lemon Squeezy. |
 | CP-09-26 | Other appropriate providers | OPEN | Complete end-to-end verification and close differences for Other appropriate providers. |
-| CP-10-01 | Social channels | PARTIAL | Complete end-to-end verification and close differences for Social channels. |
+| CP-10-01 | Social channels | VERIFIED | Cloud admission and reviewed Mastodon worker limits only. Live account qualification and unrelated metering remain separate. |
 | CP-10-02 | Team members | VERIFIED | Admission for enrolled tenants at the application default isolation. Existing memberships at enrollment or plan downgrade are preserved. |
 | CP-10-03 | AI generation | PARTIAL | Complete end-to-end verification and close differences for AI generation. |
 | CP-10-04 | AI video generation | PARTIAL | Complete end-to-end verification and close differences for AI video generation. |
@@ -234,7 +234,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-10-07 | API requests | PARTIAL | Complete end-to-end verification and close differences for API requests. |
 | CP-10-08 | Analytics retention | PARTIAL | Complete end-to-end verification and close differences for Analytics retention. |
 | CP-10-09 | Automation | PARTIAL | Complete end-to-end verification and close differences for Automation. |
-| CP-10-10 | Scheduled content | PARTIAL | Complete end-to-end verification and close differences for Scheduled content. |
+| CP-10-10 | Scheduled content | VERIFIED | Cloud admission and reviewed Mastodon worker limits only. Live account qualification and unrelated metering remain separate. |
 | CP-09-X01 | Merchant eligibility and jurisdiction review | PARTIAL | Complete end-to-end verification and close differences for Merchant eligibility and jurisdiction review. |
 | CP-09-X02 | Payment off by default | PARTIAL | Complete end-to-end verification and close differences for Payment off by default. |
 | CP-09-X03 | Test and live state isolation | PARTIAL | Complete end-to-end verification and close differences for Test and live state isolation. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `997b4d441992`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `2343bdd7a0f5`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

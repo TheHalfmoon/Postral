@@ -8,9 +8,11 @@ PASS local draft quota · owner, tenant, cancellation, UTC rollover, replay and 
 PASS local draft quota · actor-scoped single completion, failed and pending attempts still counted
 PASS trial closure · observed queued media write rejected after tombstone commit
 PASS concurrent final channel · observed lock wait, one commit and one capacity denial
+PASS concurrent final scheduled · observed lock wait, one commit and one capacity denial
 PASS concurrent final draft · observed lock wait, one commit and one capacity denial
 PASS concurrent final member · observed lock wait, one commit and one capacity denial
 PASS retained membership and workspace seats · downgrade, restart, suspension, reactivation denial and release
+PASS scheduled quota after restart and plan changes, denial, slot release and admission
 PASS local draft quota · five durable attempts, replay at cap and pending completion after restart
 PASS renewal preserves plan, conflicting and foreign events rejected, inactive queue denied, draft retained
 PASS activation, duplicate, ordering, ownership, upgrade, downgrade, grace, renewal, refund, opt-in resume and cancellation
@@ -29,6 +31,7 @@ PASS concurrent edit, stale review denial, fresh approval, revoked membership
 PASS draft controller + Prisma · race, replay, deleted key, tenant, actor, workspace, content and date
 PASS paired draft · atomic scope, one concurrent replay, independent edits and changed payload denial
 PASS schedule controller + Prisma · owner targets, reviewed UTC instant, stale and revoked denial, concurrent single hold and no receipt
+PASS worker downgrade checks for channels and scheduled slots, exact limits and blocked returns to draft
 PASS known-unsent recovery · grant revocation, late holds, ambiguous restore fenced, draft edits, fresh review and consent, deletion-safe audit
 PASS opt-in Mastodon delivery · current owner and grants, future-only consent, concurrent claims, withdrawal, receipt binding, no automatic retry
 PASS Cloud controller + Prisma · concurrent trial replay, owner workspace and history, member revocation

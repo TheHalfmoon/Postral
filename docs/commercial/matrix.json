@@ -2052,17 +2052,27 @@
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/subscriptions/pricing.ts"
       ],
-      "implementation": "Versioned experimental limits. Enforcement varies by resource.",
-      "gap": "Complete end-to-end verification and close differences for Social channels.",
+      "implementation": "Two writers contended for channel five. Reconnection failed at the cap after restart. Subscription changes applied limits of 15, 100 and five.",
+      "gap": "Cloud admission and reviewed Mastodon worker limits only. Live account qualification and unrelated metering remain separate.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Social channels — Exhaust a limit concurrently, change plan and verify the authoritative decision after restart.",
       "evidence": [
-        "libraries/helpers/src/commercial/catalog.json"
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/test.sh",
+        "commercial/db/queue-race.sql",
+        "commercial/db/events.sql",
+        "commercial/db/001.sql",
+        "commercial/db/025.sql",
+        "commercial/db/delivery-test.cjs",
+        "commercial/db/results.txt"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-10-02",
@@ -2237,17 +2247,27 @@
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/subscriptions/pricing.ts"
       ],
-      "implementation": "Versioned experimental limits. Enforcement varies by resource.",
-      "gap": "Complete end-to-end verification and close differences for Scheduled content.",
+      "implementation": "Two approved posts contended for slot 300. After plan changes and PostgreSQL restart the second remained denied until another post left the queue.",
+      "gap": "Cloud admission and reviewed Mastodon worker limits only. Live account qualification and unrelated metering remain separate.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Scheduled content — Exhaust a limit concurrently, change plan and verify the authoritative decision after restart.",
       "evidence": [
-        "libraries/helpers/src/commercial/catalog.json"
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/test.sh",
+        "commercial/db/queue-race.sql",
+        "commercial/db/events.sql",
+        "commercial/db/001.sql",
+        "commercial/db/025.sql",
+        "commercial/db/delivery-test.cjs",
+        "commercial/db/results.txt"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-11-01",

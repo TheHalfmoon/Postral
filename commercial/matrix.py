@@ -296,6 +296,13 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
             implementation='Two activated contributors in separate client workspaces under one organization. Rejected assignment across workspaces, private previews, immutable submissions and ordered actor records. Removing one contributor left the other client able to finish review with its owner.'
             evidence=['commercial/db/clients-test.cjs','commercial/browser/storage.cjs',routes+'commercial.routes.ts',routes+'commercial-media.routes.ts',proof]
             gap='Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit.'
+        if key in ('CP-10-01','CP-10-10'):
+            status='VERIFIED'
+            implementation=('Two writers contended for channel five. Reconnection failed at the cap after restart. Subscription changes applied limits of 15, 100 and five.' if key=='CP-10-01' else
+                'Two approved posts contended for slot 300. After plan changes and PostgreSQL restart the second remained denied until another post left the queue.')
+            evidence=hosted+['commercial/db/test.sh','commercial/db/queue-race.sql','commercial/db/events.sql',
+                'commercial/db/001.sql','commercial/db/025.sql','commercial/db/delivery-test.cjs','commercial/db/results.txt']
+            gap='Cloud admission and reviewed Mastodon worker limits only. Live account qualification and unrelated metering remain separate.'
         if key=='CP-10-02':
             implementation='An ordinary organization join waited for the final invitation to commit and then failed at capacity. After downgrade and database restart, reactivation failed and withdrawing the reservation released one seat.'
             evidence=['commercial/db/017.sql','commercial/db/015.sql','commercial/db/test.sh','commercial/db/results.txt','commercial/db/team-test.cjs',proof]
