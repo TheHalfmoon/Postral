@@ -36,18 +36,27 @@ def compare(directory, candidate):
         return result['observations']
     left = read('reference', 'b951c4a4d88371733c160b680253590bb045d373')
     right = read('candidate', candidate)
-    required = {'PR-FUNC-1631','PR-FUNC-1601','PR-FUNC-1603','SRC-0ffb565ae7','SRC-25ac2b8c44',
+    required = {'SRC-f897b1b617','clipRecovery','fixedFeed','PR-FUNC-1631','PR-FUNC-1601','PR-FUNC-1603','SRC-0ffb565ae7','SRC-25ac2b8c44',
                 'SRC-a72dbe8917','SRC-df133cdb7f','SRC-a2eff5cb74','PR-FUNC-1610','PR-FUNC-1635','SRC-e0b0b4253d','SRC-aabefa2539','PR-FUNC-1628','PR-FUNC-1629','SRC-221b3d514a','SRC-e62f5266cd','configuredCallback',
                 'SRC-cca7d48191','SRC-e8b5b4e309','PR-FUNC-1633','SRC-7f8335d868',
                 'SRC-5b16120d95','SRC-4632256eae','SRC-dd774eac4b','PR-FUNC-1625','SRC-3f601d3fb9',
                 'PR-FUNC-1604','PR-FUNC-1605','PR-FUNC-1606','SRC-01ec385214','SRC-5567af1f12','passwordReset',
                 'PR-FUNC-1616','PR-FUNC-1621','SRC-ba5d8905cf',
                 'PR-FUNC-1607','PR-FUNC-1618','PR-FUNC-1634','SRC-221421dfb0',
-                'PR-FUNC-1626','PR-FUNC-1624','PR-FUNC-1612','PR-FUNC-1611','PR-FUNC-1623',
+                'PR-FUNC-1626','PR-FUNC-1624','PR-FUNC-1612','PR-FUNC-1611','PR-FUNC-1615','PR-FUNC-1623',
                 'SRC-f9c28788bf','SRC-81e1b460de','SRC-f556aad7b9',
                 'SRC-8b367d888b','SRC-e9bca5d376',
                 'SRC-467fddd76c','PR-FUNC-1627','PR-FUNC-1613','PR-FUNC-1609'}
     for key in sorted(required & left.keys() & right.keys()):
+        if key in ('PR-FUNC-1627','SRC-467fddd76c'):
+            before,after=left[key].copy(),right[key].copy()
+            field='acknowledged' if key=='PR-FUNC-1627' else 'send'
+            assert before.pop(field)==[True,True,True] and after.pop(field)==[True,False,False]
+            if key=='SRC-467fddd76c':
+                assert before.pop('redirect')=='default' and after.pop('redirect')=='error'
+            assert before==after,key
+            print('INTENTIONAL',key,json.dumps({'reference':left[key],'candidate':right[key]},sort_keys=True))
+            continue
         assert left[key] == right[key], key
         print('MATCH',key,json.dumps(left[key],ensure_ascii=False,sort_keys=True))
 

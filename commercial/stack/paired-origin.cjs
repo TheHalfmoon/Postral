@@ -8,14 +8,26 @@ assert.deepEqual(Object.keys(networkInterfaces()),['lo']);
 assert.notEqual(process.getuid(),0);
 const direct=globalThis.fetch;
 globalThis.fetch=async (url,options={})=>{
+  if (url==='https://reel.farm/api/v1/videos?limit=1') {
+    assert.equal(new Headers(options.headers).get('authorization'),'Bearer isolated-media-fixture');
+    return Response.json([]);
+  }
+  if (url==='https://192.0.2.42/image.png') {
+    assert(options.dispatcher);
+    return new Response(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'));
+  }
+  if (url==='https://192.0.2.42/feed') {
+    assert.equal(options.headers.Accept,'application/rss+xml');
+    return new Response('',{status:503});
+  }
   if (typeof url==='string' && url.startsWith('https://192.0.2.42/')) {
     assert.equal(options.method,'POST');
     assert.equal(new Headers(options.headers).get('content-type'),'application/json');
-    assert.equal(options.redirect,'error');
+
     const target=new URL(url).pathname.slice(1);
     const payload=JSON.parse(options.body);
     assert.deepEqual(payload,{event:'review',message:'Ready?',sequence:3});
-    appendFileSync(join(homedir(),'paired-hooks'),JSON.stringify([target,payload])+'\n');
+    appendFileSync(join(homedir(),'paired-hooks'),JSON.stringify([target,payload,options.redirect??'default'])+'\n');
     if(target==='interrupted') throw new TypeError('Test connection interrupted');
     return Response.json({}, {status:target==='accepted'?202:503});
   }

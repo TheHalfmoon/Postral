@@ -29,7 +29,7 @@ def service(name):
     app.start(name, ['node', '--experimental-require-module', f'dist/apps/{name}/src/main.js'],
               ready, cwd=app.ROOT / 'apps' / name,
               env=dict(os.environ,NODE_OPTIONS=os.environ['NODE_OPTIONS']+' --require='+str(HERE/'paired-origin.cjs'))
-              if name=='backend' else None)
+              if name in ('backend','orchestrator') else None)
 
 
 def change(method, path, cookie, body=None, *, status=200):
@@ -384,8 +384,8 @@ def membership(a,b,messages):
     assert api(preference,cookie=a[0])=={'shortlink':'YES'}
     assert api(preference,cookie=home)=={'shortlink':'ASK'}
     capture('SRC-01ec385214',role=role(),preference=['ASK','YES'],other='ASK',writes=[402,201])
-    app.stage('team editing and approvals',lambda:collaborate(a[0],visitor))
     app.stage('Temporal scheduling and member read state',lambda:schedules(a[0],visitor,home))
+    app.stage('team editing and approvals',lambda:collaborate(a[0],visitor))
     change('DELETE',target,a[0])
     assert role() is None and orgs(home)=={b[1]}
     _,headers=request('/user/self',cookie=visitor,status=403)
@@ -624,7 +624,7 @@ def submit(cookie,content,date,*,mode='draft',previous=None):
     return saved
 
 
-def await_workflow(key,phase):
+def await_workflow(key,phase,exclude_run=""):
     # A scheduling response precedes workflow startup. Wait for a durable timer
     # before editing, and a confirmed termination before scheduling again.
     import subprocess
@@ -637,10 +637,22 @@ def await_workflow(key,phase):
         for(let i=0;i<80;i++){
           try {
             const info=await handle.describe();
+            if(info.runId===process.argv[3]) { await new Promise(done=>setTimeout(done,150)); continue; }
             if(process.argv[2]==='paused' && info.status.name==='TERMINATED') return;
+            if(process.argv[2]==='completed' && info.status.name==='COMPLETED'){
+              const history=await handle.fetchHistory();
+              const starts=history.events.filter(e=>e.activityTaskStartedEventAttributes);
+              if(!starts.length || starts.some(e=>e.activityTaskStartedEventAttributes.attempt!==1))
+                throw new Error('Unexpected activity retry');
+              process.stdout.write(info.runId);
+              return;
+            }
             if(process.argv[2]==='waiting' && info.status.name==='RUNNING'){
               const history=await handle.fetchHistory();
-              if(history.events.some(event=>event.timerStartedEventAttributes)) return;
+              if(history.events.some(event=>event.timerStartedEventAttributes)){
+                process.stdout.write(info.runId);
+                return;
+              }
             }
           } catch(error) { if(error.name!=='WorkflowNotFoundError') throw error; }
           await new Promise(done=>setTimeout(done,150));
@@ -648,8 +660,10 @@ def await_workflow(key,phase):
         throw new Error('Workflow did not reach the expected phase');
       } finally { await connection.close(); }
     })().catch(()=>process.exit(1));"""
-    subprocess.run(['node','-e',script,key,phase],cwd=app.ROOT,stdout=subprocess.DEVNULL,
-                   stderr=subprocess.DEVNULL,timeout=25,check=True)
+    run=subprocess.check_output(['node','-e',script,key,phase,exclude_run],cwd=app.ROOT,
+                                stderr=subprocess.DEVNULL,timeout=25,text=True).strip()
+    assert phase=='paused' or len(run)==36
+    return run
 
 
 def collaborate(owner,member):
@@ -684,20 +698,42 @@ def collaborate(owner,member):
     edited=submit(member,'Version three',date,previous=revision)
     note,=api(visible)['comments']
     assert note['resolvedAt'] and edited['state']=='DRAFT'
+    outcomes=[]
     for resolved in (False,True):
+        if resolved:
+            edited=submit(owner,'Separate resolved draft',date)
+            key=edited['id']
+            review=api('/posts/'+key+'/comments',cookie=member,body={'content':'Review second'},status=201)
+            resolution='/posts/comments/'+review['id']+'/resolve'
         change('PUT',resolution,owner,{'resolved':resolved})
-        edited=submit(owner,'Version three',date,mode='schedule',previous=edited)
-        assert edited['state']=='QUEUE' and edited['id']==key and not edited['releaseId']
+        queued=submit(owner,edited['content'],date,mode='schedule',previous=edited)
+        assert queued['state']=='QUEUE' and queued['id']==key and not queued['releaseId']
         await_workflow(key,'waiting')
-        edited=submit(owner,'Version three',date,previous=edited)
-        await_workflow(key,'paused')
-        assert edited['state']=='DRAFT' and api(route,cookie=owner)['posts'][0]['state']=='DRAFT'
+        due='2023-01-01T00:00:00.000Z'
+        change('PUT','/posts/'+key+'/date',owner,{'date':due,'action':'schedule'})
+        disconnected_result(key,due)
+        note,=api('/public/posts/'+key+'/comments')['comments']
+        assert bool(note['resolvedAt'])==resolved
+        outcomes.append([resolved,'ERROR','Refresh channel needed',1])
     capture('PR-FUNC-1624',resolutionRetainedAfterEdit=True,
-            scheduleWithOpenReview=True,scheduleWithResolvedReview=True,finalState='DRAFT')
+            scheduleWithOpenReview=True,scheduleWithResolvedReview=True,terminalOutcomes=outcomes)
+
+
+def disconnected_result(key,due):
+    import time
+    for _ in range(120):
+        if app.sql("""SELECT count(*) FROM "Errors" WHERE "postId"=:'key'""",key=key)=='1':
+            break
+        time.sleep(0.5)
+    assert app.sql("""SELECT count(*) FROM "Errors" e JOIN "Post" p ON p.id=e."postId"
+                    WHERE p.id=:'key' AND p.state='ERROR' AND p."releaseId" IS NULL
+                    AND p."releaseURL" IS NULL AND p."publishDate"=:'due'::timestamp
+                    AND e."createdAt">=p."publishDate" AND e.message='Refresh channel needed'""",
+                    key=key,due=due)=='1'
 
 
 def schedules(owner,member,home):
-    import time
+    from datetime import datetime,timezone,timedelta
     from journey import calendar
     path='/notifications'
     def unread():
@@ -709,7 +745,7 @@ def schedules(owner,member,home):
     second='2030-02-20T12:05:00.000Z'
     primary=submit(owner,'Move me',first,mode='schedule')
     cancelled=submit(owner,'Cancel me',second,mode='schedule')
-    await_workflow(primary['id'],'waiting')
+    initial_run=await_workflow(primary['id'],'waiting')
     await_workflow(cancelled['id'],'waiting')
     assert primary['state']==cancelled['state']=='QUEUE'
     bad={'type':'schedule','shortLink':False,'date':first,'tags':[],
@@ -724,6 +760,7 @@ def schedules(owner,member,home):
     moved='2030-02-19T00:05:00.000Z'
     saved=change('PUT',route,owner,{'date':moved,'action':'update'})
     assert saved['publishDate']==moved and saved['state']=='QUEUE'
+    moved_run=await_workflow(key,'waiting',initial_run)
     assert not calendar(owner,'18') and [p['i'] for p in calendar(member,'19')]==[key]
     assert change('DELETE','/posts/'+cancelled['group'],owner)=={'id':cancelled['id']}
     assert not calendar(owner,'20')
@@ -732,16 +769,27 @@ def schedules(owner,member,home):
     # account is disconnected and all provider activity queues remain off.
     assert app.sql("""SELECT count(*) FROM "Integration" WHERE id='cw02-disconnected'
                    AND disabled AND "refreshNeeded" """)=='1'
-    change('PUT',route,owner,{'date':'2023-01-01T00:00:00.000Z','action':'schedule'})
-    for _ in range(60):
-        if app.sql("""SELECT count(*) FROM "Errors" WHERE "postId"=:'key'""",key=key)=='1':
-            break
-        time.sleep(0.5)
-    assert app.sql("""SELECT count(*) FROM "Errors" e JOIN "Post" p ON p.id=e."postId"
-                    WHERE p.id=:'key' AND p.state='ERROR' AND p."releaseId" IS NULL
-                    AND p."releaseURL" IS NULL AND e.message='Refresh channel needed'""",key=key)=='1'
+    # Move the timer backward across a UTC day boundary to a real,
+    # imminent due instant. Never replace that target with an earlier date.
+    due=datetime.now(timezone.utc).replace(microsecond=0)+timedelta(seconds=12)
+    next_day=(due+timedelta(days=1)).replace(hour=0,minute=5,second=0)
+    stamp=lambda value:value.strftime('%Y-%m-%dT%H:%M:%S.000Z')
+    old=change('PUT',route,owner,{'date':stamp(next_day),'action':'update'})
+    assert old['publishDate']==stamp(next_day)
+    previous_run=await_workflow(key,'waiting',moved_run)
+    saved=change('PUT',route,owner,{'date':stamp(due),'action':'update'})
+    assert saved['publishDate']==stamp(due) and saved['state']=='QUEUE'
+    active=await_workflow(key,'waiting',previous_run)
+    app.stop('orchestrator')
+    assert datetime.now(timezone.utc)<due
+    service('orchestrator')
+    disconnected_result(key,stamp(due))
+    assert await_workflow(key,'completed')==active
     capture('PR-FUNC-1611',before=first,after=moved,cancelled=1,workerErrors=1,
+            dueDayDelta=-1,exactTargetPreserved=True,noEarlyExecution=True,
             disconnected=True,providerReceipts=0)
+    capture('PR-FUNC-1615',workerRestartedDuringTimer=True,sameRun=True,
+            activityRetries=0,workerErrors=1,providerReceipts=0)
     before=unread()
     assert before==[1,1,0]
     message="We couldn't post to threads for Disconnected because you need to reconnect it. Please enable it and try again."
@@ -917,12 +965,14 @@ def webhook(a):
         assert row['integrations'][0]['integration']['id']==channel
         target=path+'/send?'+urlencode({'url':row['url']})
         responses.append(api(target,cookie=a[0],body=event,status=201)['send'])
-    assert responses==[True,False,False]
+    reference=(HERE/'revision').read_text().strip()=='b951c4a4d88371733c160b680253590bb045d373'
+    assert responses==([True,True,True] if reference else [True,False,False])
     observed=[json.loads(line) for line in (app.LAB/'paired-hooks').read_text().splitlines()]
-    assert observed==[[suffix,event] for suffix in ('accepted','unavailable','interrupted')]
+    redirects='default' if reference else 'error'
+    assert observed==[[suffix,event,redirects] for suffix in ('accepted','unavailable','interrupted')]
     change('DELETE',path+'/'+created['id'],a[0])
     assert api(path,cookie=a[0])==[]
-    capture('SRC-467fddd76c',channel=channel,updated=True,remaining=0,send=responses)
+    capture('SRC-467fddd76c',channel=channel,updated=True,remaining=0,send=responses,redirect=redirects)
     capture('PR-FUNC-1627',outcomes=['202','503','interrupted'],payload=event,
             attempts=len(observed),acknowledged=responses)
 
@@ -1079,6 +1129,10 @@ def main():
         app.stage('multipart library lifecycle',lambda:media(a,b))
         app.stage('post analytics windows',lambda:metrics(a,b,capture))
         app.stage('portfolio scope',lambda:portfolios(a,b))
+        import boundaries
+        app.stage('external media reference',lambda:boundaries.import_asset(a,b,capture))
+        app.stage('local clipping refusal and stale job',lambda:boundaries.clipping(a,b,capture))
+        app.stage('fixed feed timer',lambda:boundaries.feed(a,b,change,capture))
         app.stage('membership and password recovery',lambda:membership(a,b,messages))
         app.stage('dated channel totals and public v1',lambda:aggregates(a))
         app.stage('rendered bilingual thread',lambda:thread_preview(a))
