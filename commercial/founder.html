@@ -30,7 +30,8 @@ function cards(){
   if(!row.join(' ').toLowerCase().includes(q('#find').value.toLowerCase().trim()))continue;
   const card=element('article','',list);
   element('small',t('Required for ','مطلوب من أجل ')+row[2+ar],card);
-  element('h2',row[ar],card);
+  element('h2',row[12]+'. '+row[ar],card);
+  element('p',row[11],card).dir='ltr';
   for(const [i,name] of [[4,t('Founder','المؤسس')],[6,t('Engineering','الهندسة')],[8,t('Cost','التكلفة')]]){
    element('b',name,card);element('p',row[i+ar],card)
   }

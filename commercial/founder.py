@@ -25,18 +25,42 @@ def table(file, fields):
 
 
 actions = table('founder.psv', 11)
-assert len(actions) == 10
+# Ordered by what unlocks account, payment and deployment qualification first.
+links = {
+    'Social accounts':'PR-FUNC-1608 PR-REL-3417 CP-12-21 CG10 CG14 CG15',
+    'Legal entity':'CP-09-X01 CP-19-17 CP-19-18 CG27 CG31',
+    'Payment eligibility':'CP-09-X01 CP-09-21 CG07 CG08',
+    'Domain':'CP-05-X01 CP-12-22 CG10 CG30',
+    'Hosting':'CP-19-X01 CP-19-X02 CG26 CG28',
+    'Transactional email':'CP-08-02 CP-08-04 CG04 CG30',
+    'Support':'CP-18-12 CP-18-13 CG29',
+    'Release authorization':'CP-05-X01 CG27 CG30 CG31',
+    'Mobile distribution':'CP-05-X04 PR-UX-3100 PR-UX-3101 PR-UX-3102 CG24',
+    'Application signing':'CP-05-X03 CP-05-X04 CG23 CG24 CG30',
+}
+assert len(actions)==len(links)==10 and set(links)=={r[0] for r in actions}
+actions.sort(key=lambda r:list(links).index(r[0]))
+for rank,action in enumerate(actions,1):
+    action.extend([links[action[0]],str(rank)])
+matrix=json.loads((docs/'matrix.json').read_bytes())
+ids={r['id'] for r in matrix['rows']+matrix['gates']}
+ids.update(r['id'] for r in json.loads(Path(matrix['baseline']).read_bytes())['requirements'])
+assert all(set(v.split())<=ids for v in links.values())
 brief = """# Founder action center
 
 [Offline bilingual dashboard](founder-actions.html) · [Channel setup](provider-setup.md) · [Gates](readiness.md)
 
 Each decision below is mandatory only for the indicated launch scope. Development with local fixtures may continue. No provider or payment write is authorized. Keep proof of authority, identity documents and settlement details in a restricted company record. Share only a redacted decision, scope and expiry with engineering. Use a secret manager and short-lived test grants. Never put secrets in GitHub issues, commits, dashboard fields or screenshots. Rotate test credentials after the exercise.
 
+Start with a single approved private channel and the entity decision. Payment tests depend on merchant acceptance. Domain, hosting, mail, support and release authorization apply to the hosted launch. Mobile enrollment and binary signing can wait until those distributions are selected. Optional providers can remain disabled. The numbers give an order of work, not permission to spend.
+
+For identity and payout review use the selected processor's private application. No universal entity registration portal exists. For hosting use an infrastructure administrator restricted to the test project. Use [ICANN's registrar directory](https://www.icann.org/en/accredited-registrars) to choose a registrar and delegate DNS editing for the chosen zone only. For [email enrollment](https://aws.amazon.com/ses/), authorize a verified test sender and restrict trial recipients. For internal support and release decisions record the accountable owner privately. No vendor account is required for either decision.
+
 | Dependency | Required before | Founder decision and purpose | Remaining engineering | Cost and alternative |
 | --- | --- | --- | --- | --- |
 """
 for r in actions:
-    brief += f"| [{r[0]}]({r[10]}) | {r[2]} | {r[4]} | {r[6]} | {r[8]} |\n"
+    brief += f"| {r[12]}. [{r[0]}]({r[10]}) · {r[11]} | {r[2]} | {r[4]} | {r[6]} | {r[8]} |\n"
 brief += """
 See [provider eligibility and request boundaries](../../commercial/payment/eligibility.md). For Saudi merchant evaluation, check [Moyasar test support](https://docs.moyasar.com/) and obtain a written eligibility decision. Confirm the actual contracting country against each provider's onboarding rules. A supported currency alone cannot establish eligibility. Also check [Android distribution](https://support.google.com/googleplay/android-developer/answer/6112435) and [Apple signing](https://developer.apple.com/support/certificates/). Support and release decisions are internal. See the [official repository](https://github.com/TheHalfmoon/Postral) for evidence only.
 """
@@ -53,6 +77,9 @@ No live qualification or provider sandbox run is recorded. Each section lists th
 
 Review of public documentation found [metered X access](https://docs.x.com/x-api/getting-started/pricing), [Google Business Profile prerequisites](https://developers.google.com/my-business/content/prereqs), [restricted unaudited YouTube uploads](https://developers.google.com/youtube/v3/docs/videos/insert), [TikTok posting review](https://developers.tiktok.com/doc/content-posting-api-get-started/), [Whop sandbox keys](https://dev.whop.com/) and [legacy Medium limitations](https://github.com/Medium/medium-api-docs). Other links include dynamic consoles and service entry points. Hashnode and VK portal access could not be verified. Review and fees marked unknown require first-party confirmation. Do not assume a free tier.
 """
+targets = {key:'CP-12-'+str(n).zfill(2) for n,key in enumerate(
+    'linkedin linkedin-page facebook instagram threads x tiktok youtube pinterest reddit bluesky mastodon discord telegram gmb wordpress medium hashnode devto'.split(),1)}
+targets.update({'instagram-standalone':'CP-12-04','tiktok-business':'CP-12-07','mastodon-custom':'CP-12-12'})
 setup = []
 for channel in channels:
     key = channel['id']
@@ -81,7 +108,9 @@ for channel in channels:
 
 [{account}]({url}) · [{active} adapter](../../{channel['file']}) · Live unqualified
 
+- {targets.get(key,'CP-12-20')} · CP-12-21 · CP-12-25 · CG10 · CG14 · CG15. Required only to offer this channel.
 - {channel['prerequisites']} {review}.
+- Approve one disposable account for consent and revocation. Grant only the permissions being tested. Verify expiration, reconnection, isolated delivery, receipt ownership and dated metrics before requesting any live write. Keep credentials in the test host's secret manager. Use the offline harness until account and cost eligibility are confirmed.
 - Method **{method}**. {perms or hints}.
 - Callback **{target}**. Follow the common webhook policy above.
 - Configuration **{config}**.
