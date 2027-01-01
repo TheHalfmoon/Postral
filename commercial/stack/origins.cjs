@@ -53,8 +53,12 @@ function analyticsBoundary(fetch) {
     assert.equal(query.get('access_token'),'analytics-fixture');
     assert.equal(query.get('period'),'day');
     assert(query.get('metric').split(',').includes('views'));
+    // Two account contracts in both languages. One reports a measured zero
+    // for the previous week. The other supplies no prior observation.
+    if (count === 7 && end !== today && /992[13]\//.test(input))
+      return Response.json({data:[]});
     return Response.json({data:[{name:'views',values:dates.map(d=>({
-      end_time:d.toISOString(),value:end === today ? 5 : 3,
+      end_time:d.toISOString(),value:end === today ? 5 : count === 7 ? 0 : 3,
     }))}]});
   };
 }

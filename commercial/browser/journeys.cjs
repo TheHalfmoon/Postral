@@ -1508,6 +1508,14 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await history.locator('summary').click();
   assert.deepEqual(await history.locator('strong').allTextContents(),[amount(150),amount(90)]);
   assert((await history.innerText()).includes(calendarDay(59)+' – '+calendarDay(30)));
+  mark('analytics-week');
+  await click('analytics-days-7');
+  const week=readings(threads,7);
+  await week.locator('summary').click();
+  const measured=width===1366;
+  assert.deepEqual(await week.locator('strong').allTextContents(),
+    measured ? [amount(35),amount(0)] : [amount(35)]);
+  assert.equal((await week.innerText()).includes(calendarDay(13)+' – '+calendarDay(7)),measured);
   mark('analytics-freshness');
   assert.equal(await control('analytics-reconnect',tag),true);
   await page.reload();
