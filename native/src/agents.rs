@@ -209,6 +209,11 @@ pub fn mcp(db: &mut Connection, scope: &str) -> Result<(), String> {
         if len as u64 > MAX_FRAME {
             return Err("oversized MCP frame".into());
         }
+        // EOF is not a message boundary. A disconnected writer can leave a
+        // syntactically valid tool call without the stdio frame delimiter.
+        if !frame.ends_with(b"\n") {
+            return Err("incomplete MCP frame".into());
+        }
         let response = match serde_json::from_slice(&frame) {
             Ok(msg) => handle(db, scope, write, &mut stage, msg),
             Err(_) => Some(error(Value::Null, (-32700, "Parse error"))),

@@ -58,6 +58,18 @@ function testAgents() {
     assert.deepEqual(list.result.tools.map(t => t.name), grant === '1' ? ['snapshot', 'draft'] : ['snapshot']);
     return results;
   };
+  const session = [
+    {jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-06-18'}},
+    {jsonrpc:'2.0',method:'notifications/initialized'},
+    {jsonrpc:'2.0',id:2,...write},
+  ].map(frame=>JSON.stringify(frame)).join('\n');
+  for (const [input,reason] of [[session,'incomplete'],[session+' '.repeat(128*1024)+'\n','oversized']]) {
+    const aborted = run(['--db',database,'mcp',brand], input, {...env,POSTRAL_ALLOW_DRAFT:'1'});
+    assert.equal(aborted.status,1);
+    assert.match(aborted.stderr,new RegExp(reason+' MCP frame'));
+    assert.deepEqual(readonly.snapshot().posts,[]);
+  }
+  console.log('PASS interrupted and oversized MCP frames did not create drafts');
   const [first, denied] = invoke([tool('snapshot'), write]);
   assert.deepEqual(first.result.structuredContent, { ...readonly.snapshot(), nextAfter: null });
   assert.equal(denied.error.code, -32602);

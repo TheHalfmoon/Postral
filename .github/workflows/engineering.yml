@@ -155,6 +155,7 @@ jobs:
         env:
           POSTRAL_EXE: ${{ github.workspace }}/target/debug/postral
         run: |
+          node --experimental-strip-types tools/test-agents.mjs "$POSTRAL_EXE"
           npm ci --prefix tools/ci-deps --ignore-scripts --no-audit --no-fund
           test ! -e node_modules
           ln -s tools/ci-deps/node_modules node_modules

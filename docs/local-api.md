@@ -40,7 +40,7 @@ Revisions start at 1. Provide the last observed revision on transitions. Re-read
 
 The operator starts `postral --db FILE mcp BRAND_ID` with an existing database and a single existing ID. A trusted host may set `POSTRAL_ALLOW_DRAFT=1` for that child only. Omit it for read-only access. Revoke by terminating all granted children and removing their launch permission. Restart without the variable for read-only access. No agent request can change the launch scope. The host must separately control which clients can open the stream.
 
-MCP uses newline-delimited UTF-8 JSON-RPC 2.0 over stdio. Input frames larger than 128 KiB terminate the session. A minimal read session sends these four lines.
+MCP uses newline-delimited UTF-8 JSON-RPC 2.0 over stdio. Input frames larger than 128 KiB terminate the session. End every request with a newline. A stream closed before the delimiter leaves the last request unexecuted, even when its JSON is complete. After a lost acknowledgement, check the brand snapshot before retrying with the same draft ID and content. A minimal read session sends these four lines.
 
 ```jsonl
 {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"local-demo","version":"1"}}}
