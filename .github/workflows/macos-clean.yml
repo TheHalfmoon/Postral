@@ -1,0 +1,54 @@
+name: Postral clean macOS installation
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Successful public main engineering run with a retained macOS kit
+        required: true
+        type: string
+      platform:
+        type: choice
+        required: true
+        options:
+          - macos-15
+          - macos-15-intel
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  install:
+    if: github.repository == 'TheHalfmoon/Postral' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ${{ inputs.platform == 'macos-15-intel' && 'macos-15-intel' || 'macos-15' }}
+    timeout-minutes: 12
+    steps:
+      - name: Check the source run before retrieving executable content
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD: ${{ inputs.build }}
+        run: |
+          [[ "$BUILD" =~ ^[0-9]+$ ]] || exit 1
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD" > "$RUNNER_TEMP/build.json"
+          jq -e '.path == ".github/workflows/engineering.yml" and .event == "workflow_dispatch" and
+            .conclusion == "success" and .head_branch == "main" and
+            .head_repository.full_name == "TheHalfmoon/Postral" and
+            (.head_sha | test("^[0-9a-f]{40}$"))' "$RUNNER_TEMP/build.json"
+          echo "revision=$(jq -r .head_sha "$RUNNER_TEMP/build.json")" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: /tools/macos-clean.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+        with:
+          name: Postral-${{ inputs.platform }}-${{ steps.source.outputs.revision }}
+          run-id: ${{ inputs.build }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/mac-kit
+      - name: Install, launch, restart and verify removal on a second Mac
+        env:
+          POSTRAL_RUNNER_TYPE: ${{ runner.environment }}
+          SOURCE_REVISION: ${{ steps.source.outputs.revision }}
+        run: python3 -I -B tools/macos-clean.py
