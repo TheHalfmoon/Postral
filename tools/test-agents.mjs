@@ -132,14 +132,41 @@ function testMedia(dir) {
   assert.equal(digest(image), original);
   assert.deepEqual(probe(movie), { width: 800, height: 400, codec: 'mpeg4', durationSeconds: 2 });
   assert.equal(probe(thumbnail(movie)).width, 640);
+  const sound = join(root, 'speech.mp4');
+  ff(['-f','lavfi','-i','sine=frequency=330','-t','12','-c:a','aac','-c:v','mpeg4',
+      '-metadata','title=private-test-title','-movflags','+faststart',sound]);
+  const inspect = path => {
+    const bytes=readFileSync(path);
+    assert(bytes.length > 0 && bytes.length <= 1024*1024);
+    assert(!bytes.includes('private-test-title'));
+    const info=JSON.parse(success(spawnSync(binary('ffprobe'),
+      ['-v','error','-count_frames','-show_streams','-of','json',path],{timeout:10000,encoding:'utf8'})));
+    return info.streams;
+  };
+  const sha=digest(sound);
+  const preview=command(['media','preview',sound]).output;
+  const [video,voice]=inspect(preview);
+  assert.deepEqual([video.codec_name,video.width,video.height,Number(video.nb_read_frames)],['vp8',640,320,150]);
+  assert.deepEqual([voice.codec_name,voice.channels],['opus',1]);
+  const [track]=inspect(command(['media','audio',sound]).output);
+  assert.deepEqual([track.codec_name,track.channels,Number(track.sample_rate)],['opus',1,48000]);
+  assert(Math.abs(Number(track.duration)-12)<0.1);
+  assert.equal(digest(sound),sha);
+  assert.equal(inspect(command(['media','preview',movie]).output).length,1);
+  const broken=join(root,'invalid.mp4');
+  writeFileSync(broken,'not video');
   const bad = join(root, 'bad.png');
   writeFileSync(bad, 'not a media file');
   const before = readdirSync(root);
+  for(const action of ['audio','preview']){
+    for(const path of [broken,image])assert.equal(run(['media',action,path]).status,1);
+  }
+  assert.equal(run(['media','audio',movie]).status,1);
   assert.equal(run(['media', 'thumbnail', bad]).status, 1);
   assert.equal(run(['media', 'thumbnail', image, image]).status, 1);
   assert.equal(run(['media', 'thumbnail', 'https://invalid.example/fixture.png']).status, 1);
   assert.deepEqual(readdirSync(root), before);
-  console.log('PASS FFmpeg PNG and MP4 dimensions, duration, thumbnail resize, original integrity, unique outputs, malformed input and no partials');
+  console.log('PASS bounded WebM and mono Opus, FFmpeg PNG and MP4 dimensions, duration, thumbnail resize, original integrity, unique outputs, malformed input and no partials');
 }
 
 try {

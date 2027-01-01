@@ -162,9 +162,9 @@ fn probe(format: &str, data: &[u8]) -> Result<Value> {
 
 pub fn media(args: &[String]) -> Result<Value> {
     let [action, name] = args else {
-        return Err("media probe|thumbnail INPUT".into());
+        return Err("media probe|thumbnail|preview|audio INPUT".into());
     };
-    if !matches!(action.as_str(), "probe" | "thumbnail") {
+    if !matches!(action.as_str(), "probe" | "thumbnail" | "preview" | "audio") {
         return Err("invalid media action".into());
     }
     let path = Path::new(name);
@@ -196,6 +196,99 @@ pub fn media(args: &[String]) -> Result<Value> {
     if action == "probe" {
         return Ok(result);
     }
+    if matches!(action.as_str(), "preview" | "audio") {
+        if format != "mov" {
+            return Err("local MP4 or MOV video required".into());
+        }
+        // Bounded derivatives only. The demuxer reads a byte pipe and the
+        // encoder never opens the destination or receives user options.
+        let (extension, bytes) = if action == "preview" {
+            let bytes = codec(
+                "ffmpeg",
+                format,
+                &data,
+                &[
+                    "-xerror",
+                    "-t",
+                    "10",
+                    "-map",
+                    "0:v:0",
+                    "-map",
+                    "0:a:0?",
+                    "-sn",
+                    "-dn",
+                    "-map_metadata",
+                    "-1",
+                    "-map_chapters",
+                    "-1",
+                    "-vf",
+                    "fps=15,scale=w='min(640,iw)':h='min(360,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
+                    "-c:v",
+                    "libvpx",
+                    "-b:v",
+                    "350k",
+                    "-deadline",
+                    "realtime",
+                    "-threads",
+                    "1",
+                    "-pix_fmt",
+                    "yuv420p",
+                    "-c:a",
+                    "libopus",
+                    "-ac",
+                    "1",
+                    "-b:a",
+                    "32k",
+                    "-f",
+                    "webm",
+                    "pipe:1",
+                ],
+            )?;
+            if !bytes.starts_with(b"\x1a\x45\xdf\xa3") {
+                return Err("invalid WebM preview".into());
+            }
+            ("webm", bytes)
+        } else {
+            let bytes = codec(
+                "ffmpeg",
+                format,
+                &data,
+                &[
+                    "-xerror",
+                    "-t",
+                    "60",
+                    "-map",
+                    "0:a:0",
+                    "-vn",
+                    "-sn",
+                    "-dn",
+                    "-map_metadata",
+                    "-1",
+                    "-map_chapters",
+                    "-1",
+                    "-ac",
+                    "1",
+                    "-ar",
+                    "48000",
+                    "-c:a",
+                    "libopus",
+                    "-b:a",
+                    "48k",
+                    "-threads",
+                    "1",
+                    "-f",
+                    "ogg",
+                    "pipe:1",
+                ],
+            )?;
+            if !bytes.starts_with(b"OggS") {
+                return Err("invalid audio".into());
+            }
+            ("ogg", bytes)
+        };
+        result["output"] = json!(save_derivative(path, extension, &bytes)?);
+        return Ok(result);
+    }
     let thumbnail = codec(
         "ffmpeg",
         format,
@@ -224,7 +317,12 @@ pub fn media(args: &[String]) -> Result<Value> {
     if !thumbnail.starts_with(b"\x89PNG\r\n\x1a\n") {
         return Err("invalid thumbnail".into());
     }
-    let dest = path.with_file_name(format!("postral-{}.png", Uuid::new_v4()));
+    result["output"] = json!(save_derivative(path, "png", &thumbnail)?);
+    Ok(result)
+}
+
+fn save_derivative(path: &Path, extension: &str, bytes: &[u8]) -> Result<PathBuf> {
+    let dest = path.with_file_name(format!("postral-{}.{extension}", Uuid::new_v4()));
     let mut opts = OpenOptions::new();
     opts.write(true).create_new(true);
     #[cfg(unix)]
@@ -232,18 +330,13 @@ pub fn media(args: &[String]) -> Result<Value> {
         use std::os::unix::fs::OpenOptionsExt;
         opts.mode(0o600);
     }
-    let mut file = opts.open(&dest).map_err(|_| "cannot create thumbnail")?;
-    if file
-        .write_all(&thumbnail)
-        .and_then(|_| file.sync_all())
-        .is_err()
-    {
+    let mut file = opts.open(&dest).map_err(|_| "cannot create derivative")?;
+    if file.write_all(bytes).and_then(|_| file.sync_all()).is_err() {
         drop(file);
-        fs::remove_file(&dest).map_err(|_| "thumbnail write and cleanup failed")?;
-        return Err("thumbnail write failed".into());
+        fs::remove_file(&dest).map_err(|_| "derivative write and cleanup failed")?;
+        return Err("derivative write failed".into());
     }
-    result["output"] = json!(dest);
-    Ok(result)
+    Ok(dest)
 }
 
 fn generate(mut socket: TcpStream, model: &str, instruction: &str, text: &str) -> Result<Value> {

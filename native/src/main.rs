@@ -15,7 +15,7 @@ fn run() -> Result<(), String> {
     let mut a: Vec<_> = env::args().skip(1).collect();
     if a.is_empty() || a[0] == "--help" {
         println!(
-            "Postral Studio 0.1 • Local rehearsal only\npostral [--db FILE] json|snapshot|tick|worker|verify|backup NEW|restore BACKUP NEW|mcp BRAND\npostral media probe|thumbnail FILE\npostral ai --consent ACTION MODEL < selected-text.txt\npostral time ZONE YYYY-MM-DDTHH:MM"
+            "Postral Studio 0.1 • Local rehearsal only\npostral [--db FILE] json|snapshot|tick|worker|verify|backup NEW|restore BACKUP NEW|mcp BRAND\npostral media probe|thumbnail|preview|audio FILE\npostral ai --consent ACTION MODEL < selected-text.txt\npostral time ZONE YYYY-MM-DDTHH:MM"
         );
         return Ok(());
     }

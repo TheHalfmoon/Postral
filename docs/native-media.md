@@ -35,3 +35,9 @@ The build refuses to replace an existing executable. Choose a persistent private
 The offline build uses the installed C headers and platform ABI. No libpng or libwebp Rust binding was available in the local Linux crate cache. On a runtime-only libwebp installation, the bridge declares three scalar entry points from the public libwebp.so.7 ABI. When present, the native WebP header takes precedence. Recheck these signatures on any ABI change. The linked libraries remain system dependencies. Review exact builds, updates, notices and redistribution terms for libpng, zlib and libwebp before shipping. Other systems, packaging, third-party codec review, full media parity and release approval remain open.
 
 See [P09 checks and measurements](../evidence/P09/native-media.md). To roll back, stop invoking the optional executable. The original media commands and profiles do not need migration.
+
+## Local video and speech previews
+
+Set POSTRAL_FFMPEG_DIR to an absolute trusted directory with FFmpeg and ffprobe. The Rust CLI runs `postral media preview INPUT.mp4` to create a WebM preview of the first ten seconds at up to 640 by 360, with an optional mono soundtrack. `postral media audio INPUT.mp4` extracts up to one minute of mono Opus into Ogg. MOV inputs are accepted with supported codecs. The selected build needs libvpx and libopus.
+
+The CLI streams bytes through pipes and creates a unique sibling only after encoding. It refuses inputs over 64 MiB, derivatives over 1 MiB and inputs longer than ten minutes. Large or complex clips can fail the ten second codec deadline. Output JSON describes the source and gives the new file path. Treat the derivative as private. No upload or model invocation follows. The [qualification script](../tools/test-agents.mjs) decodes the outputs and checks malformed and silent inputs, frame counts, audio, metadata stripping and unchanged source bytes.
