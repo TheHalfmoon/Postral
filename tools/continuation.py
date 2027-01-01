@@ -45,13 +45,13 @@ def assess(read, mark):
     assert after == dict(before,signature=before['signature'].replace("  async sync(", policy+"  async sync("))
     assert comparison['summary']['routes'] == 275 and len(comparison['rows']) == 68
     assert comparison['summary']['rowsWithFixtures'] == 68
-    assert comparison['summary']['fixtures'] == dict(MATCH=164, DIFFERENT=12)
+    assert comparison['summary']['fixtures'] == dict(MATCH=162, DIFFERENT=14)
     assert comparison['summary']['coverage']['pairedHandlers'] == 275
     assert len(comparison['boundaries']) == comparison['summary']['coverage']['additionalBoundaryChecks'] == 216
     assert sum(bool(row['calls']) for row in comparison['boundaries']) == 204
     assert comparison['summary']['coverage']['changedHandlersWithoutPair'] == []
     assert comparison['summary']['differences'] == dict(
-        VALIDATION_CORRECTION=7, IDENTITY_CHANGE=2, OPTIONAL_DIAGNOSTIC=1, BREAKING_DEFAULT=2)
+        RESPONSE_CORRECTION=2, VALIDATION_CORRECTION=7, IDENTITY_CHANGE=2, OPTIONAL_DIAGNOSTIC=1, BREAKING_DEFAULT=2)
     assert all(row['fixtureGroups'] and row['pendingRuntime'] for row in comparison['rows'])
     assert read(pg)['referenceTree'] == comparison['referenceTree']
     assert read(pg)['comparison'] == dict(legacy='MATCH', declaredVersion='INTENTIONAL_DIFFERENCE')

@@ -1057,6 +1057,47 @@ def late_start(a):
                               'unchanged':current['updatedAt']==draft['updatedAt']}
 
 
+def connection(a,b):
+    from urllib.parse import urlsplit,parse_qs
+    callback='/integrations/social-connect/threads'
+    def begin():
+        raw,headers=request('/integrations/social/threads',cookie=a[0])
+        target=urlsplit(json.loads(raw)['url'])
+        assert target.hostname=='www.threads.net' and target.path=='/oauth/authorize'
+        query=parse_qs(target.query)
+        assert query['client_id']==['pair-app']
+        assert set(query['scope'][0].split(','))=={'threads_basic','threads_content_publish',
+                                                   'threads_manage_replies','threads_manage_insights'}
+        return cookies(headers)['connect'].OutputString(attrs=[]),query['state'][0]
+    def visible(cookie):
+        rows=api('/integrations/list',cookie=cookie)['integrations']
+        return [r for r in rows if r['internalId']=='paired-grant']
+    assert not visible(a[0])
+    browser,state=begin()
+    cancelled={'code':'','timezone':'0','state':state}
+    assert api(callback,cookie=browser,body=cancelled,status=409)['msg']=='Authentication failed'
+    assert not visible(a[0])
+    browser,state=begin()
+    consent={'code':'fixture-consent','timezone':'0','state':state}
+    pending=api(callback,body=consent,status=428)
+    assert pending['confirm']['platform']=='Threads' and not visible(a[0])
+    accepted=api(callback,cookie=browser,body=consent,status=201)
+    assert not {'token','refreshToken','customInstanceDetails'} & accepted.keys()
+    assert accepted['internalId']=='paired-grant'
+    request(callback,cookie=browser,body=consent,status=400)
+    item,=visible(a[0])
+    assert item['id']==accepted['id'] and not item['disabled'] and not item['refreshNeeded']
+    assert not visible(b[0])
+    change('DELETE','/integrations',a[0],{'id':item['id']})
+    assert not visible(a[0])
+    assert app.sql("""SELECT count(*) FROM "Integration" WHERE id=:'key' AND "organizationId"=:'org'
+                      AND "deletedAt" IS NOT NULL""",key=item['id'],org=a[1])=='1'
+    calls=(app.LAB/'paired-grant').read_text().splitlines()
+    assert calls==['code','exchange','profile']
+    capture('controlledConnection',provider='threads',callbacks=[409,428,201,400],calls=calls,
+            visible=[0,0,1,0],foreign=0,transport='offline')
+
+
 def browser():
     app.start('web', [app.BIN/'next','dev','--webpack','-H',HOST,'-p','4200'],
               lambda: request('/auth/login',port=4200)[0],cwd=app.ROOT/'apps/frontend',timeout=200,
@@ -1071,6 +1112,8 @@ def browser():
 def main():
     app.configure()
     os.environ.pop('POSTRAL_CLOUD_PREVIEW')
+    os.environ['THREADS_APP_ID']='pair-app'
+    os.environ['THREADS_APP_SECRET']=secrets.token_hex(20)
     os.environ['AUTOMATIONS_VERIFY_TOKEN']=secrets.token_urlsafe(24)
     os.environ['MASTODON_URL']='https://news.example.invalid'
     os.environ['MOBILE_APP_SCHEME']='fixture://return'
@@ -1138,9 +1181,11 @@ def main():
         app.stage('post analytics windows',lambda:metrics(a,b,capture))
         app.stage('portfolio scope',lambda:portfolios(a,b))
         import boundaries
+        app.stage('unconfigured AI',lambda:boundaries.ai_unconfigured(a,diagnostics))
         app.stage('external media reference',lambda:boundaries.import_asset(a,b,capture))
         app.stage('local clipping refusal and stale job',lambda:boundaries.clipping(a,b,capture))
         app.stage('fixed feed timer',lambda:boundaries.feed(a,b,change,capture))
+        app.stage('controlled channel consent',lambda:connection(a,b))
         app.stage('membership and password recovery',lambda:membership(a,b,messages))
         app.stage('dated channel totals and public v1',lambda:aggregates(a))
         app.stage('rendered bilingual thread',lambda:thread_preview(a))

@@ -7,20 +7,20 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "1ede102469b15fe4b915b3dded93927d3d6815a121c672e3071df6cc879f129f",
+  "inventorySha256": "7c10b0600506edf9ed281b135cf863fd25aa29a8bf831eb3c9cfc5bbdb6ce654",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
     "results": {
       "SOURCE_DIFFERENCE": 25,
-      "FIXTURE_DIFFERENCE": 6,
-      "NAMESPACE_ONLY": 32,
+      "FIXTURE_DIFFERENCE": 8,
+      "NAMESPACE_ONLY": 30,
       "SOURCE_MATCH": 4,
       "CONTRACT_DIFFERENCE": 1
     },
     "sources": {
-      "namespaceOnly": 186,
-      "changed": 69,
+      "namespaceOnly": 185,
+      "changed": 70,
       "same": 55,
       "missing": 21
     },
@@ -34,13 +34,15 @@
       "BillingController.sync",
       "BillingController.cancel",
       "BillingController.addSubscription",
+      "CopilotController.chatAgent",
+      "CopilotController.agent",
       "NoAuthIntegrationsController.startConnectLink",
       "UsersController.getSelf",
       "WebhookController.sendWebhook"
     ],
     "fixtures": {
-      "MATCH": 164,
-      "DIFFERENT": 12
+      "MATCH": 162,
+      "DIFFERENT": 14
     },
     "groups": {
       "length": 10,
@@ -103,6 +105,7 @@
     },
     "differences": {
       "IDENTITY_CHANGE": 2,
+      "RESPONSE_CORRECTION": 2,
       "VALIDATION_CORRECTION": 7,
       "OPTIONAL_DIAGNOSTIC": 1,
       "BREAKING_DEFAULT": 2
@@ -1213,7 +1216,7 @@
     {
       "id": "PR-FUNC-1622",
       "feature": "AI writing",
-      "result": "NAMESPACE_ONLY",
+      "result": "FIXTURE_DIFFERENCE",
       "source": [
         "apps/backend/src/api/routes/copilot.controller.ts",
         "libraries/nestjs-libraries/src/chat/mastra.service.ts",
@@ -1221,7 +1224,8 @@
       ],
       "supplemental": [],
       "counts": {
-        "namespaceOnly": 2,
+        "changed": 1,
+        "namespaceOnly": 1,
         "same": 1
       },
       "scope": [
@@ -1232,12 +1236,15 @@
       "contracts": {
         "MATCH": 1
       },
-      "changedBodies": [],
+      "changedBodies": [
+        "CopilotController.chatAgent",
+        "CopilotController.agent"
+      ],
       "fixtureGroups": {
         "copilot": 2
       },
       "fixtures": {
-        "MATCH": 2
+        "DIFFERENT": 2
       },
       "observation": "With no credentials both endpoints warn and return. Model output and usage accounting remain untested.",
       "pendingRuntime": "Replay a deterministic writing response and a timeout. Compare draft changes and credits.",
@@ -1979,13 +1986,13 @@
     {
       "id": "SRC-7ba2cfab1a",
       "feature": "copilot.controller.ts",
-      "result": "NAMESPACE_ONLY",
+      "result": "FIXTURE_DIFFERENCE",
       "source": [
         "apps/backend/src/api/routes/copilot.controller.ts"
       ],
       "supplemental": [],
       "counts": {
-        "namespaceOnly": 1
+        "changed": 1
       },
       "scope": [
         "source",
@@ -1995,12 +2002,15 @@
       "contracts": {
         "MATCH": 1
       },
-      "changedBodies": [],
+      "changedBodies": [
+        "CopilotController.chatAgent",
+        "CopilotController.agent"
+      ],
       "fixtureGroups": {
         "copilot": 2
       },
       "fixtures": {
-        "MATCH": 2
+        "DIFFERENT": 2
       },
       "pendingRuntime": "Stream a synthetic answer. Compare thread history and credit balance after interruption.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -3370,7 +3380,10 @@
         "GET /copilot/list CopilotController.getList"
       ],
       "signatureSha256": "af30626c25f14a2a023debb80460b2216f42b1bef713cc423470d77fc8e32bf9",
-      "changedBodies": [],
+      "changedBodies": [
+        "CopilotController.chatAgent",
+        "CopilotController.agent"
+      ],
       "pairedHandlers": [
         "CopilotController.chatAgent",
         "CopilotController.agent",
@@ -6128,13 +6141,29 @@
       },
       "reference": {
         "warnings": 1,
-        "returned": "undefined"
+        "returned": "undefined",
+        "responses": []
       },
       "current": {
         "warnings": 1,
-        "returned": "undefined"
+        "returned": "undefined",
+        "responses": [
+          [
+            503,
+            "AI_UNAVAILABLE"
+          ]
+        ]
       },
-      "result": "MATCH"
+      "result": "DIFFERENT",
+      "review": {
+        "id": "agent-unavailable",
+        "classification": "RESPONSE_CORRECTION",
+        "reason": "Close the unavailable agent request with HTTP 503.",
+        "rows": [
+          "PR-FUNC-1622",
+          "SRC-7ba2cfab1a"
+        ]
+      }
     },
     {
       "group": "copilot",
@@ -6145,13 +6174,29 @@
       },
       "reference": {
         "warnings": 1,
-        "returned": "undefined"
+        "returned": "undefined",
+        "responses": []
       },
       "current": {
         "warnings": 1,
-        "returned": "undefined"
+        "returned": "undefined",
+        "responses": [
+          [
+            503,
+            "AI_UNAVAILABLE"
+          ]
+        ]
       },
-      "result": "MATCH"
+      "result": "DIFFERENT",
+      "review": {
+        "id": "chat-unavailable",
+        "classification": "RESPONSE_CORRECTION",
+        "reason": "Close the unavailable chat request with HTTP 503.",
+        "rows": [
+          "PR-FUNC-1622",
+          "SRC-7ba2cfab1a"
+        ]
+      }
     },
     {
       "group": "health",
@@ -8692,9 +8737,9 @@
       "current": "b9b2a0a35f6572e47a65f9959bd50f3cea3074deaf7c6f13a22f400bc0454afe"
     },
     "apps/backend/src/api/routes/copilot.controller.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "cd6b7e678a96220a7e7fd47d887d9867e38776a618b23344888ceea48e5ae88b",
-      "current": "180c03e82abef3d03de5730924131a6c57c73d923817ca5b530114f85d6679b0"
+      "current": "bfa46f51bd829820529f6c607941b463f83355b8e1ad85db9541e3204ada9d4c"
     },
     "apps/backend/src/api/routes/enterprise.controller.ts": {
       "result": "namespaceOnly",

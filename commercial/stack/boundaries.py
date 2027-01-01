@@ -96,3 +96,33 @@ def import_asset(a,b,capture):
     assert asset.is_relative_to(directory) and asset.read_bytes()==base64.b64decode(PNG)
     capture('SRC-f897b1b617',status=info['status'],image='png',bytes=asset.stat().st_size,
             sameStoredReference=True,foreign=[404,404])
+
+
+def ai_unconfigured(a,diagnostics):
+    import json
+    import os
+    from http.client import HTTPConnection
+    from pathlib import Path
+    from journey import HOST,WEB
+    assert not os.environ.get('OPENAI_API_KEY')
+    original=(Path(__file__).parent/'revision').read_text().strip()=='b951c4a4d88371733c160b680253590bb045d373'
+    initial=api('/copilot/credits',cookie=a[0])
+    outcomes=[]
+    for endpoint in ('agent','chat'):
+        conn=HTTPConnection(HOST,3000,timeout=3)
+        try:
+            conn.request('POST','/copilot/'+endpoint,'{}',{'Cookie':a[0],'Origin':WEB,
+                                                            'Content-Type':'application/json'})
+            try:
+                response=conn.getresponse()
+            except TimeoutError:
+                assert original
+                outcomes.append('timeout')
+            else:
+                assert not original and response.status==503
+                assert json.loads(response.read())=={'code':'AI_UNAVAILABLE'}
+                outcomes.append(503)
+        finally:
+            conn.close()
+    assert api('/copilot/credits',cookie=a[0])==initial
+    diagnostics['unconfiguredAI']=outcomes

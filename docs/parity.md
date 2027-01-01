@@ -1,10 +1,9 @@
 # P05 · Reference comparison
 
-**Partial.** Of 176 isolated examples, 164 matched the imported application. The twelve
+**Partial.** Of 176 isolated examples, 162 matched the imported application. The fourteen
 differences include **two changes that can break existing clients**. Check the mobile
 callback and SDK server address before migrating clients. The seven filename corrections
-and one optional diagnostic service are intentional. Two messages use the new product name. No further differences appeared
-in these examples.
+and one optional diagnostic service are intentional. Two messages use the new product name. Two requests now return a service error when AI is unavailable.
 
 The [report](../evidence/P05/parity.json) covers all 35 features and 33 controller files
 in the [register](master-plan-v1/register.json). The runner invoked all 275 original
@@ -22,7 +21,9 @@ Mastodon status counts across 1, 7 and 30 days. The two independent environments
 synthetic statuses at the HTTP boundary. The adapter must omit credentials on public reads.
 These are scenario results. The broader product requirements still need complete workflow coverage. Keep the TypeScript implementation available.
 
-## The twelve differences
+## The fourteen differences
+
+The agent-unavailable and chat-unavailable cases record the two HTTP 503 responses. The reference leaves both requests unanswered when no key is configured.
 
 The first seven entries concern [YouTube validation](../libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts)
 in `PR-FUNC-1619`. The original method searched the entire path for lowercase `mp4`.

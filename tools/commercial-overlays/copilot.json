@@ -1,0 +1,12 @@
+{
+  "apps/backend/src/api/routes/copilot.controller.ts": [
+    {
+      "old": "      Logger.warn('OpenAI API key not set, chat functionality will not work');\n      return;\n    }\n\n    const copilotRuntimeHandler",
+      "new": "      Logger.warn('OpenAI API key not set, chat functionality will not work');\n      res.status(503).json({ code: 'AI_UNAVAILABLE' });\n      return;\n    }\n\n    const copilotRuntimeHandler"
+    },
+    {
+      "old": "      Logger.warn('OpenAI API key not set, chat functionality will not work');\n      return;\n    }\n    const mastra",
+      "new": "      Logger.warn('OpenAI API key not set, chat functionality will not work');\n      res.status(503).json({ code: 'AI_UNAVAILABLE' });\n      return;\n    }\n    const mastra"
+    }
+  ]
+}

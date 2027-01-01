@@ -575,15 +575,18 @@ async function boundaries(org, user) {
     let warnings = 0;
     const handlers = methods(route('copilot'), 'CopilotController', action, {
       process: { env: {} }, Logger: { warn() { warnings++; } },
-    });
+    }, source => source.replace('      return;', "      res.status(503).json({ code: 'AI_UNAVAILABLE' });\n      return;"));
     const observed = [];
     for (const fn of handlers.pair) {
       warnings = 0;
-      assert.equal(await fn.call({}, {}, {}, org), undefined);
+      const responses = [];
+      const res = { status(status) { return { json(body) { responses.push([status, body.code]); } }; } };
+      assert.equal(await fn.call({}, {}, res, org), undefined);
       assert.equal(warnings, 1);
-      observed.push({ warnings, returned: 'undefined' });
+      assert.deepEqual(responses, observed.length ? [[503, 'AI_UNAVAILABLE']] : []);
+      observed.push({ warnings, returned: 'undefined', responses });
     }
-    record('copilot', route('copilot'), { action, configured: false }, observed);
+    record('copilot', route('copilot'), { action, configured: false }, observed, true);
   }
   const path = 'apps/orchestrator/src/health.controller.ts';
   for (const available of [true, false]) {
@@ -890,15 +893,17 @@ function reviewDifferences(rows) {
     ['no.auth.integrations', ['channel-brand', 'The full-channel error names the Postral workspace.']],
     ['compose', ['compose-spotlight', 'Spotlight requires the diagnostics profile.']],
     ['auth', ['mobile-callback', 'A client registered only for the old scheme needs a new callback registration.']],
+    ['agent', ['agent-unavailable', 'Close the unavailable agent request with HTTP 503.']],
+    ['chatAgent', ['chat-unavailable', 'Close the unavailable chat request with HTTP 503.']],
     ['sdk', ['sdk-base', 'A hosted client must set the server base explicitly.']],
   ]);
   const differences = fixtures.filter(f => f.result === 'DIFFERENT');
   for (const f of differences) {
-    const key = f.group === 'video' ? f.input[0][0].path : f.group;
+    const key = f.group === 'copilot' ? f.input.action : f.group === 'video' ? f.input[0][0].path : f.group;
     assert(reviewed.has(key), 'Unreviewed or repeated difference: ' + key);
     const [id, reason] = reviewed.get(key);
     reviewed.delete(key);
-    const classification = f.group === 'video' ? 'VALIDATION_CORRECTION' :
+    const classification = f.group === 'copilot' ? 'RESPONSE_CORRECTION' : f.group === 'video' ? 'VALIDATION_CORRECTION' :
       ['billing','no.auth.integrations'].includes(f.group) ? 'IDENTITY_CHANGE' :
       f.group === 'compose' ? 'OPTIONAL_DIAGNOSTIC' : 'BREAKING_DEFAULT';
     const linked = rows.filter(r => r.fixtureGroups[f.group] &&

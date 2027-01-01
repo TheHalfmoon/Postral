@@ -46,6 +46,27 @@ globalThis.fetch=async (url,options={})=>{
   }
   if (typeof url==='string' && url.startsWith('https://graph.threads.net/')) {
     const {pathname,searchParams:q}=new URL(url);
+    const record=call=>appendFileSync(join(homedir(),'paired-grant'),call+'\n');
+    if (pathname==='/oauth/access_token') {
+      assert.equal(q.get('client_id'),'pair-app');
+      assert.equal(q.get('client_secret'),process.env.THREADS_APP_SECRET);
+      assert.equal(q.get('grant_type'),'authorization_code');
+      assert.equal(q.get('code'),'fixture-consent');
+      record('code');
+      return Response.json({access_token:'fixture-short'});
+    }
+    if (pathname==='/access_token') {
+      assert.equal(q.get('grant_type'),'th_exchange_token');
+      assert.equal(q.get('client_secret'),process.env.THREADS_APP_SECRET);
+      assert.equal(q.get('access_token'),'fixture-short');
+      record('exchange');
+      return Response.json({access_token:'fixture-long'});
+    }
+    if (pathname==='/v1.0/me') {
+      assert.equal(q.get('access_token'),'fixture-long');
+      record('profile');
+      return Response.json({id:'paired-grant',username:'Local channel'});
+    }
     assert.equal(pathname,'/v1.0/913/threads_insights');
     assert.equal(options.method??'GET','GET');
     assert.equal(q.get('access_token'),'analytics-fixture');

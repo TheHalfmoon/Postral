@@ -15079,7 +15079,7 @@
       "evidence": "evidence/P06/tests.txt",
       "scope": "Local consent gate and synthetic Ollama endpoint. Model quality not evaluated.",
       "comparison": {
-        "result": "NAMESPACE_ONLY",
+        "result": "FIXTURE_DIFFERENCE",
         "fixtureGroups": {
           "copilot": 2
         },
@@ -15872,7 +15872,7 @@
       "status": "PARTIAL",
       "order": "P05",
       "comparison": {
-        "result": "NAMESPACE_ONLY",
+        "result": "FIXTURE_DIFFERENCE",
         "fixtureGroups": {
           "copilot": 2
         },

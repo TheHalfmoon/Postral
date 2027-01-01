@@ -33,6 +33,9 @@ def compare(directory, candidate):
         else:
             assert result['diagnostics']['originalCli']=='TS2339 and missing TemporalService'
             print('UNMATCHED PR-FUNC-1630',result['diagnostics']['originalCli'])
+        expected_ai=['timeout','timeout'] if side=='reference' else [503,503]
+        assert result['diagnostics']['unconfiguredAI']==expected_ai
+        print('UNCONFIGURED AI',side,expected_ai,'credits unchanged')
         billing=result['diagnostics']['billing']
         assert set(billing)=={'SRC-fc9d2dfe16','SRC-b810080db8','SRC-c888fca02f'}
         assert billing['SRC-c888fca02f']['foreignUnchanged']
@@ -53,7 +56,7 @@ def compare(directory, candidate):
                 'PR-FUNC-1626','PR-FUNC-1624','PR-FUNC-1612','PR-FUNC-1611','PR-FUNC-1615','PR-FUNC-1623',
                 'SRC-f9c28788bf','SRC-81e1b460de','SRC-f556aad7b9',
                 'SRC-8b367d888b','SRC-e9bca5d376',
-                'SRC-467fddd76c','PR-FUNC-1627','PR-FUNC-1613','PR-FUNC-1609'}
+                'SRC-467fddd76c','PR-FUNC-1627','PR-FUNC-1613','PR-FUNC-1609','controlledConnection'}
     for key in sorted(required & left.keys() & right.keys()):
         if key in ('PR-FUNC-1627','SRC-467fddd76c'):
             before,after=left[key].copy(),right[key].copy()
