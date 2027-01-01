@@ -83,7 +83,7 @@ def render_markdown(matrix, legacy, fingerprint):
         "Live payments, social publication and production deployment require separate authorization.", "",
         f"**الجاهزية التجارية** · عدد شروط الإطلاق التي لا تزال بحاجة إلى التحقق هو {outstanding} "
         f"من أصل {len(matrix['gates'])}. يتطلب تفعيل الدفع والنشر الفعلي وإطلاق الخدمة موافقة مستقلة.", "",
-        "[RC2 results](rc2-results.md) · [Founder actions](founder-actions.md) · [Master plan](Plan.md) · [Independent review](review.md) · [Commercial matrix](matrix.json) · "
+        "[RC3 evidence](rc3-evidence.md) · [Execution queue](execution.jsonl) · [RC2 results](rc2-results.md) · [Founder actions](founder-actions.md) · [Master plan](Plan.md) · [Independent review](review.md) · [Commercial matrix](matrix.json) · "
         "[Bilingual dashboard](dashboard.html) · [Evidence and active blockers](verification.md) · [Operating procedure](operations.md)", "",
         "Open the dashboard from a checkout to search in English or Arabic. GitHub displays its HTML source.", "",
         "## Commercial scope", "",

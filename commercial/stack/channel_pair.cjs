@@ -46,9 +46,14 @@ module.exports=(target,options,image,record)=>{
   }
   if(target.origin==='https://social.example.invalid'){
     const did='did:plc:abcdefghijklmnopqrstuvwx';
+    // @atproto/xrpc encodes JSON with TextEncoder before calling fetch.
+    const decode=()=>{
+      assert(options.body instanceof Uint8Array);
+      return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(options.body));
+    };
     if(target.pathname==='/xrpc/com.atproto.server.createSession'){
       check('POST','bluesky','session');
-      const data=JSON.parse(options.body);
+      const data=decode();
       assert.equal(data.identifier,'local.example.invalid');
       assert.equal(data.password,'offline');
       return Response.json({did,handle:'local.example.invalid',active:true,
@@ -57,7 +62,7 @@ module.exports=(target,options,image,record)=>{
     assert.equal(target.pathname,'/xrpc/com.atproto.repo.createRecord');
     check('POST','bluesky','publish');
     assert.equal(token,'Bearer recording-session');
-    const body=JSON.parse(options.body);
+    const body=decode();
     assert.equal(body.repo,did);
     assert.equal(body.collection,'app.bsky.feed.post');
     assert.equal(body.record.$type,body.collection);

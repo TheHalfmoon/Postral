@@ -136,7 +136,7 @@ q['gates']=[dict(id=k,name=name,status=status,reason=why) for k,name,status,why 
 ('A','Planning','PARTIAL','All 26 work orders have named files and success and failure cases. Independent acceptance of later implementations remains open.'),
 ('B','Primary source','PASS','All 1,115 files match v2.31.0. Original history was verified separately. Auxiliary access varies.'),
 ('C','Identity independence','PARTIAL','Seven static checks passed, local assets reviewed. Legacy surfaces, rendered app and runtime traffic still open.'),
-('D','Functional parity','PARTIAL','15 registered runtime cases matched. Remaining workflows and all real provider approvals stay open.'),
+('D','Functional parity','PARTIAL',f"{len(read(paired)['cases'])} registered runtime cases matched. Remaining workflows and all real provider approvals stay open."),
 ('E','Native engineering','PARTIAL','25 Windows Rust tests passed. The local scheduler uses simulated receipts. Server migration and delivery integration remain open.'),
 ('F','Desktop','PARTIAL','Independent Windows x64 install, restart and removal passed. Unsigned development binary. Prior release upgrade and interactive target OS checks remain open.'),
 ('G','Server','PARTIAL','One owner on loopback verified. Multi-user deployment and PostgreSQL service parity open.'),
@@ -160,7 +160,7 @@ def test(name,status,path):
  assert P(path).is_file(),path
  q['tests'].append(dict(name=name,status=status,evidence=path))
 q['gates'][0]['reasonAr']='لكل أمر من الأوامر الستة والعشرين ملفات محددة وحالات نجاح وإخفاق. ما زالت المراجعة المستقلة للتنفيذ مطلوبة.'
-q['gates'][3]['reasonAr']='شملت المقارنة ٦٨ بندًا و٢٧٥ مسارًا وحفظ المسودات. ما زال الاختبار الكامل مع تسجيل الدخول مطلوبًا.'
+q['gates'][3]['reasonAr']=f"تطابقت {len(read(paired)['cases'])} حالة من أصل 68 في اختبار التشغيل. لا يزال التحقق من بقية الحالات وموافقات المنصات مطلوبًا."
 q['gates'][4]['reasonAr']='اجتاز محرك رست ٢٥ اختبارًا على ويندوز. لا تزال نتائج الجدولة المحلية محاكاة.'
 package=read('evidence/P11/continuation-package.json')
 gui=read('evidence/P11/continuation-webview.json')

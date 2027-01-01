@@ -121,7 +121,8 @@ def publish(a,b,await_workflow,capture,image,video):
         request(path,cookie=b[0],status=404)
         pending[provider]=(key,run,text,due,channel,media)
     deadline=time.monotonic()+90
-    for provider,(key,run,text,due,channel,media) in pending.items():
+    def verify(provider):
+        key,run,text,due,channel,media=pending[provider]
         _,receipt,link=CHANNELS[provider]
         while time.monotonic()<deadline:
             if app.sql("""SELECT state FROM "Post" WHERE id=:'id'""",id=key)!='QUEUE':
@@ -156,6 +157,8 @@ def publish(a,b,await_workflow,capture,image,video):
         # Keep history intact, withdraw the seeded channel from later scenarios.
         app.sql("""UPDATE "Integration" SET "deletedAt"=now() WHERE id=:'channel'
                    AND "organizationId"=:'org' """,channel=channel,org=a[1])
+    outcomes=[app.stage('worker receipt '+provider,lambda:verify(provider)) for provider in CHANNELS]
+    assert all(outcomes)
     sequences={}
     for provider in CHANNELS:
         expected={
@@ -172,6 +175,8 @@ def publish(a,b,await_workflow,capture,image,video):
         }.get(provider,['publish'])
         events=[row.split(':')[-1] if ':' in row else 'publish' for row in calls.read_text().splitlines()
                 if row.split(':')[0]==provider]
+        if events!=expected:
+            print('Unexpected recording sequence',provider,events)
         assert events==expected
         sequences[provider]=events
     assert sum(map(len,sequences.values()))==len(calls.read_text().splitlines())

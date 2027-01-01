@@ -25,7 +25,7 @@ The Mastodon adapter requires explicit approval. Only isolated tests have run. T
 | A · Planning | PARTIAL | All 26 work orders have named files and success and failure cases. Independent acceptance of later implementations remains open. |
 | B · Primary source | PASS | All 1,115 files match v2.31.0. Original history was verified separately. Auxiliary access varies. |
 | C · Identity independence | PARTIAL | Seven static checks passed, local assets reviewed. Legacy surfaces, rendered app and runtime traffic still open. |
-| D · Functional parity | PARTIAL | 15 registered runtime cases matched. Remaining workflows and all real provider approvals stay open. |
+| D · Functional parity | PARTIAL | 52 registered runtime cases matched. Remaining workflows and all real provider approvals stay open. |
 | E · Native engineering | PARTIAL | 25 Windows Rust tests passed. The local scheduler uses simulated receipts. Server migration and delivery integration remain open. |
 | F · Desktop | PARTIAL | Independent Windows x64 install, restart and removal passed. Unsigned development binary. Prior release upgrade and interactive target OS checks remain open. |
 | G · Server | PARTIAL | One owner on loopback verified. Multi-user deployment and PostgreSQL service parity open. |
@@ -154,7 +154,7 @@ This table keeps earlier failures and later reruns together. The [build history]
 | A | جزئي | لكل أمر من الأوامر الستة والعشرين ملفات محددة وحالات نجاح وإخفاق. ما زالت المراجعة المستقلة للتنفيذ مطلوبة. |
 | B | اجتاز | حُفظ سجل Git والملفات الأصلية البالغ عددها ١٬١١٥ في الإصدار 2.31.0. يختلف توافر المصادر المساندة. |
 | C | جزئي | اجتازت الشفرة سبعة فحوص. ما زال فحص الواجهات الكاملة واتصالاتها مطلوبًا. |
-| D | جزئي | شملت المقارنة ٦٨ بندًا و٢٧٥ مسارًا وحفظ المسودات. ما زال الاختبار الكامل مع تسجيل الدخول مطلوبًا. |
+| D | جزئي | تطابقت 52 حالة من أصل 68 في اختبار التشغيل. لا يزال التحقق من بقية الحالات وموافقات المنصات مطلوبًا. |
 | E | جزئي | اجتاز محرك رست ٢٥ اختبارًا على ويندوز. لا تزال نتائج الجدولة المحلية محاكاة. |
 | F | جزئي | نجح اختبار الواجهة وإعادة التشغيل. الحزمة التجريبية غير موقعة ولم تُختبر على جهاز نظيف. |
 | G | جزئي | نجح خادم محلي لمالك واحد. لم يكتمل التحقق من تعدد المستخدمين وبيئة PostgreSQL. |

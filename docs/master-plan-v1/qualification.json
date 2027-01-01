@@ -25,8 +25,8 @@
       "id": "D",
       "name": "Functional parity",
       "status": "PARTIAL",
-      "reason": "15 registered runtime cases matched. Remaining workflows and all real provider approvals stay open.",
-      "reasonAr": "شملت المقارنة ٦٨ بندًا و٢٧٥ مسارًا وحفظ المسودات. ما زال الاختبار الكامل مع تسجيل الدخول مطلوبًا."
+      "reason": "52 registered runtime cases matched. Remaining workflows and all real provider approvals stay open.",
+      "reasonAr": "تطابقت 52 حالة من أصل 68 في اختبار التشغيل. لا يزال التحقق من بقية الحالات وموافقات المنصات مطلوبًا."
     },
     {
       "id": "E",
