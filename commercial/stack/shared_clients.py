@@ -102,6 +102,7 @@ def exercise_grant(owner, publisher, sql, restart):
     clients('DRAFT',4)
     result=api('/commercial/schedule',action='schedule',cookie=cookie,body=schedule,status=201)
     assert result['id']==key and result['state']=='QUEUE' and result['dispatch']=='held'
+    assert result['revision']==first['revision'] and result['channelId']==channel
     request('/commercial/schedule',action='schedule',cookie=cookie,body=schedule,status=409)
     clients('QUEUE',5)
     assert change('DELETE','/user/approved-apps/'+grant['id'],cookie)=={'success':True}
@@ -109,7 +110,8 @@ def exercise_grant(owner, publisher, sql, restart):
     cli(token,'draft',channel,'threads',date,stdin='Denied',expected=3)
     assert api('/user/approved-apps',cookie=cookie)==[]
     assert sql("""SELECT count(*) FROM postral.dispatch d JOIN "Post" p ON p.id=d.post
-        WHERE d.org=:'org' AND d.post=:'post' AND d.status='held' AND p.state='QUEUE'
+        JOIN postral.review r USING (post,revision)
+        WHERE r.decision AND r.org=d.org AND r.channel=d.channel AND d.org=:'org' AND d.post=:'post' AND d.status='held' AND p.state='QUEUE'
         AND p."releaseId" IS NULL AND p."releaseURL" IS NULL AND p.content=:'body'""",
         org=org,post=key,body=body)=='1'
     assert change('DELETE','/user/oauth-app',publisher[0])=={'success':True}

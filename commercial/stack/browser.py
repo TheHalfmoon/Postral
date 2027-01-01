@@ -15,6 +15,7 @@ PROGRESS = {
     'account': 'registration, duplicate refusal, SMTP activation, trial replay and workspace reload',
     'contribution': 'private image assignment, matching WebP digest, frozen text and owner approval',
     'team': 'two accounts, seat refusal, single acceptance, removal and revoked invitation denial',
+    'popup-import': 'offline popup, scoped import, rejection and explicit review',
     'revision': 'paired channels, two tabs, isolated edit and stale approval denial',
     'membership': 'revoked membership, refused cross-tenant enrollment and single audit',
     'closure': 'personal trial deletion, content removal, shared account refusal and stale session denied after restart',

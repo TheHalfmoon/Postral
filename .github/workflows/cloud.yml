@@ -45,6 +45,8 @@ jobs:
         run: bash commercial/stack/prepare.sh
       - name: Install the packed developer client in the disposable lab
         run: |
+          npm ci --prefix prototype --ignore-scripts --no-fund --no-audit
+          python3 -B extensions/local-draft/build.py "$POSTRAL_STACK_DIR/Postral-Draft.zip"
           npm pack ./commercial/cli --pack-destination "$POSTRAL_STACK_DIR" --ignore-scripts --offline
           npm install --prefix "$POSTRAL_STACK_DIR/customer" --no-audit --no-fund --offline --ignore-scripts "$POSTRAL_STACK_DIR"/postral-cli-*.tgz
       - name: Check bilingual web routes, pricing, payments and retained stack on isolated loopback

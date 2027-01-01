@@ -280,6 +280,56 @@ export function Planner(props: Props) {
   return <WorkspacePlanner key={props.orgId} {...props} />;
 }
 
+function PopupDraft({target, ar, apply}: {target: Target; ar: boolean; apply: (body: string) => void}) {
+  const [preview, setPreview] = useState('');
+  const [invalid, setInvalid] = useState(false);
+  const generation = useRef(0);
+  const t = (en: string, arabic: string) => ar ? arabic : en;
+  async function load(file?: File) {
+    const seq = ++generation.current;
+    setPreview('');
+    setInvalid(false);
+    if (!file) return;
+    try {
+      if (file.size > 16384) throw Error();
+      const value = JSON.parse(await file.text());
+      if (Object.keys(value).sort().join(',') !== 'account,body,brand,id,op' ||
+          value.op !== 'draft' || value.brand !== target.brandId || value.account !== target.provider ||
+          typeof value.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value.id) ||
+          typeof value.body !== 'string' || !value.body.trim() || value.body.length > 2000 ||
+          /[<>\0\uD800-\uDFFF]/u.test(value.body) ||
+          (target.provider === 'threads' && Array.from(value.body).length > 500)) throw Error();
+      if (seq === generation.current) setPreview(value.body);
+    } catch {
+      if (seq === generation.current) setInvalid(true);
+    }
+  }
+  return <details className={styles.wide}>
+    <summary data-testid="popup-open">{t('Import from Postral Draft', 'استيراد من إضافة مسودات بوسترال')}</summary>
+    <p>{t('Use this brand ID in the extension', 'استخدم معرّف العلامة هذا في الإضافة')}{' '}
+      <bdi dir="ltr" data-testid="popup-brand" style={{overflowWrap:'anywhere'}}>{target.brandId}</bdi>
+    </p>
+    <label>
+      {t('Choose your draft JSON file', 'اختر ملف المسودة بصيغة JSON')}
+      <input data-testid="popup-file" type="file" accept=".json,application/json"
+        style={{width:'100%', minWidth:0}} onChange={event=>{
+          const file=event.target.files?.[0];
+          event.target.value='';
+          void load(file);
+        }}/>
+    </label>
+    {invalid && <p role="alert" data-testid="popup-error">
+      {t('Choose a plain text draft for this brand and platform.', 'اختر مسودة نصية لهذه العلامة والمنصة.')}
+    </p>}
+    {preview && <>
+      <p dir="auto" data-testid="popup-preview" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{preview}</p>
+      <button type="button" data-testid="popup-apply" onClick={()=>apply(preview)}>
+        {t('Use text in editor', 'استخدام النص في المحرر')}
+      </button>
+    </>}
+  </details>;
+}
+
 function WorkspacePlanner({ orgId, ar, onChange }: Props) {
   const t = (en: string, arabic: string) => (ar ? arabic : en);
   const request = useFetch();
@@ -647,6 +697,12 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
                 </select>
               </label>
             )}
+            {target && !content && !saving && !additional && ['x','threads'].includes(target.provider) &&
+              <PopupDraft key={JSON.stringify([orgId,target.spaceId,target.brandId,target.channelId,target.provider])}
+                ar={ar} target={target} apply={text=>{
+                  setContent(text);
+                  editor.current?.focus();
+                }}/>}
             <label className={styles.wide}>
               <span className={styles.heading}>
                 {t('Post text', 'نص المنشور')}

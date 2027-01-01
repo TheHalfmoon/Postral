@@ -17,6 +17,10 @@ Get-Content -Raw -Encoding UTF8 -LiteralPath '.\\postral-ID.json' | & '.\\postra
 
 Retry the same file to avoid duplicate drafts. Edits after export get a new ID. No automatic import, scheduling or publishing occurs. Remove the extension in Manage extensions to uninstall. Removing it leaves exported files and any imported records intact.
 
+## Import in the Cloud planner
+
+Choose a single Threads or X destination in an empty editor and expand **Import from Postral Draft**. Copy the brand ID from there before opening the popup. Export a plain text draft for that exact brand and platform. Select the file in the planner, check the preview and choose **Use text in editor**. Importing the text leaves the time, channel selection, save and approval under your control. The popup needs no host permission, account token or access to the current tab. The planner rejects unsupported fields, markup, malformed exports and files over 16 KiB. Changing the destination discards any pending preview.
+
 ## Reproduce
 
 Use a frozen repository install with jsdom 22.1.0, Node 24, Python 3 and the native CLI. The build uses the dependency directory created from the prototype lockfile with esbuild 0.27.3 and twitter-text 3.1.0. Set POSTRAL_UI_DEPS to its parent directory containing node_modules. The default is prototype. Run from the repository root.

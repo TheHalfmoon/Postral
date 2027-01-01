@@ -578,11 +578,49 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await page.reload();
   await locale('planner-target');
   await test('planner-target').selectOption(channel);
+  mark('popup-import');
+  await click('popup-open');
+  const brand=await test('popup-brand').textContent();
+  const offline=await browser.newContext({offline:true,locale:lang,acceptDownloads:true});
+  let exported;
+  try {
+    const popup=await offline.newPage();
+    const external=[];
+    popup.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.resourceType());});
+    await popup.goto(require('node:url').pathToFileURL(require('node:path').resolve(
+      'extensions/local-draft/dist/popup.html')).href);
+    await popup.locator('#brand').fill(brand);
+    await popup.locator('[value=threads]').check();
+    await popup.locator('#body').fill(text);
+    assert.equal(await popup.locator('#preview').textContent(),text);
+    const pending=popup.waitForEvent('download',{timeout:10000});
+    await popup.locator('#save').click();
+    exported=require('node:fs').readFileSync(await (await pending).path());
+    assert.deepEqual(external,[]);
+  } finally {await offline.close();}
+  const sample=JSON.parse(exported.toString('utf8'));
+  assert.deepEqual(sample,{id:sample.id,brand,op:'draft',account:'threads',body:text});
+  const choose=buffer=>test('popup-file').setInputFiles({name:'draft.json',mimeType:'application/json',buffer});
+  for (const invalid of [{brand:randomUUID()},{account:'x'},{op:'publish'},{body:'<img>'},{extra:1}]) {
+    await choose(Buffer.from(JSON.stringify({...sample,...invalid})));
+    await visible('popup-error');
+    assert.equal(await test('planner-draft').inputValue(),'');
+    assert.equal(await test('popup-apply').count(),0);
+  }
+  await choose(exported);
+  await visible('popup-preview');
+  await size(page);
+  assert.equal(await test('popup-preview').textContent(),text);
+  assert.equal(await test('planner-draft').inputValue(),'');
+  await click('popup-apply');
+  assert.equal(await test('planner-draft').inputValue(),text);
+  assert.equal(await test('popup-open').count(),0);
+  report('popup-import',lang,width);
   await test('planner-additional').selectOption(second);
   mark('draft');
   const instant = new Date(Math.ceil(Date.now()/60000)*60000+86400000).toISOString();
   await test('planner-time').fill(instant.slice(0,16));
-  await test('planner-draft').fill(text);
+  assert.equal(await test('planner-draft').inputValue(),text);
   const sent=page.waitForRequest(r=>r.url()===api+'/commercial/drafts' && r.method()==='POST');
   await click('planner-save');
   const draft = (await sent).postDataJSON();
