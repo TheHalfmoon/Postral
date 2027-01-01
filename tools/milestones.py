@@ -105,6 +105,11 @@ mark('2800','PARTIAL','evidence/P17/release.txt','Local tools only.')
 mark('3600 3700','PARTIAL','evidence/P22/review.md','Fresh reviews and local repairs. Additional milestones need independent review.')
 mark('3800 3900 4000','PARTIAL','evidence/P24/binaries.json','Private engineering artifacts and independent gates.')
 assess(read,mark)
+paired='evidence/P05/paired.json'
+for name,record in read(paired)['cases'].items():
+ if name.startswith('PR-FUNC-'):
+  mark(name.split('-')[-1],'PARTIAL',paired,
+       'Paired application case passed. '+record['contract']+' Broader workflow coverage remains open.')
 save(d/'progress.json',p);save(d/'credit.json',evidence)
 q={}
 q['gates']=[dict(id=k,name=name,status=status,reason=why) for k,name,status,why in [

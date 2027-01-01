@@ -70,6 +70,11 @@ def bind(orders, requirements, parity):
     report = json.loads(Path(evidence).read_bytes())
     matched = {row["id"]: row for row in report["rows"]}
     assert len(matched) == len(report["rows"]) == len(parity)
+    paired = "evidence/P05/paired.json"
+    observed = json.loads(Path(paired).read_bytes())
+    assert observed["reference"] == 'b951c4a4d88371733c160b680253590bb045d373'
+    assert observed["cases"].keys() <= matched.keys()
+    assert set(observed['jobs']) == {'runtime (reference)', 'runtime (candidate)', 'compare'}
     for row in parity:
         case = matched[row["id"]]
         assert case["feature"] == row["feature"] and case["source"] == row["source"]
@@ -79,3 +84,9 @@ def bind(orders, requirements, parity):
         row["comparison"]["evidence"] = evidence
         if row["id"].startswith("SRC-"):
             row.update(status="PARTIAL", evidence=evidence, scope=", ".join(case["scope"]))
+        if row["id"] in observed["cases"]:
+            record = observed["cases"][row["id"]]
+            assert record["contract"] == case["pendingRuntime"] and record["observations"]
+            row.update(status="VERIFIED", evidence=paired, scope=record["contract"])
+            row["comparison"].update(pendingRuntime="", evidence=paired, runtime=record,
+                                     observation="Paired runtime matched at " + observed["candidate"])

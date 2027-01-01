@@ -2312,7 +2312,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05/parity.json",
+      "evidence": "evidence/P05/paired.json",
       "source": [
         "apps/backend/src/api/routes/auth.controller.ts",
         "apps/backend/src/api/routes/oauth.controller.ts"
@@ -2326,7 +2326,7 @@
         "P04"
       ],
       "status": "PARTIAL",
-      "scope": "Isolated TypeScript fixtures only. Register a new and duplicate address. Compare activation state and errors.",
+      "scope": "Paired application case passed. Register a new and duplicate address. Compare activation state and errors. Broader workflow coverage remains open.",
       "scenario": "P05"
     },
     {
@@ -2432,7 +2432,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05/roundtrip.json",
+      "evidence": "evidence/P05/paired.json",
       "source": [
         "apps/frontend/src/components/layout/organization.selector.tsx",
         "apps/frontend/src/components/new-launch/providers/devto/select.organization.tsx",
@@ -2448,7 +2448,7 @@
         "P04"
       ],
       "status": "PARTIAL",
-      "scope": "Paired PostgreSQL service and calendar persistence with two organizations. Temporal and metrics substituted.",
+      "scope": "Paired application case passed. Create two organizations and compare memberships after reloading. Broader workflow coverage remains open.",
       "scenario": "P05"
     },
     {
@@ -2729,7 +2729,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05/roundtrip.json",
+      "evidence": "evidence/P05/paired.json",
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts"
       ],
@@ -2742,7 +2742,7 @@
         "P04"
       ],
       "status": "PARTIAL",
-      "scope": "Paired PostgreSQL service and calendar persistence with two organizations. Temporal and metrics substituted.",
+      "scope": "Paired application case passed. Save a draft with incomplete channel settings. Reload and compare text, settings and media. Broader workflow coverage remains open.",
       "scenario": "P05"
     },
     {
@@ -3530,7 +3530,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P12/loopback.tap",
+      "evidence": "evidence/P05/paired.json",
       "source": [
         "docker-compose.dev.yaml",
         "docker-compose.yaml"
@@ -3544,7 +3544,7 @@
         "P04"
       ],
       "status": "PARTIAL",
-      "scope": "One owner on loopback, no shared account or remote access.",
+      "scope": "Paired application case passed. Start isolated services from empty storage. Restart and compare retained drafts and worker health. Broader workflow coverage remains open.",
       "scenario": "P05"
     },
     {
@@ -14248,18 +14248,38 @@
         "apps/backend/src/api/routes/oauth.controller.ts"
       ],
       "reference": "candidate",
-      "status": "PARTIAL",
-      "evidence": "evidence/P05/parity.json",
-      "scope": "Isolated TypeScript fixtures only. Register a new and duplicate address. Compare activation state and errors.",
+      "status": "VERIFIED",
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Register a new and duplicate address. Compare activation state and errors.",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
         "fixtureGroups": {
           "registration": 2
         },
-        "pendingRuntime": "Register a new and duplicate address. Compare activation state and errors.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Registration and OAuth share candidate files. The changed callback is separate from registration.",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 8a05bdd115bd7694465272cf6e16381e82e862b4",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Register a new and duplicate address. Compare activation state and errors.",
+          "observations": {
+            "activation": [
+              true,
+              false
+            ],
+            "blockedLogin": 400,
+            "browser": {
+              "activation": true,
+              "duplicate": 400,
+              "login": true,
+              "new": 200,
+              "register": true
+            },
+            "duplicateError": "Email already exists",
+            "registration": 200,
+            "session": true
+          }
+        }
       }
     },
     {
@@ -14362,18 +14382,29 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations/organization.service.ts"
       ],
       "reference": "candidate",
-      "status": "PARTIAL",
-      "evidence": "evidence/P05/roundtrip.json",
-      "scope": "Paired PostgreSQL service and calendar persistence with two organizations. Temporal and metrics substituted.",
+      "status": "VERIFIED",
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Create two organizations and compare memberships after reloading.",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
         "fixtureGroups": {
           "users": 3
         },
-        "pendingRuntime": "Create two organizations and compare memberships after reloading.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "The generated fallback email now uses the reserved postral.invalid domain. Account lookup error text changed.",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 8a05bdd115bd7694465272cf6e16381e82e862b4",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Create two organizations and compare memberships after reloading.",
+          "observations": {
+            "organizations": 2,
+            "owners": [
+              1,
+              1
+            ],
+            "sameSessionAfterRestart": true
+          }
+        }
       }
     },
     {
@@ -14630,19 +14661,30 @@
         "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts"
       ],
       "reference": "candidate",
-      "status": "PARTIAL",
-      "evidence": "evidence/P05/roundtrip.json",
-      "scope": "Paired PostgreSQL service and calendar persistence with two organizations. Temporal and metrics substituted.",
+      "status": "VERIFIED",
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Save a draft with incomplete channel settings. Reload and compare text, settings and media.",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
         "fixtureGroups": {
           "tags": 8,
           "posts": 6
         },
-        "pendingRuntime": "Save a draft with incomplete channel settings. Reload and compare text, settings and media.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "The handler accepts incomplete channel settings for drafts but rejects an empty-content flag on both sides.",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 8a05bdd115bd7694465272cf6e16381e82e862b4",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Save a draft with incomplete channel settings. Reload and compare text, settings and media.",
+          "observations": {
+            "content": "Postral • مسودة 🗓️",
+            "media": [],
+            "settings": {
+              "__type": "threads"
+            },
+            "state": "DRAFT"
+          }
+        }
       }
     },
     {
@@ -15338,18 +15380,27 @@
         "docker-compose.yaml"
       ],
       "reference": "candidate",
-      "status": "PARTIAL",
-      "evidence": "evidence/P12/loopback.tap",
-      "scope": "One owner on loopback, no shared account or remote access.",
+      "status": "VERIFIED",
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Start isolated services from empty storage. Restart and compare retained drafts and worker health.",
       "comparison": {
         "result": "FIXTURE_DIFFERENCE",
         "fixtureGroups": {
           "compose": 2
         },
-        "pendingRuntime": "Start isolated services from empty storage. Restart and compare retained drafts and worker health.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Compose omits Spotlight on the main profile. The development service list matches after namespace changes. No containers started.",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 8a05bdd115bd7694465272cf6e16381e82e862b4",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Start isolated services from empty storage. Restart and compare retained drafts and worker health.",
+          "observations": {
+            "foreignCount": 0,
+            "persisted": 1,
+            "receipt": null,
+            "workerMail": 1
+          }
+        }
       }
     },
     {
@@ -15689,20 +15740,31 @@
         "apps/backend/src/api/routes/monitor.controller.ts"
       ],
       "reference": "tracked controller",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "order": "P05",
       "comparison": {
         "result": "SOURCE_MATCH",
         "fixtureGroups": {
           "monitor": 1
         },
-        "pendingRuntime": "Compare the queue status response and check actual worker state independently.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 8a05bdd115bd7694465272cf6e16381e82e862b4",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Compare the queue status response and check actual worker state independently.",
+          "observations": {
+            "executedWorkflow": "sendSingleEmailWorkflow",
+            "mailCount": 1,
+            "response": {
+              "message": "Queue main is healthy.",
+              "status": "success"
+            }
+          }
+        }
       },
-      "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures, isolated fixtures"
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Compare the queue status response and check actual worker state independently."
     },
     {
       "id": "SRC-e9bca5d376",
@@ -15733,20 +15795,34 @@
         "apps/backend/src/api/routes/notifications.controller.ts"
       ],
       "reference": "tracked controller",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
         "fixtureGroups": {
           "notifications": 1
         },
-        "pendingRuntime": "Compare unread count and list after opening the same notification twice.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 8a05bdd115bd7694465272cf6e16381e82e862b4",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Compare unread count and list after opening the same notification twice.",
+          "observations": {
+            "content": "Synthetic outcome",
+            "counts": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "foreignCount": 0,
+            "reopened": true
+          }
+        }
       },
-      "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures, isolated fixtures"
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Compare unread count and list after opening the same notification twice."
     },
     {
       "id": "SRC-7f8335d868",
@@ -15865,20 +15941,28 @@
         "apps/backend/src/api/routes/root.controller.ts"
       ],
       "reference": "tracked controller",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "order": "P05",
       "comparison": {
         "result": "SOURCE_MATCH",
         "fixtureGroups": {
           "root": 1
         },
-        "pendingRuntime": "Compare status, content type and body on a fresh server.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 8a05bdd115bd7694465272cf6e16381e82e862b4",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Compare status, content type and body on a fresh server.",
+          "observations": {
+            "body": "App is running!",
+            "contentType": "text/html",
+            "status": 200
+          }
+        }
       },
-      "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures, isolated fixtures"
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Compare status, content type and body on a fresh server."
     },
     {
       "id": "SRC-df133cdb7f",
@@ -15887,20 +15971,34 @@
         "apps/backend/src/api/routes/sets.controller.ts"
       ],
       "reference": "tracked controller",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
         "fixtureGroups": {
           "sets": 1
         },
-        "pendingRuntime": "Create, update and delete a set. Compare list membership after each write.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 8a05bdd115bd7694465272cf6e16381e82e862b4",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Create, update and delete a set. Compare list membership after each write.",
+          "observations": {
+            "created": "Hello مرحبا",
+            "foreignCount": 0,
+            "remaining": 0,
+            "statuses": [
+              201,
+              200,
+              200
+            ],
+            "updated": "معدل"
+          }
+        }
       },
-      "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures, isolated fixtures"
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Create, update and delete a set. Compare list membership after each write."
     },
     {
       "id": "SRC-01ec385214",
@@ -15931,20 +16029,30 @@
         "apps/backend/src/api/routes/signature.controller.ts"
       ],
       "reference": "tracked controller",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
         "fixtureGroups": {
           "signature": 1
         },
-        "pendingRuntime": "Compare a missing default, assign one and verify it after editing.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 8a05bdd115bd7694465272cf6e16381e82e862b4",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Compare a missing default, assign one and verify it after editing.",
+          "observations": {
+            "assigned": true,
+            "deleted": true,
+            "empty": {},
+            "foreign": {},
+            "updated": "مرحبا"
+          }
+        }
       },
-      "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures, isolated fixtures"
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Compare a missing default, assign one and verify it after editing."
     },
     {
       "id": "SRC-fc9d2dfe16",
@@ -16063,20 +16171,33 @@
         "apps/orchestrator/src/health.controller.ts"
       ],
       "reference": "tracked controller",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "order": "P05",
       "comparison": {
         "result": "SOURCE_MATCH",
         "fixtureGroups": {
           "health": 2
         },
-        "pendingRuntime": "Compare health status and body with an available and disconnected Temporal fixture.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 8a05bdd115bd7694465272cf6e16381e82e862b4",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Compare health status and body with an available and disconnected Temporal fixture.",
+          "observations": {
+            "available": [
+              200,
+              "ok"
+            ],
+            "disconnected": [
+              500,
+              "error"
+            ]
+          }
+        }
       },
-      "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures, isolated fixtures"
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Compare health status and body with an available and disconnected Temporal fixture."
     }
   ]
 }

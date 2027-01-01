@@ -8,8 +8,8 @@
     "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
   },
   "PR-FUNC-1610": {
-    "evidence": "evidence/P05/roundtrip.json",
-    "scope": "Paired PostgreSQL service and calendar persistence with two organizations. Temporal and metrics substituted."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Save a draft with incomplete channel settings. Reload and compare text, settings and media. Broader workflow coverage remains open."
   },
   "PR-FUNC-1611": {
     "evidence": "evidence/P11/webview.json",
@@ -436,8 +436,8 @@
     "scope": "One owner on loopback, no shared account or remote access."
   },
   "PR-FUNC-1635": {
-    "evidence": "evidence/P12/loopback.tap",
-    "scope": "One owner on loopback, no shared account or remote access."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Start isolated services from empty storage. Restart and compare retained drafts and worker health. Broader workflow coverage remains open."
   },
   "PR-API-2803": {
     "evidence": "evidence/P12/loopback.tap",
@@ -668,12 +668,12 @@
     "scope": "All work orders have positive and negative cases. Individual execution and final independent admission remain open."
   },
   "PR-FUNC-1603": {
-    "evidence": "evidence/P05/roundtrip.json",
-    "scope": "Paired PostgreSQL service and calendar persistence with two organizations. Temporal and metrics substituted."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Create two organizations and compare memberships after reloading. Broader workflow coverage remains open."
   },
   "PR-FUNC-1601": {
-    "evidence": "evidence/P05/parity.json",
-    "scope": "Isolated TypeScript fixtures only. Register a new and duplicate address. Compare activation state and errors."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Register a new and duplicate address. Compare activation state and errors. Broader workflow coverage remains open."
   },
   "PR-FUNC-1604": {
     "evidence": "evidence/P05/parity.json",

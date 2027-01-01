@@ -8,8 +8,13 @@ in these examples.
 
 The [report](../evidence/P05/parity.json) covers all 35 features and 33 controller files
 in the [register](master-plan-v1/register.json). The runner invoked all 275 original
-HTTP handlers on both sides. All 68 comparisons still have an open runtime case. No paired
-full-stack journey has passed. Keep the TypeScript implementation available.
+HTTP handlers on both sides. The [paired evidence](../evidence/P05/paired.json) records matching runtime cases separately.
+The [comparison job](https://github.com/TheHalfmoon/Postral/actions/runs/53162226957/job/164626554459)
+matched ten registered scenarios and a configured callback. The callback alone earns no mobile credit.
+Each hosted side starts from empty storage, builds Next, Nest and a Temporal worker, and uses
+a fresh Chromium profile. The driver compares HTTP and application state including errors, membership,
+notification reads, sets, signatures, draft settings, empty media and worker availability after restart.
+These are scenario results. The broader product requirements still need complete workflow coverage. Keep the TypeScript implementation available.
 
 ## The twelve differences
 

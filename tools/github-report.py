@@ -50,7 +50,7 @@ lines = [
     '',
     '[EGM continuation](master-plan-v1/implementation_readiness_report.md) · [Acceptance cases](master-plan-v1/continuation.md) · [Independent recheck](../evidence/P22/continuation-recheck.md) · [Test scope review](../evidence/P22/reliability-review.md)',
     '',
-    f"All {paired['rows']} [comparisons](parity.md) have records. {paired['rowsWithFixtures']} include executable examples. {matched} examples matched and {changed} differed. Of {paired['routes']} route declarations, {unchanged} matched. `POST /billing/sync` adds an admin permission check. No full end-to-end comparison has passed.",
+    f"All {paired['rows']} [comparisons](parity.md) have records. {paired['rowsWithFixtures']} include executable examples. {matched} examples matched and {changed} differed. Of {paired['routes']} route declarations, {unchanged} matched. `POST /billing/sync` adds an admin permission check. The independent stacks matched {sum(x['status']=='VERIFIED' for x in r['parity'])} registered runtime cases.",
     '',
     '[Draft persistence](pg-roundtrip.md) · [Scheduling](scheduling.md) · [Load and recovery](reliability.md) · [Native media](native-media.md) · [Local SDK](sdk.md) · [Mastodon delivery and metrics](provider-delivery.md)',
     '',

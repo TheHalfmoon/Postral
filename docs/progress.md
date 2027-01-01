@@ -12,7 +12,7 @@ Studio can save, approve and schedule synthetic text. The native queue records s
 
 [EGM continuation](master-plan-v1/implementation_readiness_report.md) · [Acceptance cases](master-plan-v1/continuation.md) · [Independent recheck](../evidence/P22/continuation-recheck.md) · [Test scope review](../evidence/P22/reliability-review.md)
 
-All 68 [comparisons](parity.md) have records. 68 include executable examples. 164 examples matched and 12 differed. Of 275 route declarations, 274 matched. `POST /billing/sync` adds an admin permission check. No full end-to-end comparison has passed.
+All 68 [comparisons](parity.md) have records. 68 include executable examples. 164 examples matched and 12 differed. Of 275 route declarations, 274 matched. `POST /billing/sync` adds an admin permission check. The independent stacks matched 10 registered runtime cases.
 
 [Draft persistence](pg-roundtrip.md) · [Scheduling](scheduling.md) · [Load and recovery](reliability.md) · [Native media](native-media.md) · [Local SDK](sdk.md) · [Mastodon delivery and metrics](provider-delivery.md)
 

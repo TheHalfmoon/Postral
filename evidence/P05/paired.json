@@ -1,0 +1,139 @@
+{
+  "reference": "b951c4a4d88371733c160b680253590bb045d373",
+  "candidate": "8a05bdd115bd7694465272cf6e16381e82e862b4",
+  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53162226957",
+  "jobs": {
+    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53162226957/job/164625176793",
+    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53162226957/job/164625177011",
+    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53162226957/job/164626554459"
+  },
+  "supporting": {
+    "configuredCallback": {
+      "location": "fixture://return?code=sample+%2B&state=state%261",
+      "status": 302
+    }
+  },
+  "cases": {
+    "PR-FUNC-1601": {
+      "contract": "Register a new and duplicate address. Compare activation state and errors.",
+      "observations": {
+        "activation": [
+          true,
+          false
+        ],
+        "blockedLogin": 400,
+        "browser": {
+          "activation": true,
+          "duplicate": 400,
+          "login": true,
+          "new": 200,
+          "register": true
+        },
+        "duplicateError": "Email already exists",
+        "registration": 200,
+        "session": true
+      }
+    },
+    "PR-FUNC-1603": {
+      "contract": "Create two organizations and compare memberships after reloading.",
+      "observations": {
+        "organizations": 2,
+        "owners": [
+          1,
+          1
+        ],
+        "sameSessionAfterRestart": true
+      }
+    },
+    "PR-FUNC-1610": {
+      "contract": "Save a draft with incomplete channel settings. Reload and compare text, settings and media.",
+      "observations": {
+        "content": "Postral • مسودة 🗓️",
+        "media": [],
+        "settings": {
+          "__type": "threads"
+        },
+        "state": "DRAFT"
+      }
+    },
+    "PR-FUNC-1635": {
+      "contract": "Start isolated services from empty storage. Restart and compare retained drafts and worker health.",
+      "observations": {
+        "foreignCount": 0,
+        "persisted": 1,
+        "receipt": null,
+        "workerMail": 1
+      }
+    },
+    "SRC-0ffb565ae7": {
+      "contract": "Compare status, content type and body on a fresh server.",
+      "observations": {
+        "body": "App is running!",
+        "contentType": "text/html",
+        "status": 200
+      }
+    },
+    "SRC-25ac2b8c44": {
+      "contract": "Compare health status and body with an available and disconnected Temporal fixture.",
+      "observations": {
+        "available": [
+          200,
+          "ok"
+        ],
+        "disconnected": [
+          500,
+          "error"
+        ]
+      }
+    },
+    "SRC-a2eff5cb74": {
+      "contract": "Compare a missing default, assign one and verify it after editing.",
+      "observations": {
+        "assigned": true,
+        "deleted": true,
+        "empty": {},
+        "foreign": {},
+        "updated": "مرحبا"
+      }
+    },
+    "SRC-a72dbe8917": {
+      "contract": "Compare the queue status response and check actual worker state independently.",
+      "observations": {
+        "executedWorkflow": "sendSingleEmailWorkflow",
+        "mailCount": 1,
+        "response": {
+          "message": "Queue main is healthy.",
+          "status": "success"
+        }
+      }
+    },
+    "SRC-df133cdb7f": {
+      "contract": "Create, update and delete a set. Compare list membership after each write.",
+      "observations": {
+        "created": "Hello مرحبا",
+        "foreignCount": 0,
+        "remaining": 0,
+        "statuses": [
+          201,
+          200,
+          200
+        ],
+        "updated": "معدل"
+      }
+    },
+    "SRC-e0b0b4253d": {
+      "contract": "Compare unread count and list after opening the same notification twice.",
+      "observations": {
+        "content": "Synthetic outcome",
+        "counts": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "foreignCount": 0,
+        "reopened": true
+      }
+    }
+  }
+}
