@@ -8,6 +8,12 @@ This record extends the [review](rc3-review.md). The [commercial matrix](matrix.
 
 The [redirect exercise](../../commercial/stack/paired-origin.cjs) placed a loopback HTTP 307 behind the recording endpoint. Native fetch followed it in the reference, which returned true. Postral returned false and the second listener path received no request. No real event subscriber, DNS routing or external sink was exercised.
 
+## Customer application
+
+[Browser run with isolated customers](https://github.com/TheHalfmoon/Postral/actions/runs/53185524915) produced 24 captures across six screens, English and Arabic, at 375 and 1366 pixels. Two unedited viewports are retained here. The proposed monthly plan is compared with the current workspace usage without creating a charge. Annual pricing remains unavailable.
+
+[Arabic pricing at 375 pixels](../../evidence/P20/rc3-ar-375-pricing.png) · [English plan comparison at 1366 pixels](../../evidence/P20/rc3-en-1366-workspace.png)
+
 ## Feed controls
 
 The [paired test](https://github.com/TheHalfmoon/Postral/actions/runs/53185482932) preserved the original hourly timer and pause. Postral additionally passed migration twice, invalid intervals, a foreign edit denial, 15 to 45 minute rescheduling, a legacy edit, pause, resume and removal. [Workflow](../../apps/orchestrator/src/workflows/autopost.workflow.ts) · [HTTP and timer checks](../../commercial/stack/boundaries.py). No strict match for the new interval control because the pinned original has no such field.

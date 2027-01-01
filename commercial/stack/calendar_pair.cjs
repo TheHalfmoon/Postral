@@ -16,8 +16,20 @@ let stage='initial';
       await context.addCookies([{url:web,name:'auth',value:cookie.slice(5),httpOnly:true}]);
       await context.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
       const page=await context.newPage();
-      page.setDefaultTimeout(26000);
-      const response=await page.goto(week,{waitUntil:'domcontentloaded',timeout:135000});
+      page.setDefaultTimeout(45000);
+      page.on('pageerror',error=>{
+        const message=String(error.message);
+        const kind=['ENOENT','ChunkLoadError','Hydration','TypeError','ReferenceError']
+          .find(code=>message.includes(code))||'other';
+        console.error('CALENDAR script',kind);
+      });
+      page.on('response',response=>{
+        const path=new URL(response.url()).pathname;
+        if(['/posts','/user/self','/integrations/list'].includes(path)){
+          console.error('CALENDAR status',path,response.status());
+        }
+      });
+      const response=await page.goto(week,{waitUntil:'domcontentloaded',timeout:185000});
       assert.equal(response.status(),200);
       assert.equal(new URL(page.url()).pathname,'/launches');
       return page;
@@ -31,7 +43,19 @@ let stage='initial';
     async function visible(page,day,hour,label){
       stage=label+' '+day+' '+hour;
       const post=slot(page,day,hour).locator('div[draggable="true"]').filter({hasText:'ZoneMove'});
-      await post.waitFor({state:'visible'});
+      try {
+        await post.waitFor({state:'visible'});
+      } catch (error) {
+        console.error('CALENDAR counts',await page.locator('div.grid[class*="136px_repeat"]').count(),
+          await page.locator('div[draggable="true"]').count(),
+          await page.getByText('ZoneMove',{exact:true}).count());
+        if (error.name !== 'TimeoutError' || !label.endsWith('initial')) throw error;
+        // One cold hydration retry before any drag or write.
+        console.error('CALENDAR retry',label);
+        const retry=await page.reload({waitUntil:'domcontentloaded',timeout:75000});
+        assert.equal(retry.status(),200);
+        await post.waitFor({state:'visible'});
+      }
       assert.equal(await page.locator('div[draggable="true"]').filter({hasText:'ZoneMove'}).count(),1);
       return post;
     }

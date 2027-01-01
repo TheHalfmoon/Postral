@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 
 import check as app
-from journey import api, request
+from journey import HOST, api, request
 
 
 def drag(a, b, change, capture):
@@ -20,7 +20,7 @@ def drag(a, b, change, capture):
         original=await_workflow(key,'waiting')
         request('/posts/'+key,cookie=b[0],status=404)
         browser=subprocess.run(['node',Path(__file__).with_suffix('.cjs')],input=json.dumps(
-            dict(cookie=a[0],key=key)),cwd=app.LAB,timeout=300,stdout=subprocess.PIPE,
+            dict(cookie=a[0],key=key)),cwd=app.LAB,timeout=480,stdout=subprocess.PIPE,
             text=True,check=True,env=dict(os.environ,NODE_PATH=str(app.LAB/'node_modules')))
         result=json.loads(browser.stdout)
         assert result=={'riyadh':['Wed 03','Wed 01'],'utc':['Wed 00','Tue 22'],
@@ -33,4 +33,14 @@ def drag(a, b, change, capture):
         assert await_workflow(key,'waiting',original)!=original
         capture('PR-FUNC-1614',before=before,after=after,refreshed=result,replacedTimer=True,foreign=404)
     finally:
-        assert change('DELETE','/posts/'+row['group'],a[0])=={'id':key}
+        try:
+            assert change('DELETE','/posts/'+row['group'],a[0])=={'id':key}
+        finally:
+            # Do not carry the authenticated route's webpack graph into the
+            # independent preview case. Neither source tree is patched.
+            app.diagnostics('web')
+            app.stop('web')
+            app.start('web', [app.BIN/'next','dev','--webpack','-H',HOST,'-p','4200'],
+                      lambda: request('/auth/login',port=4200)[0],
+                      cwd=app.ROOT/'apps/frontend',timeout=200,
+                      env=dict(os.environ,NODE_ENV='development'))

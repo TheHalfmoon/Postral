@@ -13,12 +13,22 @@ const record=kind=>appendFileSync(join(homedir(),'paired-delivery'),kind+'\n');
 const direct=globalThis.fetch;
 globalThis.fetch=async (input,options={})=>{
   const target=new URL(input?.url||input);
-  if((target.hostname==='127.0.0.1'&&target.pathname.endsWith('.mp4'))||
-     ['www.googleapis.com','open.tiktokapis.com','upload.tiktokapis.com','business-api.tiktok.com'].includes(target.hostname)){
+  if(target.hostname==='127.0.0.1'&&!target.pathname.endsWith('.mp4')) return direct(input,options);
+  try{
+    return await dispatch(target,options);
+  }catch(error){
+    // Some providers recover from an ambiguous transfer by checking status.
+    // A caught invalid fixture request must still fail the entire run.
+    const site=error?.stack?.match(/(?:channel|video|delivery)_pair\.cjs:\d+:/)?.[0]||'unknown';
+    appendFileSync(join(homedir(),'paired-invalid'),site+'\n');
+    throw error;
+  }
+};
+async function dispatch(target,options){
+  if(['127.0.0.1','www.googleapis.com','open.tiktokapis.com','upload.tiktokapis.com','business-api.tiktok.com'].includes(target.hostname)){
     return require('./video_pair.cjs')(target,options,
       label=>appendFileSync(join(homedir(),'paired-channels'),label+'\n'));
   }
-  if(target.hostname==='127.0.0.1') return direct(input,options);
   if(target.origin!=='https://graph.threads.net'){
     const image=readFileSync(join(homedir(),'paired-channel-image'),'utf8');
     return require('./channel_pair.cjs')(target,options,image,

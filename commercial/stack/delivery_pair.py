@@ -71,7 +71,8 @@ def delivery(a,b,channel,service,await_workflow,capture,diagnostics):
     for queue in {'threads'}|{k.split('-')[0] for k in CHANNELS}:
         excluded.remove(queue)
     log=app.LAB/'paired-delivery'
-    assert not log.exists()
+    invalid=app.LAB/'paired-invalid'
+    assert not log.exists() and not invalid.exists()
     driver=Path(__file__).resolve().with_suffix('.cjs')
     env=dict(os.environ,EXCLUDE_QUEUE=','.join(excluded),NODE_OPTIONS=os.environ['NODE_OPTIONS']+' --require='+str(driver))
     def exercise(kind, reuse=None):
@@ -172,3 +173,6 @@ def delivery(a,b,channel,service,await_workflow,capture,diagnostics):
         if log.exists():
             print('DELIVERY calls',len(log.read_text().splitlines()))
         service('orchestrator')
+        if invalid.exists():
+            print('RECORDER invalid',invalid.read_text().splitlines()[:10])
+            raise AssertionError('Request outside the recording contract')
