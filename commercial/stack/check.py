@@ -241,6 +241,34 @@ def queue_sample(messages):
           elapsed_seconds=round(elapsed,3),completions_per_second=round(len(suffixes)/elapsed,3))))
 
 
+def restore_cloud():
+    """Restore the lab into a distinct empty database. Keep the old database untouched."""
+    assert os.getpid()==1 and os.geteuid()!=0 and os.environ['PGDATABASE']=='postral'
+    assert socket.if_nameindex()==[(1,'lo')]
+    started=time.monotonic()
+    stop('backend')
+    stop('orchestrator')
+    previous=sql("SELECT current_database(),postral.instance_id();")
+    backup=LAB/'cloud.dump'
+    assert not backup.exists()
+    try:
+        run('snapshot', ['pg_dump','-Fc','--file',backup,'postral'])
+        run('new-db', ['createdb','-T','template0','recovered'])
+        run('restore', ['pg_restore','--exit-on-error','--single-transaction','-d','recovered',backup])
+        size=backup.stat().st_size
+    finally:
+        backup.unlink(missing_ok=True)
+    os.environ['PGDATABASE']='recovered'
+    os.environ['DATABASE_URL']=os.environ['DATABASE_URL'].rsplit('/',1)[0]+'/recovered'
+    active=sql("SELECT current_database(),postral.instance_id();")
+    assert previous.startswith('postral|') and active.startswith('recovered|')
+    assert active.split('|')[1]!=previous.split('|')[1]
+    nest('orchestrator')
+    nest('backend')
+    check_dependencies()
+    print('CLOUD_RESTORE',json.dumps(dict(seconds=round(time.monotonic()-started,2),bytes=size)))
+
+
 def restart(*, studio=False):
     started=time.monotonic()
     stop("backend")
@@ -520,7 +548,7 @@ def main():
                       uploads_delta_bytes=media_end-media), sort_keys=True))
             if a and b:
                 from shared_clients import exercise_grant
-                stage("CG22 shared approval, queue and revocation", lambda: exercise_grant(a,b,sql,restart))
+                stage("CG22 shared approval, queue and revocation", lambda: exercise_grant(a,b,sql,restart,restore_cloud))
         stage("Runtime destinations of frontend, backend and worker", locations)
         for name, process in PROCESSES.items():
             if process.poll() is not None:

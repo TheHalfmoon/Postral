@@ -13,7 +13,7 @@ from journey import HOST, api, request
 from paired import change, local_client
 
 
-def exercise_grant(owner, publisher, sql, restart):
+def exercise_grant(owner, publisher, sql, restart, restore):
     assert __debug__ and os.getpid()==1 and os.geteuid()!=0
     assert socket.if_nameindex()==[(1,'lo')] and 'threads' in os.environ['EXCLUDE_QUEUE'].split(',')
     cookie,org=owner
@@ -116,3 +116,24 @@ def exercise_grant(owner, publisher, sql, restart):
         org=org,post=key,body=body)=='1'
     assert change('DELETE','/user/oauth-app',publisher[0])=={'success':True}
     print('SHARED one approved hold, no publication')
+    def calendars():
+        result=[]
+        for session,tenant in [owner,publisher]:
+            assert api('/user/self',cookie=session)['orgId']==tenant
+            page=api('/commercial/calendar',cookie=session)
+            assert page['orgId']==tenant
+            result.append(page['items'])
+        rows,foreign=result
+        held,=rows
+        assert held['id']==key and held['revision']==first['revision'] and not foreign
+        assert held['dispatch']=='held' and held['content']==body
+        return result
+    before=calendars()
+    restore()
+    assert calendars()==before
+    request('/commercial/schedule',action='schedule',cookie=publisher[0],body=schedule,status=409)
+    request('/commercial/schedule',action='schedule',cookie=cookie,
+            body=dict(schedule,revision='2001-01-01T00:00:00.000Z'),status=409)
+    clients(None,7)
+    assert calendars()==before and api('/user/approved-apps',cookie=cookie)==[]
+    print('PASS clean database restore, separate calendars, rejected mutations and four revoked clients')
