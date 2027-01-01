@@ -202,8 +202,12 @@ module.exports = async function deliveryChecks(db, routes, org, owner, member, s
   assert(pending.queue.authorized>=4);
   assert.equal(pending.queue.restored,1);
   await db.integration.update({ where: { id: revoked }, data: { scopes: null }, select: { id: true } });
+  await db.$executeRaw`INSERT INTO postral.delivery_pause(account,resume_at)
+    SELECT account,now()+interval '2 days' FROM postral.delivery WHERE job=${lateJob}::uuid`;
   assert.equal((await take()).length, 0);
   assert.equal(await archived(lateJob), 'blocked');
+  assert.equal(await db.$executeRaw`DELETE FROM postral.delivery_pause
+    WHERE account=(SELECT account FROM postral.delivery WHERE job=${first}::uuid)`,1);
   assert.equal((await db.$queryRaw`SELECT id FROM postral.audit WHERE org=${org.id}
     AND target=${late.id} AND action='publication-late'`).length, 1);
   await due(date);

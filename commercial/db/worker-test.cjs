@@ -82,6 +82,7 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
         // Each change happens after take_text and before the successful
         // credentials response. Roll back to exercise the same job normally.
         for (const [change, mutate] of [
+          ['pause',tx=>tx.$executeRaw`INSERT INTO postral.delivery_pause VALUES(${account},now()+interval '1 day')`],
           ['scopes',tx=>tx.$executeRaw`UPDATE "Integration" SET scopes=NULL WHERE id=${integrationId}`],
           ['token',tx=>tx.$executeRaw`UPDATE postral.mastodon_grant SET token_hash=sha256('replacement'::bytea)
              WHERE channel=${integrationId}`],
@@ -111,7 +112,7 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
             throw rollback;
           }),error=>error===rollback);
         }
-        console.log('PASS authorization changes during account GET: scopes, token, plan and restore fenced before POST');
+        console.log('PASS authorization changes during account GET: pause, scopes, token, plan and restore fenced before POST');
       }
       if (lost) {
         // No browser or calling client remains. Bootstrap the actual timer

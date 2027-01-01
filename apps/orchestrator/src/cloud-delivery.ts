@@ -33,6 +33,8 @@ export async function deliverNext(
               AND e.token_digest=${claim.token_digest} AND e.instant=d.publish_at
               AND e.rev=d.revision AND d.publish_at<=clock_timestamp()
               AND d.publish_at>=clock_timestamp()-interval '15 minutes'
+              AND NOT EXISTS (SELECT FROM postral.delivery_pause pause
+                WHERE pause.account=d.account AND pause.resume_at>clock_timestamp())
               AND d.body_hash=sha256(convert_to(e.message,'UTF8'))
               AND d.body_hash=${createHash('sha256').update(content).digest()}::bytea AS allowed
             FROM postral.delivery d JOIN public."Post" p ON p.id=d.post
