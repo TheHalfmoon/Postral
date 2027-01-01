@@ -16,11 +16,11 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 18 | 0 | 4 | 10 |
 | Customer journeys | 25 | 19 | 0 | 6 | 0 |
-| Capabilities | 516 | 96 | 167 | 2 | 251 |
+| Capabilities | 516 | 96 | 175 | 2 | 243 |
 
 ## Preserved V1 records
 
-The [original report](../progress.md#requirements) records 39 verified requirements out of 455. The [comparison register](../parity.md) has 51 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
+The [original report](../progress.md#requirements) records 44 verified requirements out of 455. The [comparison register](../parity.md) has 52 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
 
 ## Release gates
 
@@ -94,11 +94,11 @@ The [original report](../progress.md#requirements) records 39 verified requireme
 | [Work order](Plan.md#work-orders-and-exit-criteria) | Total | Verified | Partial | External blocker | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CW01 · Discovery and provenance | 7 | 0 | 5 | 0 | 2 |
-| CW02 · Application integration | 15 | 6 | 2 | 0 | 7 |
+| CW02 · Application integration | 15 | 6 | 6 | 0 | 3 |
 | CW03 · Organizations, workspaces and brands | 42 | 17 | 12 | 0 | 13 |
 | CW04 · Subscriptions and limits | 53 | 4 | 34 | 0 | 15 |
 | CW05 · Public pages, onboarding and consoles | 51 | 39 | 0 | 0 | 12 |
-| CW06 · Content, media and approvals | 66 | 14 | 10 | 0 | 42 |
+| CW06 · Content, media and approvals | 66 | 14 | 14 | 0 | 38 |
 | CW07 · Channels and publishing | 66 | 0 | 32 | 0 | 34 |
 | CW08 · Analytics, AI and developer tools | 124 | 14 | 18 | 0 | 92 |
 | CW09 · Community and native clients | 15 | 0 | 7 | 1 | 7 |
@@ -134,11 +134,11 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-06-06 | Original workflow orchestration | VERIFIED | Registered startup and restart behavior passed. Live services, longevity and release rights are separate gates. |
 | CP-06-07 | Original background workers | VERIFIED | Registered startup and restart behavior passed. Live services, longevity and release rights are separate gates. |
 | CP-06-08 | Original scheduling | PARTIAL | Compare an edited two-channel revision and complete history with the acquired app. |
-| CP-06-09 | Original social providers | OPEN | Complete end-to-end verification and close differences for Original social providers. |
-| CP-06-10 | Original analytics | OPEN | Complete end-to-end verification and close differences for Original analytics. |
-| CP-06-11 | Original AI functionality | OPEN | Complete end-to-end verification and close differences for Original AI functionality. |
+| CP-06-09 | Original social providers | PARTIAL | Complete the full registered check. Boot the full stack, persist a customer session and compare after a worker restart. |
+| CP-06-10 | Original analytics | PARTIAL | Complete the full registered check. Boot the full stack, persist a customer session and compare after a worker restart. |
+| CP-06-11 | Original AI functionality | PARTIAL | Complete the full registered check. Boot the full stack, persist a customer session and compare after a worker restart. |
 | CP-06-12 | Original media editor | OPEN | Complete end-to-end verification and close differences for Original media editor. |
-| CP-06-13 | Original team management | OPEN | Complete end-to-end verification and close differences for Original team management. |
+| CP-06-13 | Original team management | PARTIAL | Complete the full registered check. Boot the full stack, persist a customer session and compare after a worker restart. |
 | CP-06-14 | Original commercial infrastructure | OPEN | Complete end-to-end verification and close differences for Original commercial infrastructure. |
 | DOC-7f85c7a7bc00 | general / Schedule your first post | OPEN | Complete end-to-end verification and close differences for general / Schedule your first post. |
 
@@ -348,19 +348,19 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-13-27 | Failed post management | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
 | CP-14-01 | Media library | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
 | CP-14-02 | Image uploads | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
-| CP-14-03 | Video uploads | OPEN | Complete end-to-end verification and close differences for Video uploads. |
+| CP-14-03 | Video uploads | PARTIAL | Complete the full registered check. Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate. |
 | CP-14-04 | Media folders | OPEN | Complete end-to-end verification and close differences for Media folders. |
 | CP-14-05 | Image cropping | OPEN | Complete end-to-end verification and close differences for Image cropping. |
 | CP-14-06 | Image resizing | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
 | CP-14-07 | Image editing | OPEN | Complete end-to-end verification and close differences for Image editing. |
 | CP-14-08 | Video trimming | OPEN | Complete end-to-end verification and close differences for Video trimming. |
-| CP-14-09 | Video conversion | OPEN | Complete end-to-end verification and close differences for Video conversion. |
+| CP-14-09 | Video conversion | PARTIAL | Complete the full registered check. Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate. |
 | CP-14-10 | Thumbnail selection | OPEN | Complete end-to-end verification and close differences for Thumbnail selection. |
 | CP-14-11 | Platform-specific optimization | OPEN | Complete end-to-end verification and close differences for Platform-specific optimization. |
 | CP-14-12 | Media compression | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
 | CP-14-13 | Captions | OPEN | Complete end-to-end verification and close differences for Captions. |
-| CP-14-14 | Alt text | OPEN | Complete end-to-end verification and close differences for Alt text. |
-| CP-14-15 | Reusable media | OPEN | Complete end-to-end verification and close differences for Reusable media. |
+| CP-14-14 | Alt text | PARTIAL | Complete the full registered check. Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate. |
+| CP-14-15 | Reusable media | PARTIAL | Complete the full registered check. Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate. |
 | CP-14-16 | Storage quotas | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
 | CP-14-17 | Media processing status | PARTIAL | Complete end-to-end verification and close differences for Media processing status. |
 | DOC-160886ad3844 | general / Introduction | OPEN | Complete end-to-end verification and close differences for general / Introduction. |
@@ -650,18 +650,18 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-11-26 | Expensive customer behavior | PARTIAL | Validate assumptions against quotes and operating measurements. |
 | CP-11-27 | Free trial exposure | PARTIAL | Validate assumptions against quotes and operating measurements. |
 | CP-19-01 | Durable scheduling | PARTIAL | Isolated database and synthetic transport. A live second host, provider lookup and reconciliation drill remain open. |
-| CP-19-02 | Background workers | PARTIAL | Isolated database and synthetic transport. A live second host, provider lookup and reconciliation drill remain open. |
+| CP-19-02 | Background workers | PARTIAL | Repeat with sustained writes and cross-host recovery during a job. Verify exactly one reconciled outcome. |
 | CP-19-03 | Retry policies | PARTIAL | A standby service on an independent host and production recovery measurements remain open. |
 | CP-19-04 | Duplicate prevention | PARTIAL | Isolated database and synthetic transport. A live second host, provider lookup and reconciliation drill remain open. |
 | CP-19-05 | Provider reconciliation | PARTIAL | Isolated database and synthetic transport. A live second host, provider lookup and reconciliation drill remain open. |
 | CP-19-06 | Database backups | PARTIAL | Complete end-to-end verification and close differences for Database backups. |
 | CP-19-07 | Restore verification | PARTIAL | Complete end-to-end verification and close differences for Restore verification. |
 | CP-19-08 | Media durability | PARTIAL | Cross-host recovery during a real job and reconciliation of external side effects remain open. |
-| CP-19-09 | Service health checks | PARTIAL | Complete end-to-end verification and close differences for Service health checks. |
-| CP-19-10 | Monitoring | PARTIAL | Complete end-to-end verification and close differences for Monitoring. |
+| CP-19-09 | Service health checks | PARTIAL | Repeat with sustained writes and cross-host recovery during a job. Verify exactly one reconciled outcome. |
+| CP-19-10 | Monitoring | PARTIAL | Repeat with sustained writes and cross-host recovery during a job. Verify exactly one reconciled outcome. |
 | CP-19-11 | Operational logging | PARTIAL | Complete end-to-end verification and close differences for Operational logging. |
 | CP-19-12 | Error reporting | OPEN | Complete end-to-end verification and close differences for Error reporting. |
-| CP-19-13 | Capacity planning | PARTIAL | Needs a representative mixed workload and a cross-host service interruption during a job. Loopback timings cannot establish production capacity. |
+| CP-19-13 | Capacity planning | PARTIAL | Repeat with sustained writes and cross-host recovery during a job. Verify exactly one reconciled outcome. |
 | CP-19-14 | Deployment rollback | OPEN | Complete end-to-end verification and close differences for Deployment rollback. |
 | CP-19-15 | Database migrations | PARTIAL | Complete end-to-end verification and close differences for Database migrations. |
 | CP-19-16 | Tenant isolation | PARTIAL | Complete end-to-end verification and close differences for Tenant isolation. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `a93f23ca60ea`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `b2145f1b7429`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

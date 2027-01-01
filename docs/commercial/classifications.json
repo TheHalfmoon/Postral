@@ -1,11 +1,11 @@
 {
   "counts": {
-    "VERIFIED_EQUIVALENT": 51,
+    "VERIFIED_EQUIVALENT": 52,
     "VERIFIED_INTENTIONAL_IMPROVEMENT": 2,
     "VERIFIED_IDENTITY_DIFFERENCE": 0,
     "PARTIAL_IMPLEMENTATION": 11,
     "REFERENCE_DEFECT": 2,
-    "BLOCKED_EXTERNAL": 2,
+    "BLOCKED_EXTERNAL": 1,
     "UNRESOLVED": 0
   },
   "cases": [
@@ -15,7 +15,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Register a new and duplicate address. Compare activation state and errors.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1602",
@@ -31,7 +31,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Create two organizations and compare memberships after reloading.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1604",
@@ -39,7 +39,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Switch organizations with an open draft. Verify the active calendar and persisted selection.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1605",
@@ -47,7 +47,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Run the same team edit as owner and reader. Compare denials and saved roles.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1606",
@@ -55,7 +55,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Invite, accept, change role and remove a member. Check both accounts after reload.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1607",
@@ -63,7 +63,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Rename a channel group and switch portfolios. Check scoped content and account visibility.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1608",
@@ -79,7 +79,7 @@
       "classification": "REFERENCE_DEFECT",
       "reason": "Public preview failed twice on the original. Require successful RTL rendering in Postral.",
       "evidence": "docs/commercial/rc3-review.md",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1610",
@@ -87,7 +87,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Save a draft with incomplete channel settings. Reload and compare text, settings and media.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1611",
@@ -95,7 +95,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Reschedule a post across midnight. Compare the stored instant and worker delivery count.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1612",
@@ -103,7 +103,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Submit two scheduled items with distinct dates, then one invalid item. Compare writes and errors.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1613",
@@ -111,7 +111,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Activate, pause and resume a recurring item. Compare generated dates and duplicate counts.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1614",
@@ -127,7 +127,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Restart a worker during a synthetic job. Compare retry state and duplicate receipts.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1616",
@@ -135,7 +135,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Paginate published and failed posts. Compare ordering, remote links and status after restart.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1617",
@@ -151,7 +151,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Upload, reuse and delete a fixture image. Check retained references and thumbnails.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1619",
@@ -159,15 +159,15 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Submit a sample video to a provider double. Compare processing, failure and retry state.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1620",
-      "strict": "BLOCKED_EXTERNAL",
-      "classification": "BLOCKED_EXTERNAL",
+      "strict": "VERIFIED",
+      "classification": "VERIFIED_EQUIVALENT",
       "reason": "Compare inline and attached image payloads, alt text and multi-image rejection.",
-      "evidence": "docs/master-plan-v1/providers.md",
-      "run": null
+      "evidence": "evidence/P05/paired.json",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1621",
@@ -175,7 +175,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Seed two dated channel metrics. Compare aggregates and empty date ranges.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1622",
@@ -191,7 +191,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Trigger a synthetic job result. Compare user-specific list, count and read state.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1624",
@@ -199,7 +199,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Resolve a review comment and edit the draft. Determine whether either workflow gates publishing.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1625",
@@ -207,7 +207,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Post and resolve a preview comment. Compare author, thread and resolved status.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1626",
@@ -215,7 +215,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Have two members comment and edit concurrently. Compare saved revisions and visibility.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1627",
@@ -223,7 +223,7 @@
       "classification": "VERIFIED_INTENTIONAL_IMPROVEMENT",
       "reason": "Reject non-success and interrupted delivery instead of reporting an acknowledgement.",
       "evidence": "docs/commercial/rc3-review.md",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1628",
@@ -231,7 +231,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Exercise v1 list, create and delete on fixtures. Compare status, pagination and errors.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1629",
@@ -239,7 +239,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Use an explicit local API base. Compare list, upload and deletion results with HTTP enabled locally.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1630",
@@ -247,7 +247,7 @@
       "classification": "REFERENCE_DEFECT",
       "reason": "Reference graph build and service injection failed. Postral command success is unilateral.",
       "evidence": "docs/commercial/rc3-review.md",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1631",
@@ -255,7 +255,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "List tools and call a read-only tool in an isolated client. Compare capabilities and errors.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1632",
@@ -271,7 +271,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Compare error filters and statistics with a synthetic admin and ordinary user.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1634",
@@ -279,7 +279,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Round-trip a debug post group with attachments. Compare IDs, dates and unresolved references.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "PR-FUNC-1635",
@@ -287,7 +287,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Start isolated services from empty storage. Restart and compare retained drafts and worker health.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-e8b5b4e309",
@@ -295,7 +295,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Compare paginated errors and statistics for two roles.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-aabefa2539",
@@ -303,7 +303,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Compare per-post results and date filtering against seeded data.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-cca7d48191",
@@ -311,7 +311,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Create, list and delete one announcement. Check audience visibility.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-4632256eae",
@@ -319,7 +319,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "List and revoke a fixture grant. Check the refreshed list.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-3f601d3fb9",
@@ -327,7 +327,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Compare registration, activation, login and the mobile callback with a local identity double.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-f9c28788bf",
@@ -335,7 +335,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Create and disable a rule. Check trigger counts after editing it.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-89dfffe507",
@@ -367,7 +367,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Compare progress with seen enabled and disabled and inspect cache headers.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-7ba2cfab1a",
@@ -383,7 +383,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Exercise provision and remove flows with isolated synthetic tenant data.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-e62f5266cd",
@@ -391,7 +391,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Edit channel group, nickname and activation. Compare the reloaded list.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-221b3d514a",
@@ -399,7 +399,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Compare multipart upload results and missing media behavior after deletion.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-81e1b460de",
@@ -407,7 +407,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Compare session progress after valid and empty multipart submissions.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-a72dbe8917",
@@ -415,7 +415,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Compare the queue status response and check actual worker state independently.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-e9bca5d376",
@@ -423,7 +423,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Use a synthetic connection link. Compare expiry and channel limit responses.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-e0b0b4253d",
@@ -431,7 +431,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Compare unread count and list after opening the same notification twice.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-7f8335d868",
@@ -439,7 +439,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Create, edit and remove a local test application. Compare lifecycle responses.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-5b16120d95",
@@ -447,7 +447,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Complete a consent round trip with a local client. Compare profile responses.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-b810080db8",
@@ -463,7 +463,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Create a multi-channel draft, reschedule, comment and delete. Check storage and history.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-dd774eac4b",
@@ -471,7 +471,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Open a shared preview and submit a comment. Compare the returned thread.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-0ffb565ae7",
@@ -479,7 +479,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Compare status, content type and body on a fresh server.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-df133cdb7f",
@@ -487,7 +487,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Create, update and delete a set. Compare list membership after each write.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-01ec385214",
@@ -495,7 +495,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Change a role and a short-link preference. Compare permissions and saved values.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-a2eff5cb74",
@@ -503,7 +503,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Compare a missing default, assign one and verify it after editing.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-fc9d2dfe16",
@@ -519,7 +519,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Import a fixture asset through an adapter double. Compare media references.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-5567af1f12",
@@ -527,7 +527,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Change organization and timezone. Compare persisted profile after logout and login.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-467fddd76c",
@@ -535,7 +535,7 @@
       "classification": "VERIFIED_INTENTIONAL_IMPROVEMENT",
       "reason": "Check persistence, removal and failure acknowledgements with redirect refusal configured. Same underlying fix as PR-FUNC-1627.",
       "evidence": "docs/commercial/rc3-review.md",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-ba5d8905cf",
@@ -543,7 +543,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Compare post lifecycle, upload status and analytics through v1.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     },
     {
       "id": "SRC-25ac2b8c44",
@@ -551,7 +551,7 @@
       "classification": "VERIFIED_EQUIVALENT",
       "reason": "Compare health status and body with an available and disconnected Temporal fixture.",
       "evidence": "evidence/P05/paired.json",
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529"
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278"
     }
   ]
 }

@@ -1,11 +1,11 @@
 {
   "reference": "b951c4a4d88371733c160b680253590bb045d373",
-  "candidate": "55a0e10a27a54f876361db40579737403ddf3783",
-  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529",
+  "candidate": "85291d123cdfefa888f0e83b6bc0ee4d03522db4",
+  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278",
   "jobs": {
-    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529/job/164664962161",
-    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529/job/164664962457",
-    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53174835529/job/164667665969"
+    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278/job/164699405614",
+    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278/job/164699406025",
+    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53185722278/job/164702543856"
   },
   "supporting": {
     "clipRecovery": {
@@ -20,6 +20,101 @@
     "configuredCallback": {
       "location": "fixture://return?code=sample+%2B&state=state%261",
       "status": 302
+    },
+    "controlledChannels": {
+      "foreign": 404,
+      "grants": "synthetic",
+      "requests": {
+        "facebook": [
+          "publish"
+        ],
+        "gmb": [
+          "publish"
+        ],
+        "instagram": [
+          "create",
+          "check",
+          "publish",
+          "link"
+        ],
+        "instagram-standalone": [
+          "create",
+          "check",
+          "publish",
+          "link"
+        ],
+        "linkedin": [
+          "publish"
+        ],
+        "linkedin-page": [
+          "publish"
+        ],
+        "listmonk": [
+          "create",
+          "start"
+        ],
+        "mastodon": [
+          "publish"
+        ],
+        "pinterest": [
+          "owner",
+          "publish"
+        ]
+      },
+      "results": {
+        "facebook": {
+          "media": "text",
+          "receipt": "503_6003",
+          "url": "https://www.facebook.com/503/posts/6003"
+        },
+        "gmb": {
+          "media": "png",
+          "receipt": "accounts/505/locations/705/localPosts/6005",
+          "url": "https://example.invalid/local/6005"
+        },
+        "instagram": {
+          "media": "png",
+          "receipt": "6006",
+          "url": "https://www.instagram.com/p/6006/"
+        },
+        "instagram-standalone": {
+          "media": "png",
+          "receipt": "6007",
+          "url": "https://www.instagram.com/p/6007/"
+        },
+        "linkedin": {
+          "media": "text",
+          "receipt": "urn:li:share:6001",
+          "url": "https://www.linkedin.com/feed/update/urn:li:share:6001"
+        },
+        "linkedin-page": {
+          "media": "text",
+          "receipt": "urn:li:share:6002",
+          "url": "https://www.linkedin.com/feed/update/urn:li:share:6002"
+        },
+        "listmonk": {
+          "media": "inline",
+          "receipt": "campaign-6009",
+          "url": "https://letters.example.invalid/api/campaigns/6009/preview"
+        },
+        "mastodon": {
+          "media": "text",
+          "metrics": {
+            "Boosts": 2,
+            "Favorites": 0,
+            "Replies": 3
+          },
+          "receipt": "903",
+          "url": "https://news.example.invalid/statuses/903"
+        },
+        "pinterest": {
+          "media": "png",
+          "receipt": "6008",
+          "url": "https://www.pinterest.com/pin/6008"
+        }
+      },
+      "transport": "offline",
+      "workerRetries": 0
     },
     "controlledConnection": {
       "callbacks": [
@@ -420,6 +515,24 @@
           "QUEUE",
           "ERROR"
         ],
+        "transport": "offline"
+      }
+    },
+    "PR-FUNC-1620": {
+      "contract": "Compare inline and attached image payloads, alt text and multi-image rejection.",
+      "observations": {
+        "alt": "One pixel صورة",
+        "attached": [
+          "instagram",
+          "instagram-standalone",
+          "pinterest"
+        ],
+        "inline": "listmonk",
+        "multiImage": {
+          "provider": "gmb",
+          "status": 400,
+          "writes": 0
+        },
         "transport": "offline"
       }
     },

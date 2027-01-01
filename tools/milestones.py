@@ -105,6 +105,16 @@ mark('2800','PARTIAL','evidence/P17/release.txt','Local tools only.')
 mark('3600 3700','PARTIAL','evidence/P22/review.md','Fresh reviews and local repairs. Additional milestones need independent review.')
 mark('3800 3900 4000','PARTIAL','evidence/P24/binaries.json','Private engineering artifacts and independent gates.')
 assess(read,mark)
+# Bounded local converter behaviors, independently decoded on restored Linux.
+# Codec distribution and deployment are different requirements.
+for number,behavior in {
+ '1809':'WebM video resizing to 640 by 320 with exact 2s and 10s frame timelines.',
+ '1812':'PNG thumbnails of image and movie inputs independently decoded at 640 by 320.',
+ '1813':'Probe reports exact original PNG and MP4 dimensions, codec and clip duration.',
+ '1814':'Probe and conversion reject oversized, mislabeled and malformed source bytes.',
+ '1815':'Extract mono 48 kHz Opus and check duration. Silent input refused.'
+}.items():
+ mark(number,'VERIFIED','docs/commercial/rc3-evidence.md',behavior+' No partial outputs or altered originals. Linux CLI with reviewed codecs only.')
 paired='evidence/P05/paired.json'
 for name,record in read(paired)['cases'].items():
  # A recorded provider double can satisfy a comparison while the product

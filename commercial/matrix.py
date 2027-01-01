@@ -547,6 +547,30 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
         status='PARTIAL'
         implementation,gap=rc2_partial[key].split('. ',1)
         evidence=['commercial/stack/paired.py','commercial/stack/compare.py','evidence/P05/paired.json']
+    if key in ('CP-09-13','CP-09-14','CP-09-21','CP-09-22'):
+        implementation+=' Signed internal fixture events generate documents. The owner downloads match a separate signed test statement, and conflicting renewal rolls back.'
+        evidence=evidence+['commercial/payment/issuer.cjs','commercial/payment/issuer-test.cjs','docs/commercial/rc3-evidence.md']
+    if key in ('CP-19-02','CP-19-09','CP-19-10','CP-19-13'):
+        implementation+=' Four clients verified two tenant views over 120 seconds across an orchestrator stop, readiness failure and recovery.'
+        gap='Repeat with sustained writes and cross-host recovery during a job. Verify exactly one reconciled outcome.'
+        evidence=evidence+['commercial/stack/check.py','docs/commercial/rc3-evidence.md']
+    rc3_progress={
+        'CP-06-09':'Actual worker and adapter requests with synthetic grants and retained receipts across ten isolated channels.',
+        'CP-06-10':'Dated totals and cached per-post readings matched a saved receipt with foreign access refused.',
+        'CP-06-13':'Real invitation, change of organization, promotion, removal and denial of stale sessions.',
+        'CP-14-03':'Uploaded H.264 bytes rechecked before isolated worker publication, including rejection without a duplicate.',
+        'CP-14-14':'Recorded an Arabic alternative text value on the Pinterest request.',
+        'CP-14-15':'Uploaded media reused across channels, with existing references inspected after library deletion.',
+        'CP-14-09':'Rust CLI produces a private WebM preview from an MP4 video.',
+        'CP-06-11':'Requests without a configured AI provider return a bounded service error. Successful answers need separate verification.',
+    }
+    if key in rc3_progress:
+        status='PARTIAL'
+        implementation=rc3_progress[key]
+        gap='Complete the full registered check. '+test
+        evidence=['docs/commercial/rc3-evidence.md','commercial/stack/paired.py','evidence/P05/paired.json']
+        if key=='CP-14-09':
+            evidence=['docs/commercial/rc3-evidence.md','native/src/media.rs','tools/test-agents.mjs']
     rc_checks={
         'CP-10-X01':('test.sh','Concurrent channel admission, upgrade to a sixth channel and downgrade enforcement after database restart.'),
         'CP-17-10':('clients-test.cjs','Owner exports preserve the correct client invitation and contribution history across peer approval and revocation.'),

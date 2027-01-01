@@ -205,15 +205,19 @@
         "apps/backend/src/main.ts",
         "apps/frontend/src/app"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Original social providers.",
+      "implementation": "Actual worker and adapter requests with synthetic grants and retained receipts across ten isolated channels.",
+      "gap": "Complete the full registered check. Boot the full stack, persist a customer session and compare after a worker restart.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW02",
       "acceptance": "Original social providers — Boot the full stack, persist a customer session and compare after a worker restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "docs/commercial/rc3-evidence.md",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-06-10",
@@ -224,15 +228,19 @@
         "apps/backend/src/main.ts",
         "apps/frontend/src/app"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Original analytics.",
+      "implementation": "Dated totals and cached per-post readings matched a saved receipt with foreign access refused.",
+      "gap": "Complete the full registered check. Boot the full stack, persist a customer session and compare after a worker restart.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW02",
       "acceptance": "Original analytics — Boot the full stack, persist a customer session and compare after a worker restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "docs/commercial/rc3-evidence.md",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-06-11",
@@ -243,15 +251,19 @@
         "apps/backend/src/main.ts",
         "apps/frontend/src/app"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Original AI functionality.",
+      "implementation": "Requests without a configured AI provider return a bounded service error. Successful answers need separate verification.",
+      "gap": "Complete the full registered check. Boot the full stack, persist a customer session and compare after a worker restart.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW02",
       "acceptance": "Original AI functionality — Boot the full stack, persist a customer session and compare after a worker restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "docs/commercial/rc3-evidence.md",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-06-12",
@@ -281,15 +293,19 @@
         "apps/backend/src/main.ts",
         "apps/frontend/src/app"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Original team management.",
+      "implementation": "Real invitation, change of organization, promotion, removal and denial of stale sessions.",
+      "gap": "Complete the full registered check. Boot the full stack, persist a customer session and compare after a worker restart.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW02",
       "acceptance": "Original team management — Boot the full stack, persist a customer session and compare after a worker restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "docs/commercial/rc3-evidence.md",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-06-14",
@@ -1735,7 +1751,7 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Owner downloads original issuer files with amount, currency and digest checks. Internal comparison covers the full event sequence, contract and stored documents. Annual renewal uses a temporary test catalog.",
+      "implementation": "Owner downloads original issuer files with amount, currency and digest checks. Internal comparison covers the full event sequence, contract and stored documents. Annual renewal uses a temporary test catalog. Signed internal fixture events generate documents. The owner downloads match a separate signed test statement, and conflicting renewal rolls back.",
       "gap": "No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled.",
       "dependencies": [
         "CW01"
@@ -1755,7 +1771,10 @@
         "commercial/db/results.txt",
         "apps/backend/src/api/routes/commercial-billing.routes.ts",
         "apps/frontend/src/components/commercial/subscription.tsx",
-        "commercial/stack/browser.py"
+        "commercial/stack/browser.py",
+        "commercial/payment/issuer.cjs",
+        "commercial/payment/issuer-test.cjs",
+        "docs/commercial/rc3-evidence.md"
       ],
       "readiness": "PARTIAL"
     },
@@ -1768,7 +1787,7 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Owner downloads original issuer files with amount, currency and digest checks. Internal comparison covers the full event sequence, contract and stored documents. Annual renewal uses a temporary test catalog.",
+      "implementation": "Owner downloads original issuer files with amount, currency and digest checks. Internal comparison covers the full event sequence, contract and stored documents. Annual renewal uses a temporary test catalog. Signed internal fixture events generate documents. The owner downloads match a separate signed test statement, and conflicting renewal rolls back.",
       "gap": "No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled.",
       "dependencies": [
         "CW01"
@@ -1788,7 +1807,10 @@
         "commercial/db/results.txt",
         "apps/backend/src/api/routes/commercial-billing.routes.ts",
         "apps/frontend/src/components/commercial/subscription.tsx",
-        "commercial/stack/browser.py"
+        "commercial/stack/browser.py",
+        "commercial/payment/issuer.cjs",
+        "commercial/payment/issuer-test.cjs",
+        "docs/commercial/rc3-evidence.md"
       ],
       "readiness": "PARTIAL"
     },
@@ -1937,7 +1959,7 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Owner downloads original issuer files with amount, currency and digest checks. Internal comparison covers the full event sequence, contract and stored documents. Annual renewal uses a temporary test catalog.",
+      "implementation": "Owner downloads original issuer files with amount, currency and digest checks. Internal comparison covers the full event sequence, contract and stored documents. Annual renewal uses a temporary test catalog. Signed internal fixture events generate documents. The owner downloads match a separate signed test statement, and conflicting renewal rolls back.",
       "gap": "No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled.",
       "dependencies": [
         "CW01"
@@ -1957,7 +1979,10 @@
         "commercial/db/results.txt",
         "apps/backend/src/api/routes/commercial-billing.routes.ts",
         "apps/frontend/src/components/commercial/subscription.tsx",
-        "commercial/stack/browser.py"
+        "commercial/stack/browser.py",
+        "commercial/payment/issuer.cjs",
+        "commercial/payment/issuer-test.cjs",
+        "docs/commercial/rc3-evidence.md"
       ],
       "readiness": "PARTIAL"
     },
@@ -1970,7 +1995,7 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Owner downloads original issuer files with amount, currency and digest checks. Internal comparison covers the full event sequence, contract and stored documents. Annual renewal uses a temporary test catalog.",
+      "implementation": "Owner downloads original issuer files with amount, currency and digest checks. Internal comparison covers the full event sequence, contract and stored documents. Annual renewal uses a temporary test catalog. Signed internal fixture events generate documents. The owner downloads match a separate signed test statement, and conflicting renewal rolls back.",
       "gap": "No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled.",
       "dependencies": [
         "CW01"
@@ -1990,7 +2015,10 @@
         "commercial/db/results.txt",
         "apps/backend/src/api/routes/commercial-billing.routes.ts",
         "apps/frontend/src/components/commercial/subscription.tsx",
-        "commercial/stack/browser.py"
+        "commercial/stack/browser.py",
+        "commercial/payment/issuer.cjs",
+        "commercial/payment/issuer-test.cjs",
+        "docs/commercial/rc3-evidence.md"
       ],
       "readiness": "PARTIAL"
     },
@@ -4338,15 +4366,19 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Video uploads.",
+      "implementation": "Uploaded H.264 bytes rechecked before isolated worker publication, including rejection without a duplicate.",
+      "gap": "Complete the full registered check. Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Video uploads — Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "docs/commercial/rc3-evidence.md",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-14-04",
@@ -4461,15 +4493,19 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Video conversion.",
+      "implementation": "Rust CLI produces a private WebM preview from an MP4 video.",
+      "gap": "Complete the full registered check. Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Video conversion — Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "docs/commercial/rc3-evidence.md",
+        "native/src/media.rs",
+        "tools/test-agents.mjs"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-14-10",
@@ -4565,15 +4601,19 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Alt text.",
+      "implementation": "Recorded an Arabic alternative text value on the Pinterest request.",
+      "gap": "Complete the full registered check. Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Alt text — Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "docs/commercial/rc3-evidence.md",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-14-15",
@@ -4584,15 +4624,19 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Reusable media.",
+      "implementation": "Uploaded media reused across channels, with existing references inspected after library deletion.",
+      "gap": "Complete the full registered check. Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Reusable media — Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "docs/commercial/rc3-evidence.md",
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-14-16",
@@ -6365,8 +6409,8 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "The real worker timer processed an authorized test attempt without an open browser. A stalled analytics read did not block the bounded drain.",
-      "gap": "Isolated database and synthetic transport. A live second host, provider lookup and reconciliation drill remain open.",
+      "implementation": "The real worker timer processed an authorized test attempt without an open browser. A stalled analytics read did not block the bounded drain. Four clients verified two tenant views over 120 seconds across an orchestrator stop, readiness failure and recovery.",
+      "gap": "Repeat with sustained writes and cross-host recovery during a job. Verify exactly one reconciled outcome.",
       "dependencies": [
         "CW01"
       ],
@@ -6377,7 +6421,9 @@
         "commercial/db/worker-test.cjs",
         "commercial/db/held-test.cjs",
         "commercial/db/delivery-test.cjs",
-        "docs/commercial/verification.md"
+        "docs/commercial/verification.md",
+        "commercial/stack/check.py",
+        "docs/commercial/rc3-evidence.md"
       ],
       "readiness": "PARTIAL"
     },
@@ -6532,8 +6578,8 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "Loopback probes with bounded status codes, timing and JSON lines. Tests cover partial outages, privacy and recovery. No cross-host failover or production monitoring claim.",
-      "gap": "Complete end-to-end verification and close differences for Service health checks.",
+      "implementation": "Loopback probes with bounded status codes, timing and JSON lines. Tests cover partial outages, privacy and recovery. No cross-host failover or production monitoring claim. Four clients verified two tenant views over 120 seconds across an orchestrator stop, readiness failure and recovery.",
+      "gap": "Repeat with sustained writes and cross-host recovery during a job. Verify exactly one reconciled outcome.",
       "dependencies": [
         "CW01"
       ],
@@ -6543,7 +6589,9 @@
         "commercial/stack/health.py",
         "commercial/stack/health_test.py",
         "commercial/stack/check.py",
-        "docs/commercial/operations.md"
+        "docs/commercial/operations.md",
+        "commercial/stack/check.py",
+        "docs/commercial/rc3-evidence.md"
       ],
       "readiness": "PARTIAL"
     },
@@ -6556,8 +6604,8 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "Loopback probes with bounded status codes, timing and JSON lines. Tests cover partial outages, privacy and recovery. No cross-host failover or production monitoring claim.",
-      "gap": "Complete end-to-end verification and close differences for Monitoring.",
+      "implementation": "Loopback probes with bounded status codes, timing and JSON lines. Tests cover partial outages, privacy and recovery. No cross-host failover or production monitoring claim. Four clients verified two tenant views over 120 seconds across an orchestrator stop, readiness failure and recovery.",
+      "gap": "Repeat with sustained writes and cross-host recovery during a job. Verify exactly one reconciled outcome.",
       "dependencies": [
         "CW01"
       ],
@@ -6567,7 +6615,9 @@
         "commercial/stack/health.py",
         "commercial/stack/health_test.py",
         "commercial/stack/check.py",
-        "docs/commercial/operations.md"
+        "docs/commercial/operations.md",
+        "commercial/stack/check.py",
+        "docs/commercial/rc3-evidence.md"
       ],
       "readiness": "PARTIAL"
     },
@@ -6623,8 +6673,8 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "A two-tenant profile read exercise measures latency and resident memory at concurrency one and four. The hosted run also measures sixteen mail workflows, same-host recovery, retained media bytes and a subset of service CPU time.",
-      "gap": "Needs a representative mixed workload and a cross-host service interruption during a job. Loopback timings cannot establish production capacity.",
+      "implementation": "A two-tenant profile read exercise measures latency and resident memory at concurrency one and four. The hosted run also measures sixteen mail workflows, same-host recovery, retained media bytes and a subset of service CPU time. Four clients verified two tenant views over 120 seconds across an orchestrator stop, readiness failure and recovery.",
+      "gap": "Repeat with sustained writes and cross-host recovery during a job. Verify exactly one reconciled outcome.",
       "dependencies": [
         "CW01"
       ],
@@ -6633,7 +6683,9 @@
       "evidence": [
         "evidence/P20/cloud-reads.json",
         "commercial/stack/check.py",
-        "commercial/economics/README.md"
+        "commercial/economics/README.md",
+        "commercial/stack/check.py",
+        "docs/commercial/rc3-evidence.md"
       ],
       "readiness": "PARTIAL"
     },

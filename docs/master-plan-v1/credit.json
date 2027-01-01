@@ -320,16 +320,16 @@
     "scope": "Linux standalone Rust/C conversion of bounded static PNG input. Separate from FFmpeg and the desktop uploader."
   },
   "PR-SYS-1812": {
-    "evidence": "evidence/P09/native-media.md",
-    "scope": "Linux standalone Rust/C conversion of bounded static PNG input. Separate from FFmpeg and the desktop uploader."
+    "evidence": "docs/commercial/rc3-evidence.md",
+    "scope": "PNG thumbnails of image and movie inputs independently decoded at 640 by 320. No partial outputs or altered originals. Linux CLI with reviewed codecs only."
   },
   "PR-SYS-1813": {
-    "evidence": "evidence/P09/native-media.md",
-    "scope": "Linux standalone Rust/C conversion of bounded static PNG input. Separate from FFmpeg and the desktop uploader."
+    "evidence": "docs/commercial/rc3-evidence.md",
+    "scope": "Probe reports exact original PNG and MP4 dimensions, codec and clip duration. No partial outputs or altered originals. Linux CLI with reviewed codecs only."
   },
   "PR-SYS-1814": {
-    "evidence": "evidence/P09/native-media.md",
-    "scope": "Linux standalone Rust/C conversion of bounded static PNG input. Separate from FFmpeg and the desktop uploader."
+    "evidence": "docs/commercial/rc3-evidence.md",
+    "scope": "Probe and conversion reject oversized, mislabeled and malformed source bytes. No partial outputs or altered originals. Linux CLI with reviewed codecs only."
   },
   "PR-PERF-3313": {
     "evidence": "evidence/P09/native-media.md",
@@ -1134,6 +1134,14 @@
   "PR-UX-2104": {
     "evidence": "docs/commercial/verification.md",
     "scope": "Linux CLI, Rust queue, image conversion, interruption and loopback checks passed. No Linux GUI or installer qualification."
+  },
+  "PR-SYS-1809": {
+    "evidence": "docs/commercial/rc3-evidence.md",
+    "scope": "WebM video resizing to 640 by 320 with exact 2s and 10s frame timelines. No partial outputs or altered originals. Linux CLI with reviewed codecs only."
+  },
+  "PR-SYS-1815": {
+    "evidence": "docs/commercial/rc3-evidence.md",
+    "scope": "Extract mono 48 kHz Opus and check duration. Silent input refused. No partial outputs or altered originals. Linux CLI with reviewed codecs only."
   },
   "PR-REL-3400": {
     "evidence": "docs/desktop.md",

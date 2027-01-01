@@ -4,7 +4,7 @@ Baseline [1d0d9635](https://github.com/TheHalfmoon/Postral/commit/1d0d9635edfde2
 
 ## How to use the records
 
-[Execution queue](execution.jsonl) · [Runtime classifications](classifications.json) · [Gate owners](rc2-review.md) · [Founder participation](founder-actions.md)
+[Tested changes](rc3-evidence.md) · [Execution queue](execution.jsonl) · [Runtime classifications](classifications.json) · [Gate owners](rc2-review.md) · [Founder participation](founder-actions.md)
 
 Run `python -B commercial/execution.py --check` after generating both registers. Inspect an ID with `python -B commercial/execution.py --id PR-FUNC-1609`. The [generator](../../commercial/execution.py) emits one JSON object per requirement, ordered by dependency layer, work order and ID. Layer zero has no prerequisites. A layer allows parallel inspection and does not imply admission of its dependencies. Work orders in the two registries are separate. Never add their counts. Filter by decision to see open, partial, external and completed records. A null verification link means no evidence was admitted. A link to a directory points to existing evidence to review, never a passing test result. Candidate paths and acceptance-driven change descriptions are triage, not proof of implemented code.
 
@@ -23,7 +23,7 @@ An independent readiness reviewer inspected the [paired observations](../../evid
 | --- | --- |
 | PR-FUNC-1609 | Reference defect. Two HTTP 500 responses prevent a visual match. Postral must continue to return 200 with decoded media, intact link, Arabic direction and both texts. The failure's precise cause is unproven. |
 | PR-FUNC-1627 | Verified intentional improvement for the send route. Only 202 succeeds. A 503 or interrupted response returns false. |
-| SRC-467fddd76c | Verified intentional improvement for the same acknowledgement correction after changing a persisted sink. Baseline checks cover the redirect option only. These two records describe a single underlying fix. |
+| SRC-467fddd76c | Verified intentional improvement for the same acknowledgement correction after changing a persisted sink. The subsequent loopback 307 test also confirms that the second destination receives nothing on Postral. These two records describe a single underlying fix. |
 | PR-FUNC-1630 | Reference defect. Graph compilation and Temporal service resolution prevented operator CLI boot. The customer CLI is a separate executable. The candidate's successful help, configuration and refusal checks do not establish equivalence. |
 
 Only VERIFIED_EQUIVALENT contributes to the strict count. A repaired reference defect is reported separately. Product-name substitutions within broader tests do not independently qualify a whole comparison as an identity difference.

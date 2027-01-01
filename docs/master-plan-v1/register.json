@@ -4916,7 +4916,7 @@
       "need": "Process local attachments",
       "implementation": "native/src",
       "verification": "Check dimensions, reject malformed input, clean partials",
-      "evidence": "evidence/P09",
+      "evidence": "docs/commercial/rc3-evidence.md",
       "source": [
         "apps/backend/src/api/routes/media.controller.ts"
       ],
@@ -4927,7 +4927,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "NOT_STARTED",
+      "status": "VERIFIED",
+      "scope": "WebM video resizing to 640 by 320 with exact 2s and 10s frame timelines. No partial outputs or altered originals. Linux CLI with reviewed codecs only.",
       "scenario": "P09"
     },
     {
@@ -4987,7 +4988,7 @@
       "need": "Process local attachments",
       "implementation": "native/src",
       "verification": "Check dimensions, reject malformed input, clean partials",
-      "evidence": "evidence/P09/native-media.md",
+      "evidence": "docs/commercial/rc3-evidence.md",
       "source": [
         "apps/backend/src/api/routes/media.controller.ts"
       ],
@@ -4998,8 +4999,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "PARTIAL",
-      "scope": "Linux standalone Rust/C conversion of bounded static PNG input. Separate from FFmpeg and the desktop uploader.",
+      "status": "VERIFIED",
+      "scope": "PNG thumbnails of image and movie inputs independently decoded at 640 by 320. No partial outputs or altered originals. Linux CLI with reviewed codecs only.",
       "scenario": "P09"
     },
     {
@@ -5011,7 +5012,7 @@
       "need": "Process local attachments",
       "implementation": "native/src",
       "verification": "Check dimensions, reject malformed input, clean partials",
-      "evidence": "evidence/P09/native-media.md",
+      "evidence": "docs/commercial/rc3-evidence.md",
       "source": [
         "apps/backend/src/api/routes/media.controller.ts"
       ],
@@ -5022,8 +5023,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "PARTIAL",
-      "scope": "Linux standalone Rust/C conversion of bounded static PNG input. Separate from FFmpeg and the desktop uploader.",
+      "status": "VERIFIED",
+      "scope": "Probe reports exact original PNG and MP4 dimensions, codec and clip duration. No partial outputs or altered originals. Linux CLI with reviewed codecs only.",
       "scenario": "P09"
     },
     {
@@ -5035,7 +5036,7 @@
       "need": "Process local attachments",
       "implementation": "native/src",
       "verification": "Check dimensions, reject malformed input, clean partials",
-      "evidence": "evidence/P09/native-media.md",
+      "evidence": "docs/commercial/rc3-evidence.md",
       "source": [
         "apps/backend/src/api/routes/media.controller.ts"
       ],
@@ -5046,8 +5047,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "PARTIAL",
-      "scope": "Linux standalone Rust/C conversion of bounded static PNG input. Separate from FFmpeg and the desktop uploader.",
+      "status": "VERIFIED",
+      "scope": "Probe and conversion reject oversized, mislabeled and malformed source bytes. No partial outputs or altered originals. Linux CLI with reviewed codecs only.",
       "scenario": "P09"
     },
     {
@@ -5059,7 +5060,7 @@
       "need": "Process local attachments",
       "implementation": "native/src",
       "verification": "Check dimensions, reject malformed input, clean partials",
-      "evidence": "evidence/P09",
+      "evidence": "docs/commercial/rc3-evidence.md",
       "source": [
         "apps/backend/src/api/routes/media.controller.ts"
       ],
@@ -5070,7 +5071,8 @@
       "dependencies": [
         "P06"
       ],
-      "status": "NOT_STARTED",
+      "status": "VERIFIED",
+      "scope": "Extract mono 48 kHz Opus and check duration. Silent input refused. No partial outputs or altered originals. Linux CLI with reviewed codecs only.",
       "scenario": "P09"
     },
     {
@@ -14259,7 +14261,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Register a new and duplicate address. Compare activation state and errors.",
@@ -14393,7 +14395,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Create two organizations and compare memberships after reloading.",
@@ -14428,7 +14430,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Switch organizations with an open draft. Verify the active calendar and persisted selection.",
@@ -14466,7 +14468,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Run the same team edit as owner and reader. Compare denials and saved roles.",
@@ -14503,7 +14505,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Invite, accept, change role and remove a member. Check both accounts after reload.",
@@ -14545,7 +14547,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Rename a channel group and switch portfolios. Check scoped content and account visibility.",
@@ -14739,7 +14741,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Save a draft with incomplete channel settings. Reload and compare text, settings and media.",
@@ -14785,7 +14787,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Reschedule a post across midnight. Compare the stored instant and worker delivery count.",
@@ -14821,7 +14823,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Submit two scheduled items with distinct dates, then one invalid item. Compare writes and errors.",
@@ -14863,7 +14865,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Activate, pause and resume a recurring item. Compare generated dates and duplicate counts.",
@@ -14940,7 +14942,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Restart a worker during a synthetic job. Compare retry state and duplicate receipts.",
@@ -14972,7 +14974,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Paginate published and failed posts. Compare ordering, remote links and status after restart.",
@@ -15132,7 +15134,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Upload, reuse and delete a fixture image. Check retained references and thumbnails.",
@@ -15183,7 +15185,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Submit a sample video to a provider double. Compare processing, failure and retry state.",
@@ -15223,18 +15225,36 @@
         "apps/backend/src/api/routes/media.controller.ts"
       ],
       "reference": "candidate",
-      "status": "BLOCKED_EXTERNAL",
-      "evidence": "docs/master-plan-v1/providers.md",
-      "scope": "Provider approval and controlled test environment required.",
+      "status": "VERIFIED",
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Compare inline and attached image payloads, alt text and multi-image rejection.",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
         "fixtureGroups": {
           "inlineImages": 6
         },
-        "pendingRuntime": "Compare inline and attached image payloads, alt text and multi-image rejection.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Inline image decisions matched on three adapters. Upload and rendering remain open.",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Compare inline and attached image payloads, alt text and multi-image rejection.",
+          "observations": {
+            "alt": "One pixel صورة",
+            "attached": [
+              "instagram",
+              "instagram-standalone",
+              "pinterest"
+            ],
+            "inline": "listmonk",
+            "multiImage": {
+              "provider": "gmb",
+              "status": 400,
+              "writes": 0
+            },
+            "transport": "offline"
+          }
+        }
       }
     },
     {
@@ -15255,7 +15275,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Seed two dated channel metrics. Compare aggregates and empty date ranges.",
@@ -15313,7 +15333,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Trigger a synthetic job result. Compare user-specific list, count and read state.",
@@ -15361,7 +15381,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Resolve a review comment and edit the draft. Determine whether either workflow gates publishing.",
@@ -15408,7 +15428,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Post and resolve a preview comment. Compare author, thread and resolved status.",
@@ -15459,7 +15479,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Have two members comment and edit concurrently. Compare saved revisions and visibility.",
@@ -15512,7 +15532,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Exercise v1 list, create and delete on fixtures. Compare status, pagination and errors.",
@@ -15591,7 +15611,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Use an explicit local API base. Compare list, upload and deletion results with HTTP enabled locally.",
@@ -15657,7 +15677,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "List tools and call a read-only tool in an isolated client. Compare capabilities and errors.",
@@ -15736,7 +15756,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare error filters and statistics with a synthetic admin and ordinary user.",
@@ -15789,7 +15809,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Round-trip a debug post group with attachments. Compare IDs, dates and unresolved references.",
@@ -15823,7 +15843,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Start isolated services from empty storage. Restart and compare retained drafts and worker health.",
@@ -15852,7 +15872,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare paginated errors and statistics for two roles.",
@@ -15902,7 +15922,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare per-post results and date filtering against seeded data.",
@@ -15965,7 +15985,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Create, list and delete one announcement. Check audience visibility.",
@@ -16003,7 +16023,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "List and revoke a fixture grant. Check the refreshed list.",
@@ -16037,7 +16057,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare registration, activation, login and the mobile callback with a local identity double.",
@@ -16082,7 +16102,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Create and disable a rule. Check trigger counts after editing it.",
@@ -16190,7 +16210,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare progress with seen enabled and disabled and inspect cache headers.",
@@ -16262,7 +16282,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Exercise provision and remove flows with isolated synthetic tenant data.",
@@ -16296,7 +16316,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Edit channel group, nickname and activation. Compare the reloaded list.",
@@ -16331,7 +16351,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare multipart upload results and missing media behavior after deletion.",
@@ -16372,7 +16392,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare session progress after valid and empty multipart submissions.",
@@ -16412,7 +16432,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare the queue status response and check actual worker state independently.",
@@ -16445,7 +16465,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Use a synthetic connection link. Compare expiry and channel limit responses.",
@@ -16481,7 +16501,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare unread count and list after opening the same notification twice.",
@@ -16517,7 +16537,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Create, edit and remove a local test application. Compare lifecycle responses.",
@@ -16550,7 +16570,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Complete a consent round trip with a local client. Compare profile responses.",
@@ -16609,7 +16629,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Create a multi-channel draft, reschedule, comment and delete. Check storage and history.",
@@ -16643,7 +16663,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Open a shared preview and submit a comment. Compare the returned thread.",
@@ -16682,7 +16702,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare status, content type and body on a fresh server.",
@@ -16712,7 +16732,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Create, update and delete a set. Compare list membership after each write.",
@@ -16748,7 +16768,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Change a role and a short-link preference. Compare permissions and saved values.",
@@ -16785,7 +16805,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare a missing default, assign one and verify it after editing.",
@@ -16839,7 +16859,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Import a fixture asset through an adapter double. Compare media references.",
@@ -16874,7 +16894,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Change organization and timezone. Compare persisted profile after logout and login.",
@@ -16931,7 +16951,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare post lifecycle, upload status and analytics through v1.",
@@ -16963,7 +16983,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at 55a0e10a27a54f876361db40579737403ddf3783",
+        "observation": "Paired runtime matched at 85291d123cdfefa888f0e83b6bc0ee4d03522db4",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare health status and body with an available and disconnected Temporal fixture.",
