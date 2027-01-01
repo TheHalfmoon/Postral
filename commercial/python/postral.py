@@ -29,7 +29,9 @@ class Client:
         if url.scheme == "http" and url.hostname not in ("::1", "127.0.0.1", "localhost"):
             raise ValueError("HTTPS required")
         self._transport = HTTPSConnection if url.scheme == "https" else HTTPConnection
-        self._host, self._port = url.hostname, url.port
+        # HTTPConnection can split an unbracketed IPv6 host at its last colon.
+        self._host = url.hostname
+        self._port = url.port or self._transport.default_port
         self._token = token
 
     def _get(self, path):

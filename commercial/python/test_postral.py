@@ -20,6 +20,13 @@ class Checks(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call(*args)
 
+    def test_ipv6_authority(self):
+        for origin, port in (("http://[::1]", 80), ("https://[::1]", 443),
+                             ("http://[::1]:3000", 3000)):
+            client = Client(origin, "example")
+            conn = client._transport(client._host, client._port)
+            self.assertEqual((conn.host, conn.port), ("::1", port))
+
     def test_transport(self):
         calls = []
 
