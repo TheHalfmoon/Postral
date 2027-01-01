@@ -30,6 +30,8 @@ def package():
         version = json.loads(Path('native/tauri.conf.json').read_text('utf8'))['version']
         installer = f'Postral-{version}-x64-setup.exe'
         files[installer] = Path(os.environ['POSTRAL_PACKAGE_DIR']) / installer
+    elif platform.system() == 'Darwin':
+        files['Postral.app.zip'] = target/'Postral.app.zip'
     elif platform.system() == 'Linux':
         files['Postral-Draft.zip'] = root/'Postral-Draft.zip'
     for name in ['LICENSE','prototype/NOTICES.txt','docs/local-api.md','docs/personal-server.md',

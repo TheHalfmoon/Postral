@@ -1,4 +1,12 @@
-# Postral Studio for Windows
+# Postral Studio for Windows and macOS
+
+## macOS engineering bundle
+
+The hosted build includes a nested `Postral.app.zip` with a local ad hoc signature, the AGPL text and studio notices. This is a test artifact without a Developer ID or notarization. The default local database is `~/Library/Application Support/Postral/postral.db`. An absolute `POSTRAL_DB` still overrides it. Removing the app leaves the database in place.
+
+The [hosted rehearsal](../tools/macos-lifecycle.py) uses a temporary home, installs the archive into its Applications folder and starts the bundled executable. The debug-only `--verify-studio` switch exits after the embedded page requests the workspace snapshot. It checks an empty workspace, a CLI-created brand, a restart, replacement by the same revision and database integrity after removing the installed app. This does not exercise Finder, Gatekeeper, a prior release upgrade, an interactive publishing action or a production certificate.
+
+## Windows
 
 **P11 · Engineering build · Local simulation only**
 

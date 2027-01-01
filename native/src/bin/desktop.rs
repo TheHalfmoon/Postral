@@ -21,14 +21,25 @@ use tauri::{
 type Database = Arc<Mutex<Connection>>;
 const TIP: &str = "Postral · Local rehearsal";
 
+#[cfg(target_os = "macos")]
+fn workspace_root() -> io::Result<PathBuf> {
+    let home = env::var_os("HOME").ok_or_else(|| io::Error::other("Missing HOME"))?;
+    Ok(PathBuf::from(home)
+        .join("Library")
+        .join("Application Support"))
+}
+
+#[cfg(not(target_os = "macos"))]
+fn workspace_root() -> io::Result<PathBuf> {
+    env::var_os("LOCALAPPDATA")
+        .map(PathBuf::from)
+        .ok_or_else(|| io::Error::other("Missing LOCALAPPDATA"))
+}
+
 fn database_path() -> Result<PathBuf, io::Error> {
     let db = match env::var_os("POSTRAL_DB") {
         Some(file) => PathBuf::from(file),
-        None => PathBuf::from(
-            env::var_os("LOCALAPPDATA").ok_or_else(|| io::Error::other("Missing LOCALAPPDATA"))?,
-        )
-        .join("Postral")
-        .join("postral.db"),
+        None => workspace_root()?.join("Postral").join("postral.db"),
     };
     if !db.is_absolute() || db.file_name().is_none() {
         return Err(io::Error::other("Expected an absolute database path"));
@@ -63,7 +74,20 @@ fn dispatch(
         return Err("Unsupported studio command".into());
     }
     let mut db = db.lock().map_err(|_| "Workspace unavailable")?;
-    postral::dispatch(&mut db, request).map_err(|_| "Workspace command failed".into())
+    #[cfg(all(target_os = "macos", debug_assertions))]
+    let verify = request["op"] == "snapshot" && env::args_os().any(|a| a == "--verify-studio");
+    let result = postral::dispatch(&mut db, request)
+        .map_err(|_| String::from("Workspace command failed"))?;
+    drop(db);
+    // The bundled page itself must request the snapshot through the bridge.
+    #[cfg(all(target_os = "macos", debug_assertions))]
+    if verify {
+        if let Some(brands) = result["brands"].as_array() {
+            eprintln!("POSTRAL_STUDIO_SNAPSHOT {}", brands.len());
+            window.app_handle().exit(0);
+        }
+    }
+    Ok(result)
 }
 
 fn show(app: &AppHandle) {
@@ -105,6 +129,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .parent()
         .ok_or_else(|| io::Error::other("Missing workspace directory"))?;
     fs::create_dir_all(dir)?;
+    #[cfg(not(target_os = "macos"))]
     let profile = dir.join("WebView2");
     let db = Arc::new(Mutex::new(postral::open(&path).map_err(io::Error::other)?));
     let background = env::args_os().any(|arg| arg == "--background");
@@ -150,19 +175,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 })
                 .build(app)?;
 
-            let window =
-                WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                    .title(TIP)
-                    .data_directory(profile)
-                    .inner_size(1180., 800.)
-                    .min_inner_size(420., 500.)
-                    .center()
-                    .visible(!background)
-                    .devtools(false)
-                    .disable_drag_drop_handler()
-                    .on_navigation(local_document)
-                    .on_new_window(|_, _| NewWindowResponse::Deny)
-                    .build()?;
+            let builder =
+                WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()));
+            #[cfg(not(target_os = "macos"))]
+            let builder = builder.data_directory(profile);
+            let window = builder
+                .title(TIP)
+                .inner_size(1180., 800.)
+                .min_inner_size(420., 500.)
+                .center()
+                .visible(!background)
+                .devtools(false)
+                .disable_drag_drop_handler()
+                .on_navigation(local_document)
+                .on_new_window(|_, _| NewWindowResponse::Deny)
+                .build()?;
             let handle = app.handle().clone();
             window.on_window_event(move |event| {
                 if let WindowEvent::CloseRequested { api, .. } = event

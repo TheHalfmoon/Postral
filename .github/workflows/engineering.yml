@@ -13,6 +13,11 @@ on:
         required: false
         type: boolean
         default: false
+      macos_only:
+        description: Exercise only the selected macOS kit and application bundle
+        required: false
+        type: boolean
+        default: false
       macos_runner:
         description: Standard GitHub-hosted macOS runner for this rehearsal
         required: true
@@ -27,7 +32,7 @@ permissions:
 
 jobs:
   drafts:
-    if: inputs.windows_only != true && github.repository == 'TheHalfmoon/Postral' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    if: inputs.macos_only != true && inputs.windows_only != true && github.repository == 'TheHalfmoon/Postral' && github.ref == 'refs/heads/main' && !github.event.repository.private
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
@@ -88,7 +93,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(inputs.windows_only && '["windows-2025"]' || (inputs.macos_runner == 'macos-15-intel' && '["ubuntu-24.04","windows-2025","macos-15-intel"]' || '["ubuntu-24.04","windows-2025","macos-15"]')) }}
+        os: ${{ fromJSON(inputs.macos_only && (inputs.macos_runner == 'macos-15-intel' && '["macos-15-intel"]' || '["macos-15"]') || inputs.windows_only && '["windows-2025"]' || (inputs.macos_runner == 'macos-15-intel' && '["ubuntu-24.04","windows-2025","macos-15-intel"]' || '["ubuntu-24.04","windows-2025","macos-15"]')) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     env:
@@ -172,9 +177,13 @@ jobs:
         env:
           POSTRAL_RUNNER_TYPE: ${{ runner.environment }}
         run: ./tools/windows-lifecycle.ps1
-      - name: Report macOS binary architecture
+      - name: Verify macOS architecture, application bundle and local workspace retention
         if: runner.os == 'macOS'
-        run: file target/debug/postral-desktop
+        env:
+          POSTRAL_RUNNER_TYPE: ${{ runner.environment }}
+        run: |
+          file target/debug/postral-desktop
+          python3 -I -B tools/macos-lifecycle.py
       - name: Check the package file list and exercise recovery
         run: python -B tools/ci-kit.py
       - name: Retain unsigned test binaries for one day
@@ -189,7 +198,7 @@ jobs:
   windows-clean:
     name: Install the verified Windows kit on a second host
     needs: rehearsal
-    if: inputs.application_only != true && github.repository == 'TheHalfmoon/Postral' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    if: inputs.macos_only != true && inputs.application_only != true && github.repository == 'TheHalfmoon/Postral' && github.ref == 'refs/heads/main' && !github.event.repository.private
     runs-on: windows-2025
     timeout-minutes: 12
     steps:
