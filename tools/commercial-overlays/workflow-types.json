@@ -3,6 +3,26 @@
     {
       "old": "          reducer: (currentState, updateValue) =>\n            currentState.concat(updateValue),\n          default: () => [],\n        },\n        body: null,\n",
       "new": "          reducer: (currentState, updateValue) =>\n            currentState.concat(updateValue),\n          default: (): BaseMessage[] => [],\n        },\n        body: null,\n"
+    },
+    {
+      "old": "import { Injectable } from '@nestjs/common';",
+      "new": "import { BadRequestException, Injectable, ServiceUnavailableException } from '@nestjs/common';"
+    },
+    {
+      "old": "    await this.processCron(body.active, orgId, data.id);\n\n    return data;",
+      "new": "    await this.processCron(data.active, orgId, data.id, data.intervalMinutes);\n\n    return { id: data.id, active: data.active };"
+    },
+    {
+      "old": "    const data = await this._autopostsRepository.changeActive(",
+      "new": "    if (typeof active !== 'boolean') throw new BadRequestException('Expected a boolean');\n    const data = await this._autopostsRepository.changeActive("
+    },
+    {
+      "old": "    await this.processCron(active, orgId, id);",
+      "new": "    await this.processCron(active, orgId, id, data.intervalMinutes);"
+    },
+    {
+      "old": "(active: boolean, orgId: string, id: string) {\n    if (active) {\n      try {\n        return await this._temporalService.client\n          .getRawClient()\n          ?.workflow.start('autoPostWorkflow', {\n            workflowId: `autopost-${id}`,\n            taskQueue: 'main',\n            args: [{ id, immediately: true }],\n            // Keep a running workflow, it reads the autopost settings on every run\n            workflowIdConflictPolicy: 'USE_EXISTING',\n            typedSearchAttributes: new TypedSearchAttributes([\n              {\n                key: organizationId,\n                value: orgId,\n              },\n            ]),\n          });\n      } catch (err) {\n        // Don't fall through and terminate an active autopost\n        return false;\n      }\n    }\n\n    try {\n      return await this._temporalService.terminateWorkflow(`autopost-${id}`);\n    } catch (err) {\n      return false;\n    }\n  }\n\n",
+      "new": "(active: boolean, orgId: string, id: string, intervalMinutes = 60) {\n    const workflowId = `autopost-${id}`;\n    try {\n      const client = this._temporalService.client.getRawClient();\n      if (!client) throw new Error('Temporal unavailable');\n      if (!active) {\n        await client.workflow.getHandle(workflowId).terminate();\n        return;\n      }\n      await client.workflow.signalWithStart('autoPostWorkflow', {\n        workflowId,\n        taskQueue: 'main',\n        args: [{ id, immediately: true, intervalMinutes }],\n        signal: 'setFeedInterval',\n        signalArgs: [intervalMinutes],\n        workflowIdConflictPolicy: 'USE_EXISTING',\n        typedSearchAttributes: new TypedSearchAttributes([\n          { key: organizationId, value: orgId },\n        ]),\n      });\n    } catch (error) {\n      // Inactive feeds may never have had a workflow, or already be stopped.\n      if (!active && error instanceof Error && error.name === 'WorkflowNotFoundError') return;\n      throw new ServiceUnavailableException('Feed saved. Retry to confirm the schedule.');\n    }\n  }\n\n"
     }
   ],
   "libraries/nestjs-libraries/src/emails/empty.provider.ts": [

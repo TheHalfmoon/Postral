@@ -7,7 +7,7 @@ import { Button } from '@postral/react/form/button';
 import { useModals } from '@postral/frontend/components/layout/new-modal';
 import { Input } from '@postral/react/form/input';
 import { FormProvider, useForm } from 'react-hook-form';
-import { array, boolean, object, string } from 'yup';
+import { array, boolean, number, object, string } from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Select } from '@postral/react/form/select';
 import { PickPlatforms } from '@postral/frontend/components/launches/helpers/pick.platform.component';
@@ -58,12 +58,15 @@ export const Autopost: FC = () => {
   );
   const changeActive = useCallback(
     (data: any) => async (ac: 'on' | 'off') => {
-      await fetch(`/autopost/${data.id}/active`, {
+      const response = await fetch(`/autopost/${data.id}/active`, {
         body: JSON.stringify({
           active: ac === 'on',
         }),
         method: 'POST',
       });
+      if (!response.ok) {
+        toaster.show(t('feed_change_unconfirmed', 'Could not confirm the change. Reload the feed list before retrying.'), 'warning');
+      }
       mutate();
     },
     [mutate]
@@ -130,6 +133,7 @@ export const Autopost: FC = () => {
 };
 const details = object().shape({
   title: string().required(),
+  intervalMinutes: number().integer().min(1).max(1440).required(),
   content: string(),
   onSlot: boolean().required(),
   syncLast: boolean().required(),
@@ -185,6 +189,7 @@ export const AddOrEditWebhook: FC<{
     resolver: yupResolver(details),
     values: {
       title: data?.title || '',
+      intervalMinutes: data?.intervalMinutes ?? 60,
       content: data?.content || '',
       onSlot: data?.onSlot || false,
       syncLast: data?.syncLast || false,
@@ -248,6 +253,8 @@ export const AddOrEditWebhook: FC<{
         }),
       });
       if (!response.ok) {
+        toast.show(t('feed_change_unconfirmed', 'Could not confirm the change. Reload the feed list before retrying.'), 'warning');
+        reload();
         return;
       }
       toast.show(
@@ -299,6 +306,17 @@ export const AddOrEditWebhook: FC<{
               label="URL"
               translationKey="label_url"
               {...form.register('url')}
+            />
+            <Input
+              label="Check feed every (minutes, 1–1440)"
+              translationKey="feed_interval_minutes"
+              aria-label={t('feed_interval_minutes', 'Check feed every (minutes, 1–1440)')}
+              type="number"
+              min={1}
+              max={1440}
+              step={1}
+              required
+              {...form.register('intervalMinutes', { valueAsNumber: true })}
             />
             <Select
               label="Should we sync the current last post?"
@@ -388,7 +406,7 @@ export const AddOrEditWebhook: FC<{
               />
             )}
             <div className="flex gap-[10px]">
-              {valid === url && (syncLast || !!lastUrl) && (
+              {valid === url && (syncLast || !!lastUrl || data?.url === url) && (
                 <Button
                   type="submit"
                   className="mt-[24px]"

@@ -783,6 +783,7 @@ model AutoPost {
   content         String?
   onSlot          Boolean
   syncLast        Boolean
+  intervalMinutes Int          @default(60)
   url             String
   lastUrl         String
   active          Boolean

@@ -651,6 +651,8 @@
   "rss_valid": "موجز RSS صالح!",
   "autopost_updated_successfully": "تم تحديث النشر التلقائي بنجاح",
   "autopost_added_successfully": "تمت إضافة النشر التلقائي بنجاح",
+  "feed_interval_minutes": "فترة التحقق من الخلاصة بالدقائق (من 1 إلى 1440)",
+  "feed_change_unconfirmed": "تعذر تأكيد التغيير. أعد تحميل قائمة الخلاصات قبل المحاولة مجدداً.",
   "write_your_post_placeholder": "اكتب منشورك...",
   "select_or_upload_pictures_max_5": "اختر أو حمّل صورًا (بحد أقصى 5 في المرة الواحدة).",
   "you_can_drag_drop_pictures": "يمكنك أيضًا سحب وإفلات الصور.",

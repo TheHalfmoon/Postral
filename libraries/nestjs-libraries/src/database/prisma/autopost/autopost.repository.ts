@@ -1,6 +1,5 @@
 import { PrismaRepository } from '@postral/nestjs-libraries/database/prisma/prisma.service';
-import { Injectable } from '@nestjs/common';
-import { v4 as uuidv4 } from 'uuid';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { AutopostDto } from '@postral/nestjs-libraries/dtos/autopost/autopost.dto';
 
 @Injectable()
@@ -62,6 +61,7 @@ export class AutopostRepository {
       where: {
         id,
         organizationId: orgId,
+        deletedAt: null,
       },
       data: {
         active,
@@ -70,38 +70,34 @@ export class AutopostRepository {
   }
 
   async createAutopost(orgId: string, body: AutopostDto, id?: string) {
-    const { id: newId, active } = await this._autoPost.model.autoPost.upsert({
-      where: {
-        id: id || uuidv4(),
-        organizationId: orgId,
-      },
-      create: {
-        organizationId: orgId,
-        url: body.url,
-        title: body.title,
-        integrations: JSON.stringify(body.integrations),
-        active: body.active,
-        content: body.content,
-        generateContent: body.generateContent,
-        addPicture: body.addPicture,
-        syncLast: body.syncLast,
-        onSlot: body.onSlot,
-        lastUrl: body.lastUrl ?? '',
-      },
-      update: {
-        url: body.url,
-        title: body.title,
-        integrations: JSON.stringify(body.integrations),
-        active: body.active,
-        content: body.content,
-        generateContent: body.generateContent,
-        addPicture: body.addPicture,
-        syncLast: body.syncLast,
-        onSlot: body.onSlot,
-        lastUrl: body.lastUrl,
-      },
-    });
+    const table = this._autoPost.model.autoPost;
+    const values = {
+      url: body.url,
+      title: body.title,
+      integrations: JSON.stringify(body.integrations),
+      active: body.active,
+      content: body.content,
+      generateContent: body.generateContent,
+      addPicture: body.addPicture,
+      syncLast: body.syncLast,
+      onSlot: body.onSlot,
+      // An older client omits this field. An update must retain the saved cadence.
+      intervalMinutes: body.intervalMinutes,
+    };
+    if (!id) {
+      return table.create({
+        data: { ...values, organizationId: orgId, lastUrl: body.lastUrl ?? '' },
+      });
+    }
 
-    return { id: newId, active };
+    // A foreign or deleted feed must never fall through to creating a new one.
+    const saved = await table.updateMany({
+      where: { id, organizationId: orgId, deletedAt: null },
+      data: { ...values, lastUrl: body.lastUrl ?? undefined },
+    });
+    if (!saved.count) throw new NotFoundException('Feed not found');
+    return table.findUniqueOrThrow({
+      where: { id, organizationId: orgId, deletedAt: null },
+    });
   }
 }

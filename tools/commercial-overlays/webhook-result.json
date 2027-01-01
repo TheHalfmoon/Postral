@@ -23,12 +23,20 @@
     {
       "old": "  \"webhook_updated_successfully\": \"تم تحديث الويب هوك بنجاح\",\n  \"webhook_added_successfully\": \"تمت إضافة الويب هوك بنجاح\",\n  \"webhook_sent\": \"تم إرسال الويب هوك\",\n  \"today\": \"اليوم\",\n",
       "new": "  \"webhook_updated_successfully\": \"تم تحديث الويب هوك بنجاح\",\n  \"webhook_added_successfully\": \"تمت إضافة الويب هوك بنجاح\",\n  \"webhook_test_accepted\": \"قبلت وجهة الويب هوك طلب الاختبار\",\n  \"webhook_test_unconfirmed\": \"تعذر تأكيد وصول اختبار الويب هوك\",\n  \"webhook_sent\": \"تم إرسال الويب هوك\",\n  \"today\": \"اليوم\",\n"
+    },
+    {
+      "old": "  \"autopost_added_successfully\": \"تمت إضافة النشر التلقائي بنجاح\",",
+      "new": "  \"autopost_added_successfully\": \"تمت إضافة النشر التلقائي بنجاح\",\n  \"feed_interval_minutes\": \"فترة التحقق من الخلاصة بالدقائق (من 1 إلى 1440)\",\n  \"feed_change_unconfirmed\": \"تعذر تأكيد التغيير. أعد تحميل قائمة الخلاصات قبل المحاولة مجدداً.\","
     }
   ],
   "libraries/react-shared-libraries/src/translation/locales/en/translation.json": [
     {
       "old": "  \"webhook_updated_successfully\": \"Webhook updated successfully\",\n  \"webhook_added_successfully\": \"Webhook added successfully\",\n  \"webhook_sent\": \"Webhook send\",\n  \"today\": \"Today\",\n",
       "new": "  \"webhook_updated_successfully\": \"Webhook updated successfully\",\n  \"webhook_added_successfully\": \"Webhook added successfully\",\n  \"webhook_test_accepted\": \"Webhook endpoint accepted the test\",\n  \"webhook_test_unconfirmed\": \"Webhook test could not be confirmed\",\n  \"webhook_sent\": \"Webhook send\",\n  \"today\": \"Today\",\n"
+    },
+    {
+      "old": "  \"autopost_added_successfully\": \"Autopost added successfully\",",
+      "new": "  \"autopost_added_successfully\": \"Autopost added successfully\",\n  \"feed_interval_minutes\": \"Check feed every (minutes, 1–1440)\",\n  \"feed_change_unconfirmed\": \"Could not confirm the change. Reload the feed list before retrying.\","
     }
   ]
 }

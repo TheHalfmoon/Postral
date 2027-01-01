@@ -2,6 +2,10 @@ import {
   IsArray,
   IsBoolean,
   IsDefined,
+  IsInt,
+  Max,
+  Min,
+  ValidateIf,
   IsOptional,
   IsString,
   IsUrl,
@@ -17,6 +21,12 @@ export class Integrations {
 }
 
 export class AutopostDto {
+  @ValidateIf((_row, value) => value !== undefined)
+  @IsInt()
+  @Min(1)
+  @Max(1440)
+  intervalMinutes?: number;
+
   @IsString()
   @IsDefined()
   title: string;

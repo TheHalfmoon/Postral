@@ -47,8 +47,13 @@ class Identity(unittest.TestCase):
 
     def test_protected_surfaces(self):
         for path in ['LICENSE', 'ICLA.md', 'CCLA.md', 'pnpm-lock.yaml',
-                     'apps/extension', 'libraries/nestjs-libraries/src/database/prisma/schema.prisma']:
+                     'apps/extension']:
             self.assertFalse(git('diff', '--name-only', S01, '--', path), path)
+        schema = 'libraries/nestjs-libraries/src/database/prisma/schema.prisma'
+        current = Path(schema).read_bytes()
+        field = b'  intervalMinutes Int          @default(60)\n'
+        self.assertEqual(current.count(field), 1)
+        self.assertEqual(current.replace(field, b''), git('show', S01 + ':' + schema))
         for path in ['.github', '.coderabbit.yaml']:
             self.assertEqual(git('rev-parse', S01 + ':' + path),
                              git('rev-parse', 'HEAD:reference/automation/' + path))
@@ -97,7 +102,7 @@ class Identity(unittest.TestCase):
                 'faq_postiz_gitroom_is_proudly_open_source', 'join_10000_entrepreneurs_who_use_postiz',
                 'billing_entrepreneurs_count', 'chat_onboarding_description',
             })
-            added = {'webhook_test_accepted', 'webhook_test_unconfirmed'} if path.parent.name in ('ar','en') else set()
+            added = {'webhook_test_accepted', 'webhook_test_unconfirmed', 'feed_interval_minutes', 'feed_change_unconfirmed'} if path.parent.name in ('ar','en') else set()
             self.assertEqual(set(after) - set(before), added)
             for key in added:
                 self.assertTrue(after[key].strip())

@@ -573,6 +573,12 @@ def plan():
     for name, data in source.items():
         if name in REMOVED or name.startswith(ASSETS + 'auth/'):
             changes[name] = None
+        elif name == NEST + 'database/prisma/schema.prisma':
+            # Preserve the acquisition byte for byte apart from the additive feed setting.
+            anchor = b'  syncLast        Boolean\n'
+            if data.count(anchor) != 1:
+                raise ValueError('Unexpected AutoPost schema')
+            changes[name] = data.replace(anchor, anchor + b'  intervalMinutes Int          @default(60)\n')
         elif name in ROOTS or name == WEB + 'app/global.scss' or name.endswith(('.ts', '.tsx', '.json', '.md', '.js', '.mjs', '.swcrc', '.example', '.yaml')):
             after = rewrite(name, data.decode()).encode()
             for change in overlays.pop(name, []):

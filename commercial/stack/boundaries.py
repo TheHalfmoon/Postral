@@ -9,12 +9,21 @@ def feed(a, b, change, capture):
     form=dict(title='RSS',lastUrl='',url='https://192.0.2.42/feed',onSlot=False,syncLast=False,
               active=True,addPicture=False,generateContent=False,integrations=[])
     from pathlib import Path
-    if (Path(__file__).parent/'revision').read_text().strip()!='b951c4a4d88371733c160b680253590bb045d373':
+    candidate=(Path(__file__).parent/'revision').read_text().strip()!='b951c4a4d88371733c160b680253590bb045d373'
+    if candidate:
+        migration=Path(__file__).with_name('feed-interval.sql').read_text()
+        assert app.sql('''CREATE TEMP TABLE "AutoPost" (id integer);
+                           INSERT INTO "AutoPost" VALUES (1);
+                        '''+migration+migration+'''
+                           SELECT "intervalMinutes" FROM "AutoPost" WHERE id=1;''')=='60'
+        for value in (0,1441,1.5,None):
+            request(path,cookie=a[0],body=dict(form,intervalMinutes=value),status=400)
+        assert not api(path,cookie=a[0])
         fresh={k:v for k,v in form.items() if k!='lastUrl'}
         fresh['active']=False
         feed_id=api(path,cookie=a[0],body=fresh,status=201)['id']
         saved,=api(path,cookie=a[0])
-        assert saved['id']==feed_id and saved['lastUrl']==''
+        assert saved['id']==feed_id and saved['lastUrl']=='' and saved['intervalMinutes']==60
         change('PUT',path+'/'+feed_id,a[0],dict(fresh,lastUrl='https://example.invalid/known'))
         change('PUT',path+'/'+feed_id,a[0],dict(fresh,title='Renamed'))
         saved,=api(path,cookie=a[0])
@@ -34,9 +43,12 @@ def feed(a, b, change, capture):
           const info=await handle.describe();
           const events=(await handle.fetchHistory()).events;
           const timers=events.filter(e=>e.timerStartedEventAttributes);
-          if(timers.length===1 && info.status.name===process.argv[2]){
-            const {startToFireTimeout}=timers[0].timerStartedEventAttributes;
-            if(Number(startToFireTimeout.seconds)!==3600) throw Error('Unexpected feed timer');
+          const canceled=events.filter(e=>e.timerCanceledEventAttributes);
+          if(timers.length===Number(process.argv[4]) && info.status.name===process.argv[2]){
+            const {startToFireTimeout}=timers.at(-1).timerStartedEventAttributes;
+            if(Number(startToFireTimeout.seconds)!==Number(process.argv[3])) throw Error('Unexpected feed timer');
+            if(canceled.length!==timers.length-1) throw Error('Previous timer still pending');
+            if(events.filter(e=>e.activityTaskScheduledEventAttributes).length!==1) throw Error('Extra poll');
             return;
           }
           await new Promise(done=>setTimeout(done,100));
@@ -44,8 +56,8 @@ def feed(a, b, change, capture):
         throw Error('Feed timer missing');
       } finally {await connection.close()}
     })().catch(()=>process.exit(1))"""
-    def verify(status):
-        subprocess.run(['node','-e',script,key,status],cwd=app.ROOT,check=True,timeout=25)
+    def verify(status,seconds=3600,count=1):
+        subprocess.run(['node','-e',script,key,status,str(seconds),str(count)],cwd=app.ROOT,check=True,timeout=25)
     verify('RUNNING')
     form.update(title='New feed',onSlot=True)
     assert change('PUT',path+'/'+key,a[0],form)==created
@@ -58,6 +70,27 @@ def feed(a, b, change, capture):
     change('DELETE',path+'/'+key,a[0])
     assert not api(path,cookie=a[0])
     capture('fixedFeed',timerSeconds=3600,timersAfterEdit=1,paused='TERMINATED',deleted=True)
+    if candidate:
+        key=api(path,cookie=a[0],body=dict(form,intervalMinutes=15),status=201)['id']
+        route=path+'/'+key
+        verify('RUNNING',900)
+        change('PUT',route,b[0],dict(form,intervalMinutes=12),status=404)
+        assert not api(path,cookie=b[0])
+        change('PUT',route,a[0],dict(form,intervalMinutes=45))
+        verify('RUNNING',2700,2)
+        change('PUT',route,a[0],dict(form,title='Old client edit'))
+        saved,=api(path,cookie=a[0])
+        assert saved['intervalMinutes']==45 and saved['title']=='Old client edit'
+        assert app.sql('''SELECT "intervalMinutes" FROM "AutoPost" WHERE id=:'id' ''',id=key)=='45'
+        verify('RUNNING',2700,2)
+        api(route+'/active',cookie=a[0],body={'active':False},status=201)
+        verify('TERMINATED',2700,2)
+        api(route+'/active',cookie=a[0],body={'active':True},status=201)
+        verify('RUNNING',2700)
+        change('DELETE',route,a[0])
+        verify('TERMINATED',2700)
+        assert not api(path,cookie=a[0])
+        print('PASS feed interval migration, validation, isolation, 15 to 45 minutes, old client, pause, resume and delete')
 
 
 def clipping(a, b, capture):

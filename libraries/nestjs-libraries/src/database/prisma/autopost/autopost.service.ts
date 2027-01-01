@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { AutopostRepository } from '@postral/nestjs-libraries/database/prisma/autopost/autopost.repository';
 import { AutopostDto } from '@postral/nestjs-libraries/dtos/autopost/autopost.dto';
 import dayjs from 'dayjs';
@@ -84,49 +84,46 @@ export class AutopostService {
       id
     );
 
-    await this.processCron(body.active, orgId, data.id);
+    await this.processCron(data.active, orgId, data.id, data.intervalMinutes);
 
-    return data;
+    return { id: data.id, active: data.active };
   }
 
   async changeActive(orgId: string, id: string, active: boolean) {
+    if (typeof active !== 'boolean') throw new BadRequestException('Expected a boolean');
     const data = await this._autopostsRepository.changeActive(
       orgId,
       id,
       active
     );
-    await this.processCron(active, orgId, id);
+    await this.processCron(active, orgId, id, data.intervalMinutes);
     return data;
   }
 
-  async processCron(active: boolean, orgId: string, id: string) {
-    if (active) {
-      try {
-        return await this._temporalService.client
-          .getRawClient()
-          ?.workflow.start('autoPostWorkflow', {
-            workflowId: `autopost-${id}`,
-            taskQueue: 'main',
-            args: [{ id, immediately: true }],
-            // Keep a running workflow, it reads the autopost settings on every run
-            workflowIdConflictPolicy: 'USE_EXISTING',
-            typedSearchAttributes: new TypedSearchAttributes([
-              {
-                key: organizationId,
-                value: orgId,
-              },
-            ]),
-          });
-      } catch (err) {
-        // Don't fall through and terminate an active autopost
-        return false;
-      }
-    }
-
+  async processCron(active: boolean, orgId: string, id: string, intervalMinutes = 60) {
+    const workflowId = `autopost-${id}`;
     try {
-      return await this._temporalService.terminateWorkflow(`autopost-${id}`);
-    } catch (err) {
-      return false;
+      const client = this._temporalService.client.getRawClient();
+      if (!client) throw new Error('Temporal unavailable');
+      if (!active) {
+        await client.workflow.getHandle(workflowId).terminate();
+        return;
+      }
+      await client.workflow.signalWithStart('autoPostWorkflow', {
+        workflowId,
+        taskQueue: 'main',
+        args: [{ id, immediately: true, intervalMinutes }],
+        signal: 'setFeedInterval',
+        signalArgs: [intervalMinutes],
+        workflowIdConflictPolicy: 'USE_EXISTING',
+        typedSearchAttributes: new TypedSearchAttributes([
+          { key: organizationId, value: orgId },
+        ]),
+      });
+    } catch (error) {
+      // Inactive feeds may never have had a workflow, or already be stopped.
+      if (!active && error instanceof Error && error.name === 'WorkflowNotFoundError') return;
+      throw new ServiceUnavailableException('Feed saved. Retry to confirm the schedule.');
     }
   }
 

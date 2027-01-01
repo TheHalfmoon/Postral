@@ -1,0 +1,72 @@
+{
+  "libraries/nestjs-libraries/src/dtos/autopost/autopost.dto.ts": [
+    {
+      "old": "  IsOptional,",
+      "new": "  IsInt,\n  Max,\n  Min,\n  ValidateIf,\n  IsOptional,"
+    },
+    {
+      "old": "export class AutopostDto {",
+      "new": "export class AutopostDto {\n  @ValidateIf((_row, value) => value !== undefined)\n  @IsInt()\n  @Min(1)\n  @Max(1440)\n  intervalMinutes?: number;\n"
+    }
+  ],
+  "apps/orchestrator/src/workflows/autopost.workflow.ts": [
+    {
+      "old": "  continueAsNew,",
+      "new": "  condition,\n  defineSignal,\n  setHandler,\n  continueAsNew,"
+    },
+    {
+      "old": "export async function autoPostWorkflow({",
+      "new": "const setFeedInterval = defineSignal<[number]>('setFeedInterval');\n\nexport async function autoPostWorkflow({"
+    },
+    {
+      "old": "  immediately,\n}: {\n  id: string;",
+      "new": "  immediately,\n  intervalMinutes = 60,\n}: {\n  intervalMinutes?: number;\n  id: string;"
+    },
+    {
+      "old": "  let loops = 0;",
+      "new": "  // Older runs have no interval argument. A signal changes only the next\n  // timer, never the in-flight fetch or its last-seen cursor.\n  setHandler(setFeedInterval, (minutes) => {\n    if (Number.isInteger(minutes) && minutes >= 1 && minutes <= 1440) {\n      intervalMinutes = minutes;\n    }\n  });\n  let loops = 0;"
+    },
+    {
+      "old": "    await sleep(3600000);",
+      "new": "    if (patched('feed-interval-v1')) {\n      while (true) {\n        const minutes = intervalMinutes;\n        // A changed interval cancels the old timer. Identical edits do not\n        // postpone the next poll, even if delivered more than once.\n        if (!(await condition(() => minutes !== intervalMinutes, minutes * 60000))) break;\n      }\n    } else {\n      await sleep(3600000);\n    }"
+    },
+    {
+      "old": "        immediately: true,",
+      "new": "        immediately: true,\n        intervalMinutes,"
+    }
+  ],
+  "apps/frontend/src/components/autopost/autopost.tsx": [
+    {
+      "old": "import { array, boolean, object, string } from 'yup';",
+      "new": "import { array, boolean, number, object, string } from 'yup';"
+    },
+    {
+      "old": "  title: string().required(),",
+      "new": "  title: string().required(),\n  intervalMinutes: number().integer().min(1).max(1440).required(),"
+    },
+    {
+      "old": "      title: data?.title || '',",
+      "new": "      title: data?.title || '',\n      intervalMinutes: data?.intervalMinutes ?? 60,"
+    },
+    {
+      "old": "            <Select\n              label=\"Should we sync the current last post?\"",
+      "new": "            <Input\n              label=\"Check feed every (minutes, 1–1440)\"\n              translationKey=\"feed_interval_minutes\"\n              aria-label={t('feed_interval_minutes', 'Check feed every (minutes, 1–1440)')}\n              type=\"number\"\n              min={1}\n              max={1440}\n              step={1}\n              required\n              {...form.register('intervalMinutes', { valueAsNumber: true })}\n            />\n            <Select\n              label=\"Should we sync the current last post?\""
+    },
+    {
+      "old": "      if (!response.ok) {\n        return;\n      }",
+      "new": "      if (!response.ok) {\n        toast.show(t('feed_change_unconfirmed', 'Could not confirm the change. Reload the feed list before retrying.'), 'warning');\n        reload();\n        return;\n      }"
+    },
+    {
+      "old": "      await fetch(`/autopost/${data.id}/active`, {",
+      "new": "      const response = await fetch(`/autopost/${data.id}/active`, {"
+    },
+    {
+      "old": "        method: 'POST',\n      });\n      mutate();",
+      "new": "        method: 'POST',\n      });\n      if (!response.ok) {\n        toaster.show(t('feed_change_unconfirmed', 'Could not confirm the change. Reload the feed list before retrying.'), 'warning');\n      }\n      mutate();"
+    },
+    {
+      "old": "              {valid === url && (syncLast || !!lastUrl) && (",
+      "new": "              {valid === url && (syncLast || !!lastUrl || data?.url === url) && ("
+    }
+  ]
+}

@@ -7,7 +7,7 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "f3d56697c16ac7e5823e30b2389c1f9b56b7ec6e085851302ac424a6a7dddcb4",
+  "inventorySha256": "4be96679120909e931ec062a9b67716d708ac53eec5c598e12fe4727470510ff",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
@@ -19,8 +19,8 @@
       "CONTRACT_DIFFERENCE": 1
     },
     "sources": {
-      "namespaceOnly": 184,
-      "changed": 71,
+      "namespaceOnly": 181,
+      "changed": 74,
       "same": 55,
       "missing": 21
     },
@@ -695,8 +695,8 @@
         "libraries/nestjs-libraries/src/dtos/posts/create.post.dto.ts"
       ],
       "counts": {
-        "namespaceOnly": 15,
-        "changed": 2
+        "changed": 3,
+        "namespaceOnly": 14
       },
       "scope": [
         "source",
@@ -764,8 +764,8 @@
       ],
       "supplemental": [],
       "counts": {
-        "namespaceOnly": 5,
-        "changed": 2
+        "namespaceOnly": 2,
+        "changed": 5
       },
       "scope": [
         "source",
@@ -847,8 +847,8 @@
         "apps/backend/src/api/routes/posts.controller.ts"
       ],
       "counts": {
-        "namespaceOnly": 15,
-        "changed": 1,
+        "changed": 2,
+        "namespaceOnly": 14,
         "same": 1
       },
       "scope": [
@@ -9219,9 +9219,9 @@
       "current": null
     },
     "apps/frontend/src/components/autopost/autopost.tsx": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "3f70cbcd9c0cfc37ef412eaf65808e5375f4fff4d2887440b686523ce7f74d42",
-      "current": "161c3b92cfdbe254e8e145f131cac6ab7a5a93667b9db2ace720541656602e10"
+      "current": "a1834fe44bc1a323d84ba1022077d9a90beb3a14890a7cd6c1fa9cb3836dee96"
     },
     "apps/frontend/src/components/launches/ai.video.tsx": {
       "result": "namespaceOnly",
@@ -9807,9 +9807,9 @@
       "reference": "23d33898df29565c4dafd92c1000e8f6a8fb1694e4e8ed9c08196684cb4de288"
     },
     "apps/orchestrator/src/workflows/autopost.workflow.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "6ab4de13b5be1423199be113d265bf33c6e2ca97659e1ea097b30c0566ed7b8f",
-      "current": "b94c1957a7e18e00e2c8a7e76fa1280542cd620223a7c72a81194437d38af0b8"
+      "current": "83bfe921e46d557c6ecd2368d1d54e58b5c5b50d8326f2668a08d09332d67ae5"
     },
     "apps/orchestrator/src/workflows/generate.video.workflow.ts": {
       "result": "namespaceOnly",
@@ -9977,12 +9977,12 @@
     "libraries/nestjs-libraries/src/database/prisma/autopost/autopost.repository.ts": {
       "result": "changed",
       "reference": "6998b2201c3e12707395d8d5f6b180abfbd694fe101d98af10424f389bdb111a",
-      "current": "4cf36a3a0988dd4fcefaaca0a2258f215a5e0e5bf55e0a21cbd7f8545a2f175f"
+      "current": "32b3c9a8dead5fd601f5ad1b7ae2b82383ea21e2849693ad3f70d45b1c9e4577"
     },
     "libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.ts": {
       "result": "changed",
       "reference": "1adf2391119489c6a86ea2686528a88bcedaedcc151662705f11b4d13d370164",
-      "current": "d8b5be80f06da091d26c42ac858a1952d6fc6c51af174cf2a14761ba26858d0c"
+      "current": "366e5979ccf5ebabcada7660f530155c35206bd3c2700ff6c88a6ede1588470d"
     },
     "libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.ts": {
       "result": "changed",
@@ -10026,9 +10026,9 @@
       "reference": "d4273b07b55022bf87ff1f51ec291774d37036f66193816261e5b48e6bce256b"
     },
     "libraries/nestjs-libraries/src/dtos/autopost/autopost.dto.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "b3b402a6030ca70dc4eb299dd8525a4582ca313d52cf175298f1369d63bae9b7",
-      "current": "37ab5277daab8d1e968e2bc18e01e0240c5c720cde7f988c0bc92cbc9223bd74"
+      "current": "455348a57da3fe22512ff2a33cc2862c6cea31f61b39b6405b67a11a16caa418"
     },
     "libraries/nestjs-libraries/src/dtos/comments/add.comment.dto.ts": {
       "result": "same",

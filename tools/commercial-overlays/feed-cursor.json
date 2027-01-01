@@ -3,6 +3,22 @@
     {
       "old": "        lastUrl: body.lastUrl,\n      },\n      update: {",
       "new": "        lastUrl: body.lastUrl ?? '',\n      },\n      update: {"
+    },
+    {
+      "old": "import { Injectable } from '@nestjs/common';",
+      "new": "import { Injectable, NotFoundException } from '@nestjs/common';"
+    },
+    {
+      "old": "import { v4 as uuidv4 } from 'uuid';\n",
+      "new": ""
+    },
+    {
+      "old": "    const { id: newId, active } = await this._autoPost.model.autoPost.upsert({\n      where: {\n        id: id || uuidv4(),\n        organizationId: orgId,\n      },\n      create: {\n        organizationId: orgId,\n        url: body.url,\n        title: body.title,\n        integrations: JSON.stringify(body.integrations),\n        active: body.active,\n        content: body.content,\n        generateContent: body.generateContent,\n        addPicture: body.addPicture,\n        syncLast: body.syncLast,\n        onSlot: body.onSlot,\n        lastUrl: body.lastUrl ?? '',\n      },\n      update: {\n        url: body.url,\n        title: body.title,\n        integrations: JSON.stringify(body.integrations),\n        active: body.active,\n        content: body.content,\n        generateContent: body.generateContent,\n        addPicture: body.addPicture,\n        syncLast: body.syncLast,\n        onSlot: body.onSlot,\n        lastUrl: body.lastUrl,\n      },\n    });\n\n    return { id: newId, active };\n  }\n}\n",
+      "new": "    const table = this._autoPost.model.autoPost;\n    const values = {\n      url: body.url,\n      title: body.title,\n      integrations: JSON.stringify(body.integrations),\n      active: body.active,\n      content: body.content,\n      generateContent: body.generateContent,\n      addPicture: body.addPicture,\n      syncLast: body.syncLast,\n      onSlot: body.onSlot,\n      // An older client omits this field. An update must retain the saved cadence.\n      intervalMinutes: body.intervalMinutes,\n    };\n    if (!id) {\n      return table.create({\n        data: { ...values, organizationId: orgId, lastUrl: body.lastUrl ?? '' },\n      });\n    }\n\n    // A foreign or deleted feed must never fall through to creating a new one.\n    const saved = await table.updateMany({\n      where: { id, organizationId: orgId, deletedAt: null },\n      data: { ...values, lastUrl: body.lastUrl ?? undefined },\n    });\n    if (!saved.count) throw new NotFoundException('Feed not found');\n    return table.findUniqueOrThrow({\n      where: { id, organizationId: orgId, deletedAt: null },\n    });\n  }\n}\n"
+    },
+    {
+      "old": "        organizationId: orgId,\n      },\n      data: {\n        active,",
+      "new": "        organizationId: orgId,\n        deletedAt: null,\n      },\n      data: {\n        active,"
     }
   ]
 }
