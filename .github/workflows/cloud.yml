@@ -41,3 +41,10 @@ jobs:
         run: bash commercial/stack/prepare.sh
       - name: Check bilingual web routes, pricing, payments and retained stack on isolated loopback
         run: bash commercial/stack/run.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: customer-views
+          path: ${{ runner.temp }}/customer-views/*.png
+          retention-days: 1
+          if-no-files-found: error

@@ -84,6 +84,16 @@ function workspaceFiles(bytes) {
   assert.fail('Incomplete archive');
 }
 
+// Isolated synthetic sessions only. Do not capture links, tokens or typed fields.
+async function capture(page,lang,width,name) {
+  if (!hosted) return;
+  const path = require('node:path').join(process.env.HOME,'views',lang+'-'+width+'-'+name+'.png');
+  await page.screenshot({path,animations:'disabled',mask:[
+    page.locator('input, textarea, pre, code, [contenteditable], [data-sensitive]'),
+    page.getByText(/@|[a-f0-9]{24,}/i)
+  ]});
+}
+
 async function discover(page,site,lang,width) {
   mark('home');
   const path = '/' + lang + '/';
@@ -96,6 +106,7 @@ async function discover(page,site,lang,width) {
   assert.equal(response.status(),200);
   await checked();
   assert.match(await page.title(),/Postral/i);
+  await capture(page,lang,width,'home');
   if(width < 800) await page.locator('summary').click();
   mark('pricing');
   await page.locator('header a[href="'+path+'pricing"]:visible').click();
@@ -114,6 +125,7 @@ async function discover(page,site,lang,width) {
       String(plan.limits.channels ?? (id==='community'?selfHosted:agreement)),
     ]);
   }
+  await capture(page,lang,width,'pricing');
   mark('signup-link');
   await page.locator('footer a[href="'+path+'sign-up"]').click();
   assert.equal(page.url(),site+path+'sign-up');
@@ -200,6 +212,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await visible('continue');
   mark('secure-session');
   await session();
+  await capture(page,lang,width,'onboarding');
   mark('onboarding');
   await click('continue');
   await locale('trial-workspace');
@@ -270,6 +283,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   assert.deepEqual(ledger.history.map(row=>row.kind),['trial']);
   report('account',lang,width);
 
+  await capture(page,lang,width,'workspace');
   mark('media');
   await test('media-workspace').selectOption(spaceId);
   await test('media-list').waitFor({state:'attached'});
@@ -604,6 +618,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await click('review-approve');
   await click('review-confirm');
   await visible('review-schedule');
+  await capture(page,lang,width,'approval');
   mark('schedule');
   await click('review-schedule');
   await click('schedule-confirm');
@@ -640,6 +655,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   };
   await checkHold();
   await size(page);
+  await capture(page,lang,width,'history');
   mark('history');
   const failure=await control('failure',tag);
   const reviewHistory=async()=>{

@@ -96,6 +96,18 @@ def stop(name):
             process.wait(timeout=5)
 
 
+def resources():
+    # Process CPU seconds for services retained throughout the browser flow.
+    ticks = os.sysconf("SC_CLK_TCK")
+    data = {}
+    for name, process in PROCESSES.items():
+        if process.poll() is None:
+            fields = Path(f"/proc/{process.pid}/stat").read_text().rsplit(")", 1)[1].split()
+            data[name] = (process.pid, (int(fields[11]) + int(fields[12])) / ticks)
+    return (time.monotonic(), data, int(sql("SELECT pg_database_size(current_database());")),
+            sum(p.stat().st_size for p in (LAB / "uploads").rglob("*") if p.is_file()))
+
+
 def sql(statement, **variables):
     args = ["psql", "-XqAt", "-v", "ON_ERROR_STOP=1"]
     for key, value in variables.items():
@@ -381,8 +393,16 @@ def main():
                     assert api("/user/self", cookie=b[0])["orgId"] == b[1]
                 stage("Temporal worker restart, fresh mail and both customer sessions", resume)
             if b and builds["frontend"]:
+                start_time, processes, db, media = resources()
                 stage("Chromium customer journeys through Next, Nest and PostgreSQL",
                       lambda: browser_checks(messages, b))
+                end_time, current, db_end, media_end = resources()
+                cpu = {name: round(value - processes[name][1], 3)
+                       for name, (pid, value) in current.items()
+                       if name in processes and processes[name][0] == pid}
+                print("USAGE browser flow", json.dumps(dict(seconds=round(end_time-start_time, 2),
+                      service_cpu_seconds=cpu, database_delta_bytes=db_end-db,
+                      uploads_delta_bytes=media_end-media), sort_keys=True))
         stage("Runtime destinations of frontend, backend and worker", locations)
         for name, process in PROCESSES.items():
             if process.poll() is not None:

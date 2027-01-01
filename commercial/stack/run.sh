@@ -28,3 +28,11 @@ sudo -n /usr/bin/unshare --net --pid --fork --kill-child=KILL --mount-proc \
       /usr/bin/env -i PATH="$3" HOME="$4" TMPDIR="$4" LANG=C.UTF-8 TZ=UTC \
       /usr/bin/python3 -B -u "$5"
   ' -- "$(id -u)" "$(id -g)" "$runtime_path" "$lab" "$driver"
+
+if [[ $# == 0 ]]; then
+  mkdir "$RUNNER_TEMP/customer-views"
+  for image in "$lab"/views/{en,ar}-{375,1366}-{home,pricing,onboarding,workspace,approval,history}.png; do
+    test -s "$image" && test ! -L "$image" || exit 1
+    cp -- "$image" "$RUNNER_TEMP/customer-views/"
+  done
+fi
