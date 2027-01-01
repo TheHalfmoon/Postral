@@ -46,6 +46,15 @@ export async function deliverNext(
           if (!current) throw new Error('Lost publication claim');
           return current.allowed === true && mastodonEnabled();
         });
+        if (attempt.status === 'rate-limited') {
+          // Keep this attempt terminal. Delay only new claims on this account,
+          // including claims by another process after a restart.
+          const until = new Date(Math.min(253402300799000, attempt.retryAt));
+          await db.$executeRaw`
+            INSERT INTO postral.delivery_pause(account,resume_at)
+            VALUES(${account},greatest(clock_timestamp()+interval '1 second',${until}::timestamptz))
+            ON CONFLICT(account) DO UPDATE SET resume_at=greatest(postral.delivery_pause.resume_at,excluded.resume_at)`;
+        }
         if (attempt.status === 'completed') {
           result = 'confirmed';
           remote = attempt.postId;
@@ -102,6 +111,7 @@ export class CloudDelivery implements OnApplicationBootstrap, OnModuleDestroy {
   private timer?: ReturnType<typeof setTimeout>;
   private stopping = false;
   private running?: Promise<void>;
+  private observation?: Promise<boolean>;
   private observeAfter = 0;
   private readonly logger = new Logger(CloudDelivery.name);
   constructor(private readonly db: PrismaService, private readonly encryption: EncryptionService) {}
@@ -110,14 +120,25 @@ export class CloudDelivery implements OnApplicationBootstrap, OnModuleDestroy {
     if (mastodonEnabled()) this.plan();
   }
 
-  private plan() {
+  private plan(delay = 5000) {
     if (this.stopping) return;
     this.timer = setTimeout(() => {
-      this.running = this.tick().catch(() => {
+      let next = 5000;
+      this.running = this.tick().then(full => {
+        if (full) next = 1000;
+      }).catch(() => {
         this.logger.error('Cloud delivery check failed. Review pending operations.');
-      }).finally(() => this.plan());
-    }, 5000);
+      }).finally(() => this.plan(next));
+    }, delay);
     this.timer.unref();
+  }
+
+  private publishOne() {
+    return deliverNext(this.db, token => this.encryption.decrypt(token), request => fetch(request));
+  }
+
+  private observeOne() {
+    return refreshSnapshot(this.db, request => fetch(request));
   }
 
   private async tick() {
@@ -126,16 +147,25 @@ export class CloudDelivery implements OnApplicationBootstrap, OnModuleDestroy {
     await this.db.$executeRaw`
       UPDATE postral.delivery SET status='uncertain',finished_at=clock_timestamp()
       WHERE status='sending' AND sending_at<clock_timestamp()-interval '10 minutes'`;
-    await deliverNext(this.db, token => this.encryption.decrypt(token), request => fetch(request));
-    if (!this.stopping && Date.now() >= this.observeAfter) {
+    await this.db.$executeRaw`DELETE FROM postral.delivery_pause WHERE resume_at<=clock_timestamp()`;
+    if (!this.stopping && !this.observation && Date.now() >= this.observeAfter) {
       this.observeAfter = Date.now() + 60000;
-      await refreshSnapshot(this.db, request => fetch(request));
+      this.observation = this.observeOne().catch(() => {
+        this.logger.error('Cloud metrics refresh failed.');
+        return false;
+      }).finally(() => { this.observation = undefined; });
     }
+    // Serialize publication and cap work per turn. A slow metrics request
+    // neither consumes a publication slot nor starts a second observation.
+    for (let sent=0; sent<10; sent++) {
+      if (this.stopping || !await this.publishOne()) return false;
+    }
+    return true;
   }
 
   async onModuleDestroy() {
     this.stopping = true;
     clearTimeout(this.timer);
-    await this.running;
+    await Promise.all([this.running, this.observation]);
   }
 }

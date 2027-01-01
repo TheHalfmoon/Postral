@@ -47,6 +47,38 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
       assert(mastodonEnabled());
       if (!lost) {
         const {integrationId}=await db.post.findUniqueOrThrow({where:{id:postId}});
+        const rollbackLimit=new Error('discard rate limit');
+        await assert.rejects(db.$transaction(async tx=>{
+          await tx.$executeRaw`INSERT INTO postral.delivery_pause VALUES(${account},now()+interval '1 hour')`;
+          assert.equal(await deliverNext(tx,unlock,send),false);
+          assert.deepEqual(requests,[]);
+          await tx.$executeRaw`UPDATE postral.delivery_pause SET resume_at=now()-interval '1 second'`;
+          let calls=0;
+          assert.equal(await deliverNext(tx,unlock,async req=>{
+            calls++;
+            assert.equal(req.method,'GET');
+            return new Response(null,{status:429,headers:{'retry-after':'300'}});
+          }),true);
+          assert.equal(calls,1);
+          const [pause]=await tx.$queryRaw`SELECT resume_at>now()+interval '4 minutes' AS held
+            FROM postral.delivery_pause WHERE account=${account}`;
+          assert.equal(pause.held,true);
+          assert.equal((await tx.post.findUniqueOrThrow({where:{id:postId}})).state,'DRAFT');
+          throw rollbackLimit;
+        }),error=>error===rollbackLimit);
+        const batch=new CloudDelivery({$executeRaw:async()=>0},{decrypt:unlock});
+        let pending=35, observations=0, finish;
+        batch.publishOne=async()=>pending>0 && --pending>=0;
+        batch.observeOne=()=>new Promise(resolve=>{ observations++;finish=resolve; });
+        for (const expected of [25,15,5,0]) {
+          assert.equal(await batch.tick(),expected!==0);
+          assert.equal(pending,expected);
+          batch.observeAfter=0;
+        }
+        assert.equal(observations,1);
+        finish(false);
+        await batch.onModuleDestroy();
+        console.log('PASS bounded 35-job drain during delayed analytics and persistent account backoff');
         // Each change happens after take_text and before the successful
         // credentials response. Roll back to exercise the same job normally.
         for (const [change, mutate] of [
