@@ -658,6 +658,11 @@ fn finish_claim(db: &Connection, c: &Claim, now: Option<i64>) -> R<()> {
     // live worker SQLite reads the clock after acquiring the write lock.
     let tx =
         rusqlite::Transaction::new_unchecked(db, TransactionBehavior::Immediate).map_err(err)?;
+    let last_event: i64 = tx
+        .query_row("SELECT coalesce(max(sequence),0) FROM audit", [], |r| {
+            r.get(0)
+        })
+        .map_err(err)?;
     let state = tx
         .query_row(
             "UPDATE posts SET state=CASE
@@ -670,6 +675,26 @@ fn finish_claim(db: &Connection, c: &Claim, now: Option<i64>) -> R<()> {
         )
         .optional()
         .map_err(err)?;
+    // RETURNING sees the post before AFTER triggers run. A silently skipped
+    // audit insert must never leave a simulated post without its new receipt.
+    if state.as_deref() == Some("simulated") {
+        let recorded: bool = tx
+            .query_row(
+                "SELECT EXISTS(
+                    SELECT 1 FROM posts p JOIN audit a ON a.brand=p.brand AND a.id=p.id
+                    WHERE p.brand=?1 AND p.id=?2 AND p.attempt=?3 AND p.rev=?4+1
+                      AND p.state='simulated' AND p.lease IS NULL
+                      AND a.event='simulated' AND a.attempt=p.attempt AND a.rev=p.rev
+                      AND a.sequence>?5
+                )",
+                params![c.brand, c.id, c.attempt, c.rev, last_event],
+                |r| r.get(0),
+            )
+            .map_err(err)?;
+        if !recorded {
+            return Err("missing or mismatched simulation receipt".into());
+        }
+    }
     // RETURNING can yield a row before SQLite checks deferred constraints.
     // Commit uncertain transitions too, even though the caller gets an error.
     tx.commit().map_err(err)?;

@@ -242,6 +242,46 @@ fn late_or_clock_regressed_completion_fences_only_the_matching_claim() {
     }
 }
 #[test]
+fn completion_requires_a_new_matching_receipt_across_restart() {
+    for fault in ["skip", "mismatch", "stale"] {
+        let f = Fixture::new();
+        let mut db = open(&f.file()).unwrap();
+        let b = brand(&mut db, "Receipt");
+        schedule(&mut db, &b, "a");
+        let job = claim(&mut db, 120).unwrap().unwrap();
+        if fault == "stale" {
+            db.execute_batch(
+                "INSERT INTO audit(brand,id,event,at,rev,attempt)
+                 SELECT brand,id,'simulated',120,rev+1,attempt FROM posts;",
+            )
+            .unwrap();
+        }
+        let before = verify(&db).unwrap();
+        db.execute_batch(if fault == "mismatch" {
+            "CREATE TEMP TRIGGER corrupt_receipt AFTER INSERT ON main.audit
+             WHEN NEW.event='simulated' BEGIN
+             UPDATE audit SET attempt='wrong' WHERE sequence=NEW.sequence; END;"
+        } else {
+            "CREATE TEMP TRIGGER skip_receipt BEFORE INSERT ON main.audit
+             WHEN NEW.event='simulated' BEGIN SELECT RAISE(IGNORE); END;"
+        })
+        .unwrap();
+        assert_eq!(
+            finish(&db, &job, 121).unwrap_err(),
+            "missing or mismatched simulation receipt",
+            "{fault}"
+        );
+        drop(db);
+        let mut db = open(&f.file()).unwrap();
+        assert_eq!(verify(&db).unwrap(), before);
+        assert_eq!(state(&mut db), "claimed");
+        assert!(claim(&mut db, job.lease).unwrap().is_none());
+        assert_eq!(state(&mut db), "uncertain");
+        assert!(finish(&db, &job, 122).is_err());
+    }
+}
+
+#[test]
 fn simulation_receipt_commits_atomically_and_only_once() {
     let f = Fixture::new();
     let mut db = open(&f.file()).unwrap();
