@@ -123,12 +123,14 @@ def main():
         "SystemRoot", "WINDIR", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "TEMP", "TMP",
         "ProgramFiles", "ProgramFiles(x86)", "ProgramData", "COMSPEC", "USERNAME",
         "COMPUTERNAME", "SystemDrive", "CommonProgramFiles", "PUBLIC") if k in env}
-    child_env.update(PATH=str(system) + ";" + env["SystemRoot"],
+    # The hosted image bundles Docker under System32. All test programs
+    # are addressed by absolute path. Give the product an empty search path.
+    work = root / "empty"
+    work.mkdir()
+    child_env.update(PATH=str(work),
                      DOCKER_HOST="npipe:////./pipe/postral-disconnected-" + uuid.uuid4().hex)
     for command in ("node.exe", "npm.cmd", "docker.exe", "cargo.exe"):
         require(not shutil.which(command, path=child_env["PATH"]), "Unexpected runtime " + command)
-    work = root / "empty"
-    work.mkdir()
     options = dict(env=child_env, cwd=work, creationflags=subprocess.CREATE_NO_WINDOW)
 
     def run(exe, *args, data=None):
@@ -188,7 +190,7 @@ def main():
                     app.kill()
         wait_for(lambda: not webviews(), "WebView2 shutdown", 90)
     print("PASS two clean native closes, restart, retained Arabic text and scheduled simulation "
-          "with system-only PATH and disconnected Docker endpoint", flush=True)
+          "with empty search path and disconnected Docker endpoint", flush=True)
     before = digest(db.read_bytes())
     run(uninstall, "/S")
     wait_for(lambda: not install.exists() and not shortcut.exists() and registration() is None,
