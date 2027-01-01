@@ -108,6 +108,10 @@ PANELS = {
   const Plausible = analyticsDomain
     ? PlausibleProvider
     : ({ children }: { children: ReactNode; domain: string }) => <>{children}</>;'''),
+        (39, 39, '''        {process.env.POSTRAL_CLOUD_PREVIEW === '1' && (
+          <link rel="manifest" href="/postral.webmanifest" />
+        )}
+        <link rel="icon" href="/favicon.ico" sizes="any" />'''),
         (40, 40, '        {!!analyticsDomain && !!process.env.DATAFAST_WEBSITE_ID && ('),
         (43, 43, '            data-domain={analyticsDomain}'),
         (73, 73, '          dub={!!process.env.NEXT_PUBLIC_POSTRAL_DUB_DOMAIN}'),
