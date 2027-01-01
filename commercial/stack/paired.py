@@ -1,0 +1,157 @@
+"""P05 black-box cases. This driver lives outside either application's source tree."""
+import json
+import os
+from pathlib import Path
+import secrets
+import sys
+import traceback
+from http.client import HTTPConnection
+
+import check as app
+from journey import HOST, WEB, api, request, mailbox, owner, draft
+
+HERE = Path(__file__).resolve().parent
+observations = {}
+
+
+def capture(key, **values):
+    assert key not in observations
+    observations[key] = values
+    print("OBSERVED", key)
+
+
+def service(name):
+    ready = (lambda: api('/auth/can-register')['register']) if name == 'backend' else (
+        lambda: api('/health/status', port=3002)['status'] == 'ok')
+    app.start(name, ['node', '--experimental-require-module', f'dist/apps/{name}/src/main.js'],
+              ready, cwd=app.ROOT / 'apps' / name)
+
+
+def change(method, path, cookie, body=None):
+    conn = HTTPConnection(HOST, 3000, timeout=15)
+    try:
+        conn.request(method, path, json.dumps(body) if body else None, {
+            'Cookie': cookie, 'Origin': WEB, 'Content-Type': 'application/json'})
+        response = conn.getresponse()
+        raw = response.read()
+        assert response.status == 200, response.status
+        return json.loads(raw) if raw else None
+    finally:
+        conn.close()
+
+
+def restart():
+    app.stop('backend')
+    app.run('postgres-restart', ['pg_ctl', '-D', app.LAB/'db', '-l', app.LAB/'postgres-server.log',
+                                 '-m', 'fast', '-w', 'restart'])
+    service('backend')
+
+
+def records(a, b):
+    cookie, org = a
+    other = b[0]
+    assert not api('/sets', cookie=cookie)
+    item = {'name': 'Example', 'content': 'Hello مرحبا'}
+    key = api('/sets', cookie=cookie, body=item, status=201)['id']
+    first, = api('/sets', cookie=cookie)
+    assert first['id'] == key and first['content'] == item['content']
+    assert not api('/sets', cookie=other)
+    updated = dict(item, id=key, name='After', content='معدل')
+    change('PUT', '/sets', cookie, updated)
+    second, = api('/sets', cookie=cookie)
+    assert all(second[k] == v for k,v in updated.items())
+    change('DELETE', '/sets/'+key, cookie)
+    assert not api('/sets', cookie=cookie)
+    assert app.sql('SELECT count(*) FROM "Sets" WHERE "organizationId"=:\'org\';',org=org) == '0'
+    capture('SRC-df133cdb7f', created=first['content'], updated=second['content'],
+            statuses=[201,200,200], foreignCount=0, remaining=0)
+
+
+def signatures(a,b):
+    cookie = a[0]
+    default = '/signatures/default'
+    assert api(default, cookie=cookie) == {}
+    key = api('/signatures', cookie=cookie, body={'content':'Hello','autoAdd':True}, status=201)['id']
+    assert api(default,cookie=cookie)['id'] == key
+    assert api(default,cookie=b[0]) == {}
+    change('PUT','/signatures/'+key,cookie,{'content':'مرحبا','autoAdd':True})
+    saved = api(default,cookie=cookie)
+    assert saved['id']==key and saved['content']=='مرحبا' and saved['autoAdd']
+    change('DELETE','/signatures/'+key,cookie)
+    assert api(default,cookie=cookie)=={}
+    capture('SRC-a2eff5cb74', empty={}, assigned=True, updated=saved['content'], foreign={}, deleted=True)
+
+
+def browser():
+    app.start('web', [app.BIN/'next','dev','--webpack','-H',HOST,'-p','4200'],
+              lambda: request('/auth/login',port=4200)[0],cwd=app.ROOT/'apps/frontend',timeout=200)
+    app.run('browser',['node',HERE/'paired.cjs'],timeout=210,cwd=app.LAB,
+            env=dict(os.environ,NODE_PATH=str(app.LAB/'node_modules')))
+    result = json.loads((app.LAB/'visible.json').read_text())
+    assert result == {'login':True,'register':True,'duplicate':400,'new':200,'activation':True}
+    return result
+
+
+def main():
+    app.configure()
+    os.environ.pop('POSTRAL_CLOUD_PREVIEW')
+    os.environ['MOBILE_APP_SCHEME']='fixture://return'
+    for name in ('backend','orchestrator'):
+        app.run('build-'+name,[app.BIN/'nest','build'],cwd=app.ROOT/'apps'/name,timeout=600)
+    app.database(commercial=False)
+    app.redis()
+    app.temporal()
+    with mailbox() as messages:
+        service('backend')
+        service('orchestrator')
+        root, headers = request('/')
+        assert root == b'App is running!'
+        capture('SRC-0ffb565ae7', status=200, contentType=headers.get_content_type(), body=root.decode())
+        worker_response = api('/monitor/queue/main')
+        assert worker_response == {'status':'success','message':'Queue main is healthy.'}
+        app.worker(messages)
+        capture('SRC-a72dbe8917', response=worker_response, executedWorkflow='sendSingleEmailWorkflow',mailCount=1)
+        _, headers = request('/auth/oauth-mobile-callback?code=sample%20%2B&state=state%261',status=302)
+        assert headers['Location']=='fixture://return?code=sample+%2B&state=state%261'
+        capture('configuredCallback',status=302,location=headers['Location'])
+        a=owner('a',messages)
+        b=owner('b',messages)
+        data,_=request('/auth/register',body={'provider':'LOCAL','email':'cw02-a@example.invalid',
+                         'password':secrets.token_urlsafe(24),'company':'Duplicate'},status=400)
+        assert data==b'Email already exists'
+        assert app.sql('SELECT count(*) FROM "Organization"')=='2'
+        app.stage('set lifecycle',lambda:records(a,b))
+        app.stage('signature lifecycle',lambda:signatures(a,b))
+        def drafts():
+            draft(a,b,app.sql,restart)
+            capture('draftRestart',state='DRAFT',persisted=1,foreignCount=0,receipt=None)
+        app.stage('draft persistence',drafts)
+        for cookie, org in (a,b):
+            assert api('/user/self',cookie=cookie)['orgId']==org
+            assert app.sql("""SELECT count(*) FROM "UserOrganization" WHERE "organizationId"=:'org'
+                              AND NOT disabled AND role='SUPERADMIN';""",org=org)=='1'
+        capture('PR-FUNC-1603',organizations=2,owners=[1,1],sameSessionAfterRestart=True)
+        def visible():
+            result=browser()
+            assert app.sql('SELECT count(*) FROM "Organization"')=='3'
+            capture('PR-FUNC-1601',browser=result,registration=200,activation=[True,False],
+                    blockedLogin=400,duplicateError=data.decode(),session=True)
+        app.stage('browser account',visible)
+        assert api('/health/status',port=3002)=={'status':'ok'}
+        app.stop('temporal')
+        assert api('/health/status',port=3002,status=500)=={'status':'error'}
+        capture('SRC-25ac2b8c44',available=[200,'ok'],disconnected=[500,'error'])
+        assert not app.FAILED
+        (HERE/'result.json').write_text(json.dumps(dict(revision=(HERE/'revision').read_text().strip(),
+                                                    observations=observations),sort_keys=True))
+
+
+if __name__=='__main__':
+    try:
+        main()
+    except Exception as exc:
+        print('FAILED',type(exc).__name__,[(Path(t.filename).name,t.lineno) for t in traceback.extract_tb(exc.__traceback__)])
+        sys.exit(1)
+    finally:
+        for key in reversed(list(app.PROCESSES)):
+            app.stop(key)

@@ -35,7 +35,7 @@ def stage(label, fn):
     except Exception as error:
         FAILED.append(label)
         where = [f"{Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(error.__traceback__)
-                 if Path(f.filename).name in ("journey.py", "check.py", "browser.py")]
+                 if Path(f.filename).name in ("journey.py", "check.py", "browser.py", "paired.py")]
         print(f"FAIL {label} | {type(error).__name__} | {' > '.join(where)}")
         return None
     print(f"PASS {label} | {time.monotonic() - before:.1f}s")
@@ -53,6 +53,8 @@ def diagnostics(name):
         r"TypeError|ReferenceError|SyntaxError|RangeError|PrismaClientInitializationError|"
         r"Cannot find module|Module not found|Failed to compile|JavaScript heap out of memory)\b", text))
     files = re.findall(r"(?:apps|libraries)/[A-Za-z0-9._/-]+\.tsx?:\d+:\d+", text)
+    for step in re.findall(r"^FAILED_BROWSER (launch|login|register|duplicate|new|activation) ", text, re.M):
+        print("FAILED_BROWSER",step)
     if categories or files:
         print(name, sorted(categories)[:10], files[:5])
 
@@ -131,7 +133,7 @@ def configure():
     assert "threads" in os.environ["EXCLUDE_QUEUE"].split(",")
 
 
-def database():
+def database(*, commercial=True):
     run("initdb", ["initdb", "-D", LAB / "db", "-U", "cw02", "--auth=trust",
                    "--locale=C", "--encoding=UTF8"])
     run("postgres", ["pg_ctl", "-D", LAB / "db", "-l", LAB / "postgres-server.log",
@@ -140,6 +142,8 @@ def database():
     assert sql("SHOW data_directory;") == str(LAB / "db")
     run("schema", ["psql", "-Xq", "-v", "ON_ERROR_STOP=1", "-1", "-f", LAB / "schema.sql"])
     assert sql('SELECT count(*) FROM "Organization";') == "0"
+    if not commercial:
+        return
     for migration in sorted(Path("commercial/db").glob("[0-9][0-9][0-9].sql")):
         run("commercial-schema-" + migration.stem, ["psql", "-Xq", "-v", "ON_ERROR_STOP=1", "-f", str(migration)])
     seed = sp.check_output(["python3", "-B", "commercial/db/seed.py"], stderr=sp.DEVNULL,

@@ -1,0 +1,21 @@
+"""Compare sanitized, independent runner observations. No generated row earns credit automatically."""
+import json
+from pathlib import Path
+import sys
+
+def compare(directory, candidate):
+    def read(side, revision):
+        result = json.loads((directory / ('paired-'+side) / 'result.json').read_bytes())
+        assert result['revision'] == revision
+        return result['observations']
+    left = read('reference', 'b951c4a4d88371733c160b680253590bb045d373')
+    right = read('candidate', candidate)
+    required = {'PR-FUNC-1601','PR-FUNC-1603','SRC-0ffb565ae7','SRC-25ac2b8c44',
+                'SRC-a72dbe8917','SRC-df133cdb7f','SRC-a2eff5cb74','draftRestart','configuredCallback'}
+    assert left.keys() == right.keys() == required
+    for key in sorted(required):
+        assert left[key] == right[key], key
+        print('MATCH',key,json.dumps(left[key],ensure_ascii=False,sort_keys=True))
+
+if __name__ == '__main__':
+    compare(Path(sys.argv[1]), sys.argv[2])

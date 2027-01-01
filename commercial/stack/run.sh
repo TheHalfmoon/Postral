@@ -15,6 +15,10 @@ for dir in . apps/{backend,frontend,orchestrator} libraries/nestjs-libraries/src
   done
 done
 echo "CW02 | retained application | revision $GITHUB_SHA"
+driver=commercial/stack/check.py
+if [[ ${1:-} == paired ]]; then
+  driver="$RUNNER_TEMP/p05/paired.py"
+fi
 runtime_path="$(dirname "$(command -v node)")":$(pg_config --bindir):/usr/bin:/bin
 # No repository command runs as root. Pass no runner tokens, credentials or ambient app settings.
 sudo -n /usr/bin/unshare --net --pid --fork --kill-child=KILL --mount-proc \
@@ -22,5 +26,5 @@ sudo -n /usr/bin/unshare --net --pid --fork --kill-child=KILL --mount-proc \
     /usr/sbin/ip link set lo up
     exec /usr/bin/setpriv --reuid="$1" --regid="$2" --clear-groups --no-new-privs \
       /usr/bin/env -i PATH="$3" HOME="$4" TMPDIR="$4" LANG=C.UTF-8 TZ=UTC \
-      /usr/bin/python3 -B -u commercial/stack/check.py
-  ' -- "$(id -u)" "$(id -g)" "$runtime_path" "$lab"
+      /usr/bin/python3 -B -u "$5"
+  ' -- "$(id -u)" "$(id -g)" "$runtime_path" "$lab" "$driver"
