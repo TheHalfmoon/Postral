@@ -1820,6 +1820,30 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     assert.deepEqual((await call('targets',200,undefined,undefined,winner)).items,[]);
     await call('drafts',403,'draft',{...draft,requestId:randomUUID()},winner);
     report('billing-cycle',lang,width);
+    mark('mobile-return');
+    const manifest=await winner.locator('link[rel="manifest"][href="/postral.webmanifest"]').first().getAttribute('href');
+    const launch=await (await recovery.request.get(web+manifest)).json();
+    assert.equal(launch.display,'standalone');
+    assert.equal(launch.start_url,'/billing');
+    assert.equal(launch.icons[0].src,'/logo.svg');
+    assert.equal((await recovery.request.get(web+'/logo.svg')).status(),200);
+    const callback=await recovery.request.get(api+'/auth/oauth-mobile-callback?code=sample%20%2B&state=state%261',
+      {maxRedirects:0});
+    assert.equal(callback.status(),302);
+    assert.equal(callback.headers().location,'postral://auth/callback?code=sample+%2B&state=state%261');
+    await winner.goto(web+launch.start_url);
+    const logout=winner.getByTestId('account-logout');
+    await logout.waitFor();
+    winner.once('dialog',dialog=>dialog.dismiss());
+    await logout.click();
+    assert.equal((await call('overview',200,undefined,undefined,winner)).orgId,org);
+    winner.once('dialog',dialog=>dialog.accept());
+    await logout.click();
+    await winner.getByTestId('email').waitFor();
+    assert.equal((await recovery.request.get(api+'/user/self')).status(),401);
+    await winner.goto(web+launch.start_url);
+    await winner.getByTestId('email').waitFor();
+    assert.equal(await winner.getByTestId('account-logout').count(),0);
   } finally {await recovery.close();}
 }
 

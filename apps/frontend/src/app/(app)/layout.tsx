@@ -36,6 +36,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <html>
       <head>
+        {process.env.POSTRAL_CLOUD_PREVIEW === '1' && (
+          <link rel="manifest" href="/postral.webmanifest" />
+        )}
         <link rel="icon" href="/favicon.ico" sizes="any" />
         {!!analyticsDomain && !!process.env.DATAFAST_WEBSITE_ID && (
           <Script

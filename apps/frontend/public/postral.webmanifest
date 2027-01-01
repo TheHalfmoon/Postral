@@ -1,0 +1,17 @@
+{
+  "name": "Postral",
+  "short_name": "Postral",
+  "id": "/",
+  "start_url": "/billing",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f7ee",
+  "theme_color": "#123435",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

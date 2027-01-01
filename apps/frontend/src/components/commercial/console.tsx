@@ -39,6 +39,7 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
   const request = useFetch();
   const [ar,setAr] = useState(false);
   const [refresh,setRefresh] = useState(0);
+  const [signOut,setSignOut] = useState<'ready'|'busy'|'error'>('ready');
   const [reportsFor,setReportsFor] = useState<string>();
   const [activity,setActivity] = useState(0);
   const [data,setData] = useState<Overview | Operations>();
@@ -128,7 +129,21 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
     <header>
       <div><span>Postral / {t('Cloud preview','معاينة سحابية')}</span>
         <h1>{reports?t('Client reports','تقارير العملاء'):operator?t('Operations','العمليات'):t('Your organization','مؤسستك')}</h1></div>
-      <button type="button" onClick={()=>setAr(a=>!a)}>{ar?'English':'العربية'}</button>
+      <div className={styles.row}>
+        <button type="button" onClick={()=>setAr(a=>!a)}>{ar?'English':'العربية'}</button>
+        <button type="button" data-testid="account-logout" disabled={signOut==='busy'} onClick={async()=>{
+          if (!window.confirm(t('Sign out and discard unsaved changes?', 'تسجيل الخروج وتجاهل التغييرات غير المحفوظة؟'))) return;
+          setSignOut('busy');
+          try {
+            const result=await request('/user/logout',{method:'POST',cache:'no-store'});
+            if (!result.ok) throw Error();
+            window.location.replace('/auth/logout');
+          } catch {
+            setSignOut('error');
+          }
+        }}>{signOut==='busy'?t('Signing out…','جارٍ الخروج…'):t('Sign out','تسجيل الخروج')}</button>
+      </div>
+      {signOut==='error' && <p role="alert">{t('Sign out failed. Try again.','تعذّر تسجيل الخروج. حاول مجددًا.')}</p>}
     </header>
     {failure && <div role="alert">{t('Unable to continue. Check your organization, access and enrollment.','تعذّر المتابعة. تحقق من المؤسسة والصلاحيات والاشتراك.')}{' '}
       <button type="button" onClick={()=>setRefresh(r=>r+1)}>{t('Reload','إعادة التحميل')}</button></div>}
