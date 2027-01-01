@@ -16,3 +16,9 @@ Set POSTRAL_API_ORIGIN to the trusted backend origin (HTTPS or HTTP loopback). S
 - `postral draft CHANNEL_ID threads 2030-02-03T08:15:00Z` reads draft text from standard input. Review in the workspace. It cannot schedule or publish.
 
 Exit 3 indicates denied access. Other nonzero results require inspection before resubmission. A lost response does not establish that a write failed. The CLI refuses redirects. It never prints provider failure bodies. Treat successful JSON output as private customer data.
+
+### Read channel requirements and delivery status
+
+After `postral channels`, use `postral settings CHANNEL_ID` for rules, maximum length, provider fields and tools. Read the first page of workspace alerts with `postral notifications 0`. Increase the zero-based page while `hasMore` is true. Keep output private.
+
+For an existing post, `postral missing POST_ID` returns candidate links when available. It never chooses a match. `postral post-analytics POST_ID 7` reads the last seven days for that post. Valid windows are 1, 7, 30 and 90 days. Empty results cannot establish that an audience metric is zero.

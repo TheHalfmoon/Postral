@@ -23,6 +23,8 @@ test('workspace reads stay on the configured origin and reject unsafe arguments'
     [path.join(__dirname,'postral.cjs'),...args], {env,timeout:10000});
   for (const [args, route] of [
     [['me'],'me'], [['connected'],'is-connected'], [['groups'],'groups'],
+    [['notifications','0'],'notifications?page=0'], [['settings','linked-1'],'integration-settings/linked-1'],
+    [['missing','post_1'],'posts/post_1/missing'], [['post-analytics','post_1','7'],'analytics/post/post_1?date=7'],
     [['media','2'],'media?page=2'], [['media-status','x_4-2'],'media/x_4-2/status'],
     [['clips','1'],'clipping?page=1'], [['clip','clip-1'],'clipping/clip-1']
   ]) {
@@ -32,7 +34,8 @@ test('workspace reads stay on the configured origin and reject unsafe arguments'
     assert.deepEqual(calls.splice(0),[['GET','/public/v1/'+route,env.POSTRAL_ACCESS_TOKEN]]);
   }
   for (const args of [['media','0'],['media','1&search=x'],['media-status','../me'],
-    ['clip','a%2fb'],['groups','extra'],['connected','extra'],['me','extra']]) {
+    ['missing','../post'],['notifications','-1'],['notifications','1&extra'],['settings','x/1'],
+    ['post-analytics','p','999'],['post-analytics','p?1','30'],['clip','a%2fb'],['groups','extra'],['connected','extra'],['me','extra']]) {
     await assert.rejects(run(...args), e => e.code===2 && !e.stdout && !e.stderr.includes(env.POSTRAL_ACCESS_TOKEN));
   }
   assert.equal(calls.length,0);

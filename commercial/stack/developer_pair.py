@@ -209,13 +209,22 @@ def mutations(token,org):
     assert count(post,False)
     assert send('DELETE','/posts/'+post,200)==dict(id=post)
     assert count(post,True)
+    def group(item):
+        return app.sql("""SELECT "group" FROM "Post" WHERE id=:'post' AND "organizationId"=:'org' """,
+                       post=item,org=org)
+    separate,=cli(token,'draft','cli-linked','threads','2030-04-09T12:00:00Z',stdin='Delete by group')
+    item=separate['postId']
+    assert count(item,False)
+    assert send('DELETE','/posts/group/'+group(item),200)==dict(id=item)
+    assert count(item,True)
     def withdrawn(kept,capture):
         before=redis('--scan','--pattern','connectLink:*')
         send('POST',link,401,payload)
         send('DELETE','/posts/'+kept,401)
+        send('DELETE','/posts/group/'+group(kept),401)
         assert count(kept,False) and count(post,True)
         assert before==redis('--scan','--pattern','connectLink:*')
-        capture('scopedMutations',link=201,expiring=True,removed=200,softDeleted=True,revoked=[401,401])
+        capture('scopedMutations',link=201,expiring=True,removed=200,group=200,softDeleted=True,revoked=[401,401,401])
     return withdrawn
 
 
@@ -272,6 +281,16 @@ def mcp(token,org):
                (SELECT count(*) FROM "Post" WHERE "organizationId"=:'org' AND id=:'post'
                   AND "integrationId"='cli-linked' AND "releaseId" IS NULL AND state='DRAFT')""",
                org=org,media=uploaded['id'],path=uploaded['path'],post=row['id'])
+    assert cli(token,'missing',row['id'])==[]
+    assert cli(token,'post-analytics',row['id'],'7')==[]
+    app.sql("""INSERT INTO "Notifications"(id,"organizationId",content,"createdAt","updatedAt")
+               SELECT 'inbox-'||i,:'org','Alert '||i,timestamp '2099-01-01'+i*interval '1 minute',now()
+               FROM generate_series(1,101) i""",org=org)
+    first,last=[cli(token,'notifications',page) for page in ['0','1']]
+    assert first['page']==0 and first['limit']==100 and first['hasMore'] and first['total']>=101
+    assert last['page']==1 and last['total']==first['total']
+    assert [n['id'] for n in first['notifications']]==['inbox-'+str(i) for i in range(101,1,-1)]
+    assert last['notifications'][0]['content']=='Alert 1'
     withdrawn=mutations(token,org)
     saved=effects()
     assert saved.endswith('|1|1')
@@ -284,9 +303,18 @@ def mcp(token,org):
     item,=body['output']
     assert item['id']=='cli-linked' and item['platform']=='threads' and item['name']=='Fixture'
     assert isinstance(item['reconnectSuggested'],bool) and isinstance(item['picture'],str)
+    assert cli(token,'settings','cli-linked')['output']['maxLength']==500
     settings_revoked=settings_probe(token,org)
     def revoked(capture):
         settings_revoked(capture)
+        cli(token,'notifications','0',expected=3)
+        cli(token,'settings','cli-linked',expected=3)
+        cli(token,'missing',row['id'],expected=3)
+        cli(token,'post-analytics',row['id'],'7',expected=3)
+        assert app.sql("""SELECT count(*) FROM "Notifications" WHERE "organizationId"=:'org'
+                   AND id LIKE 'inbox-%' AND "deletedAt" IS NULL """,org=org)=='101'
+        app.sql("""DELETE FROM "Notifications" WHERE "organizationId"=:'org' AND id LIKE 'inbox-%' """,org=org)
+        capture('scopedReads',alerts=101,pages=[0,1],threadsLimit=500,draftMetrics=[],draftMissing=[],revoked=401)
         rpc('tools/call',args,4,401)
         authorized_clients(token,401)
         withdrawn(row['id'],capture)

@@ -4,7 +4,7 @@
 const {readFileSync} = require('node:fs');
 const [op,...params]=process.argv.slice(2);
 function usage(){
-  console.log('postral me | connected | groups | media PAGE | media-status ID | channels | clips PAGE | clip ID | analytics CHANNEL_ID DAYS | posts FROM_ISO TO_ISO | draft CHANNEL_ID PROVIDER DATE_ISO | upload FILE.png');
+  console.log('postral me | connected | groups | media PAGE | media-status ID | channels | settings CHANNEL_ID | missing POST_ID | notifications PAGE | post-analytics POST_ID DAYS | clips PAGE | clip ID | analytics CHANNEL_ID DAYS | posts FROM_ISO TO_ISO | draft CHANNEL_ID PROVIDER DATE_ISO | upload FILE.png');
   console.log('Set POSTRAL_API_ORIGIN and POSTRAL_ACCESS_TOKEN privately. Pipe draft text on stdin.');
 }
 function time(s){
@@ -25,7 +25,11 @@ async function main(){
   let path,body;
   if(op==='channels'&&!params.length)path='integrations';
   else if(['me','connected','groups'].includes(op)&&!params.length)path=op==='connected'?'is-connected':op;
-  else if(op==='media'&&params.length===1&&/^[1-9][0-9]{0,5}$/.test(params[0])){
+  else if(op==='notifications'&&params.length===1&&/^(0|[1-9][0-9]{0,5})$/.test(params[0])){
+    path='notifications?page='+params[0];
+  }else if(['settings','missing'].includes(op)&&params.length===1&&/^[a-zA-Z0-9_-]{1,128}$/.test(params[0])){
+    path=op==='settings'?'integration-settings/'+params[0]:'posts/'+params[0]+'/missing';
+  }else if(op==='media'&&params.length===1&&/^[1-9][0-9]{0,5}$/.test(params[0])){
     path='media?page='+params[0];
   }else if(op==='media-status'&&params.length===1&&/^[a-zA-Z0-9_-]{1,128}$/.test(params[0])){
     path='media/'+params[0]+'/status';
@@ -33,10 +37,10 @@ async function main(){
     path='clipping?page='+params[0];
   }else if(op==='clip'&&params.length===1&&/^[a-zA-Z0-9_-]{1,128}$/.test(params[0])){
     path='clipping/'+params[0];
-  }else if(op==='analytics'&&params.length===2){
+  }else if(['analytics','post-analytics'].includes(op)&&params.length===2){
     const [channel,days]=params;
     if(!/^[A-Za-z0-9_-]{1,128}$/.test(channel)||!['1','7','30','90'].includes(days))throw Error();
-    path='analytics/'+channel+'?date='+days;
+    path=(op==='analytics'?'analytics/':'analytics/post/')+channel+'?date='+days;
   }else if(op==='posts'&&params.length===2){
     const [startDate,endDate]=params.map(time);
     if(startDate>=endDate)throw Error();
