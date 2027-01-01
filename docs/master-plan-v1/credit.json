@@ -1100,8 +1100,8 @@
     "scope": "Google Business Profile has 45 isolated cases for location discovery, publication receipts, errors and daily metrics. Authorized sandbox and visibility checks remain open."
   },
   "PR-UX-2102": {
-    "evidence": "docs/commercial/verification.md",
-    "scope": "Apple Silicon CLI, Rust queue and loopback tests passed. The application compiled and the ad hoc bundle passed signature checks. Interactive acceptance and distribution remain open."
+    "evidence": "evidence/P11/desktop-hosts.json",
+    "scope": "Fresh Apple Silicon Mac installed the ad hoc bundle. Two snapshot-triggered exits, restart, removal and exact SQLite retention passed. No Finder or signed release acceptance."
   },
   "PR-FUNC-2329": {
     "evidence": "docs/commercial/channels.json",

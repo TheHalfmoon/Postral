@@ -6686,7 +6686,7 @@
       "url": "https://docs.postiz.com/self-host/architecture.md",
       "source": [],
       "implementation": "The installed Rust scheduler processed an approved due job once using a synthetic local outcome.",
-      "gap": "Windows engineering kit only. Paired recovery with the original service, real delivery and cross-platform qualification remain open.",
+      "gap": "Paired recovery with the original service, real delivery and cross-platform qualification remain open.",
       "dependencies": [
         "CW02",
         "CW06"
@@ -6708,16 +6708,24 @@
       "reference": "Postral target for Media processing. Compare the same request and recovery on original and native implementations before cutover.",
       "url": "https://docs.postiz.com/self-host/architecture.md",
       "source": [],
-      "implementation": "Additional Postral requirement. No acquired implementation assumed.",
-      "gap": "Complete end-to-end verification and close differences for Media processing.",
+      "implementation": "Linux Rust and C image conversion exercised pixel values, malformed input, limits and output cleanup. Recovered CLI also probed PNG and MP4 and generated thumbnails with Ubuntu FFmpeg.",
+      "gap": "No original-to-native paired recovery or production cutover. Local engineering evidence only.",
       "dependencies": [
         "CW02",
         "CW06"
       ],
       "order": "CW09",
       "acceptance": "Media processing — Compare the same request and recovery on original and native implementations before cutover.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "native/media/bridge.c",
+        "native/media/codec.rs",
+        "native/media/test.py",
+        "native/media/check.sh",
+        "native/src/media.rs",
+        "tools/test-agents.mjs",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-20-03",
@@ -6726,7 +6734,7 @@
       "url": "https://docs.postiz.com/self-host/architecture.md",
       "source": [],
       "implementation": "The installed host stayed active after its hidden window closed and processed a later scheduled job.",
-      "gap": "Windows engineering kit only. Paired recovery with the original service, real delivery and cross-platform qualification remain open.",
+      "gap": "Paired recovery with the original service, real delivery and cross-platform qualification remain open.",
       "dependencies": [
         "CW02",
         "CW06"
@@ -6748,8 +6756,8 @@
       "reference": "Postral target for Desktop integration. Compare the same request and recovery on original and native implementations before cutover.",
       "url": "https://docs.postiz.com/self-host/architecture.md",
       "source": [],
-      "implementation": "The packaged Windows host started WebView2, survived a forced stop and exited normally after restart.",
-      "gap": "Windows engineering kit only. Paired recovery with the original service, real delivery and cross-platform qualification remain open.",
+      "implementation": "The packaged Windows host started WebView2, survived a forced stop and exited normally after restart. The bundled Mac application and CLI share local SQLite. Clean Intel and Apple Silicon Macs retained the workspace after restart and removal.",
+      "gap": "Paired recovery with the original service, real delivery and cross-platform qualification remain open.",
       "dependencies": [
         "CW02",
         "CW06"
@@ -6761,7 +6769,10 @@
         "native/src/lib.rs",
         "tools/windows-lifecycle.ps1",
         "tools/desktop-check.cjs",
-        "docs/desktop.md"
+        "docs/desktop.md",
+        "tools/macos-clean.py",
+        "evidence/P11/desktop-hosts.json",
+        "native/src/workspace.rs"
       ],
       "readiness": "PARTIAL"
     },
@@ -6771,8 +6782,8 @@
       "reference": "Postral target for Local storage. Compare the same request and recovery on original and native implementations before cutover.",
       "url": "https://docs.postiz.com/self-host/architecture.md",
       "source": [],
-      "implementation": "A real SQLite profile retained its Arabic draft after restart. Removal preserved the separate user database and its integrity.",
-      "gap": "Windows engineering kit only. Paired recovery with the original service, real delivery and cross-platform qualification remain open.",
+      "implementation": "A real SQLite profile retained its Arabic draft after restart. Removal preserved the separate user database and its integrity. The bundled Mac application and CLI share local SQLite. Clean Intel and Apple Silicon Macs retained the workspace after restart and removal.",
+      "gap": "Paired recovery with the original service, real delivery and cross-platform qualification remain open.",
       "dependencies": [
         "CW02",
         "CW06"
@@ -6784,7 +6795,10 @@
         "native/src/lib.rs",
         "tools/windows-lifecycle.ps1",
         "tools/desktop-check.cjs",
-        "docs/desktop.md"
+        "docs/desktop.md",
+        "tools/macos-clean.py",
+        "evidence/P11/desktop-hosts.json",
+        "native/src/workspace.rs"
       ],
       "readiness": "PARTIAL"
     },
@@ -6811,16 +6825,21 @@
       "reference": "Postral target for CLI. Compare the same request and recovery on original and native implementations before cutover.",
       "url": "https://docs.postiz.com/self-host/architecture.md",
       "source": [],
-      "implementation": "Additional Postral requirement. No acquired implementation assumed.",
-      "gap": "Complete end-to-end verification and close differences for CLI.",
+      "implementation": "Rust CLI and local TypeScript SDK exercised grant checks, bulk rollback, rescheduling and restart.",
+      "gap": "No original-to-native paired recovery or production cutover. Local engineering evidence only.",
       "dependencies": [
         "CW02",
         "CW06"
       ],
       "order": "CW09",
       "acceptance": "CLI — Compare the same request and recovery on original and native implementations before cutover.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "native/src/main.rs",
+        "packages/local-sdk/checks.ts",
+        "docs/local-api.md",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-20-08",
@@ -6828,16 +6847,21 @@
       "reference": "Postral target for MCP. Compare the same request and recovery on original and native implementations before cutover.",
       "url": "https://docs.postiz.com/self-host/architecture.md",
       "source": [],
-      "implementation": "Additional Postral requirement. No acquired implementation assumed.",
-      "gap": "Complete end-to-end verification and close differences for MCP.",
+      "implementation": "Brand-scoped MCP stdio with explicit draft permission, pagination, revocation and interrupted frame rejection.",
+      "gap": "No original-to-native paired recovery or production cutover. Local engineering evidence only.",
       "dependencies": [
         "CW02",
         "CW06"
       ],
       "order": "CW09",
       "acceptance": "MCP — Compare the same request and recovery on original and native implementations before cutover.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "native/src/agents.rs",
+        "tools/test-agents.mjs",
+        "docs/local-api.md",
+        "docs/commercial/verification.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-01-X01",

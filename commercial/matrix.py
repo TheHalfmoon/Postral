@@ -434,7 +434,22 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
         status='PARTIAL'
         implementation=desktop_checks[key]
         evidence=['native/src/bin/desktop.rs','native/src/lib.rs','tools/windows-lifecycle.ps1','tools/desktop-check.cjs','docs/desktop.md']
-        gap='Windows engineering kit only. Paired recovery with the original service, real delivery and cross-platform qualification remain open.'
+        gap='Paired recovery with the original service, real delivery and cross-platform qualification remain open.'
+        if key in ('CP-20-04','CP-20-05'):
+            implementation+=' The bundled Mac application and CLI share local SQLite. Clean Intel and Apple Silicon Macs retained the workspace after restart and removal.'
+            evidence.extend(['tools/macos-clean.py','evidence/P11/desktop-hosts.json','native/src/workspace.rs'])
+    if key in ('CP-20-02','CP-20-07','CP-20-08'):
+        status='PARTIAL'
+        implementation,evidence={
+            'CP-20-02':('Linux Rust and C image conversion exercised pixel values, malformed input, limits and output cleanup. Recovered CLI also probed PNG and MP4 and generated thumbnails with Ubuntu FFmpeg.',
+                        ['native/media/bridge.c','native/media/codec.rs','native/media/test.py','native/media/check.sh','native/src/media.rs','tools/test-agents.mjs']),
+            'CP-20-07':('Rust CLI and local TypeScript SDK exercised grant checks, bulk rollback, rescheduling and restart.',
+                        ['native/src/main.rs','packages/local-sdk/checks.ts','docs/local-api.md']),
+            'CP-20-08':('Brand-scoped MCP stdio with explicit draft permission, pagination, revocation and interrupted frame rejection.',
+                        ['native/src/agents.rs','tools/test-agents.mjs','docs/local-api.md']),
+        }[key]
+        evidence.append('docs/commercial/verification.md')
+        gap='No original-to-native paired recovery or production cutover. Local engineering evidence only.'
     if key=='CP-19-03':
         status='PARTIAL'
         implementation='The Cloud worker polls in bounded batches, respects a shared per-account pause after HTTP 429, and separates metrics reads. Unconfirmed sends remain fenced. Restored pending claims require review.'

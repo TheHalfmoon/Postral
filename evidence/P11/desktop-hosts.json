@@ -44,6 +44,16 @@
         "installed native webview read an empty workspace and restarted with one brand",
         "removal, exact bilingual snapshot retention and SQLite verification"
       ]
+    },
+    "silicon": {
+      "job": "https://github.com/TheHalfmoon/Postral/actions/runs/53154208616/job/164605582401",
+      "driverRevision": "7ef95ad555761d0cded8342d7f4ddf2560628c48",
+      "completed": "2027-01-01T15:04:59Z",
+      "observations": [
+        "kit inventory, revision and hashes 62f2a83585e42bb00da4331bf72149e9fafe90f0 arm64",
+        "installed native webview read an empty workspace and restarted with one brand",
+        "removal, exact bilingual snapshot retention and SQLite verification"
+      ]
     }
   },
   "limitations": [

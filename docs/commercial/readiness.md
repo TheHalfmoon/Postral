@@ -16,11 +16,11 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 17 | 0 | 4 | 11 |
 | Customer journeys | 25 | 18 | 0 | 6 | 1 |
-| Capabilities | 516 | 76 | 154 | 2 | 284 |
+| Capabilities | 516 | 76 | 157 | 2 | 281 |
 
 ## Preserved V1 records
 
-The [original report](../progress.md#requirements) records 32 verified requirements out of 455. The [comparison register](../parity.md) has 0 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
+The [original report](../progress.md#requirements) records 33 verified requirements out of 455. The [comparison register](../parity.md) has 0 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
 
 ## Release gates
 
@@ -101,7 +101,7 @@ The [original report](../progress.md#requirements) records 32 verified requireme
 | CW06 · Content, media and approvals | 66 | 14 | 5 | 0 | 47 |
 | CW07 · Channels and publishing | 66 | 0 | 31 | 0 | 35 |
 | CW08 · Analytics, AI and developer tools | 124 | 2 | 18 | 0 | 104 |
-| CW09 · Community and native clients | 15 | 0 | 4 | 1 | 10 |
+| CW09 · Community and native clients | 15 | 0 | 7 | 1 | 7 |
 | CW10 · Operations, costs and privacy | 77 | 2 | 45 | 1 | 29 |
 
 Expand a work order to look up a capability. The [matrix](matrix.json) records the source files, reference behavior, dependencies, acceptance test and available evidence for each ID.
@@ -599,14 +599,14 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 | ID | Capability | Status | Remaining work |
 | --- | --- | --- | --- |
-| CP-20-01 | Native scheduling | PARTIAL | Windows engineering kit only. Paired recovery with the original service, real delivery and cross-platform qualification remain open. |
-| CP-20-02 | Media processing | OPEN | Complete end-to-end verification and close differences for Media processing. |
-| CP-20-03 | Background execution | PARTIAL | Windows engineering kit only. Paired recovery with the original service, real delivery and cross-platform qualification remain open. |
-| CP-20-04 | Desktop integration | PARTIAL | Windows engineering kit only. Paired recovery with the original service, real delivery and cross-platform qualification remain open. |
-| CP-20-05 | Local storage | PARTIAL | Windows engineering kit only. Paired recovery with the original service, real delivery and cross-platform qualification remain open. |
+| CP-20-01 | Native scheduling | PARTIAL | Paired recovery with the original service, real delivery and cross-platform qualification remain open. |
+| CP-20-02 | Media processing | PARTIAL | No original-to-native paired recovery or production cutover. Local engineering evidence only. |
+| CP-20-03 | Background execution | PARTIAL | Paired recovery with the original service, real delivery and cross-platform qualification remain open. |
+| CP-20-04 | Desktop integration | PARTIAL | Paired recovery with the original service, real delivery and cross-platform qualification remain open. |
+| CP-20-05 | Local storage | PARTIAL | Paired recovery with the original service, real delivery and cross-platform qualification remain open. |
 | CP-20-06 | Performance-sensitive components | OPEN | Complete end-to-end verification and close differences for Performance-sensitive components. |
-| CP-20-07 | CLI | OPEN | Complete end-to-end verification and close differences for CLI. |
-| CP-20-08 | MCP | OPEN | Complete end-to-end verification and close differences for MCP. |
+| CP-20-07 | CLI | PARTIAL | No original-to-native paired recovery or production cutover. Local engineering evidence only. |
+| CP-20-08 | MCP | PARTIAL | No original-to-native paired recovery or production cutover. Local engineering evidence only. |
 | CP-05-X01 | Postral Cloud | OPEN | Complete end-to-end verification and close differences for Postral Cloud. |
 | CP-05-X02 | Postral Community | OPEN | Complete end-to-end verification and close differences for Postral Community. |
 | CP-05-X03 | Postral Desktop | OPEN | Complete end-to-end verification and close differences for Postral Desktop. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `0a8a1da5bae5`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `7f2eca5688ad`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

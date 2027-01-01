@@ -6952,7 +6952,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "docs/commercial/verification.md",
+      "evidence": "evidence/P11/desktop-hosts.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -6964,8 +6964,8 @@
         "P07",
         "P13"
       ],
-      "status": "PARTIAL",
-      "scope": "Apple Silicon CLI, Rust queue and loopback tests passed. The application compiled and the ad hoc bundle passed signature checks. Interactive acceptance and distribution remain open.",
+      "status": "VERIFIED",
+      "scope": "Fresh Apple Silicon Mac installed the ad hoc bundle. Two snapshot-triggered exits, restart, removal and exact SQLite retention passed. No Finder or signed release acceptance.",
       "scenario": "P11"
     },
     {

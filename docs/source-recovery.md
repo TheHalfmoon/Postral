@@ -47,4 +47,4 @@ python3 -B commercial/matrix.py --check
 python3 -B commercial/report.py --check
 ```
 
-The workflow contains the pinned Node version, comparison dependencies and locked Rust commands for the tested revision. If any digest, gate, tag or revision is missing, stop and preserve the original. A passing source check grants no distribution rights. P25 still requires a release archive with qualified package hashes, notices, a software bill of materials and independent acceptance of every release gate.
+The codec check in newer workflow revisions uses an Ubuntu runner with package-verified FFmpeg executables and synthetic input. It does not include these executables in the bundle. The workflow contains the pinned Node version, comparison dependencies and locked Rust commands for the tested revision. If any digest, gate, tag or revision is missing, stop and preserve the original. A passing source check grants no distribution rights. P25 still requires a release archive with qualified package hashes, notices, a software bill of materials and independent acceptance of every release gate.
