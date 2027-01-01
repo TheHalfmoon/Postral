@@ -158,9 +158,10 @@ export class SlackProvider extends SocialAbstract implements SocialProvider {
     if (all?.ok !== false) {
       return;
     }
-    const json = JSON.stringify(all);
+    const json = '{}';
     const message =
-      [all.error, ...(all.errors || [])].filter(Boolean).join(': ') ||
+      [all.error, ...(Array.isArray(all.errors) ? all.errors : [])]
+        .filter((value) => typeof value === 'string' && value).join(': ') ||
       'Slack rejected the request';
     if (
       [
@@ -189,6 +190,7 @@ export class SlackProvider extends SocialAbstract implements SocialProvider {
 
     // Join the channel first
     await fetch(`https://slack.com/api/conversations.join`, {
+      redirect: 'error',
       method: 'POST',
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -199,79 +201,28 @@ export class SlackProvider extends SocialAbstract implements SocialProvider {
       }),
     });
 
-    // Post the main message
-    const posted = await (
-      await fetch(`https://slack.com/api/chat.postMessage`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          channel,
-          username: integration.name,
-          icon_url: integration.picture,
-          blocks: [
-            {
-              type: 'section',
-              text: {
-                type: 'mrkdwn',
-                text: firstPost.message,
-              },
-            },
-            ...(firstPost.media?.length
-              ? firstPost.media.map((m) => ({
-                  type: 'image',
-                  image_url: m.path,
-                  alt_text: '',
-                }))
-              : []),
-          ],
-        }),
-      })
-    ).json();
-    this.checkApiError(posted);
-    const { ts, channel: responseChannel } = posted;
-
-    // Get permalink for the message
-    const { permalink } = await (
-      await fetch(
-        `https://slack.com/api/chat.getPermalink?channel=${responseChannel}&message_ts=${ts}`,
-        {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      )
-    ).json();
-
-    return [
-      {
-        id: firstPost.id,
-        postId: ts,
-        releaseURL: permalink || '',
-        status: 'posted',
-      },
-    ];
+    return this.sendMessage(accessToken, firstPost, integration);
   }
 
-  async comment(
-    id: string,
-    postId: string,
-    lastCommentId: string | undefined,
+  // An interrupted write may already be visible. A non-retryable BadBody
+  // prevents an activity retry from creating a second message or reply.
+  private async sendMessage(
     accessToken: string,
-    postDetails: PostDetails[],
-    integration: Integration
+    post: PostDetails,
+    integration: Integration,
+    threadTs?: string
   ): Promise<PostResponse[]> {
-    const [commentPost] = postDetails;
-    const channel = commentPost.settings.channel;
-    const threadTs = lastCommentId || postId;
-
-    // Post the threaded reply
-    const posted = await (
-      await fetch(`https://slack.com/api/chat.postMessage`, {
+    const channel = post.settings.channel;
+    const uncertain = () => new BadBody(
+      this.identifier, '{}', '{}',
+      'Slack delivery uncertain. Check the channel before posting again.'
+    );
+    let posted;
+    let response: Response;
+    try {
+      response = await fetch('https://slack.com/api/chat.postMessage', {
         method: 'POST',
+        redirect: 'error',
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
@@ -282,48 +233,67 @@ export class SlackProvider extends SocialAbstract implements SocialProvider {
           icon_url: integration.picture,
           thread_ts: threadTs,
           blocks: [
-            {
-              type: 'section',
-              text: {
-                type: 'mrkdwn',
-                text: commentPost.message,
-              },
-            },
-            ...(commentPost.media?.length
-              ? commentPost.media.map((m) => ({
-                  type: 'image',
-                  image_url: m.path,
-                  alt_text: '',
-                }))
-              : []),
+            { type: 'section', text: { type: 'mrkdwn', text: post.message } },
+            ...(post.media || []).map((m) => ({
+              type: 'image',
+              image_url: m.path,
+              alt_text: '',
+            })),
           ],
         }),
-      })
-    ).json();
+      });
+      posted = await response.json();
+    } catch {
+      throw uncertain();
+    }
+
+    if (response.status >= 500 || (posted?.ok === false && posted.ts)) throw uncertain();
     this.checkApiError(posted);
-    const { ts, channel: responseChannel } = posted;
+    if (
+      !response.ok || posted?.ok !== true || posted.error ||
+      typeof channel !== 'string' || !channel || posted.channel !== channel ||
+      typeof posted.ts !== 'string' || !/^[1-9]\d*\.\d{6}$/.test(posted.ts) ||
+      (posted.message?.ts !== undefined && posted.message.ts !== posted.ts)
+    ) {
+      throw uncertain();
+    }
 
-    // Get permalink for the comment
-    const { permalink } = await (
-      await fetch(
-        `https://slack.com/api/chat.getPermalink?channel=${responseChannel}&message_ts=${ts}`,
-        {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
+    // A permalink is optional metadata. Once the write is acknowledged,
+    // failed link lookup must never trigger another chat.postMessage.
+    const ts = posted.ts;
+    let releaseURL = '';
+    try {
+      const query = new URLSearchParams({ channel, message_ts: ts });
+      const read = await fetch('https://slack.com/api/chat.getPermalink?' + query, {
+        redirect: 'error',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      const link = await read.json();
+      if (read.ok && link?.ok === true && typeof link.permalink === 'string') {
+        const url = new URL(link.permalink);
+        if (
+          url.protocol === 'https:' && url.hostname.endsWith('.slack.com') &&
+          !url.username && !url.password && !url.port &&
+          url.pathname === '/archives/' + channel + '/p' + ts.replace('.', '')
+        ) {
+          releaseURL = link.permalink;
         }
-      )
-    ).json();
+      }
+    } catch {
+      // Keep the confirmed message timestamp even if lookup is unavailable.
+    }
+    return [{ id: post.id, postId: ts, releaseURL, status: 'posted' }];
+  }
 
-    return [
-      {
-        id: commentPost.id,
-        postId: ts,
-        releaseURL: permalink || '',
-        status: 'posted',
-      },
-    ];
+  async comment(
+    id: string,
+    postId: string,
+    lastCommentId: string | undefined,
+    accessToken: string,
+    postDetails: PostDetails[],
+    integration: Integration
+  ): Promise<PostResponse[]> {
+    return this.sendMessage(accessToken, postDetails[0], integration, lastCommentId || postId);
   }
 
   async changeProfilePicture(id: string, accessToken: string, url: string) {

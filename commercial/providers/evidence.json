@@ -17,11 +17,11 @@
     },
     {
       "path": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts",
-      "sha256LF": "925bb0095bfd690a85fee8834ca7a7c7a7299eba5edde08606f4596dfbfae11a"
+      "sha256LF": "e1f408f2d78bed56eab241e7f4113febc62e552498cb1a3a0b182f4b0e2ee8d6"
     },
     {
       "path": "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts",
-      "sha256LF": "2883d2869cef999272a60df6a098f3e4ac34c7bbfae4102360a9edaefad2fa5e"
+      "sha256LF": "ffa5be01af1a72af9a4404c0322da0a35bc91ab96490e77e9800dc1d663f2d73"
     },
     {
       "path": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts",
@@ -105,6 +105,7 @@
       "scopes",
       "checkValidity",
       "checkApiError",
+      "sendMessage",
       "post",
       "comment"
     ],
@@ -308,7 +309,7 @@
     ]
   },
   "providerCount": 17,
-  "scenarioCount": 350,
+  "scenarioCount": 394,
   "providers": {
     "threads": {
       "scope": "isolated adapter methods",
@@ -1769,7 +1770,119 @@
           "inMemoryFetchCalls": 2
         },
         {
-          "scenario": "lost write acknowledgement propagates without a second mutation",
+          "scenario": "lost write acknowledgement fails closed without a second mutation",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "message receipt fails closed - unreadable body",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "reply receipt fails closed - unreadable body",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "message receipt fails closed - missing timestamp",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "reply receipt fails closed - missing timestamp",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "message receipt fails closed - malformed timestamp",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "reply receipt fails closed - malformed timestamp",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "message receipt fails closed - timestamp as float",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "reply receipt fails closed - timestamp as float",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "message receipt fails closed - missing channel",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "reply receipt fails closed - missing channel",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "message receipt fails closed - wrong channel",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "reply receipt fails closed - wrong channel",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "message receipt fails closed - inconsistent timestamp",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "reply receipt fails closed - inconsistent timestamp",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "message receipt fails closed - missing acknowledgement",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "reply receipt fails closed - missing acknowledgement",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "message receipt fails closed - contradictory success",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "reply receipt fails closed - contradictory success",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "message receipt fails closed - failed HTTP status",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "reply receipt fails closed - failed HTTP status",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "message receipt fails closed - conflicting rejection and receipt",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "reply receipt fails closed - conflicting rejection and receipt",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "keep confirmed reply without link - transport lost",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "keep confirmed reply without link - malformed response",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "keep confirmed reply without link - untrusted host",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "keep confirmed reply without link - wrong channel",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "keep confirmed reply without link - wrong timestamp",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "keep confirmed reply without link - link lookup rejected",
           "inMemoryFetchCalls": 2
         },
         {
@@ -1797,6 +1910,70 @@
         },
         {
           "scenario": "article creation for personal profile",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "article receipt fails closed - lost acknowledgement",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "article receipt fails closed - malformed response",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "article receipt fails closed - missing ID",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "article receipt fails closed - fractional ID",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "article receipt fails closed - zero ID",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "article receipt fails closed - unsafe integer",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "article receipt fails closed - missing link",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "article receipt fails closed - untrusted link",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "article receipt fails closed - insecure link",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "article receipt fails closed - draft returned",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "article receipt fails closed - wrong author",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "article receipt fails closed - wrong organization",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "article receipt fails closed - embedded refusal",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "article receipt fails closed - failed HTTP status",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "author, selected organization and published status agree",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "expired author grant stops before a second mutation",
           "inMemoryFetchCalls": 1
         },
         {

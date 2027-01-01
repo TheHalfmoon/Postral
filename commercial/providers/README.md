@@ -1,6 +1,6 @@
 # Offline provider contracts
 
-These 350 scenarios execute selected TypeScript methods from seventeen provider adapters. All response bodies, status codes, identifiers, timestamps and SDK exchanges are synthetic. No publishing account is connected. The results establish local behavior only. They do not qualify a provider, a production workflow, a sandbox or a live delivery.
+These 394 scenarios execute selected TypeScript methods from seventeen provider adapters. All response bodies, status codes, identifiers, timestamps and SDK exchanges are synthetic. No publishing account is connected. The results establish local behavior only. They do not qualify a provider, a production workflow, a sandbox or a live delivery.
 
 ## Qualification prerequisites
 
@@ -37,12 +37,12 @@ After an intentional source change, inspect the affected scenarios and refresh t
 | `discord` | 33 | Guild and destination checks, media, replies, thread binding, missing or inconsistent receipts and bounded retries. Forum creation remains unsupported. |
 | `pinterest` | 27 | Pin intent and account checks, upload registration, video processing, publication and bounded report dates |
 | `tiktok` | 41 | Video chunks, photo requests, status polling, moderation, refresh, public receipts and observed counters |
-| `slack` | 13 | Channel join, ordered image blocks, threaded replies, permalink lookup, scope limits, API refusals and lost acknowledgement |
-| `devto` | 9 | Personal and organization articles, canonical URL rejection, lifetime counts, bookmarks, missing and unavailable measurements |
+| `slack` | 41 | Channel join, ordered image blocks, threaded replies, permalink lookup, scope limits, API refusals and lost acknowledgement |
+| `devto` | 25 | Personal and organization articles, canonical URL rejection, lifetime counts, bookmarks, missing and unavailable measurements |
 
 ## Slack and Dev.to
 
-[Slack and Dev.to](slack-devto.cjs) exercise retained request construction and response handling in memory. In Slack a successful HTTP response can carry a rejected message. The suite checks that rejection before permalink lookup. A missing permalink after an acknowledged message leaves the timestamp available for reconciliation. A lost response requires checking the remote channel before any retry. Dev.to totals are lifetime observations dated at collection. The reaction count excludes bookmarks. Neither adapter has been qualified for malformed success receipts or durable recovery after a worker interruption.
+[Slack and Dev.to](slack-devto.cjs) exercise retained request construction and response handling in memory. In Slack a successful HTTP response can carry a rejected message. The suite checks that rejection before permalink lookup. A missing permalink after an acknowledged message leaves the timestamp available for reconciliation. A lost response requires checking the remote channel before any retry. Dev.to totals are lifetime observations dated at collection. The reaction count excludes bookmarks. Malformed receipts and interrupted writes now fail with a non-retryable provider error. Slack requires an acknowledged timestamp for the requested channel on both messages and replies. Dev.to requires a positive numeric article ID and an HTTPS article link on dev.to, and rejects conflicting author, organization or publication data. Explicit authorization refusals remain separate. These tests cannot establish durable recovery after a worker interruption or verify that a remote object exists.
 
 ## Method
 

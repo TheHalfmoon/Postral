@@ -68,7 +68,7 @@ function register(id, methods, parent = 'SocialAbstract') {
   constructorNames[id] = name;
 }
 register('dribbble','scopes refreshToken exchangeAuthorization shotId post');
-register('slack','scopes checkValidity checkApiError post comment');
+register('slack','scopes checkValidity checkApiError sendMessage post comment');
 register('devto','handleErrors post postAnalytics');
 register('facebook',
   'handleErrors checkValidity postPending postNonStory checkPostStatus finalizePost analytics postAnalytics videoPostAnalytics');
@@ -139,7 +139,7 @@ function fixture(id, replies = [], options = {}) {
     if (!queue.length) throw new Error('unscripted request');
     const next = queue.shift();
     if (next.error) throw new Error('synthetic connection lost');
-    return new Response(JSON.stringify(next.body ?? {}), {status: next.status || 200, headers: next.headers});
+    return new Response(next.raw ?? JSON.stringify(next.body ?? {}), {status: next.status || 200, headers: next.headers});
   };
   const context = vm.createContext(Object.assign(Object.create(null), {
     URL, URLSearchParams, FormData: options.formData || FormData, Headers, Blob, Date: FixedDate, capitalize, upperFirst, lowerCase, striptags,

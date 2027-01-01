@@ -7,7 +7,7 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "35f2c0dca1a9ec58f12f9e30a21e258baf31081c846d52314939f35cb88a348f",
+  "inventorySha256": "05810edd395afdf8fdb337537d45853457328c51d7a786ab7b1db7e32f8e1835",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
@@ -19,8 +19,8 @@
       "CONTRACT_DIFFERENCE": 1
     },
     "sources": {
-      "namespaceOnly": 191,
-      "changed": 62,
+      "namespaceOnly": 190,
+      "changed": 63,
       "same": 57,
       "missing": 21
     },
@@ -1031,8 +1031,8 @@
         "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts"
       ],
       "counts": {
-        "namespaceOnly": 84,
-        "changed": 24,
+        "namespaceOnly": 83,
+        "changed": 25,
         "same": 14
       },
       "scope": [
@@ -10022,9 +10022,9 @@
       "current": "0982f550471a822a8ee353e9acc0e9c95fc726ad4df16958ba8a50f5d6c4dc3c"
     },
     "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "67f94cfa58858698b7d7e4b928b5d3cf8e392170699d8a3f403e497863c3becc",
-      "current": "2883d2869cef999272a60df6a098f3e4ac34c7bbfae4102360a9edaefad2fa5e"
+      "current": "ffa5be01af1a72af9a4404c0322da0a35bc91ab96490e77e9800dc1d663f2d73"
     },
     "libraries/nestjs-libraries/src/integrations/social/discord.provider.ts": {
       "result": "changed",
@@ -10139,7 +10139,7 @@
     "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts": {
       "result": "changed",
       "reference": "46a16b6e204fd4d0319db49630ab0c81983f71e098749098ac994efd2651e72d",
-      "current": "925bb0095bfd690a85fee8834ca7a7c7a7299eba5edde08606f4596dfbfae11a"
+      "current": "e1f408f2d78bed56eab241e7f4113febc62e552498cb1a3a0b182f4b0e2ee8d6"
     },
     "libraries/nestjs-libraries/src/integrations/social/telegram.provider.ts": {
       "result": "changed",

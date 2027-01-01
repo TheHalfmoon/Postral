@@ -6,7 +6,7 @@ module.exports = async ({check, fake, item, reply, eq, route, bearer, message, B
   const base = 'https://slack.com/api/';
   const channel = 'C101';
   const ts = '1893330001.124501';
-  const permalink = 'https://workspace.invalid/archives/C101/p1893330001124501';
+  const permalink = 'https://postral-fixture.slack.com/archives/C101/p1893330001124501';
   const icon = 'https://media.invalid/profile.png';
   const name = 'Fixture';
   const profile = {name, picture: icon};
@@ -23,6 +23,7 @@ module.exports = async ({check, fake, item, reply, eq, route, bearer, message, B
   function verify(calls, thread) {
     const [write, read] = calls.slice(-2);
     calls.forEach(bearer);
+    assert.equal(write.redirect,'error');
     route(write,'POST',base+'chat.postMessage');
     assert.equal(write.headers['Content-Type'],'application/json');
     eq(JSON.parse(write.body), {channel, username:name, icon_url:icon, blocks, ...(thread ? {thread_ts:thread} : {})});
@@ -50,8 +51,41 @@ module.exports = async ({check, fake, item, reply, eq, route, bearer, message, B
       assert.rejects(comment(p), e=>e instanceof BadBody && e.message==='invalid_blocks: image unavailable'));
   await slack('rate refusal raised without repeating message creation', [join,reply({ok:false,error:'ratelimited'},429)],
     async p => assert.rejects(send(p), /ratelimited/));
-  await slack('lost write acknowledgement propagates without a second mutation', [join,{error:true}],
-    async p => assert.rejects(send(p), /synthetic connection lost/));
+  const uncertain = (request,provider)=>assert.rejects(request,e=>{
+    assert(e instanceof BadBody);
+    assert.match(e.message, /uncertain/);
+    assert.deepEqual(e.details,[{identifier:provider,json:'{}',body:'{}'}]);
+    return true;
+  });
+  await slack('lost write acknowledgement fails closed without a second mutation', [join,{error:true}],
+    async p => uncertain(send(p),'slack'));
+  for (const [label, response] of [
+    ['unreadable body',{raw:'not-json'}],
+    ['missing timestamp',reply({ok:true,channel})],
+    ['malformed timestamp',reply({ok:true,channel,ts:'123bad'})],
+    ['timestamp as float',reply({ok:true,channel,ts:123.0001})],
+    ['missing channel',reply({ok:true,ts})],
+    ['wrong channel',reply({ok:true,channel:'C202',ts})],
+    ['inconsistent timestamp',reply({ok:true,channel,ts,message:{ts:'1985224401.000001'}})],
+    ['missing acknowledgement',reply({channel,ts})],
+    ['contradictory success',reply({ok:true,channel,ts,error:'invalid_auth'})],
+    ['failed HTTP status',reply({ok:true,channel,ts},503)],
+    ['conflicting rejection and receipt',reply({ok:false,channel,ts,error:'invalid_auth'})],
+  ]) {
+    await slack('message receipt fails closed - '+label,[join,response],async p=>uncertain(send(p),'slack'));
+    await slack('reply receipt fails closed - '+label,[response],async p=>uncertain(comment(p),'slack'));
+  }
+  for (const [label,response] of [
+    ['transport lost',{error:true}],
+    ['malformed response',{raw:'not-json'}],
+    ['untrusted host',reply({ok:true,permalink:permalink.replace('slack.com','slack.com.invalid')})],
+    ['wrong channel',reply({ok:true,permalink:permalink.replace('C101','C202')})],
+    ['wrong timestamp',reply({ok:true,permalink:permalink+'9'})],
+    ['link lookup rejected',reply({ok:false,permalink})],
+  ]) {
+    await slack('keep confirmed reply without link - '+label,[sent,response],async p=>
+      eq(await comment(p,'prior'), [{...expected[0],releaseURL:''}]));
+  }
   await slack('unavailable permalink keeps the message timestamp', [join,sent,reply({ok:false,error:'message_not_found'})],
     async p => eq(await send(p), [{...expected[0],releaseURL:''}]));
   await slack('channel list scope excludes private groups', [], async p=>{
@@ -77,12 +111,36 @@ module.exports = async ({check, fake, item, reply, eq, route, bearer, message, B
       [reply({id:813,url},201)], async (p,calls)=>{
         eq(await post(p, full ? settings : {title}), [{id:'draft-a',status:'completed',postId:id,releaseURL:url}]);
         const [request] = calls;
+        assert.equal(request.redirect,'error');
         route(request,'POST',api+'articles');
         assert.equal(request.headers['api-key'],fake);
         eq(JSON.parse(request.body), {article:{title, body_markdown:message, published:true,
           ...(full ? {main_image:media[0].path, organization_id:52, canonical_url:canonical, tags:['dev','web']} : {})}});
       });
   }
+  for (const [label,response] of [
+    ['lost acknowledgement',{error:true}],
+    ['malformed response',{raw:'not-json'}],
+    ['missing ID',reply({url})],
+    ['fractional ID',reply({id:123.5,url})],
+    ['zero ID',reply({id:0,url})],
+    ['unsafe integer',reply({id:Number.MAX_SAFE_INTEGER+1,url})],
+    ['missing link',reply({id:813})],
+    ['untrusted link',reply({id:813,url:'https://dev.to.invalid/fixture/example'})],
+    ['insecure link',reply({id:813,url:'http://dev.to/fixture/example'})],
+    ['draft returned',reply({id:813,url,published:false})],
+    ['wrong author',reply({id:813,url,user:{user_id:'other'}})],
+    ['wrong organization',reply({id:813,url,organization:{id:21}})],
+    ['embedded refusal',reply({id:813,url,error:'private-detail'})],
+    ['failed HTTP status',reply({id:813,url},503)],
+  ]) {
+    await dev('article receipt fails closed - '+label,[response],async p=>uncertain(post(p,settings),'devto'));
+  }
+  await dev('author, selected organization and published status agree',
+    [reply({id:813,url,user:{user_id:'author'},organization:{id:52},published:true})],
+    async p=>eq(await post(p,settings),[{id:'draft-a',status:'completed',postId:id,releaseURL:url}]));
+  await dev('expired author grant stops before a second mutation',[reply({error:'unauthorized'},401)],
+    async p=>assert.rejects(post(p,settings),RefreshToken));
   await dev('duplicate canonical URL is a content rejection', [reply({error:'Canonical url has already been taken'},422)],
     async p=>assert.rejects(post(p,settings), e=>e instanceof BadBody && e.message==='Canonical URL already exists'));
   for (const [label, response, totals] of [

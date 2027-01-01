@@ -5,7 +5,7 @@ import {
   PostResponse,
   SocialProvider,
 } from '@postral/nestjs-libraries/integrations/social/social.integrations.interface';
-import { SocialAbstract } from '@postral/nestjs-libraries/integrations/social.abstract';
+import { BadBody, RefreshToken, SocialAbstract } from '@postral/nestjs-libraries/integrations/social.abstract';
 import dayjs from 'dayjs';
 import { Integration } from '@prisma/client';
 import { makeSecureId } from '@postral/nestjs-libraries/services/make.secure.id';
@@ -152,9 +152,16 @@ export class DevToProvider extends SocialAbstract implements SocialProvider {
     integration: Integration
   ): Promise<PostResponse[]> {
     const { settings } = postDetails?.[0] || { settings: {} };
-    const { id: postId, url } = await (
-      await this.fetch(`https://dev.to/api/articles`, {
+    // Never repeat a create after a lost response or an unbound success.
+    const uncertain = () => new BadBody(
+      this.identifier, '{}', '{}',
+      'Dev.to delivery uncertain. Check the article dashboard before posting again.'
+    );
+    let receipt;
+    try {
+      const response = await this.fetch('https://dev.to/api/articles', {
         method: 'POST',
+        redirect: 'error',
         body: JSON.stringify({
           article: {
             title: settings.title,
@@ -174,8 +181,29 @@ export class DevToProvider extends SocialAbstract implements SocialProvider {
           'Content-Type': 'application/json',
           'api-key': accessToken,
         },
-      })
-    ).json();
+      }, this.identifier);
+      receipt = await response.json();
+    } catch (error) {
+      if (error instanceof RefreshToken) {
+        throw new RefreshToken(this.identifier, '{}', '{}', 'Dev.to access expired');
+      }
+      if (error instanceof BadBody && error.message === 'Canonical URL already exists') {
+        throw new BadBody(this.identifier, '{}', '{}', error.message);
+      }
+      throw uncertain();
+    }
+
+    const { id: postId, url } = receipt || {};
+    if (
+      !Number.isSafeInteger(postId) || postId <= 0 ||
+      typeof url !== 'string' || !/^https:\/\/dev\.to\/[\w-]+\/[\w-]+$/.test(url) ||
+      receipt.error || receipt.published === false ||
+      (receipt.user?.user_id !== undefined && String(receipt.user.user_id) !== String(id)) ||
+      (receipt.organization?.id !== undefined &&
+        String(receipt.organization.id) !== String(settings.organization))
+    ) {
+      throw uncertain();
+    }
 
     return [
       {
