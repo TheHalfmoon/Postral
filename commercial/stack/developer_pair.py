@@ -127,6 +127,53 @@ def open_mcp(token):
     return rpc,init,names
 
 
+def settings_probe(token,org):
+    """Read the real v1 schema of every registered integration under one scoped grant."""
+    from content_limits import LIMITS
+    from journey import HOST
+    def get(key,expected):
+        conn=HTTPConnection(HOST,3000,timeout=20)
+        try:
+            conn.request('GET','/public/v1/integration-settings/'+key,headers={'Authorization':token})
+            response=conn.getresponse()
+            assert response.status==expected,(key,response.status)
+            return json.loads(response.read())
+        finally:
+            conn.close()
+    def snapshot():
+        return app.sql("""SELECT jsonb_agg(to_jsonb(i) ORDER BY id) FROM "Integration" i
+            WHERE id LIKE 'schema-case-%' AND "organizationId"=:'org'""",org=org)
+    app.sql("""INSERT INTO "Integration"(id,"internalId","organizationId",name,"providerIdentifier",
+        type,token,disabled,"refreshNeeded","inBetweenSteps",scopes)
+        SELECT 'schema-case-'||p,p,:'org',p,p,'social','sentinel-only',false,false,false,'[]'
+        FROM jsonb_array_elements_text(:'names'::jsonb) AS providers(p)""",
+        names=json.dumps(list(LIMITS)),org=org)
+    before=snapshot()
+    assert len(json.loads(before))==len(LIMITS)
+    records={}
+    for provider,limit in LIMITS.items():
+        raw=get('schema-case-'+provider,200)
+        assert set(raw)=={'output'} and 'sentinel-only' not in json.dumps(raw)
+        out=raw['output']
+        assert out['maxLength']==limit and isinstance(out['rules'],str),provider
+        assert isinstance(out['tools'],list)
+        schema=out['settings']
+        assert schema=='No additional settings required' or isinstance(schema,dict),provider
+        props=schema.get('properties',{}) if isinstance(schema,dict) else {}
+        records[provider]=dict(maxLength=limit,fields=sorted(props),
+            required=sorted(schema.get('required',[])) if isinstance(schema,dict) else [],
+            tools=sorted(t['methodName'] for t in out['tools']),rules=bool(out['rules']))
+        print('SCHEMA',provider,len(props),len(out['tools']))
+    assert snapshot()==before
+    def withdrawn(capture):
+        for provider in LIMITS:
+            get('schema-case-'+provider,401)
+        assert snapshot()==before
+        app.sql("""DELETE FROM "Integration" WHERE id LIKE 'schema-case-%' AND "organizationId"=:'org'""",org=org)
+        capture('scopedSettings',schemas=records,authorized=200,withdrawn=401,unchanged=True)
+    return withdrawn
+
+
 def mutations(token,org):
     from journey import WEB, HOST
     def send(method,path,expected,body=None):
@@ -237,7 +284,9 @@ def mcp(token,org):
     item,=body['output']
     assert item['id']=='cli-linked' and item['platform']=='threads' and item['name']=='Fixture'
     assert isinstance(item['reconnectSuggested'],bool) and isinstance(item['picture'],str)
+    settings_revoked=settings_probe(token,org)
     def revoked(capture):
+        settings_revoked(capture)
         rpc('tools/call',args,4,401)
         authorized_clients(token,401)
         withdrawn(row['id'],capture)
