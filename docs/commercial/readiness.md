@@ -16,7 +16,7 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 15 | 0 | 4 | 13 |
 | Customer journeys | 25 | 18 | 0 | 6 | 1 |
-| Capabilities | 516 | 70 | 135 | 2 | 309 |
+| Capabilities | 516 | 70 | 137 | 2 | 307 |
 
 ## Preserved V1 records
 
@@ -96,7 +96,7 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | CW01 · Discovery and provenance | 7 | 0 | 5 | 0 | 2 |
 | CW02 · Application integration | 15 | 6 | 2 | 0 | 7 |
 | CW03 · Organizations, workspaces and brands | 42 | 11 | 11 | 0 | 20 |
-| CW04 · Subscriptions and limits | 53 | 1 | 32 | 0 | 20 |
+| CW04 · Subscriptions and limits | 53 | 1 | 34 | 0 | 18 |
 | CW05 · Public pages, onboarding and consoles | 51 | 34 | 1 | 0 | 16 |
 | CW06 · Content, media and approvals | 66 | 14 | 2 | 0 | 50 |
 | CW07 · Channels and publishing | 66 | 0 | 28 | 0 | 38 |
@@ -200,7 +200,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | ID | Capability | Status | Remaining work |
 | --- | --- | --- | --- |
 | CP-09-01 | Monthly subscriptions | PARTIAL | Complete end-to-end verification and close differences for Monthly subscriptions. |
-| CP-09-02 | Annual subscriptions | PARTIAL | Compare real sandbox statements and authorized lifecycle changes. Payments are disabled. |
+| CP-09-02 | Annual subscriptions | PARTIAL | No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled. |
 | CP-09-03 | Free trials | PARTIAL | Complete end-to-end verification and close differences for Free trials. |
 | CP-09-04 | Subscription activation | PARTIAL | Complete end-to-end verification and close differences for Subscription activation. |
 | CP-09-05 | Upgrades | PARTIAL | Complete end-to-end verification and close differences for Upgrades. |
@@ -211,16 +211,16 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-09-10 | Failed payment handling | PARTIAL | Complete end-to-end verification and close differences for Failed payment handling. |
 | CP-09-11 | Grace periods | PARTIAL | Complete end-to-end verification and close differences for Grace periods. |
 | CP-09-12 | Refund recording | PARTIAL | Complete end-to-end verification and close differences for Refund recording. |
-| CP-09-13 | Invoices | OPEN | Complete end-to-end verification and close differences for Invoices. |
-| CP-09-14 | Receipts | OPEN | Complete end-to-end verification and close differences for Receipts. |
+| CP-09-13 | Invoices | PARTIAL | No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled. |
+| CP-09-14 | Receipts | PARTIAL | No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled. |
 | CP-09-15 | Discount codes | OPEN | Complete end-to-end verification and close differences for Discount codes. |
 | CP-09-16 | Promotional offers | OPEN | Complete end-to-end verification and close differences for Promotional offers. |
 | CP-09-17 | Enterprise contracts | OPEN | Complete end-to-end verification and close differences for Enterprise contracts. |
 | CP-09-18 | Tax configuration | OPEN | Complete end-to-end verification and close differences for Tax configuration. |
-| CP-09-19 | Customer billing portal | PARTIAL | Compare real sandbox statements and authorized lifecycle changes. Payments are disabled. |
+| CP-09-19 | Customer billing portal | PARTIAL | No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled. |
 | CP-09-20 | Usage-based limits | PARTIAL | Compare real sandbox statements and authorized lifecycle changes. Payments are disabled. |
-| CP-09-21 | Billing reconciliation | PARTIAL | Compare real sandbox statements and authorized lifecycle changes. Payments are disabled. |
-| CP-09-22 | Subscription history | PARTIAL | Compare real sandbox statements and authorized lifecycle changes. Payments are disabled. |
+| CP-09-21 | Billing reconciliation | PARTIAL | No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled. |
+| CP-09-22 | Subscription history | PARTIAL | No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled. |
 | CP-09-23 | Stripe | OPEN | Complete end-to-end verification and close differences for Stripe. |
 | CP-09-24 | Paddle | OPEN | Complete end-to-end verification and close differences for Paddle. |
 | CP-09-25 | Lemon Squeezy | OPEN | Complete end-to-end verification and close differences for Lemon Squeezy. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `a76dd8d4f087`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `550b0d6f18fa`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

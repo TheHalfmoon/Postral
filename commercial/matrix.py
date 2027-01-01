@@ -250,6 +250,13 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
             implementation='The owner sees catalog quotes, period, usage and redacted event history. A reconciliation check detects missing or inconsistent ledger entries.'
             gap='Compare real sandbox statements and authorized lifecycle changes. Payments are disabled.'
             evidence=hosted+['commercial/db/007.sql','commercial/db/reconciliation.sql',ui+'commercial/subscription.tsx']
+        if key in ('CP-09-13','CP-09-14','CP-09-19','CP-09-21','CP-09-22','CP-09-02'):
+            status='PARTIAL'
+            implementation='Owner downloads original issuer files with amount, currency and digest checks. Internal comparison covers the full event sequence, contract and stored documents. Annual renewal uses a temporary test catalog.'
+            evidence=hosted+['commercial/db/007.sql','commercial/db/022.sql','commercial/db/023.sql',
+                'commercial/db/annual.sql','commercial/db/documents-test.cjs','commercial/db/results.txt',
+                routes+'commercial-billing.routes.ts',ui+'commercial/subscription.tsx','commercial/stack/browser.py']
+            gap='No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled.'
         if key in ('CP-15-01','CP-15-02','CP-15-03','CP-15-04','CP-15-05','CP-15-06','CP-15-07','CP-15-09','CP-15-10','CP-15-X01','CP-15-X02'):
             status='PARTIAL'
             implementation='Local model task and voice inputs with per-attempt consent, owner authorization and a UTC daily meter. No inference quality or paid service approval.'

@@ -2,6 +2,12 @@
 
 **No customer launch.** This extends [the founder-reviewed revision](https://github.com/TheHalfmoon/Postral/commit/beec674fb570e776c8bb8cabf77940fa49f012f2). The [current register and decision](readiness.md) and [searchable bilingual dashboard](dashboard.html) are generated from the same data. Open the HTML from a source checkout. Neither a local proof nor the existence of a feature grants commercial acceptance.
 
+## Billing documents and reconciliation
+
+The [download path](https://github.com/TheHalfmoon/Postral/commit/f650e28ce3c03ea3c490bec417f8659ec2b95f2a) passed [hosted engineering](https://github.com/TheHalfmoon/Postral/actions/runs/53076187977) and [Chromium](https://github.com/TheHalfmoon/Postral/actions/runs/53076183368). At 375 and 1366 pixels in English and Arabic, the owner downloaded an invoice and a receipt. The browser compared each PDF with the isolated issuer fixture, verified the amount and currency and confirmed a second organization could not fetch it. The mounted UI also rejected changed bytes and an incomplete response.
+
+[Full statement comparison](https://github.com/TheHalfmoon/Postral/commit/41982615ab066040f1bd2eff62f82faa0468e653) detects differences before the most recent 50 events. The [database run](../../commercial/db/results.txt) checked 54 events, a changed early event, a missing renewal, a wrong cycle, a duplicate and a foreign subscription. Missing issuer files raised a discrepancy until import. The final 113-table restore passed without weakening the schema comparison. CJ19 and CG08 remain externally blocked. Test PDFs and a temporary annual catalog do not qualify an issuer, a merchant, checkout or live payment collection.
+
 ## Agency publication and archive boundaries
 
 The [confirmation change](https://github.com/TheHalfmoon/Postral/commit/500705219ad04f519324127f2ed1b8cab63c8ad5) and [hosted run](https://github.com/TheHalfmoon/Postral/actions/runs/53023388463) cover two legitimate clients of the same owner. The browser tried swapping workspace, brand and channel, compared unchanged reviews and held jobs, and downloaded the two archives independently. The PostgreSQL suite repeated the schedule checks **after** approval, admitted the original target alone and observed no delivery. It also tested six changed confirmation fields against a valid future Mastodon job. Rejection left neither a job nor a consent audit. A restored copy refused the full original request. CG19 covers these Cloud checks. The public provider was never contacted.

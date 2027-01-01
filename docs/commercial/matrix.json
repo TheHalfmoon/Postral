@@ -1455,8 +1455,8 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "The owner sees catalog quotes, period, usage and redacted event history. A reconciliation check detects missing or inconsistent ledger entries.",
-      "gap": "Compare real sandbox statements and authorized lifecycle changes. Payments are disabled.",
+      "implementation": "Owner downloads original issuer files with amount, currency and digest checks. Internal comparison covers the full event sequence, contract and stored documents. Annual renewal uses a temporary test catalog.",
+      "gap": "No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled.",
       "dependencies": [
         "CW01"
       ],
@@ -1468,8 +1468,14 @@
         "commercial/browser/journeys.cjs",
         "docs/commercial/verification.md",
         "commercial/db/007.sql",
-        "commercial/db/reconciliation.sql",
-        "apps/frontend/src/components/commercial/subscription.tsx"
+        "commercial/db/022.sql",
+        "commercial/db/023.sql",
+        "commercial/db/annual.sql",
+        "commercial/db/documents-test.cjs",
+        "commercial/db/results.txt",
+        "apps/backend/src/api/routes/commercial-billing.routes.ts",
+        "apps/frontend/src/components/commercial/subscription.tsx",
+        "commercial/stack/browser.py"
       ],
       "readiness": "PARTIAL"
     },
@@ -1692,15 +1698,29 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Invoices.",
+      "implementation": "Owner downloads original issuer files with amount, currency and digest checks. Internal comparison covers the full event sequence, contract and stored documents. Annual renewal uses a temporary test catalog.",
+      "gap": "No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Invoices — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/007.sql",
+        "commercial/db/022.sql",
+        "commercial/db/023.sql",
+        "commercial/db/annual.sql",
+        "commercial/db/documents-test.cjs",
+        "commercial/db/results.txt",
+        "apps/backend/src/api/routes/commercial-billing.routes.ts",
+        "apps/frontend/src/components/commercial/subscription.tsx",
+        "commercial/stack/browser.py"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-09-14",
@@ -1711,15 +1731,29 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Receipts.",
+      "implementation": "Owner downloads original issuer files with amount, currency and digest checks. Internal comparison covers the full event sequence, contract and stored documents. Annual renewal uses a temporary test catalog.",
+      "gap": "No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Receipts — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "commercial/db/007.sql",
+        "commercial/db/022.sql",
+        "commercial/db/023.sql",
+        "commercial/db/annual.sql",
+        "commercial/db/documents-test.cjs",
+        "commercial/db/results.txt",
+        "apps/backend/src/api/routes/commercial-billing.routes.ts",
+        "apps/frontend/src/components/commercial/subscription.tsx",
+        "commercial/stack/browser.py"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-09-15",
@@ -1806,8 +1840,8 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "The owner sees catalog quotes, period, usage and redacted event history. A reconciliation check detects missing or inconsistent ledger entries.",
-      "gap": "Compare real sandbox statements and authorized lifecycle changes. Payments are disabled.",
+      "implementation": "Owner downloads original issuer files with amount, currency and digest checks. Internal comparison covers the full event sequence, contract and stored documents. Annual renewal uses a temporary test catalog.",
+      "gap": "No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled.",
       "dependencies": [
         "CW01"
       ],
@@ -1819,8 +1853,14 @@
         "commercial/browser/journeys.cjs",
         "docs/commercial/verification.md",
         "commercial/db/007.sql",
-        "commercial/db/reconciliation.sql",
-        "apps/frontend/src/components/commercial/subscription.tsx"
+        "commercial/db/022.sql",
+        "commercial/db/023.sql",
+        "commercial/db/annual.sql",
+        "commercial/db/documents-test.cjs",
+        "commercial/db/results.txt",
+        "apps/backend/src/api/routes/commercial-billing.routes.ts",
+        "apps/frontend/src/components/commercial/subscription.tsx",
+        "commercial/stack/browser.py"
       ],
       "readiness": "PARTIAL"
     },
@@ -1860,8 +1900,8 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "The owner sees catalog quotes, period, usage and redacted event history. A reconciliation check detects missing or inconsistent ledger entries.",
-      "gap": "Compare real sandbox statements and authorized lifecycle changes. Payments are disabled.",
+      "implementation": "Owner downloads original issuer files with amount, currency and digest checks. Internal comparison covers the full event sequence, contract and stored documents. Annual renewal uses a temporary test catalog.",
+      "gap": "No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled.",
       "dependencies": [
         "CW01"
       ],
@@ -1873,8 +1913,14 @@
         "commercial/browser/journeys.cjs",
         "docs/commercial/verification.md",
         "commercial/db/007.sql",
-        "commercial/db/reconciliation.sql",
-        "apps/frontend/src/components/commercial/subscription.tsx"
+        "commercial/db/022.sql",
+        "commercial/db/023.sql",
+        "commercial/db/annual.sql",
+        "commercial/db/documents-test.cjs",
+        "commercial/db/results.txt",
+        "apps/backend/src/api/routes/commercial-billing.routes.ts",
+        "apps/frontend/src/components/commercial/subscription.tsx",
+        "commercial/stack/browser.py"
       ],
       "readiness": "PARTIAL"
     },
@@ -1887,8 +1933,8 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "The owner sees catalog quotes, period, usage and redacted event history. A reconciliation check detects missing or inconsistent ledger entries.",
-      "gap": "Compare real sandbox statements and authorized lifecycle changes. Payments are disabled.",
+      "implementation": "Owner downloads original issuer files with amount, currency and digest checks. Internal comparison covers the full event sequence, contract and stored documents. Annual renewal uses a temporary test catalog.",
+      "gap": "No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled.",
       "dependencies": [
         "CW01"
       ],
@@ -1900,8 +1946,14 @@
         "commercial/browser/journeys.cjs",
         "docs/commercial/verification.md",
         "commercial/db/007.sql",
-        "commercial/db/reconciliation.sql",
-        "apps/frontend/src/components/commercial/subscription.tsx"
+        "commercial/db/022.sql",
+        "commercial/db/023.sql",
+        "commercial/db/annual.sql",
+        "commercial/db/documents-test.cjs",
+        "commercial/db/results.txt",
+        "apps/backend/src/api/routes/commercial-billing.routes.ts",
+        "apps/frontend/src/components/commercial/subscription.tsx",
+        "commercial/stack/browser.py"
       ],
       "readiness": "PARTIAL"
     },
