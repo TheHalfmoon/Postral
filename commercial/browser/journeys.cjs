@@ -281,6 +281,25 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   assert.equal(ledger.quota.channels.used,0);
   assert.equal(ledger.contract.annualCents,catalog.plans[catalog.trialPlan].annualCents);
   assert.deepEqual(ledger.history.map(row=>row.kind),['trial']);
+  mark('plan-quote');
+  const proposal={expectedOrg:org,version:catalog.version,plan:'business',cycle:'monthly'};
+  await call('plan-quote',409,'plan-quote',{...proposal,expectedOrg:randomUUID()});
+  await call('plan-quote',400,'plan-quote',{...proposal,cycle:'annual'});
+  await call('plan-quote',400,'plan-quote',{...proposal,amountCents:1});
+  await call('plan-quote',409,'plan-quote',{...proposal,version:'stale-catalog'});
+  await test('quote-plan').selectOption(proposal.plan);
+  await click('quote-preview');
+  await visible('quote-result');
+  assert.equal(await test('quote-price').textContent(),await page.evaluate(
+    ({lang,cents})=>new Intl.NumberFormat(lang,{style:'currency',currency:'USD',currencyDisplay:'code'}).format(cents/100),
+    {lang,cents:catalog.plans.business.monthlyCents}));
+  assert((await test('quote-members').textContent()).includes(lang==='ar'?'ضمن الحد':'Within limit'));
+  await size(page);
+  await test('quote-plan').selectOption('agency');
+  assert.equal(await test('quote-result').count(),0);
+  await click('quote-preview');
+  await visible('quote-result');
+  assert.deepEqual(await call('subscription'),ledger);
   report('account',lang,width);
 
   await capture(page,lang,width,'workspace');

@@ -8,6 +8,12 @@
 - Trials have no card collection, authorization hold or automatic conversion. The old automatic product and price creation paths were removed. The adapter rejects both unmatched tiers and catalog entries without a verified provider price. The [payment boundary](../../libraries/nestjs-libraries/src/services/payment/payment.boundary.ts) supplies no such mapping.
 - Switching an account sends no payment-provider email updates. An unbilled organization can pass the cancellation step before deletion. A Stripe customer reference or a non-lifetime Stripe subscription without a customer reference requires reconciliation before deletion. Existing app-store subscriptions still require cancellation by their owner in the store. Local account deletion does not cancel store renewal.
 
+## Owner plan comparison
+
+In the Cloud subscription details, choose a monthly plan and compare current usage. The [quote endpoint](../../apps/backend/src/api/routes/commercial-billing.routes.ts) checks the current owner, organization, ledger reconciliation and the complete stored catalog against the application catalog. It recomputes reserved seats, active channels, queued posts, storage and local draft usage. An unpriced interval, extra price field or stale version fails. Changing the selection clears the previous quote.
+
+This is a preflight estimate only. It cannot reserve capacity, alter the subscription, issue a payment request or calculate tax and proration. The [database exercise](../db/console-test.cjs) compares all four offers and checks access after suspension. The [browser journey](../browser/journeys.cjs) compares successive selections in both languages and checks unchanged entitlements and history.
+
 ## Issuer records and reconciliation
 
 Only an internal fixture importer can currently supply issuer files. [The import function](../db/022.sql) accepts an existing activation, renewal or plan change. Its normalized event must carry the issuer document ID, issue instant, USD cents and SHA-256 of the original file for each invoice or receipt. Duplicate imports return the original file ID. Conflicting issuer metadata or bytes are rejected. The PDF envelope and 2 MiB limit are input checks. They do not establish authenticity or file safety. A future connector needs an authenticated source, signature verification, content screening and retention policy before enabling intake. No public upload endpoint exists.

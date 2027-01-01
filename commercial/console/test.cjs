@@ -135,6 +135,7 @@ function mount(responses, operator = false, location) {
     './subscription': load('components/commercial/subscription.tsx', {
       '@postral/helpers/utils/custom.fetch': { useFetch: () => request },
       './subscription.module.css': {},
+      '@postral/helpers/commercial/catalog.json': catalog,
     }),
     '@postral/helpers/commercial/catalog.json': catalog,
     './planner': { Planner: () => null },
@@ -695,6 +696,7 @@ function mountPlanner({
     './subscription': load('components/commercial/subscription.tsx', {
       ...shared,
       './subscription.module.css': {},
+      '@postral/helpers/commercial/catalog.json': catalog,
     }),
     './planner': planner,
     './history': { PublishingHistory: () => null },

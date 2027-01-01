@@ -225,6 +225,22 @@ async function run(db) {
   assert.equal(subscriptionDetail.quota.channels.limit, catalog.plans[catalog.trialPlan].limits.channels);
   assert.deepEqual(subscriptionDetail.reconciliation,{status:'ok',issues:[]});
   assert.equal(subscriptionDetail.history.length,1);
+  const requestQuote = {expectedOrg:org.id,version:catalog.version,plan:'professional',cycle:'monthly'};
+  const quote = (actor=owner,input=requestQuote)=>billing.planQuote(org,actor,'plan-quote',input);
+  await rejected(403,()=>quote(member));
+  await rejected(403,()=>billing.planQuote(org,owner,'unrelated',requestQuote));
+  await rejected(400,()=>quote(owner,{...requestQuote,amountCents:1}));
+  await rejected(409,()=>quote(owner,{...requestQuote,version:'stale-catalog'}));
+  for(const plan of ['creator','professional','business','agency']){
+    const proposal=await quote(owner,{...requestQuote,plan});
+    const tier=catalog.plans[plan];
+    assert.equal(proposal.amountCents,tier.monthlyCents);
+    assert.equal(proposal.resources.storageBytes.limit,tier.limits.storageGiB*1073741824);
+    assert.equal(proposal.resources.channels.used,subscriptionDetail.quota.channels.used);
+    assert.equal(proposal.checkoutEnabled,false);
+  }
+  assert.deepEqual(await billing.subscription(org,owner),subscriptionDetail);
+  console.log('PASS plan quotes, four monthly plans, owner isolation, price tampering and unchanged subscription');
   console.log('PASS billing controller + Prisma · owner trial summary, quota and member denial');
   await require('./review-test.cjs')(db,routes,org,owner,member,created.spaceId);
   await require('./schedule-test.cjs')(db,routes,org,owner,member,created.spaceId);
@@ -258,6 +274,7 @@ async function run(db) {
   await db.userOrganization.updateMany({where:{organizationId:org.id,userId:owner.id},data:{disabled:true}});
   await rejected(403, start);
   await rejected(403, () => billing.subscription(org, owner));
+  await rejected(403, () => quote());
   await db.userOrganization.updateMany({where:{organizationId:org.id,userId:owner.id},data:{disabled:false}});
   await rejected(403, () => routes.trial(org,{id:'outside-user'},'trial',title,org.id));
   assert.deepEqual(await start(),created);

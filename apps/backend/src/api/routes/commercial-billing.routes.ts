@@ -3,6 +3,7 @@ import {
   Controller, ForbiddenException, Get, Header, NotFoundException, UseGuards,
 } from '@nestjs/common';
 import { z } from 'zod';
+import catalog from '@postral/helpers/commercial/catalog.json';
 import type { Organization, User } from '@prisma/client';
 import { GetOrgFromRequest } from '@postral/nestjs-libraries/user/org.from.request';
 import { GetUserFromRequest } from '@postral/nestjs-libraries/user/user.from.request';
@@ -30,6 +31,61 @@ export class CommercialBillingRoutes {
         ) recent),'[]'::jsonb)) AS summary`;
     if (!row?.summary) throw new ForbiddenException();
     return row.summary;
+  }
+
+  @Post('/plan-quote')
+  @Header('Cache-Control', 'private, no-store')
+  async planQuote(@GetOrgFromRequest() org: Pick<Organization,'id'>,
+                  @GetUserFromRequest() user: Pick<User,'id'>,
+                  @Headers('x-postral-action') action: string, @Body() input: unknown) {
+    if (process.env.POSTRAL_CLOUD_PREVIEW !== '1') throw new NotFoundException();
+    if (action !== 'plan-quote') throw new ForbiddenException();
+    const parsed = z.object({
+      expectedOrg: z.string().min(1).max(128),
+      version: z.string().min(1).max(128),
+      plan: z.enum(['creator','professional','business','agency']),
+      cycle: z.enum(['monthly','annual']),
+    }).strict().safeParse(input);
+    if (!parsed.success) throw new BadRequestException();
+    const { expectedOrg, version, plan, cycle } = parsed.data;
+    if (expectedOrg !== org.id || version !== catalog.version) throw new ConflictException();
+    const tier = catalog.plans[plan];
+    const amountCents = cycle === 'monthly' ? tier.monthlyCents : tier.annualCents;
+    if (!amountCents || !Number.isSafeInteger(amountCents) || amountCents < 0)
+      throw new BadRequestException();
+
+    // Recompute on every request. A quote never grants access, changes the
+    // ledger or reserves capacity. Payment adapters cannot redeem this response.
+    const [row] = await this.db.$queryRaw<{
+      summary: null | {
+        contract: {version: string} | null;
+        quota: Record<string, {used: number}>;
+        reconciliation: {status: string};
+      };
+      matches: boolean;
+      seats: number;
+    }[]>`
+      SELECT postral.subscription_summary(${org.id},${user.id}) AS summary,
+        EXISTS(SELECT FROM postral.catalog WHERE version=${version}
+          AND body=${JSON.stringify(catalog)}::jsonb) AS matches,
+        postral.seats(${org.id}) AS seats`;
+    if (!row?.summary) throw new ForbiddenException();
+    const {contract, quota, reconciliation} = row.summary;
+    if (!row.matches || contract?.version !== version || reconciliation.status !== 'ok')
+      throw new ConflictException();
+    const {limits} = tier;
+    const resources = {
+      members: {used:row.seats, limit:limits.members},
+      channels: {used:quota.channels.used, limit:limits.channels},
+      scheduled: {used:quota.scheduled.used, limit:limits.scheduled},
+      storageBytes: {used:quota.storageBytes.used, limit:limits.storageGiB * 1073741824},
+      localDrafts: {used:quota.localDrafts.used, limit:limits.localDrafts},
+    };
+    if (Object.values(resources).some(({used,limit}) =>
+      !Number.isSafeInteger(used) || used < 0 || !Number.isSafeInteger(limit) || limit < 0))
+      throw new ConflictException();
+    return { orgId:org.id, version, plan, cycle, amountCents, currency:catalog.currency,
+      resources, checkoutEnabled:false };
   }
 
   @Post('/billing-document')

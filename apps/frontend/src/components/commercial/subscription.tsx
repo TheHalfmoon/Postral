@@ -2,6 +2,7 @@
 
 import React, { useEffect, useId, useState } from 'react';
 import { useFetch } from '@postral/helpers/utils/custom.fetch';
+import catalog from '@postral/helpers/commercial/catalog.json';
 import styles from './subscription.module.css';
 
 const resources = [
@@ -300,6 +301,96 @@ function Documents({ data, ar }: { data: Snapshot; ar: boolean }) {
   );
 }
 
+const quoted = ['members', ...resources] as const;
+const plans = ['creator','professional','business','agency'] as const;
+type Quote = {
+  orgId: string; version: string; plan: string; cycle: string;
+  amountCents: number; currency: string; checkoutEnabled: boolean;
+  resources: Record<(typeof quoted)[number], {used:number; limit:number}>;
+};
+
+function PlanQuote({ orgId, ar, labels }: {
+  orgId:string; ar:boolean; labels:Record<(typeof resources)[number],string>;
+}) {
+  const request = useFetch();
+  const t = (en:string, arabic:string) => ar ? arabic : en;
+  const locale = ar ? 'ar' : 'en';
+  const [choice, setChoice] = useState<(typeof plans)[number]>('professional');
+  const [quote, setQuote] = useState<Quote | null>();
+  const [busy, setBusy] = useState(false);
+  const active = React.useRef<AbortController | null>(null);
+  useEffect(() => () => active.current?.abort(), []);
+  async function preview() {
+    if (active.current) return;
+    const operation = new AbortController();
+    active.current = operation;
+    setQuote(undefined);
+    setBusy(true);
+    try {
+      const res = await request('/commercial/plan-quote', {
+        method:'POST', cache:'no-store', signal:operation.signal,
+        headers:{'Content-Type':'application/json','x-postral-action':'plan-quote'},
+        body: JSON.stringify({expectedOrg:orgId, version:catalog.version, plan:choice, cycle:'monthly'}),
+      });
+      if (res.status !== 201) throw Error();
+      const result: Quote = await res.json();
+      if (result?.orgId !== orgId || result.version !== catalog.version ||
+          result.checkoutEnabled !== false || result.plan !== choice || result.cycle !== 'monthly' ||
+          result.currency !== 'USD' || result.amountCents !== catalog.plans[choice].monthlyCents ||
+          !quoted.every(key => count(result.resources[key].used) && count(result.resources[key].limit)))
+        throw Error();
+      if (!operation.signal.aborted) setQuote(result);
+    } catch {
+      if (!operation.signal.aborted) setQuote(null);
+    } finally {
+      active.current = null;
+      if (!operation.signal.aborted) setBusy(false);
+    }
+  }
+  return (
+    <section>
+      <h3>{t('Compare monthly plans','مقارنة الخطط الشهرية')}</h3>
+      <div className={styles.row}>
+        <label>
+          {t('Plan to compare','الخطة للمقارنة')}{' '}
+          <select disabled={busy} data-testid="quote-plan" value={choice} onChange={event=>{
+            setQuote(undefined);
+            setChoice(event.target.value as typeof choice);
+          }}>
+            {plans.map(plan=><option key={plan} value={plan}>{plan}</option>)}
+          </select>
+        </label>
+        <button type="button" disabled={busy} data-testid="quote-preview" onClick={preview}>
+          {busy ? t('Checking…','جارٍ التحقق…') : t('Compare with my usage','مقارنة باستهلاكي')}
+        </button>
+      </div>
+      {quote === null && <p role="alert">
+        {t('Could not compare plans. Refresh your subscription and try again.',
+          'تعذّرت مقارنة الخطط. حدّث بيانات الاشتراك وحاول مجددًا.')}
+      </p>}
+      <div aria-live="polite">
+        {quote && <div data-testid="quote-result">
+          <p className={styles.note}>
+            <bdi>{quote.plan}</bdi> · <bdi data-testid="quote-price">
+              {new Intl.NumberFormat(locale,{style:'currency',currency:'USD',currencyDisplay:'code'}).format(quote.amountCents/100)}
+            </bdi>{' '}{t('per month. Your subscription stays unchanged.','شهريًا. لن يتغير اشتراكك.')}
+          </p>
+          <div className={styles.allowances}>
+            {quoted.map(key=>{
+              const {used,limit}=quote.resources[key];
+              return <div key={key} data-testid={'quote-'+key}>
+                <strong>{key==='members' ? t('Reserved seats','المقاعد المحجوزة') : labels[key]}</strong>
+                <bdi dir="ltr">{used.toLocaleString(locale)} / {limit.toLocaleString(locale)}</bdi>
+                <span>{used > limit ? t('Above limit','يتجاوز الحد') : t('Within limit','ضمن الحد')}</span>
+              </div>;
+            })}
+          </div>
+        </div>}
+      </div>
+    </section>
+  );
+}
+
 function Statement({ data, ar }: { data: Snapshot; ar: boolean }) {
   const { contract, quota, reconciliation, history } = data;
   if (!contract || !quota) return null;
@@ -447,6 +538,8 @@ function Statement({ data, ar }: { data: Snapshot; ar: boolean }) {
           'هذه الأسعار تقديرية. لا تجمع المعاينة أي مدفوعات ولا تصدر فواتير.'
         )}
       </p>
+      {reconciliation.status === 'ok' && contract.version === catalog.version &&
+        <PlanQuote orgId={data.orgId} ar={ar} labels={labels} />}
       <Documents data={data} ar={ar} />
       <h3>{t('Subscription history', 'سجل الاشتراك')}</h3>
       <div data-testid="subscription-history">
