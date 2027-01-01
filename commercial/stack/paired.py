@@ -384,6 +384,8 @@ def membership(a,b,messages):
     assert api(preference,cookie=a[0])=={'shortlink':'YES'}
     assert api(preference,cookie=home)=={'shortlink':'ASK'}
     capture('SRC-01ec385214',role=role(),preference=['ASK','YES'],other='ASK',writes=[402,201])
+    app.stage('team editing and approvals',lambda:collaborate(a[0],visitor))
+    app.stage('Temporal scheduling and member read state',lambda:schedules(a[0],visitor,home))
     change('DELETE',target,a[0])
     assert role() is None and orgs(home)=={b[1]}
     _,headers=request('/user/self',cookie=visitor,status=403)
@@ -398,13 +400,25 @@ def reset_profile(cookie,email,org,messages):
     zone='Asia/Riyadh'
     request('/user/timezone',cookie=cookie,body={'timezoneName':zone},status=201)
     assert api('/user/self',cookie=cookie)['timezoneName']==zone
-    assert api('/auth/forgot',body={'email':email},status=201)=={'forgot':True}
-    mail,=[m for m in messages if m['To']==email and m['Subject']=='Reset your password']
-    html=mail.get_body(preferencelist=('html',)).get_content()
-    link,=re.findall(re.escape(WEB)+r'/auth/forgot/([^"]+)"',html)
-    password=secrets.token_urlsafe(24)
-    reset={'token':link,'password':password,'repeatPassword':password}
-    assert [api('/auth/forgot-return',body=reset,status=201)['reset'] for _ in range(2)]==[True,False]
+    import time
+    def renewal(delay):
+        before=len(messages)
+        assert api('/auth/forgot',body={'email':email},status=201)=={'forgot':True}
+        mail,=[m for m in messages[before:] if m['To']==email and m['Subject']=='Reset your password']
+        html=mail.get_body(preferencelist=('html',)).get_content()
+        link,=re.findall(re.escape(WEB)+r'/auth/forgot/([^"]+)"',html)
+        password=secrets.token_urlsafe(24)
+        reset={'token':link,'password':password,'repeatPassword':password}
+        time.sleep(delay)
+        results=[api('/auth/forgot-return',body=reset,status=201)['reset'] for _ in range(2)]
+        return password,results
+    # The preserved checkout compares issuance in whole seconds. Keep the immediate
+    # observation separate and require single-use on the candidate in both cases.
+    _,immediate=renewal(0)
+    assert immediate[0] is True and isinstance(immediate[1],bool)
+    diagnostics['immediateResetReplayDenied']=not immediate[1]
+    password,results=renewal(1.1)
+    assert results==[True,False]
     request('/user/self',cookie=cookie,status=401)
     def login():
         data,headers=request('/auth/login',body={'provider':'LOCAL','email':email,'password':password})
@@ -447,7 +461,7 @@ def history(a):
                       (CASE WHEN i%2=0 THEN 'PUBLISHED' ELSE 'ERROR' END)::"State",
                       CASE WHEN i%2=0 THEN 'external-'||i END,
                       CASE WHEN i%2=0 THEN 'https://example.invalid/history/'||i END,
-                      CASE WHEN i%2=1 THEN 'Provider declined' END,'[]'
+                      CASE WHEN i%2=1 THEN 'Channel disabled' END,'[]'
                FROM generate_series(0,101) i""",org=a[1])
     def read():
         path='/posts?startDate=2023-04-02T00:00:00Z&endDate=2023-04-03T00:00:00Z&page='
@@ -463,7 +477,7 @@ def history(a):
                 assert row['state']==('ERROR' if i%2 else 'PUBLISHED')
                 assert row['releaseURL']==(None if i%2 else 'https://example.invalid/history/'+str(i))
                 assert row['releaseId']==(None if i%2 else 'external-'+str(i))
-                assert row['error']==('Provider declined' if i%2 else None)
+                assert row['error']==("We couldn't post to Mastodon because your News channel is disabled." if i%2 else None)
                 rows.append([row[field] for field in ('id','state','releaseURL','releaseId','error','publishDate')])
         return rows
     before=read()
@@ -596,6 +610,203 @@ def linked_drafts(a):
             deletedStatus=404,otherUnaffected=True,receipt=None)
 
 
+def submit(cookie,content,date,*,mode='draft',previous=None):
+    item={'integration':{'id':'cw02-disconnected'},'settings':{'__type':'threads'},
+          'value':[{'content':content,'image':[]}]}
+    if previous:
+        item['group']=previous['group']
+        item['value'][0]['id']=previous['id']
+    body={'type':mode,'shortLink':False,'date':date,'tags':[],'posts':[item]}
+    created,=api('/posts',cookie=cookie,body=body,status=201)
+    saved,=api('/posts/'+created['postId'],cookie=cookie)['posts']
+    assert saved['content']==content and saved['publishDate']==date
+    return saved
+
+
+def collaborate(owner,member):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    date='2030-02-17T10:00:00.000Z'
+    draft=submit(owner,'Version one',date)
+    key=draft['id']
+    route='/posts/'+key
+    visible='/public'+route+'/comments'
+    barrier=Barrier(2)
+    def edit():
+        barrier.wait(timeout=15)
+        return submit(owner,'Version two',date,previous=draft)
+    def comment():
+        barrier.wait(timeout=15)
+        return api(route+'/comments',cookie=member,body={'content':'Needs review'},status=201)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        editing,commenting=pool.submit(edit),pool.submit(comment)
+        revision,review=editing.result(),commenting.result()
+    assert revision['id']==key==review['postId'] and revision['updatedAt']!=draft['updatedAt']
+    for actor in (owner,member):
+        current,=api(route,cookie=actor)['posts']
+        assert current['content']=='Version two' and current['id']==key
+        note,=api(visible,cookie=actor)['comments']
+        assert note['id']==review['id'] and note['content']=='Needs review' and not note['resolvedAt']
+    capture('PR-FUNC-1626',members=2,visibleToBoth=True,comment=note['content'],
+            revisionChanged=True,samePost=True,content=revision['content'])
+    # Test upstream comment semantics only. No Cloud approval is inferred.
+    resolution='/posts/comments/'+review['id']+'/resolve'
+    assert change('PUT',resolution,owner,{'resolved':True})['resolvedAt']
+    edited=submit(member,'Version three',date,previous=revision)
+    note,=api(visible)['comments']
+    assert note['resolvedAt'] and edited['state']=='DRAFT'
+    for resolved in (False,True):
+        change('PUT',resolution,owner,{'resolved':resolved})
+        edited=submit(owner,'Version three',date,mode='schedule',previous=edited)
+        assert edited['state']=='QUEUE' and edited['id']==key and not edited['releaseId']
+        edited=submit(owner,'Version three',date,previous=edited)
+        assert edited['state']=='DRAFT'
+    capture('PR-FUNC-1624',resolutionRetainedAfterEdit=True,
+            scheduleWithOpenReview=True,scheduleWithResolvedReview=True,finalState='DRAFT')
+
+
+def schedules(owner,member,home):
+    import time
+    from journey import calendar
+    path='/notifications'
+    def unread():
+        return [api(path,cookie=user)['total'] for user in (owner,member,home)]
+    for actor in (owner,member):
+        api(path+'/list',cookie=actor)
+    assert unread()==[0,0,0]
+    first='2030-02-18T23:55:00.000Z'
+    second='2030-02-20T12:05:00.000Z'
+    primary=submit(owner,'Move me',first,mode='schedule')
+    cancelled=submit(owner,'Cancel me',second,mode='schedule')
+    assert primary['state']==cancelled['state']=='QUEUE'
+    bad={'type':'schedule','shortLink':False,'date':first,'tags':[],
+         'posts':[{'integration':{'id':'missing'},'value':[{'content':'Invalid','image':[]}]}]}
+    error=api('/posts',cookie=owner,body=bad,status=400)
+    assert error['message']=='Integration with id missing not found'
+    assert [p['i'] for p in calendar(owner,'18')]==[primary['id']]
+    assert [p['i'] for p in calendar(owner,'20')]==[cancelled['id']]
+    capture('PR-FUNC-1612',dates=[first,second],states=['QUEUE','QUEUE'],invalid=error['message'],writes=2)
+    key=primary['id']
+    route='/posts/'+key+'/date'
+    moved='2030-02-19T00:05:00.000Z'
+    saved=change('PUT',route,owner,{'date':moved,'action':'update'})
+    assert saved['publishDate']==moved and saved['state']=='QUEUE'
+    assert not calendar(owner,'18') and [p['i'] for p in calendar(member,'19')]==[key]
+    assert change('DELETE','/posts/'+cancelled['group'],owner)=={'id':cancelled['id']}
+    assert not calendar(owner,'20')
+    # An immediate due time drives the actual Temporal workflow. The selected
+    # account is disconnected and all provider activity queues remain off.
+    assert app.sql("""SELECT count(*) FROM "Integration" WHERE id='cw02-disconnected'
+                   AND disabled AND "refreshNeeded" """)=='1'
+    change('PUT',route,owner,{'date':'2023-01-01T00:00:00.000Z','action':'schedule'})
+    for _ in range(60):
+        if app.sql("""SELECT count(*) FROM "Errors" WHERE "postId"=:'key'""",key=key)=='1':
+            break
+        time.sleep(0.5)
+    assert app.sql("""SELECT count(*) FROM "Errors" e JOIN "Post" p ON p.id=e."postId"
+                    WHERE p.id=:'key' AND p.state='ERROR' AND p."releaseId" IS NULL
+                    AND p."releaseURL" IS NULL AND e.message='Refresh channel needed'""",key=key)=='1'
+    capture('PR-FUNC-1611',before=first,after=moved,cancelled=1,workerErrors=1,
+            disconnected=True,providerReceipts=0)
+    before=unread()
+    assert before==[1,1,0]
+    message="We couldn't post to threads for Disconnected because you need to reconnect it. Please enable it and try again."
+    def read(user):
+        items=api(path+'/list',cookie=user)['notifications']
+        assert sum(row['content']==message for row in items)==1
+    read(owner)
+    middle=unread()
+    assert middle==[0,1,0]
+    read(member)
+    assert unread()==[0,0,0]
+    capture('PR-FUNC-1623',counts=[before,middle,unread()],content=message,job='Refresh channel needed')
+
+
+def widgets(a):
+    import base64
+    import subprocess
+    from sdk_pair import PNG
+
+    def put(key,value):
+        result=subprocess.check_output(['redis-cli','-h',HOST,'SET',key,value,'EX','300'],
+                                       timeout=5,stderr=subprocess.DEVNULL)
+        assert result.strip()==b'OK'
+    # The widget receives a ticket, never an account cookie. Fixture data is
+    # isolated to each runner's Redis instance and expires after the test.
+    session=secrets.token_hex(16)
+    ticket=secrets.token_hex(32)
+    put('uploadSession:'+session,a[1])
+    put('uploadTicket:'+ticket,json.dumps({'org':a[1],'sessionId':session}))
+    path='/media-widget/status?ticket='
+    request(path+'missing',status=401)
+    assert api(path+ticket)==[]
+    def send(valid,status):
+        boundary='WidgetCase'
+        body=(b'--WidgetCase\r\nContent-Disposition: form-data; name="file"; filename="widget.png"\r\n'
+              b'Content-Type: image/png\r\n\r\n'+base64.b64decode(PNG)+b'\r\n' if valid else b'')
+        conn=HTTPConnection(HOST,3000,timeout=15)
+        try:
+            conn.request('POST','/media-widget/upload?ticket='+ticket,body+b'--WidgetCase--\r\n',
+                         {'Content-Type':'multipart/form-data; boundary='+boundary})
+            response=conn.getresponse()
+            assert response.status==status,response.status
+            return json.loads(response.read())
+        finally:
+            conn.close()
+    assert send(False,400)['message']=='No file provided' and api(path+ticket)==[]
+    media=send(True,201)
+    row,=api(path+ticket)
+    assert row['id']==media['id'] and row['originalName']=='widget.png' and row['path']==media['path']
+    assert row['status']=='ready'
+    put('uploadSession:'+session,'closed')
+    request(path+ticket,status=401)
+    capture('SRC-81e1b460de',statuses=[401,400,201,401],counts=[0,0,1],file=row['originalName'],state=row['status'])
+
+    app.sql("""INSERT INTO "Clipping" (id,"organizationId",url,integrations,"updatedAt")
+               VALUES ('preview-clip',:'org','https://example.invalid/video.mp4','[]',now())""",org=a[1])
+    ticket=secrets.token_hex(32)
+    put('clippingTicket:'+ticket,json.dumps({'org':a[1],'id':'preview-clip'}))
+    def read(seen):
+        result,headers=request('/clipping-widget/status?ticket='+ticket+('&seen=1' if seen else ''))
+        assert headers['Cache-Control']=='no-store'
+        clip=json.loads(result)
+        assert clip['id']=='preview-clip' and not clip['clips']
+        return [clip['status'],clip['report']]
+    states=[read(False),read(True)]
+    app.sql("""UPDATE "Clipping" SET status='failed',error='Fixture failure' WHERE id='preview-clip'""")
+    states.extend([read(False),read(True),read(True)])
+    assert states==[['analysing',False],['analysing',False],['failed',False],['failed',True],['failed',False]]
+    capture('SRC-f556aad7b9',states=states,cache='no-store')
+
+
+def rules(a):
+    cookie=a[0]
+    path='/automations'
+    payload={'platform':'facebook','name':'Review rule','trigger':{'match':'exact','keywords':['hours']},
+             'reply':['Open at noon']}
+    created=api(path,cookie=cookie,body=payload,status=201)
+    key=created['id']
+    original,=api(path,cookie=cookie)
+    assert original['activated'] and original['stats']=={'sent':0,'failed':0,'skipped':0}
+    app.sql("""INSERT INTO "AutomationRun" (id,"organizationId","automationId","integrationId",platform,
+                   "accountId","releaseId","eventId","senderId",text,status,"updatedAt")
+               SELECT 'run-'||i,:'org',:'key','synthetic','facebook','page','source','event-'||i,
+                      'sender-'||i,'hours',s::"AutomationRunStatus",now()
+               FROM (VALUES (1,'FAILED'),(2,'SKIPPED'),(3,'SKIPPED')) v(i,s)""",org=a[1],key=key)
+    route=path+'/'+key
+    assert change('PUT',route+'/activate',cookie,{'status':False})==created
+    disabled,=api(path,cookie=cookie)
+    payload['trigger']['keywords']=['opening']
+    assert change('PUT',route,cookie,payload)==created
+    edited,=api(path,cookie=cookie)
+    assert not disabled['activated'] and not edited['activated']
+    assert disabled['stats']==edited['stats']=={'sent':0,'failed':1,'skipped':2}
+    assert edited['trigger']['keywords']==['opening']
+    assert change('DELETE',route,cookie)==created and api(path,cookie=cookie)==[]
+    capture('SRC-f9c28788bf',activated=[True,False,False],stats=edited['stats'],seededRuns=3,
+            keywords=edited['trigger']['keywords'],remaining=0)
+
+
 def browser():
     app.start('web', [app.BIN/'next','dev','--webpack','-H',HOST,'-p','4200'],
               lambda: request('/auth/login',port=4200)[0],cwd=app.ROOT/'apps/frontend',timeout=200,
@@ -610,6 +821,7 @@ def browser():
 def main():
     app.configure()
     os.environ.pop('POSTRAL_CLOUD_PREVIEW')
+    os.environ['AUTOMATIONS_VERIFY_TOKEN']=secrets.token_urlsafe(24)
     os.environ['MASTODON_URL']='https://news.example.invalid'
     os.environ['MOBILE_APP_SCHEME']='fixture://return'
     for name in ('backend','orchestrator'):
@@ -678,6 +890,8 @@ def main():
         app.stage('membership and password recovery',lambda:membership(a,b,messages))
         app.stage('dated channel totals and public v1',lambda:aggregates(a))
         app.stage('draft export and media reuse',lambda:linked_drafts(a))
+        app.stage('widget sessions',lambda:widgets(a))
+        app.stage('automation lifecycle',lambda:rules(a))
         app.stage('paginated publishing history',lambda:history(a))
         assert api('/health/status',port=3002)=={'status':'ok'}
         app.stop('temporal')

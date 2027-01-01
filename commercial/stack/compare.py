@@ -11,6 +11,11 @@ def compare(directory, candidate):
             expected=5 if side=='reference' else None
             assert result['diagnostics']['legacyPercentage']==expected
             print('INTENTIONAL',side,'Threads percentage placeholder',expected)
+        if 'passwordReset' in result['observations']:
+            denied=result['diagnostics']['immediateResetReplayDenied']
+            print('RESET',side,'immediate replay denied',denied)
+            if side=='candidate':
+                assert denied is True
         if side=='candidate':
             assert result['diagnostics']['researchRefused'] is True
             print('INTENTIONAL candidate refuses research without explicit opt-in')
@@ -23,7 +28,9 @@ def compare(directory, candidate):
                 'SRC-5b16120d95','SRC-4632256eae','SRC-dd774eac4b','PR-FUNC-1625','SRC-3f601d3fb9',
                 'PR-FUNC-1604','PR-FUNC-1605','PR-FUNC-1606','SRC-01ec385214','SRC-5567af1f12','passwordReset',
                 'PR-FUNC-1616','PR-FUNC-1621','SRC-ba5d8905cf',
-                'PR-FUNC-1607','PR-FUNC-1618','PR-FUNC-1634','SRC-221421dfb0'}
+                'PR-FUNC-1607','PR-FUNC-1618','PR-FUNC-1634','SRC-221421dfb0',
+                'PR-FUNC-1626','PR-FUNC-1624','PR-FUNC-1612','PR-FUNC-1611','PR-FUNC-1623',
+                'SRC-f9c28788bf','SRC-81e1b460de','SRC-f556aad7b9'}
     for key in sorted(required & left.keys() & right.keys()):
         assert left[key] == right[key], key
         print('MATCH',key,json.dumps(left[key],ensure_ascii=False,sort_keys=True))

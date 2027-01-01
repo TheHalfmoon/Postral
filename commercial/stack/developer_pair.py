@@ -3,18 +3,31 @@ import json
 from http.client import HTTPConnection
 from pathlib import Path
 import subprocess
+import re
 import check as app
 
 
 def commands(capture, diagnostics):
     cwd = app.ROOT/'apps/commands'
-    app.run('build-commands',[app.BIN/'nest','build'],cwd=cwd,timeout=360)
+    try:
+        app.run('build-commands',[app.BIN/'nest','build'],cwd=cwd,timeout=360)
+    except subprocess.CalledProcessError:
+        # The preserved demo references a removed graph method. Use only the
+        # emitted JS for unaffected commands and record this reference defect.
+        assert (cwd/'dist/apps/commands/src/main.js').is_file()
+        assert (Path(__file__).parent/'revision').read_text().strip()=='b951c4a4d88371733c160b680253590bb045d373'
+        log=(app.LAB/'build-commands.log').read_text(errors='replace')
+        assert 'TS2339' in log and 'createGraph' in log
+        print('REFERENCE command build TS2339 createGraph, exercising emitted JavaScript')
     main = 'dist/apps/commands/src/main.js'
     def run(command):
         result=subprocess.run(['node','--experimental-require-module',main,command],
                               capture_output=True,cwd=cwd,timeout=75)
         output=(result.stdout+result.stderr).decode(errors='replace')
         print('command',command,'exit',result.returncode,'lines',len(output.splitlines()))
+        if result.returncode:
+            errors=re.findall(r"(?:Cannot find module '([@./\w-]+)'|([A-Za-z]+Error)|([\w]+Service)|ERR_([A-Z_]+))",output)
+            print('categories',sorted(set(''.join(x) for x in errors))[:10])
         return result.returncode, output
     status, help_text=run('--help')
     names=['config:check','refresh','run:agent']
