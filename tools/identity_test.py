@@ -68,7 +68,7 @@ class Identity(unittest.TestCase):
         self.assertIn('<bdi>{post[0].integration.name}</bdi>', preview)
         self.assertIn('<bdi dir="ltr">@{post[0].integration.profile}</bdi>', preview)
         style = Path('apps/frontend/src/app/global.scss').read_text('utf8')
-        self.assertIn("[dir='ltr']:not(bdi)", style)
+        self.assertIn("[dir='ltr']:not(bdi):not(time)", style)
         self.assertNotIn('M24.9659 30.4263', preview)
         icon = Path(ASSETS + 'logo.svg').read_bytes()
         self.assertEqual(icon, git('show', 'postral-plan-public-v1:prototype/icon.svg'))

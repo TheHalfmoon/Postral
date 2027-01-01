@@ -403,7 +403,7 @@ export const Logo = () => (
             lines[start-1:end] = [replacement + '\n'] if replacement else []
         s = ''.join(lines)
         if name == WEB + 'app/global.scss':
-            s = s.replace("html[dir='rtl'] [dir='ltr'] {", "html[dir='rtl'] [dir='ltr']:not(bdi) {")
+            s = s.replace("html[dir='rtl'] [dir='ltr'] {", "html[dir='rtl'] [dir='ltr']:not(bdi):not(time) {")
         if name.endswith('/preview/comments.components.tsx'):
             s = s.replace("t('post', 'Post')", "t('add_comment', 'Add comment')")
         if name.endswith('/(preview)/p/[id]/page.tsx'):
