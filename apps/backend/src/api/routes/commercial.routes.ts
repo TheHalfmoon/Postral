@@ -859,10 +859,12 @@ export class CommercialRoutes {
     const parsed = z.object({
       expectedOrg:z.string().min(1).max(128), spaceId:z.string().uuid(),
       days:z.union([z.literal(7),z.literal(30)]),
+      sortBy:z.enum(['Favorites','Boosts','Replies','Quotes']).optional(),
     }).strict().safeParse(input);
     if (!parsed.success) throw new BadRequestException('Select a workspace and reporting period');
     if (parsed.data.expectedOrg !== org.id) throw new ConflictException('Organization changed');
-    const {spaceId,days} = parsed.data;
+    const {spaceId,days,sortBy} = parsed.data;
+    const metric=sortBy??null;
     // Resolve scope before either limit. The period selects confirmed posts,
     // not the interval over which provider counters accumulated.
     const [row] = await this.db.$queryRaw<{result:object}[]>`
@@ -881,7 +883,9 @@ export class CommercialRoutes {
       ), receipts AS (
         SELECT a.post AS id,c.brand_name AS brand,c.channel_name AS channel,
           a.finished_at AS "publishedAt",x.observed_at AS "observedAt",
-          x.counts
+          x.counts, (x.counts->>${metric}::text)::numeric AS score,
+          CASE WHEN ${metric}::text IS NOT NULL AND
+            a.body_hash=sha256(convert_to(p.content,'UTF8')) THEN left(p.content,160) END AS excerpt
         FROM scope s JOIN postral.dispatch d USING(org,space)
         JOIN postral.delivery a ON (a.org,a.post,a.revision)=(d.org,d.post,d.revision)
         JOIN postral.owner_channel c ON (c.org,c.space,c.brand,c.channel,c.actor)=
@@ -918,9 +922,12 @@ export class CommercialRoutes {
         'postsTruncated',(SELECT count(*)>100 FROM receipts),
         'drafts',coalesce((SELECT jsonb_agg(to_jsonb(t)-'revision_time' ORDER BY revision_time DESC,id)
           FROM (SELECT * FROM drafts ORDER BY revision_time DESC,id LIMIT 30) t),'[]'::jsonb),
-        'posts',coalesce((SELECT jsonb_agg(t ORDER BY "publishedAt" DESC,id)
-          FROM (SELECT * FROM receipts ORDER BY "publishedAt" DESC,id LIMIT 100) t),'[]'::jsonb)
-      ) AS result FROM scope`;
+        'posts',coalesce((SELECT jsonb_agg(
+          CASE WHEN ${metric}::text IS NULL THEN to_jsonb(t)-'score'-'excerpt' ELSE to_jsonb(t)-'score' END
+          ORDER BY score DESC NULLS LAST,"publishedAt" DESC,id)
+          FROM (SELECT * FROM receipts ORDER BY score DESC NULLS LAST,"publishedAt" DESC,id LIMIT 100) t),'[]'::jsonb)
+      ) || CASE WHEN ${metric}::text IS NULL THEN '{}'::jsonb
+          ELSE jsonb_build_object('sortBy',${metric}::text) END AS result FROM scope`;
     if (!row) throw new ForbiddenException();
     return row.result;
   }

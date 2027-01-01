@@ -12,7 +12,9 @@ type Props = {
 };
 const metrics = ['Favorites', 'Boosts', 'Replies', 'Quotes'] as const;
 type Entry = { id: string; brand: string; channel: string };
+type Metric = typeof metrics[number];
 type Report = {
+  sortBy?: Metric;
   orgId: string; spaceId: string; days: number; from: string; to: string;
   totalPosts: number;
   frequency: {from:string;to:string;posts:number}[];
@@ -20,7 +22,7 @@ type Report = {
   draftsTruncated: boolean; postsTruncated: boolean;
   drafts: (Entry & { content: string })[];
   posts: (Entry & {
-    publishedAt: string; observedAt: string | null;
+    publishedAt: string; observedAt: string | null; excerpt?: string | null;
     counts: Partial<Record<typeof metrics[number],number>> | null;
   })[];
 };
@@ -111,6 +113,7 @@ function valid(data: Report, orgId: string, spaceId: string, days: number) {
 export function ClientReports({ ar, orgId, spaces, onBack }: Props) {
   const [selected,setSelected] = useState('');
   const [days,setDays] = useState(7);
+  const [sort,setSort] = useState<Metric|''>('');
   const [refresh,setRefresh] = useState(0);
   const t = (en:string,arabic:string) => ar ? arabic : en;
   const space = spaces.find(s => s.id === selected);
@@ -131,18 +134,27 @@ export function ClientReports({ ar, orgId, spaces, onBack }: Props) {
           <option value="30">{t('Last 30 days','آخر ٣٠ يومًا')}</option>
         </select>
       </label>
+      <label>{t('Order confirmed posts by','ترتيب المنشورات المؤكدة حسب')}
+        <select data-testid="client-sort" value={sort} onChange={e=>setSort(e.target.value as Metric|'')}>
+          <option value="">{t('Most recent','الأحدث')}</option>
+          <option value="Favorites">{t('Most favorites','الأكثر إعجابًا')}</option>
+          <option value="Boosts">{t('Most boosts','الأكثر إعادة نشر')}</option>
+          <option value="Replies">{t('Most replies','الأكثر ردودًا')}</option>
+          <option value="Quotes">{t('Most quotes','الأكثر اقتباسًا')}</option>
+        </select>
+      </label>
       <button type="button" disabled={!space} data-testid="client-refresh" onClick={()=>setRefresh(n=>n+1)}>
         {t('Refresh report','تحديث التقرير')}
       </button>
     </div>
     {/* A new key discards the previous client's data before the first render. */}
-    {space && <Results key={JSON.stringify([orgId,space.id,days,refresh])}
+    {space && <Results key={JSON.stringify([orgId,space.id,days,refresh,sort])} sortBy={sort || undefined}
       orgId={orgId} spaceId={space.id} days={days} ar={ar} name={space.name} />}
   </>;
 }
 
-function Results({orgId,spaceId,days,ar,name}: Pick<Props,'ar'|'orgId'> & {
-  days: number; spaceId: string; name: string;
+function Results({orgId,spaceId,days,ar,name,sortBy}: Pick<Props,'ar'|'orgId'> & {
+  days: number; spaceId: string; name: string; sortBy?: Metric;
 }) {
   const request = useFetch();
   const [report,setReport] = useState<Report|null>();
@@ -153,15 +165,24 @@ function Results({orgId,spaceId,days,ar,name}: Pick<Props,'ar'|'orgId'> & {
       const response = await request('/commercial/client-report',{
         method:'POST', cache:'no-store', signal,
         headers:{'Content-Type':'application/json','x-postral-action':'client-report'},
-        body:JSON.stringify({expectedOrg:orgId,spaceId,days}),
+        body:JSON.stringify({expectedOrg:orgId,spaceId,days,sortBy}),
       });
       if (!response.ok) throw Error();
       const data = await response.json();
-      if (!valid(data,orgId,spaceId,days)) throw Error();
+      if (!valid(data,orgId,spaceId,days) || data.sortBy!==sortBy) throw Error();
+      if(sortBy) {
+        let last=Number.POSITIVE_INFINITY;
+        for(const post of data.posts) {
+          const score=post.counts?.[sortBy]??-1;
+          if(score>last || (post.excerpt!==null && (typeof post.excerpt!=='string'||
+            Array.from(post.excerpt).length>160))) throw Error();
+          last=score;
+        }
+      }
       if (!signal.aborted) setReport(data);
     })().catch(()=>{ if (!signal.aborted) setReport(null); });
     return ()=>controller.abort();
-  },[request,orgId,spaceId,days]);
+  },[request,orgId,spaceId,days,sortBy]);
 
   const t = (en:string,arabic:string) => ar ? arabic : en;
   if (report === undefined) return <p role="status">{t('Loading report…','جارٍ تحميل التقرير…')}</p>;
@@ -196,10 +217,16 @@ function Results({orgId,spaceId,days,ar,name}: Pick<Props,'ar'|'orgId'> & {
         <dd>{t('Posts measured','منشورات مقاسة')} · <bdi>{(total?.observed ?? 0).toLocaleString(locale)} / {report.totalPosts.toLocaleString(locale)}</bdi></dd>
       </div>;
     })}</dl>
-    {report.postsTruncated && <p>{t('Showing the latest 100 confirmed posts.','تُعرض آخر ١٠٠ منشور مؤكد.')}</p>}
+    {sortBy && <p data-testid="client-sort-note">
+      {t('Highest counts first. Ties use the latest confirmation. Unmeasured posts appear last.',
+        'الأعلى أولًا. عند التساوي يظهر الأحدث تأكيدًا أولًا. تظهر المنشورات غير المقاسة أخيرًا.')}
+      {report.postsTruncated && t(' Showing the first 100 results.',' تُعرض أول ١٠٠ نتيجة.')}
+    </p>}
+    {!sortBy && report.postsTruncated && <p>{t('Showing the latest 100 confirmed posts.','تُعرض آخر ١٠٠ منشور مؤكد.')}</p>}
     {!report.posts.length && <p>{t('No confirmed posts in this period.','لا توجد منشورات مؤكدة في هذه الفترة.')}</p>}
     {report.posts.map(p=><article key={p.id} data-testid="client-post" data-id={p.id}>
       {title(p)}
+      {sortBy && <p dir="auto" data-testid="client-excerpt">{p.excerpt??t('Original text unavailable','النص الأصلي غير متاح')}</p>}
       <p>{t('Confirmed','وقت التأكيد')} · {time(p.publishedAt)}</p>
       {p.observedAt && <p>{t('Measured','وقت القياس')} · {time(p.observedAt)}</p>}
       <dl>{metrics.map(key=>{

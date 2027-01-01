@@ -994,6 +994,16 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await inspectClient('B',7,()=>test('client-space').selectOption(clients.B.spaceId));
   mark('client-period');
   await inspectClient('B',30,()=>test('client-days').selectOption('30'));
+  mark('client-ranking');
+  await test('client-sort').selectOption('Favorites');
+  await visible('client-sort-note');
+  assert.equal(await test('client-post').first().getAttribute('data-id'),clients.B.recent);
+  assert.equal(await test('client-excerpt').first().textContent(),'Synthetic history');
+  assert.equal(await test('client-post').last().getAttribute('data-id'),clients.B.old);
+  assert.equal(await test('client-post').last().getByTestId('client-metric-Favorites').getAttribute('data-value'),'missing');
+  await size(page);
+  await test('client-sort').selectOption('');
+  await visible('client-report');
   mark('client-return');
   await inspectClient('A',30,()=>test('client-space').selectOption(spaceId));
   report('clients',lang,width);

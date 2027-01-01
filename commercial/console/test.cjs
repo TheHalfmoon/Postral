@@ -1671,6 +1671,27 @@ function sampleReport(spaceId='workspace-A', days=7) {
       observedAt:'2030-03-30T12:00:00Z',counts:{Favorites:0,Replies:3}}],
   };
 }
+test('client ranking keeps zero above missing and rejects stale metric results',async()=>{
+  const ranked=sampleReport();
+  ranked.sortBy='Favorites';
+  ranked.totalPosts=2;
+  ranked.frequency[4].posts=2;
+  ranked.posts[0].excerpt='Measured zero';
+  ranked.posts.push({...ranked.posts[0],id:'missing',counts:null,observedAt:null,excerpt:null});
+  const calls=mount([ok(agency),ok(sampleReport()),ok(ranked),ok(ranked)]);
+  fireEvent.click(await screen.findByTestId('client-open'));
+  fill('client-space','workspace-A');
+  await screen.findByTestId('client-report');
+  fill('client-sort','Favorites');
+  await screen.findByTestId('client-sort-note');
+  assert.equal(JSON.parse(calls[2].options.body).sortBy,'Favorites');
+  assert.deepEqual(screen.getAllByTestId('client-excerpt').map(x=>x.textContent),
+    ['Measured zero','Original text unavailable']);
+  fill('client-sort','Boosts');
+  await screen.findByTestId('client-error');
+  assert.equal(screen.queryByTestId('client-excerpt'),null);
+});
+
 test('client reports isolate snapshots and preserve missing counters, exact totals and partial coverage', async ()=>{
   const rolling=sampleReport('workspace-A',30);
   rolling.totalPosts=101;

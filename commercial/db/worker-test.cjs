@@ -127,6 +127,8 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
       assert.equal((await report()).posts.find(p=>p.id===postId).counts,null);
       await assert.rejects(report(routes,member),e=>e.getStatus()===403);
       await assert.rejects(report(routes,owner,{days:0}),e=>e.getStatus()===400);
+      await assert.rejects(report(routes,owner,{sortBy:'Private'}),e=>e.getStatus()===400);
+      await assert.rejects(report(routes,member,{sortBy:'Favorites'}),e=>e.getStatus()===403);
       await assert.rejects(report(routes,owner,{expectedOrg:'foreign'}),e=>e.getStatus()===409);
       await assert.rejects(report(routes,owner,{spaceId:require('node:crypto').randomUUID()}),e=>e.getStatus()===403);
       // Lose access before the read or while the GET is in flight. In both
@@ -222,10 +224,12 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
             FROM samples`;
         await tx.$executeRaw`INSERT INTO postral.delivery(org,post,revision,actor,account,publish_at,body_hash,
             status,consented_at,sending_at,finished_at,remote_id)
-            SELECT org,post,stamp-interval '1 hour',actor,account,stamp,sha256('Synthetic history'::bytea),
+            SELECT org,post,stamp-interval '1 hour',actor,account,stamp,
+              sha256((CASE WHEN n=99 THEN 'Other version' ELSE 'Synthetic history' END)::bytea),
               'confirmed',stamp-interval '15 minutes',stamp,stamp,remote FROM samples`;
         await tx.$executeRaw`INSERT INTO postral.delivery_snapshot(job,observed_at,counts)
-          SELECT job,stamp+interval '1 hour',jsonb_build_object('Favorites',9007199254740991::bigint)
+          SELECT job,stamp+interval '1 hour',jsonb_build_object('Favorites',9007199254740991::bigint,
+            'Replies',CASE WHEN n=101 THEN 5000 WHEN n=102 THEN 9000 ELSE n END)
           FROM samples JOIN postral.delivery USING(org,post) WHERE n<>2`;
         const view=controller(tx);
         for(const days of [7,30]){
@@ -243,6 +247,17 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
           }
           assert.equal(period.posts.length,100);
           assert.equal(period.postsTruncated,true);
+          assert(!period.posts.some(post=>post.id==='bulk-101'||'excerpt' in post));
+          const ranked=await report(view,owner,{days,sortBy:'Replies'});
+          assert.equal(ranked.sortBy,'Replies');
+          assert.equal(ranked.posts.length,100);
+          assert.equal(ranked.posts[0].id,days===7?'bulk-100':'bulk-101');
+          assert.equal(ranked.posts[0].excerpt,'Synthetic history');
+          assert.equal(ranked.posts.find(post=>post.id==='bulk-99').excerpt,null);
+          assert(!ranked.posts.some(p=>p.id==='bulk-102'||'score' in p));
+          assert.deepEqual(ranked.totals,period.totals);
+          const scores=ranked.posts.map(p=>p.counts?.Replies??-1);
+          assert.deepEqual(scores,[...scores].sort((a,b)=>b-a));
           assert.deepEqual(period.totals.Favorites,{sum:String(BigInt(observed-1)*9007199254740991n),observed});
           assert.deepEqual(period.totals.Boosts,{sum:'2',observed:1});
         }
@@ -253,6 +268,7 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
         }
         throw rollback;
       },{timeout:20000}),e=>{if(e!==rollback)throw e;return true;});
+      console.log('PASS workspace ranking before pagination, missing values last and stale text excluded by digest check');
       console.log('PASS 7/30-day coverage, exact totals above MAX_SAFE_INTEGER, full export past 100 rows');
       await pg.capture('receipt');
       await pg.restored('receipt',async restored=>{
