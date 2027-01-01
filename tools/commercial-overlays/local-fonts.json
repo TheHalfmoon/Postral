@@ -1,0 +1,8 @@
+{
+  "apps/frontend/postcss.config.mjs": [
+    {
+      "old": "/** @type {import('postcss-load-config').Config} */\nconst config = {\n  plugins: {\n    tailwindcss: {},\n  },\n",
+      "new": "import { fileURLToPath } from 'node:url';\n\n/** @type {import('postcss-load-config').Config} */\nconst config = {\n  plugins: {\n    [fileURLToPath(new URL('./local-fonts.cjs', import.meta.url))]: {},\n    tailwindcss: {},\n  },\n"
+    }
+  ]
+}
