@@ -127,7 +127,7 @@ export function Subscription({ orgId, ar, activity, onStatement, children }: Pro
   return (
     <section className={styles.panel}>
       <div className={styles.row}>
-        <h2>{t('Subscription', 'الاشتراك')}</h2>
+        <h2 id="workspace-plan" tabIndex={-1}>{t('Subscription', 'الاشتراك')}</h2>
         <button
           type="button"
           data-testid="subscription-toggle"

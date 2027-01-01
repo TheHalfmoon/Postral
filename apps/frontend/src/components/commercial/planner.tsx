@@ -598,7 +598,7 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
     <div className={styles.planner}>
       <section>
         <div className={styles.heading}>
-          <h2>{t('New text draft', 'مسودة نصية جديدة')}</h2>
+          <h2 id="compose-post" tabIndex={-1}>{t('New text draft', 'مسودة نصية جديدة')}</h2>
           <a href="/launches">
             {t('Open the calendar composer', 'فتح محرر التقويم')}
           </a>
@@ -802,7 +802,7 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
       />
       <section>
         <div className={styles.heading}>
-          <h2>{t('Held queue', 'قائمة الانتظار')}</h2>
+          <h2 id="held-posts" tabIndex={-1}>{t('Held queue', 'قائمة الانتظار')}</h2>
           <button
             type="button"
             disabled={calendar.items === undefined || allowing}

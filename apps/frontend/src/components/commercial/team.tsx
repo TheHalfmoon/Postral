@@ -48,7 +48,7 @@ export function Team({ orgId, ar }: Props) {
   const t = (en: string, arabic: string) => ar ? arabic : en;
   return <section>
     <div className={styles.row}>
-      <h2>{t('Workspace team','فريق مساحة العمل')}</h2>
+      <h2 id="workspace-team" tabIndex={-1}>{t('Workspace team','فريق مساحة العمل')}</h2>
       <button type="button" data-testid="team-toggle" aria-expanded={open}
         aria-controls={panel} onClick={() => setOpen(v => !v)}>
         {open ? t('Hide team','إخفاء الفريق') : t('Manage invitations','إدارة الدعوات')}

@@ -48,7 +48,7 @@ export function WorkspaceMedia({ orgId, spaces, ar }: Props) {
   return (
     <section className={styles.media}>
       <div className={styles.row}>
-        <h2>{t('Workspace images', 'صور مساحة العمل')}</h2>
+        <h2 id="workspace-images" tabIndex={-1}>{t('Workspace images', 'صور مساحة العمل')}</h2>
         <a href="/media">{t('Open media library', 'فتح مكتبة الوسائط')}</a>
       </div>
       <p>

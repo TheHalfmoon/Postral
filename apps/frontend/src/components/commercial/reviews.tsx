@@ -408,6 +408,7 @@ function ReviewPanel({
   return (
     <section
       id="draft-reviews"
+      tabIndex={-1}
       ref={section}
       className={styles.reviews}
       dir={ar ? 'rtl' : 'ltr'}

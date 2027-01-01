@@ -136,6 +136,26 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
     {reports && owner && <ClientReports key={owner.orgId} orgId={owner.orgId} spaces={owned}
       ar={ar} onBack={()=>setReportsFor(undefined)} />}
     {!reports && data && 'orgId' in data && <>
+      {owner && owned.length > 0 && (
+        <nav className={styles.shortcuts} aria-label={t('In this workspace','في مساحة العمل')}>
+          {[
+            ['compose-post', t('Compose','كتابة منشور')],
+            ['draft-reviews', t('Draft reviews','مراجعة المسودات')],
+            ['held-posts', t('Queue','قائمة الانتظار')],
+            ['publishing-history', t('History','سجل النشر')],
+            ['workspace-images', t('Images','الصور')],
+            ['workspace-team', t('Team','الفريق')],
+            ['workspace-plan', t('Subscription','الاشتراك')],
+          ].map(([target,label]) => (
+            <button key={target} type="button" data-testid={'jump-'+target}
+              aria-controls={target} onClick={()=>{
+                const el = document.getElementById(target);
+                el?.focus({preventScroll:true});
+                el?.scrollIntoView({block:'start'});
+              }}>{label}</button>
+          ))}
+        </nav>
+      )}
       <section className={styles.banner}>
         <h2><bdi>{data.name}</bdi></h2>
         {data.billingUnavailable ? <p>{t('Subscription unavailable','الاشتراك غير متاح')}</p> :
@@ -165,7 +185,7 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
           </>}
         </Subscription>
       )}
-      <nav><a href="/studio">{t('AI Studio','استوديو الذكاء الاصطناعي')}</a><a href="/launches">{t('Open calendar','فتح التقويم')}</a><a href="/media">{t('Media library','مكتبة الوسائط')}</a>
+      <nav aria-label={t('Other tools','أدوات أخرى')}><a href="/studio">{t('AI Studio','استوديو الذكاء الاصطناعي')}</a><a href="/launches">{t('Open calendar','فتح التقويم')}</a><a href="/media">{t('Media library','مكتبة الوسائط')}</a>
         <a href="/analytics">{t('Analytics','التحليلات')}</a><a href="/settings">{t('Team settings','إعدادات الفريق')}</a></nav>
       <section><h2>{t('Workspaces','مساحات العمل')}</h2>
         {owner && owned.length>0 && <button type="button" data-testid="client-open"

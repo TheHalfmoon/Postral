@@ -269,6 +269,15 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await page.reload();
   await locale('media-workspace');
   await checkWorkspace();
+  mark('section-jumps');
+  for (const id of ['compose-post','draft-reviews','held-posts','publishing-history',
+                    'workspace-images','workspace-team','workspace-plan']) {
+    const button=test('jump-'+id);
+    await button.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),id);
+    await size(page);
+  }
   mark('subscription');
   await click('subscription-toggle');
   await visible('subscription-detail');

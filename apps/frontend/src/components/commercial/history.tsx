@@ -134,7 +134,7 @@ export function PublishingHistory({ orgId, ar, activity }: Props) {
       aria-labelledby="publishing-history"
     >
       <div className={styles.top}>
-        <h2 id="publishing-history">{t('Publishing history', 'سجل النشر')}</h2>
+        <h2 id="publishing-history" tabIndex={-1}>{t('Publishing history', 'سجل النشر')}</h2>
         <button
           type="button"
           data-testid="history-refresh"

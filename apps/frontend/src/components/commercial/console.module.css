@@ -27,6 +27,17 @@
 }
 .console button { cursor: pointer; font-weight: 650; }
 .console header button { background: var(--ink); color: white; }
+.console .shortcuts {
+  gap: 6px; padding: 6px; border: 1px solid var(--border); background: white; border-radius: 16px;
+}
+.console .shortcuts button {
+  flex: 1 1 auto; padding: 8px 12px; background: var(--paper); font-size: .9375rem;
+}
+.console .shortcuts button:first-child { background: var(--accent); }
+.console .shortcuts button:hover, .console .shortcuts button:focus-visible {
+  background: var(--ink); color: white;
+}
+.console [tabindex="-1"] { scroll-margin-block-start: 2rem; }
 .console button:hover { text-decoration: underline; }
 .console button:disabled { cursor: default; opacity: .65; }
 .console form { align-items: flex-end; margin: 12px 0; }
