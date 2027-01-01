@@ -160,7 +160,9 @@ def delivery(a,b,channel,service,await_workflow,capture):
                 states=['QUEUE',declined['state']],receipt=declined['releaseId'],errors=1,retries=0)
         image={'id':png['id'],'path':png['path']}
         (app.LAB/'paired-channel-image').write_text(image['path'])
-        app.stage('recording channels',lambda:publish(a,b,await_workflow,capture,image))
+        clip={'id':video['id'],'path':video['path']}
+        (app.LAB/'paired-channel-video').write_text(clip['path'])
+        app.stage('recording channels',lambda:publish(a,b,await_workflow,capture,image,clip))
         from content_limits import limits
         app.stage('registered content limits',lambda:limits(
             a,b,image,{'id':video['id'],'path':video['path']},capture))

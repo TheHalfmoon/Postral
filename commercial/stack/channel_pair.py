@@ -23,6 +23,9 @@ CHANNELS = {
     'bluesky': ('did:plc:abcdefghijklmnopqrstuvwx',
                 'at://did:plc:abcdefghijklmnopqrstuvwx/app.bsky.feed.post/3kftjoqu4hl2u',
                 'https://bsky.app/profile/did:plc:abcdefghijklmnopqrstuvwx/post/3kftjoqu4hl2u'),
+    'youtube': ('515','example6015','https://www.youtube.com/watch?v=example6015'),
+    'tiktok': ('516','9007199254741017','https://www.tiktok.com/@fixture/video/9007199254741017'),
+    'tiktok-business': ('517','9007199254741019','https://www.tiktok.com/@fixture/video/9007199254741019'),
     'facebook': ('503','503_6003','https://www.facebook.com/503/posts/6003'),
     'mastodon': ('504','903','https://news.example.invalid/statuses/903'),
     'gmb': ('accounts/505/locations/705','accounts/505/locations/705/localPosts/6005',
@@ -30,7 +33,7 @@ CHANNELS = {
 }
 
 
-def publish(a,b,await_workflow,capture,image):
+def publish(a,b,await_workflow,capture,image,video):
     # Start all timers first. LinkedIn uses a durable wait between arming
     # and confirming the creation. Check they share no grants or receipts.
     # Use the built application's own instance settings format and transient
@@ -63,6 +66,16 @@ def publish(a,b,await_workflow,capture,image):
         media=[dict(image,alt='One pixel صورة')] if provider in (
             'gmb','instagram','instagram-standalone','pinterest') else []
         settings={'__type':provider}
+        if provider in ('youtube','tiktok','tiktok-business'):
+            media=[video]
+            if provider=='youtube':
+                settings.update(title='Local news',type='private')
+            else:
+                from content_limits import TIKTOK
+                settings.update(TIKTOK)
+                settings['content_posting_method']='DIRECT_POST'
+                app.sql("""UPDATE "Integration" SET profile='fixture' WHERE id=:'channel'
+                           AND "organizationId"=:'org' """,channel=channel,org=a[1])
         if provider.startswith('instagram'):
             settings['post_type']='post'
         if provider=='reddit':
@@ -115,7 +128,8 @@ def publish(a,b,await_workflow,capture,image):
                 break
             time.sleep(.5)
         saved,=api('/posts/'+key,cookie=a[0])['posts']
-        print('CHANNEL result',provider,saved['state'],calls.read_text().splitlines() if calls.exists() else [])
+        events=calls.read_text().splitlines() if calls.exists() else []
+        print('CHANNEL result',provider,saved['state'],[e for e in events if e.split(':')[0]==provider])
         assert saved['state']=='PUBLISHED' and saved['content']==text
         assert saved['releaseId']==receipt and saved['releaseURL']==link
         assert [item['id'] for item in saved['image']]==[item['id'] for item in media]
@@ -127,6 +141,8 @@ def publish(a,b,await_workflow,capture,image):
         results[provider]=dict(receipt=receipt,url=link,media='png' if media else 'text')
         if provider=='listmonk':
             results[provider]['media']='inline'
+        if media==[video]:
+            results[provider]['media']='h264'
         if provider=='mastodon':
             report='/analytics/'+channel+'/posts?date=7'
             assert api(report,cookie=b[0])==[]
@@ -148,6 +164,9 @@ def publish(a,b,await_workflow,capture,image):
             'pinterest':['owner','publish'],
             'listmonk':['create','start'],
             'reddit':['rate','publish'],
+            'youtube':['session','probe','probe','upload'],
+            'tiktok':['init','upload','check'],
+            'tiktok-business':['create','check','check'],
             'bluesky':['session','publish'],
             'slack':['join','publish','link'],
         }.get(provider,['publish'])
