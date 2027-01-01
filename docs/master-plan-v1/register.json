@@ -14356,7 +14356,7 @@
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
         "fixtureGroups": {
-          "users": 1
+          "users": 3
         },
         "pendingRuntime": "Create two organizations and compare memberships after reloading.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
@@ -15501,7 +15501,7 @@
       "comparison": {
         "result": "CONTRACT_DIFFERENCE",
         "fixtureGroups": {
-          "billing": 2
+          "billing": 6
         },
         "pendingRuntime": "Replay a cancellation against a billing double. Capture email and renewal state.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
@@ -15697,9 +15697,9 @@
       "status": "PARTIAL",
       "order": "P05",
       "comparison": {
-        "result": "SOURCE_DIFFERENCE",
+        "result": "FIXTURE_DIFFERENCE",
         "fixtureGroups": {
-          "no.auth.integrations": 1
+          "no.auth.integrations": 3
         },
         "pendingRuntime": "Use a synthetic connection link. Compare expiry and channel limit responses.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
@@ -15985,7 +15985,7 @@
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
         "fixtureGroups": {
-          "users": 1
+          "users": 3
         },
         "pendingRuntime": "Change organization and timezone. Compare persisted profile after logout and login.",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",

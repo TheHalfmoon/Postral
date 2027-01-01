@@ -12,8 +12,8 @@
     "rows": 68,
     "rowsWithFixtures": 68,
     "results": {
-      "SOURCE_DIFFERENCE": 22,
-      "FIXTURE_DIFFERENCE": 5,
+      "SOURCE_DIFFERENCE": 21,
+      "FIXTURE_DIFFERENCE": 6,
       "NAMESPACE_ONLY": 36,
       "SOURCE_MATCH": 4,
       "CONTRACT_DIFFERENCE": 1
@@ -38,8 +38,8 @@
       "UsersController.getSelf"
     ],
     "fixtures": {
-      "MATCH": 132,
-      "DIFFERENT": 10
+      "MATCH": 138,
+      "DIFFERENT": 12
     },
     "groups": {
       "length": 10,
@@ -62,18 +62,18 @@
       "autopost": 1,
       "announcements": 1,
       "automations": 1,
-      "billing": 2,
+      "billing": 6,
       "clipping": 1,
       "integrations": 1,
       "media": 1,
-      "no.auth.integrations": 1,
+      "no.auth.integrations": 3,
       "oauth-app": 1,
       "oauth": 1,
       "payment": 1,
       "public": 1,
       "stripe": 1,
       "third-party": 1,
-      "users": 1,
+      "users": 3,
       "public.integrations": 1,
       "admin": 2,
       "enterprise": 1,
@@ -96,24 +96,20 @@
       "sdk": 2
     },
     "differences": {
+      "IDENTITY_CHANGE": 2,
       "VALIDATION_CORRECTION": 7,
       "OPTIONAL_DIAGNOSTIC": 1,
       "BREAKING_DEFAULT": 2
     },
     "coverage": {
-      "pairedHandlers": 41,
-      "changedHandlersWithoutPair": [
-        "BillingController.sync",
-        "BillingController.cancel",
-        "BillingController.addSubscription",
-        "NoAuthIntegrationsController.startConnectLink",
-        "UsersController.getSelf"
-      ],
-      "fixtureLinks": 194,
+      "pairedHandlers": 46,
+      "changedHandlersWithoutPair": [],
+      "fixtureLinks": 204,
       "rowsByFixtureCount": {
-        "1": 42,
-        "2": 18,
-        "6": 5,
+        "1": 39,
+        "2": 17,
+        "3": 3,
+        "6": 6,
         "14": 2,
         "58": 1
       }
@@ -292,10 +288,10 @@
         "UsersController.getSelf"
       ],
       "fixtureGroups": {
-        "users": 1
+        "users": 3
       },
       "fixtures": {
-        "MATCH": 1
+        "MATCH": 3
       },
       "observation": "The generated fallback email now uses the reserved postral.invalid domain. Account lookup error text changed.",
       "pendingRuntime": "Create two organizations and compare memberships after reloading.",
@@ -1887,10 +1883,11 @@
         "BillingController.addSubscription"
       ],
       "fixtureGroups": {
-        "billing": 2
+        "billing": 6
       },
       "fixtures": {
-        "MATCH": 2
+        "MATCH": 5,
+        "DIFFERENT": 1
       },
       "observation": "Cancellation email text changed.",
       "pendingRuntime": "Replay a cancellation against a billing double. Capture email and renewal state.",
@@ -2131,7 +2128,7 @@
     {
       "id": "SRC-e9bca5d376",
       "feature": "no.auth.integrations.controller.ts",
-      "result": "SOURCE_DIFFERENCE",
+      "result": "FIXTURE_DIFFERENCE",
       "source": [
         "apps/backend/src/api/routes/no.auth.integrations.controller.ts"
       ],
@@ -2151,10 +2148,11 @@
         "NoAuthIntegrationsController.startConnectLink"
       ],
       "fixtureGroups": {
-        "no.auth.integrations": 1
+        "no.auth.integrations": 3
       },
       "fixtures": {
-        "MATCH": 1
+        "MATCH": 2,
+        "DIFFERENT": 1
       },
       "observation": "Channel-limit messages changed.",
       "pendingRuntime": "Use a synthetic connection link. Compare expiry and channel limit responses.",
@@ -2531,10 +2529,10 @@
         "UsersController.getSelf"
       ],
       "fixtureGroups": {
-        "users": 1
+        "users": 3
       },
       "fixtures": {
-        "MATCH": 1
+        "MATCH": 3
       },
       "pendingRuntime": "Change organization and timezone. Compare persisted profile after logout and login.",
       "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately."
@@ -3250,7 +3248,10 @@
         }
       ],
       "pairedHandlers": [
-        "BillingController.isTrialFinished"
+        "BillingController.isTrialFinished",
+        "BillingController.sync",
+        "BillingController.cancel",
+        "BillingController.addSubscription"
       ]
     },
     "apps/backend/src/api/routes/clipping.controller.ts": {
@@ -3404,7 +3405,8 @@
         "NoAuthIntegrationsController.startConnectLink"
       ],
       "pairedHandlers": [
-        "NoAuthIntegrationsController.getIntegrations"
+        "NoAuthIntegrationsController.getIntegrations",
+        "NoAuthIntegrationsController.startConnectLink"
       ]
     },
     "apps/backend/src/api/routes/notifications.controller.ts": {
@@ -3646,6 +3648,7 @@
         "UsersController.getSelf"
       ],
       "pairedHandlers": [
+        "UsersController.getSelf",
         "UsersController.getOrgs",
         "UsersController.changeOrg"
       ]
@@ -5487,6 +5490,214 @@
       "current": {
         "operation": "getAllThirdParties",
         "args": []
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "billing",
+      "path": "apps/backend/src/api/routes/billing.controller.ts",
+      "input": {
+        "action": "cancel",
+        "unchanged": false
+      },
+      "reference": {
+        "result": {
+          "cancel_at": "2030-01-01",
+          "unchanged": false
+        },
+        "mail": [
+          {
+            "subject": "Your Postiz subscription is set to cancel",
+            "body": "Your subscription is pending cancellation and will end on 1 Jan, 2030 (UTC), the end of your current billing cycle. Until then you can keep using Postiz as usual. Changed your mind? You can reactivate at any time from the <a href=\"https://app.example.invalid/billing\">Billing page</a>."
+          }
+        ]
+      },
+      "current": {
+        "result": {
+          "cancel_at": "2030-01-01",
+          "unchanged": false
+        },
+        "mail": [
+          {
+            "subject": "Your Postral subscription is set to cancel",
+            "body": "Your subscription is pending cancellation and will end on 1 Jan, 2030 (UTC), the end of your current billing cycle. Until then you can keep using Postral as usual. Changed your mind? You can reactivate at any time from the <a href=\"https://app.example.invalid/billing\">Billing page</a>."
+          }
+        ]
+      },
+      "result": "DIFFERENT",
+      "review": {
+        "id": "cancel-brand",
+        "classification": "IDENTITY_CHANGE",
+        "reason": "Cancellation email uses the Postral name.",
+        "rows": [
+          "SRC-c888fca02f"
+        ]
+      }
+    },
+    {
+      "group": "billing",
+      "path": "apps/backend/src/api/routes/billing.controller.ts",
+      "input": {
+        "action": "cancel",
+        "unchanged": true
+      },
+      "reference": {
+        "result": {
+          "cancel_at": "2030-01-01",
+          "unchanged": true
+        },
+        "mail": []
+      },
+      "current": {
+        "result": {
+          "cancel_at": "2030-01-01",
+          "unchanged": true
+        },
+        "mail": []
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "billing",
+      "path": "apps/backend/src/api/routes/billing.controller.ts",
+      "input": {
+        "action": "sync",
+        "duplicate": true
+      },
+      "reference": {
+        "blocked": true
+      },
+      "current": {
+        "blocked": true
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "billing",
+      "path": "apps/backend/src/api/routes/billing.controller.ts",
+      "input": {
+        "action": "addSubscription",
+        "admin": false
+      },
+      "reference": "Unauthorized",
+      "current": "Unauthorized",
+      "result": "MATCH"
+    },
+    {
+      "group": "no.auth.integrations",
+      "path": "apps/backend/src/api/routes/no.auth.integrations.controller.ts",
+      "input": {
+        "expired": true
+      },
+      "reference": {
+        "status": 404,
+        "message": "This connection link expired, please ask for a new one"
+      },
+      "current": {
+        "status": 404,
+        "message": "This connection link expired, please ask for a new one"
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "no.auth.integrations",
+      "path": "apps/backend/src/api/routes/no.auth.integrations.controller.ts",
+      "input": {
+        "expired": false
+      },
+      "reference": {
+        "status": 400,
+        "message": "This Postiz workspace reached the channel limit of its plan, it has to be upgraded before another channel can be added"
+      },
+      "current": {
+        "status": 400,
+        "message": "This Postral workspace reached the channel limit of its plan, it has to be upgraded before another channel can be added"
+      },
+      "result": "DIFFERENT",
+      "review": {
+        "id": "channel-brand",
+        "classification": "IDENTITY_CHANGE",
+        "reason": "The full-channel error names the Postral workspace.",
+        "rows": [
+          "SRC-e9bca5d376"
+        ]
+      }
+    },
+    {
+      "group": "users",
+      "path": "apps/backend/src/api/routes/users.controller.ts",
+      "input": {
+        "billing": false,
+        "admin": false
+      },
+      "reference": {
+        "id": "member-test",
+        "isSuperAdmin": false,
+        "orgId": "org-test",
+        "orgName": "Team",
+        "totalChannels": 10000,
+        "tier": "ULTIMATE",
+        "role": "USER",
+        "isLifetime": false,
+        "admin": false,
+        "impersonate": false,
+        "isTrailing": false,
+        "streakSince": null,
+        "publicApi": ""
+      },
+      "current": {
+        "id": "member-test",
+        "isSuperAdmin": false,
+        "orgId": "org-test",
+        "orgName": "Team",
+        "totalChannels": 10000,
+        "tier": "ULTIMATE",
+        "role": "USER",
+        "isLifetime": false,
+        "admin": false,
+        "impersonate": false,
+        "isTrailing": false,
+        "streakSince": null,
+        "publicApi": ""
+      },
+      "result": "MATCH"
+    },
+    {
+      "group": "users",
+      "path": "apps/backend/src/api/routes/users.controller.ts",
+      "input": {
+        "billing": false,
+        "admin": true
+      },
+      "reference": {
+        "id": "member-test",
+        "isSuperAdmin": true,
+        "orgId": "org-test",
+        "orgName": "Team",
+        "totalChannels": 10000,
+        "tier": "ULTIMATE",
+        "role": "USER",
+        "isLifetime": false,
+        "admin": true,
+        "impersonate": false,
+        "isTrailing": false,
+        "streakSince": null,
+        "publicApi": ""
+      },
+      "current": {
+        "id": "member-test",
+        "isSuperAdmin": true,
+        "orgId": "org-test",
+        "orgName": "Team",
+        "totalChannels": 10000,
+        "tier": "ULTIMATE",
+        "role": "USER",
+        "isLifetime": false,
+        "admin": true,
+        "impersonate": false,
+        "isTrailing": false,
+        "streakSince": null,
+        "publicApi": ""
       },
       "result": "MATCH"
     },

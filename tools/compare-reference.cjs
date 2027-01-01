@@ -414,7 +414,119 @@ const controllerCases = {
   health: 'Compare health status and body with an available and disconnected Temporal fixture.',
 };
 
+// Exercise only the retained implementations with recording services.
+// The Cloud profile and payment authority are tested separately with PostgreSQL.
+async function changedRoutes() {
+  const org={id:'org-test',name:'Team',users:[{role:'USER'}]};
+  const user={id:'member-test',email:'member@example.invalid'};
+  const builtin={process:{env:{FRONTEND_URL:'https://app.example.invalid'}}};
+  const brand=s=>s.replaceAll('Postiz','Postral');
+  const billing=route('billing');
+  const cancel=methods(billing,'BillingController','cancel',{
+    ...builtin, console:{log(){}},dayjs:time=>({
+      isAfter:()=>time==='2030-01-01',format:()=> '1 Jan, 2030',
+    }),
+  },brand);
+  for (const unchanged of [false,true]) {
+    const results=await Promise.all(cancel.pair.map(async(fn,i)=>{
+      const mail=[];
+      const expected={cancel_at:'2030-01-01',unchanged};
+      const result=await fn.call({
+        provider:async()=>({setToCancel(id,flag){
+          assert.equal(id,org.id); assert.equal(flag,true);
+          return {...expected};
+        }}),
+        _notificationService:{sendEmail(to,subject,body){
+          assert.equal(to,user.email);mail.push({subject,body});
+        }},
+      },org,user,{cancel:true});
+      assert.deepEqual(json(result),expected);
+      assert.equal(mail.length,unchanged?0:1);
+      if(mail.length) {
+        assert.equal(mail[0].subject,'Your '+(i?'Postral':'Postiz')+' subscription is set to cancel');
+        assert(mail[0].body.includes('https://app.example.invalid/billing'));
+      }
+      return {result,mail};
+    }));
+    assert.equal(brand(JSON.stringify(results[0])),JSON.stringify(results[1]));
+    record('billing',billing,{action:'cancel',unchanged},results,!unchanged);
+  }
+
+  const sync=methods(billing,'BillingController','sync',{},s=>s.replace(
+    '    await this._paymentService.assertCanUseProvider',
+    '    requirePaymentTransport();\n    await this._paymentService.assertCanUseProvider'));
+  const blocked=await Promise.all(sync.pair.map(fn=>fn.call({
+    assertNoOtherSubscribedAccount:async()=>true,
+  },org,user,{provider:'fixture'})));
+  assert.deepEqual(json(blocked),[{blocked:true},{blocked:true}]);
+  record('billing',billing,{action:'sync',duplicate:true},blocked);
+  const add=methods(billing,'BillingController','addSubscription',{},s=>s.replace(
+    '    await this._subscriptionService.addSubscription',
+    '    // The legacy operator action must not mint an unverified paid tier.\n'+
+    '    requirePaymentTransport();\n    await this._subscriptionService.addSubscription'));
+  const denied=await Promise.all(add.pair.map(async fn=>{
+    try{await fn.call({},{subscription:'fixture'},user,org);}
+    catch(error){assert.equal(error.message,'Unauthorized');return error.message;}
+    assert.fail('ordinary account granted subscription');
+  }));
+  record('billing',billing,{action:'addSubscription',admin:false},denied);
+
+  const link=route('no.auth.integrations');
+  const start=methods(link,'NoAuthIntegrationsController','startConnectLink',{
+    HttpException:class extends Error{constructor(message,status){super(message);this.status=status;}},
+    AuthorizationActions:{Create:'create'},Sections:{CHANNEL:'channel'},
+  },brand);
+  for(const expired of [true,false]){
+    const responses=await Promise.all(start.pair.map(async fn=>{
+      let checks=0;
+      try {
+        await fn.call({
+          _integrationService:{getConnectLinkOrganization:async()=>org.id},
+          _organizationService:{getOrgById:async()=>expired?null:org},
+          _permissionsService:{check:async()=>({can(a,b){
+            assert.equal(a,'create');assert.equal(b,'channel');checks++;return false;
+          }})},
+        },'synthetic-link',{},{});
+      } catch(error){
+        assert.equal(error.status,expired?404:400);
+        assert.equal(checks,expired?0:1);
+        return {status:error.status,message:error.message};
+      }
+      assert.fail('unavailable link accepted');
+    }));
+    assert.equal(brand(responses[0].message),responses[1].message);
+    record('no.auth.integrations',link,{expired},responses,!expired);
+  }
+  const self=methods(route('users'),'UsersController','getSelf',builtin,s=>s.replace(
+    '    // @ts-ignore',`    if (process.env.POSTRAL_CLOUD_PREVIEW === '1') {
+      const profile = await cloudProfile(this.db, organization.id, user.id);
+      return {
+        ...user, orgId: organization.id, orgName: organization.name,
+        totalChannels: profile.options.channel, tier: profile.tier,
+        cloudOptions: profile.options, role: profile.role, isLifetime: false,
+        admin: !!user.isSuperAdmin && !impersonate, impersonate: !!impersonate,
+        isTrailing: profile.isTrailing, allowTrial: profile.allowTrial,
+        streakSince: organization.streakSince || null, publicApi: '',
+      };
+    }
+`+'    // @ts-ignore'));
+  for(const admin of [false,true]){
+    const values=await Promise.all(self.pair.map(async fn=>{
+      const profile=await fn.call({_orgService:{canSeeApiKey:async()=>false}},
+        {id:user.id,isSuperAdmin:admin},org,{cookies:{},headers:{}});
+      assert.equal(profile.admin,admin);
+      assert.equal(profile.orgId,org.id);
+      assert.equal(profile.role,'USER');
+      assert.equal(profile.publicApi,'');
+      assert.equal(profile.totalChannels,10000);
+      return profile;
+    }));
+    record('users',route('users'),{billing:false,admin},values);
+  }
+}
+
 async function boundaries(org, user) {
+  await changedRoutes();
   const users = methods(route('users'), 'UsersController', 'getOrgs');
   const memberships = [false, true].map((disabled, index) =>
     ({ id: 'org-' + index, name: 'Team ' + index, users: [{ disabled }], internal: true }));
@@ -716,6 +828,8 @@ function reviewDifferences(rows) {
     ['a.MP4', ['video-file-case', 'Accept the uppercase extension on a local name.']],
     ['a.png?format=mp4', ['video-query', 'A query parameter does not change the filename.']],
     ['folder.mp4/a.txt', ['video-folder', 'A parent folder does not establish the extension.']],
+    ['billing', ['cancel-brand', 'Cancellation email uses the Postral name.']],
+    ['no.auth.integrations', ['channel-brand', 'The full-channel error names the Postral workspace.']],
     ['compose', ['compose-spotlight', 'Spotlight requires the diagnostics profile.']],
     ['auth', ['mobile-callback', 'A client registered only for the old scheme needs a new callback registration.']],
     ['sdk', ['sdk-base', 'A hosted client must set the server base explicitly.']],
@@ -727,6 +841,7 @@ function reviewDifferences(rows) {
     const [id, reason] = reviewed.get(key);
     reviewed.delete(key);
     const classification = f.group === 'video' ? 'VALIDATION_CORRECTION' :
+      ['billing','no.auth.integrations'].includes(f.group) ? 'IDENTITY_CHANGE' :
       f.group === 'compose' ? 'OPTIONAL_DIAGNOSTIC' : 'BREAKING_DEFAULT';
     const linked = rows.filter(r => r.fixtureGroups[f.group] &&
       [...r.source, ...r.supplemental].includes(f.path)).map(r => r.id);
@@ -822,5 +937,6 @@ async function main() {
   assert.notDeepEqual(referenceDeclarations, expected);
   assert.deepEqual(currentDeclarations, expected, 'Unreviewed billing contract drift');
   assert.equal(summary.routes, 275);
+  assert.deepEqual(summary.coverage.changedHandlersWithoutPair, []);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -163,7 +163,7 @@ No system has passed signed installation, upgrade and removal on the basis of th
 
 ### Remaining boundaries
 
-The [original comparison record](../parity.md) still has no verified full-stack pair. Of 142 matched inputs, 132 agree and ten classified differences remain. The [provider checks](../../commercial/providers/evidence.json) use isolated transports. Billing is disabled at the external boundary. Internal synthetic events and successful quota tests provide no sandbox purchase or invoice evidence. The Studio tests use a substituted model transport. [Native evidence](../continuation-results.md) covers prior Rust, SQLite, media and desktop rehearsals without a new cutover. Final licensing, data export and deletion, always-on hosting, production instrumentation, signed device tests, real merchant and provider approvals remain outstanding.
+The [original comparison record](../parity.md) still has no verified full-stack pair. Of 150 paired inputs, 138 agree and twelve classified differences remain. All six changed handler bodies have paired examples. The [provider checks](../../commercial/providers/evidence.json) use isolated transports. Billing is disabled at the external boundary. Internal synthetic events and successful quota tests provide no sandbox purchase or invoice evidence. The Studio tests use a substituted model transport. [Native evidence](../continuation-results.md) covers prior Rust, SQLite, media and desktop rehearsals without a new cutover. Final licensing, data export and deletion, always-on hosting, production instrumentation, signed device tests, real merchant and provider approvals remain outstanding.
 
 ## Reproduce from the official checkout
 

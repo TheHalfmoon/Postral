@@ -1,17 +1,17 @@
 # P05 · Reference comparison
 
-**Partial.** Of 142 isolated examples, 132 matched the imported application. The ten
+**Partial.** Of 150 isolated examples, 138 matched the imported application. The twelve
 differences include **two changes that can break existing clients**. Check the mobile
 callback and SDK server address before migrating clients. The seven filename corrections
-and one optional diagnostic service are intentional. No further differences appeared
+and one optional diagnostic service are intentional. Two messages use the new product name. No further differences appeared
 in these examples.
 
 The [report](../evidence/P05/parity.json) covers all 35 features and 33 controller files
-in the [register](master-plan-v1/register.json). The runner invoked 41 of the 275 original
+in the [register](master-plan-v1/register.json). The runner invoked 46 of the 275 original
 HTTP handlers on both sides. All 68 comparisons still have an open runtime case. No paired
 full-stack journey has passed. Keep the TypeScript implementation available.
 
-## The ten differences
+## The twelve differences
 
 The first seven entries concern [YouTube validation](../libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts)
 in `PR-FUNC-1619`. The original method searched the entire path for lowercase `mp4`.
@@ -30,6 +30,8 @@ Accept and reject below describe the filename check alone.
 | `compose-spotlight` | Main [Compose file](../docker-compose.yaml) with default profiles | 9 services → 8 | Optional diagnostic. Select the `diagnostics` profile to include Spotlight. |
 | `mobile-callback` | [Mobile callback](../apps/backend/src/api/routes/auth.controller.ts) without an explicit scheme | `postiz://auth/callback` → `postral://auth/callback` | Breaking default. A client registered only for the old scheme will miss the return. |
 | `sdk-base` | [SDK client](../apps/sdk/src/index.ts) without a server argument | `https://api.postiz.com` → `http://localhost:3000` | Breaking default. A hosted client must supply the intended server as the second constructor argument. |
+| `cancel-brand` | Pending cancellation with a future end date | Postiz → Postral in subject and body | Identity change. Recipient, cancellation date and billing link agree. An unchanged cancellation sent no duplicate email. |
+| `channel-brand` | No remaining channel slots | Postiz → Postral in the capacity message | Identity change. Both sides returned 400. An expired link still returned 404. |
 
 The Compose case belongs to `PR-FUNC-1635`, the callback to both `PR-FUNC-1602` and
 `SRC-3f601d3fb9`, and the SDK case to `PR-FUNC-1629`. An explicit `MOBILE_APP_SCHEME`
@@ -48,7 +50,7 @@ objects. A valid MP4 served through an opaque URL can still fail this filename r
 | Nest declarations in 33 files | 275 endpoints in order, 274 identical declarations. POST /billing/sync adds the admin permission | Six decorated handler bodies changed. Guards, filters and middleware were not run. |
 | Counter, slicer, links and post codecs | 18 of 18 examples matched | Both sides use the same installed dependencies. Calendar and history tests round-trip synthetic JSON. |
 | Provider methods | 42 length cases across 36 adapter entries and six inline-image cases matched | Includes inherited methods and X account and article variants. Registration, payloads and live support remain open. |
-| Controller bodies | 51 of 52 examples matched | Includes membership filtering, queue slots, unavailable AI, admin denial, group projection and health failures. Services, validation results, exceptions and redirects are test doubles. |
+| Controller bodies | 57 of 60 examples matched | Includes membership filtering, queue slots, unavailable AI, admin denial, group projection and health failures. Services, validation results, exceptions and redirects are test doubles. |
 | SDK list request construction | One of two examples matched | A recording function intercepted requests before transport. |
 | YouTube single-video validation | 7 of 14 examples matched | The previous method accepted any path containing lowercase mp4. Postral checks the last filename before query and fragment, handles uppercase MP4 and rejects a bare hostname or extension. File content and provider acceptance still need independent checks. |
 | CLI, MCP and extension build | 6 of 6 examples matched | Config diagnostics with synthetic settings, event-stream negotiation and in-memory Arabic and English locale packaging. The original extension background worker was never loaded. |
@@ -56,20 +58,17 @@ objects. A valid MP4 served through an opaque URL can still fail this filename r
 
 ## Where coverage is thin
 
-The 68 rows contain 194 links to 142 examples. **42 rows have a single example**
-(15 features and 27 controller files). Another 18 have two each, five have six each,
-two have 14 each and one has 58. Drafts, scheduling and bulk scheduling share the same
-six controller examples. Platform-specific content alone links to 58 length and image
-checks. Adding links across rows would count some executions several times.
+The 68 rows contain 204 links to 150 examples. **39 rows have a single example**.
+Another 17 have two, three have three, six have six, two have 14 and one has 58.
+Examples shared by multiple rows count once in the execution totals.
 
-**234 handlers have no paired invocation.** Only one of six changed bodies ran on both
-sides, `AuthController.mobileCallback`. Prioritize the other five for paired testing.
+**229 handlers have no paired invocation.** All six changed handler bodies now have a paired invocation. The earlier callback check and the following isolated checks leave important integration work open.
 
-| Unpaired change | Current evidence in that controller | Required paired check |
+| Handler | Paired observation | Remaining runtime check |
 | --- | --- | --- |
-| [Billing](../apps/backend/src/api/routes/billing.controller.ts) `sync`, `cancel`, `addSubscription` | Two examples read `isTrialFinished`. The runner checks the stricter sync permission in source. | Compare owner and reader responses, synthetic renewal state, captured cancellation mail and zero charge attempts. Keep the payment boundary closed. |
-| [Connection link](../apps/backend/src/api/routes/no.auth.integrations.controller.ts) `startConnectLink` | The example lists integrations. | Replay an expired link and a full channel allowance. Compare errors and unchanged account counts. |
-| [Profile](../apps/backend/src/api/routes/users.controller.ts) `getSelf` | Two handlers list and switch organizations. | Compare active, expired and revoked memberships after login, including organization, role, plan and channel limit. |
+| [Billing](../apps/backend/src/api/routes/billing.controller.ts) `sync`, `cancel`, `addSubscription` | Both versions blocked a conflicting subscription, refused an ordinary user adding a subscription and recorded matching cancellation state with one rebranded email. | Verify owner and reader permissions through Nest and authorized merchant state. No charge attempts. |
+| [Connection link](../apps/backend/src/api/routes/no.auth.integrations.controller.ts) `startConnectLink` | Expired and full-workspace links stopped before account connection. | Compare actual callback and account persistence in both applications. |
+| [Profile](../apps/backend/src/api/routes/users.controller.ts) `getSelf` | Both local profiles with billing disabled agreed on role, organization, channel limit, hidden key and platform administrator flag. | Compare active, expired and revoked memberships after login. The new Cloud projection requires separate checks. |
 
 The original controller inventory excludes the new Cloud routes. The retained
 [post service](../libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts)
@@ -77,7 +76,7 @@ blocks legacy workflow starts in Cloud preview. The [worker guard tests](../comm
 use recorded Temporal calls. Neither those checks nor a Cloud-only browser run proves
 the same behavior on the imported stack.
 
-The separate [PostgreSQL comparison](pg-roundtrip.md) tests real persistence. Unversioned saves preserve the original behavior. The opt-in single-draft version check intentionally rejects a stale edit. Its additional cases are outside the 142 isolated comparisons.
+The separate [PostgreSQL comparison](pg-roundtrip.md) tests real persistence. Unversioned saves preserve the original behavior. The opt-in single-draft version check intentionally rejects a stale edit. Its additional cases are outside the 150 isolated comparisons.
 
 The bulk scheduling row now links to the actual contract. The
 [post DTO](../libraries/nestjs-libraries/src/dtos/posts/create.post.dto.ts) allows an array of posts
