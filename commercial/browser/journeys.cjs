@@ -1187,6 +1187,45 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   assert.deepEqual((await call('targets')).items,[]);
   await call('drafts',403,'draft',{...draft,requestId:randomUUID()});
   report('returning',lang,width);
+  mark('issuer-files');
+  assert.deepEqual(expired.documents,[]);
+  const originals=await control('issuer-fixture',tag);
+  await page.goto(web+'/billing');
+  await click('subscription-toggle');
+  await visible('subscription-detail');
+  const statement=await call('subscription');
+  assert.equal(statement.contract.state,'active');
+  assert.equal(statement.reconciliation.status,'ok');
+  assert.equal(statement.documents.length,2);
+  assert(!JSON.stringify(statement).includes('issuer-'+tag));
+  for(const kind of ['invoice','receipt']){
+    mark('download-'+kind);
+    const doc=statement.documents.find(d=>d.kind===kind);
+    assert.equal(doc.id,originals[kind].id);
+    assert.equal(doc.digest,originals[kind].digest);
+    assert.equal(doc.currency,'USD');
+    assert.equal(doc.amountCents,2900);
+    await call('billing-document',409,'billing-document',{expectedOrg:randomUUID(),documentId:doc.id});
+    const request=page.waitForResponse(r=>r.url()===api+'/commercial/billing-document' &&
+      r.request().method()==='POST');
+    const downloaded=page.waitForEvent('download');
+    await click('billing-document-'+kind);
+    const response=await request;
+    status=response.status();
+    assert.equal(status,201);
+    assert.equal(response.headers()['content-type'],'application/pdf');
+    assert.match(response.headers()['cache-control'],/no-store/);
+    const file=await downloaded;
+    assert.equal(file.suggestedFilename(),'postral-'+kind+'-'+doc.id+'.pdf');
+    const chunks=[];
+    for await(const chunk of await file.createReadStream()) chunks.push(chunk);
+    const bytes=Buffer.concat(chunks);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),doc.digest);
+    assert(bytes.includes('TEST ONLY - '+kind+' '+tag+' - USD 29.00'));
+    await file.delete();
+  }
+  await size(page);
+  report('documents',lang,width);
 }
 
 async function main() {

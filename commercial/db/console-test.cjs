@@ -53,6 +53,7 @@ function controllerClass(name='commercial', transport) {
       ...require('@nestjs/common/exceptions/conflict.exception'),
       ...require('@nestjs/common/exceptions/forbidden.exception'),
       ...require('@nestjs/common/exceptions/not-found.exception'),
+      StreamableFile: require('@nestjs/common').StreamableFile,
       Body: decorator, Controller: decorator, Get: decorator,
       Header: decorator, Headers: decorator, Post: decorator, Res: decorator, UseGuards: decorator,
     }],
@@ -298,6 +299,7 @@ async function run(db) {
   await db.user.update({ where: operator, data: { isSuperAdmin: false, activated: true } });
   await rejected(403, () => routes.operations(operator));
   assert.deepEqual(await inspections(), [{ org: 'platform', actor: operator.id, target: null }]);
+  await require('./documents-test.cjs')(db,billing,org,owner,member,rejected);
   await require('./campaign-test.cjs')(db,routes,controllerClass,rejected);
   console.log('PASS Cloud controller + Prisma · counts, redaction, operator grant, single audit record and revocation');
 }

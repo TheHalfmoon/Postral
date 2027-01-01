@@ -1,4 +1,5 @@
 """Supervise Chromium inside the isolated stack. Only fixed progress fields leave this process."""
+import hashlib
 import json
 import os
 import re
@@ -22,6 +23,7 @@ PROGRESS = {
     'studio': 'loopback campaign response, explicit consent, workspace checks and edited draft without scheduling',
     'campaign': 'three reviewed proposals saved together, approval isolation, edit invalidation and zero dispatch',
     'returning': 'returning login and trial expiry',
+    'documents': 'issuer PDF invoice and receipt checks, amount, currency, ownership and digest',
 }
 
 
@@ -74,6 +76,30 @@ def exercise(messages, other, sql, restart):
         finally:
             if child.poll() is None:
                 child.kill()
+
+
+def document_fixture(tag, kind):
+    """One-page, synthetic issuer fixture for the isolated workflow only."""
+    line = f'TEST ONLY - {kind} {tag} - USD 29.00 - no payment or tax value'
+    stream = f'BT /F1 11 Tf 48 720 Td ({line}) Tj ET\n'
+    objects = [
+        '<< /Type /Catalog /Pages 2 0 R >>',
+        '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R '
+        '/Resources << /Font << /F1 5 0 R >> >> >>',
+        f'<< /Length {len(stream)} >>\nstream\n{stream}endstream',
+        '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    ]
+    pdf = '%PDF-1.4\n'
+    offsets = []
+    for i, body in enumerate(objects, 1):
+        offsets.append(len(pdf))
+        pdf += f'{i} 0 obj\n{body}\nendobj\n'
+    start = len(pdf)
+    pdf += 'xref\n0 6\n0000000000 65535 f \n'
+    pdf += ''.join(f'{offset:010d} 00000 n \n' for offset in offsets)
+    pdf += f'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{start}\n%%EOF\n'
+    return pdf.encode('ascii')
 
 
 def control(op, tag, messages, other, sql, restart, personal):
@@ -311,6 +337,27 @@ def control(op, tag, messages, other, sql, restart, personal):
             SELECT FROM postral.dispatch q WHERE (q.org,q.post)=(d.org,d.post)
           );""",org=org)=='3'
         return True
+    if op == 'issuer-fixture':
+        # Applied fixture events alone do not imply a payment or issue a file.
+        files = {kind: document_fixture(tag, kind) for kind in ('invoice', 'receipt')}
+        issued = '2020-01-01T00:00:00.000Z'
+        docs = {kind: {'id': f'issuer-{tag}-{kind}', 'currency': 'USD', 'amountCents': 2900,
+                       'issuedAt': issued, 'sha256': hashlib.sha256(pdf).hexdigest()}
+                for kind, pdf in files.items()}
+        assert sql("""SELECT postral.apply_event(:'org','fixture',:'event',1,
+            jsonb_build_object('kind','activate','subscription',:'event','cycle','monthly',
+                               'plan','professional','ends',clock_timestamp()+interval '30 days')
+            || :'docs'::jsonb);""",org=org,event='activation-'+tag,docs=json.dumps(docs))=='applied'
+        expected = {}
+        for kind, pdf in files.items():
+            doc = docs[kind]
+            key = sql("""SELECT postral.import_document(:'org','fixture',:'event',:'source',
+                :'kind',:'issued'::timestamptz,'USD',2900,decode(:'pdf','hex'));""",
+                org=org,event='activation-'+tag,source=doc['id'],kind=kind,issued=issued,pdf=pdf.hex())
+            request('/commercial/billing-document',cookie=other[0],action='billing-document',
+                    body={'expectedOrg':other[1],'documentId':key},status=404)
+            expected[kind] = dict(id=key,digest=doc['sha256'])
+        return expected
     assert op == 'expire'
     assert sql("""UPDATE postral.contract SET ends=starts WHERE org=:'org' AND state='trial'
         RETURNING org;""", org=org) == org

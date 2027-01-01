@@ -50,6 +50,7 @@ type Entry = {
 };
 type Allowance = { used: number; limit: number; remaining: number };
 type Snapshot = {
+  documents?: IssuerFile[];
   orgId: string;
   contract: Contract | null;
   quota: Record<(typeof resources)[number], Allowance> | null;
@@ -69,6 +70,13 @@ function matches(data: Snapshot, orgId: string) {
   if (
     !orgId ||
     data?.orgId !== orgId ||
+    (data.documents !== undefined && (!Array.isArray(data.documents) || data.documents.length>50 ||
+      new Set(data.documents.map(doc=>doc?.id)).size !== data.documents.length ||
+      !data.documents.every(doc=>doc && typeof doc.id==='string' &&
+        /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(doc.id) &&
+        (doc.kind==='invoice'||doc.kind==='receipt') && instant(doc.issuedAt) &&
+        doc.currency==='USD' && count(doc.amountCents) && doc.amountCents<=9999999999 &&
+        typeof doc.digest==='string' && /^[a-f0-9]{64}$/.test(doc.digest)))) ||
     !Array.isArray(data.history) ||
     !Array.isArray(data.reconciliation?.issues)
   )
@@ -208,6 +216,87 @@ function Details({ orgId, ar, activity }: Omit<Props, 'children'>) {
         </div>
       )}
     </>
+  );
+}
+
+type IssuerFile = {
+  id: string;
+  kind: 'invoice' | 'receipt';
+  issuedAt: string;
+  currency: 'USD';
+  amountCents: number;
+  digest: string;
+};
+
+function Documents({ data, ar }: { data: Snapshot; ar: boolean }) {
+  const request = useFetch();
+  const pending = React.useRef<AbortController | null>(null);
+  const [busy, setBusy] = useState('');
+  const [failed, setFailed] = useState(false);
+  useEffect(() => () => pending.current?.abort(), []);
+  const t = (en:string, arabic:string) => ar ? arabic : en;
+  async function download(file: IssuerFile) {
+    if (pending.current) return;
+    const operation = new AbortController();
+    pending.current = operation;
+    setBusy(file.id);
+    setFailed(false);
+    try {
+      const response = await request('/commercial/billing-document', {
+        method:'POST', cache:'no-store', signal:operation.signal,
+        headers:{'Content-Type':'application/json','x-postral-action':'billing-document'},
+        body:JSON.stringify({expectedOrg:data.orgId,documentId:file.id}),
+      });
+      if (response.status !== 201 || response.headers.get('content-type')?.split(';')[0] !== 'application/pdf')
+        throw Error();
+      const bytes = await response.arrayBuffer();
+      if (bytes.byteLength > 2097152 || new TextDecoder().decode(bytes.slice(0,5)) !== '%PDF-') throw Error();
+      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+      const digest = Array.from(hash,n=>n.toString(16).padStart(2,'0')).join('');
+      if (operation.signal.aborted) return;
+      if (file.digest !== digest) throw Error();
+      const a = document.createElement('a');
+      const url = URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+      try {
+        a.download = `postral-${file.kind}-${file.id}.pdf`;
+        a.href = url;
+        document.body.appendChild(a);
+        a.click();
+      } finally {
+        a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),30000);
+      }
+    } catch {
+      if (!operation.signal.aborted) setFailed(true);
+    } finally {
+      pending.current = null;
+      if (!operation.signal.aborted) setBusy('');
+    }
+  }
+  if (!data.documents?.length) return null;
+  const locale = ar ? 'ar' : 'en';
+  return (
+    <section>
+      <h3>{t('Invoices and receipts', 'الفواتير والإيصالات')}</h3>
+      <p>{t('Up to 50 recent files from the issuer.', 'آخر ٥٠ مستندًا متاحًا من الجهة المصدرة.')}</p>
+      {data.documents.map(file => (
+        <div key={file.id} className={styles.row}>
+          <div>
+            <time dateTime={file.issuedAt}>{new Date(file.issuedAt).toLocaleDateString(locale,{timeZone:'UTC'})} UTC</time>
+            {' · '}<bdi>{new Intl.NumberFormat(locale,{style:'currency',currency:'USD',currencyDisplay:'code'}).format(file.amountCents/100)}</bdi>
+          </div>
+          <button type="button" disabled={!!busy} data-testid={'billing-document-'+file.kind}
+            onClick={()=>download(file)}>
+            {busy===file.id ? t('Checking…','جارٍ التحقق…') : file.kind==='invoice'
+              ? t('Download invoice (PDF)','تنزيل الفاتورة (PDF)')
+              : t('Download receipt (PDF)','تنزيل الإيصال (PDF)')}
+          </button>
+        </div>
+      ))}
+      {failed && <p role="alert" data-testid="billing-document-error">
+        {t('Could not verify this file. Refresh and try again.','تعذر التحقق من المستند. حدّث البيانات وحاول مجددًا.')}
+      </p>}
+    </section>
   );
 }
 
@@ -354,10 +443,11 @@ function Statement({ data, ar }: { data: Snapshot; ar: boolean }) {
       </dl>
       <p data-testid="subscription-payments" className={styles.note}>
         {t(
-          'These prices are estimates. This preview collects no payments and provides no invoices.',
+          'These prices are estimates. This preview collects no payments and does not issue invoices.',
           'هذه الأسعار تقديرية. لا تجمع المعاينة أي مدفوعات ولا تصدر فواتير.'
         )}
       </p>
+      <Documents data={data} ar={ar} />
       <h3>{t('Subscription history', 'سجل الاشتراك')}</h3>
       <div data-testid="subscription-history">
         {history.length === 50 && (

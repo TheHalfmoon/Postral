@@ -510,6 +510,24 @@ const statement = {
   history: [{ kind: 'trial', at: '2030-01-01T00:00:00Z', amountCents: null }],
   reconciliation: { status: 'ok', issues: [] },
 };
+test('owner invoice controls refuse an altered PDF and a partial response before downloading', async () => {
+  const doc = {id:'23b7830d-3524-40db-86ca-124310ed66f4',kind:'invoice',issuedAt:'2026-01-01T00:00:00Z',
+    amountCents:2900,currency:'USD',digest:'0'.repeat(64)};
+  const pdf = status=>new Response('%PDF-1.4\\n%TEST\\n%%EOF',{status,headers:{'Content-Type':'application/pdf'}});
+  const calls=mount([ok(enrolled),ok({...statement,documents:[doc]}),pdf(201),pdf(206)]);
+  await screen.findByTestId('subscription-toggle');
+  clickId('subscription-toggle');
+  const button=await screen.findByTestId('billing-document-invoice');
+  for(const i of [2,3]){
+    fireEvent.click(button);
+    await screen.findByTestId('billing-document-error');
+    assert.equal(button.disabled,false);
+    assert.equal(calls[i].url,'/commercial/billing-document');
+    assert.equal(calls[i].options.headers['x-postral-action'],'billing-document');
+    assert.deepEqual(JSON.parse(calls[i].options.body),{expectedOrg:enrolled.orgId,documentId:doc.id});
+  }
+});
+
 test('owner opens the real subscription panel on demand and reads quotes separately from payments, limits and history', async () => {
   const calls = mount([ok(enrolled), ok(statement)]);
   await screen.findByTestId('subscription-toggle');
