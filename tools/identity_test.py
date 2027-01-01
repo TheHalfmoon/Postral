@@ -38,6 +38,13 @@ class Identity(unittest.TestCase):
         self.assertEqual([], report['issues'])
         self.assertGreater(report['counts']['sources'], 950)
 
+    def test_payment_script_is_lazy(self):
+        # The default Stripe entry point injects a script even on import.
+        for path in Path('apps/frontend/src').rglob('*.ts*'):
+            for line in path.read_text(encoding='utf8').splitlines():
+                if "'@stripe/stripe-js'" in line or '"@stripe/stripe-js"' in line:
+                    self.assertTrue(line.strip().startswith('import type '), path)
+
     def test_protected_surfaces(self):
         for path in ['LICENSE', 'ICLA.md', 'CCLA.md', 'pnpm-lock.yaml',
                      'apps/extension', 'libraries/nestjs-libraries/src/database/prisma/schema.prisma']:

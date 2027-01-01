@@ -11,7 +11,8 @@ import React, {
 import useSWR, { useSWRConfig } from 'swr';
 import { useFetch } from '@postral/helpers/utils/custom.fetch';
 import { useVariables } from '@postral/react/helpers/variable.context';
-import { loadStripe, Stripe } from '@stripe/stripe-js';
+import type { Stripe } from '@stripe/stripe-js';
+import { loadStripe } from '@stripe/stripe-js/pure';
 import { OrganizationSelector } from '@postral/frontend/components/layout/organization.selector';
 import { LanguageComponent } from '@postral/frontend/components/layout/language.component';
 import { AttachToFeedbackIcon } from '@postral/frontend/components/new-layout/sentry.feedback.component';

@@ -1,0 +1,20 @@
+{
+  "apps/frontend/src/components/billing/embedded.billing.tsx": [
+    {
+      "old": "'use client';\n\nimport { Stripe } from '@stripe/stripe-js';\n\nimport { FC, useEffect, useState } from 'react';\n",
+      "new": "'use client';\n\nimport type { Stripe } from '@stripe/stripe-js';\n\nimport { FC, useEffect, useState } from 'react';\n"
+    }
+  ],
+  "apps/frontend/src/components/billing/first.billing.component.tsx": [
+    {
+      "old": "import { useFetch } from '@postral/helpers/utils/custom.fetch';\nimport { useVariables } from '@postral/react/helpers/variable.context';\nimport { loadStripe, Stripe } from '@stripe/stripe-js';\nimport { OrganizationSelector } from '@postral/frontend/components/layout/organization.selector';\nimport { LanguageComponent } from '@postral/frontend/components/layout/language.component';\n",
+      "new": "import { useFetch } from '@postral/helpers/utils/custom.fetch';\nimport { useVariables } from '@postral/react/helpers/variable.context';\nimport type { Stripe } from '@stripe/stripe-js';\nimport { loadStripe } from '@stripe/stripe-js/pure';\nimport { OrganizationSelector } from '@postral/frontend/components/layout/organization.selector';\nimport { LanguageComponent } from '@postral/frontend/components/layout/language.component';\n"
+    }
+  ],
+  "apps/frontend/src/components/billing/use.payment.action.tsx": [
+    {
+      "old": "import { useCallback } from 'react';\nimport { loadStripe } from '@stripe/stripe-js';\nimport { useVariables } from '@postral/react/helpers/variable.context';\n\n",
+      "new": "import { useCallback } from 'react';\nimport { loadStripe } from '@stripe/stripe-js/pure';\nimport { useVariables } from '@postral/react/helpers/variable.context';\n\n"
+    }
+  ]
+}
