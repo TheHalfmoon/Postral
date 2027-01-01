@@ -92,6 +92,11 @@ last_slot closure "SELECT postral.close_trial('closing','closing-owner')" \
 insert='INSERT INTO "Integration"(id,"internalId","organizationId",name,"providerIdentifier",type,token)'
 last_slot channel "$insert VALUES ('east','east','a','east','demo','social','fixture')" \
   "$insert VALUES ('west','west','a','west','demo','social','fixture')" 'channel limit reached'
+# Exercise the actual catalog, review and admission paths with two different
+# approved posts contending for the last slot. No worker owns these records.
+sql -f commercial/db/queue-race.sql
+queue="UPDATE \"Post\" SET state='QUEUE' WHERE id="
+last_slot scheduled "$queue'cap-300'" "$queue'cap-301'" 'scheduled post limit reached'
 reserve="SELECT postral.reserve_draft('a','owner',(SELECT id FROM postral.space WHERE org='a'),"
 last_slot draft "$reserve '10000000-0000-4000-8000-000000000005')" \
   "$reserve '10000000-0000-4000-8000-000000000006')" 'local draft limit reached'
@@ -132,6 +137,7 @@ BEGIN
 END $$;
 SELECT 'PASS retained membership and workspace seats · downgrade, restart, suspension, reactivation denial and release';
 SQL
+sql -v after_restart=1 -f commercial/db/queue-race.sql
 sql -v after_restart=1 -f commercial/db/ai.sql
 sql -f commercial/db/events.sql
 sql -f commercial/db/reconciliation.sql
