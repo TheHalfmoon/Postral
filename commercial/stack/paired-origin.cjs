@@ -8,6 +8,22 @@ assert.deepEqual(Object.keys(networkInterfaces()),['lo']);
 assert.notEqual(process.getuid(),0);
 const direct=globalThis.fetch;
 globalThis.fetch=async (url,options={})=>{
+  if (typeof url==='string' && url.startsWith('https://graph.threads.net/')) {
+    const {pathname,searchParams:q}=new URL(url);
+    assert.equal(pathname,'/v1.0/913/threads_insights');
+    assert.equal(options.method??'GET','GET');
+    assert.equal(q.get('access_token'),'analytics-fixture');
+    assert.equal(q.get('period'),'day');
+    assert(q.get('metric').split(',').includes('views'));
+    const since=Number(q.get('since')),until=Number(q.get('until'));
+    const today=new Date().setUTCHours(0,0,0,0);
+    const values=[5,11].flatMap((value,i)=>{
+      const stamp=today-(3-i)*86400000+43200000;
+      return stamp/1000>=since && stamp/1000<=until
+        ? [{value,end_time:new Date(stamp).toISOString()}] : [];
+    });
+    return Response.json({data:values.length?[{name:'views',values}]:[]});
+  }
   if(typeof url!=='string' || !url.startsWith('https://news.example.invalid/')) return direct(url,options);
   const status=/^https:\/\/news\.example\.invalid\/api\/v1\/statuses\/(901|902)$/.exec(url);
   const valid=status && (options.method??'GET')==='GET' && !new Headers(options.headers).has('authorization');

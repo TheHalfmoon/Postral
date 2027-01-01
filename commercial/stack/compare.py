@@ -7,6 +7,10 @@ def compare(directory, candidate):
     def read(side, revision):
         result = json.loads((directory / ('paired-'+side) / 'result.json').read_bytes())
         assert result['revision'] == revision
+        if 'PR-FUNC-1621' in result['observations']:
+            expected=5 if side=='reference' else None
+            assert result['diagnostics']['legacyPercentage']==expected
+            print('INTENTIONAL',side,'Threads percentage placeholder',expected)
         return result['observations']
     left = read('reference', 'b951c4a4d88371733c160b680253590bb045d373')
     right = read('candidate', candidate)
@@ -14,7 +18,8 @@ def compare(directory, candidate):
                 'SRC-a72dbe8917','SRC-df133cdb7f','SRC-a2eff5cb74','PR-FUNC-1610','PR-FUNC-1635','SRC-e0b0b4253d','SRC-aabefa2539','PR-FUNC-1628','PR-FUNC-1629','SRC-221b3d514a','SRC-e62f5266cd','configuredCallback',
                 'SRC-cca7d48191','SRC-e8b5b4e309','PR-FUNC-1633','SRC-7f8335d868',
                 'SRC-5b16120d95','SRC-4632256eae','SRC-dd774eac4b','PR-FUNC-1625','SRC-3f601d3fb9',
-                'PR-FUNC-1604','PR-FUNC-1605','PR-FUNC-1606','SRC-01ec385214','SRC-5567af1f12','passwordReset'}
+                'PR-FUNC-1604','PR-FUNC-1605','PR-FUNC-1606','SRC-01ec385214','SRC-5567af1f12','passwordReset',
+                'PR-FUNC-1616','PR-FUNC-1621','SRC-ba5d8905cf'}
     for key in sorted(required & left.keys() & right.keys()):
         assert left[key] == right[key], key
         print('MATCH',key,json.dumps(left[key],ensure_ascii=False,sort_keys=True))

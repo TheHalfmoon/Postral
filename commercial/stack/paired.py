@@ -14,6 +14,7 @@ from journey import HOST, WEB, api, request, mailbox, owner, draft
 
 HERE = Path(__file__).resolve().parent
 observations = {}
+diagnostics = {}
 
 
 def capture(key, **values):
@@ -421,6 +422,83 @@ def reset_profile(cookie,email,org,messages):
     capture('passwordReset',accepted=[True,False],oldSession=401,login=200,logout=200)
 
 
+def public_read(a,path):
+    key=app.sql("""SELECT "apiKey" FROM "Organization" WHERE id=:'org'""",org=a[1])
+    assert key
+    conn=HTTPConnection(HOST,3000,timeout=30)
+    try:
+        conn.request('GET','/public/v1'+path,headers={'Authorization':key})
+        response=conn.getresponse()
+        assert response.status==200,response.status
+        return json.loads(response.read())
+    finally:
+        conn.close()
+
+
+def history(a):
+    # Cross the API's fixed 100-record page, including both states on each page.
+    app.sql("""INSERT INTO "Post" (id,"organizationId","integrationId",content,"group","publishDate",
+                         "updatedAt",state,"releaseId","releaseURL",error,image)
+               SELECT 'history-'||i,:'org','paired-news','Item '||i,'history-group-'||i,
+                      timestamp '2023-04-02' + i*interval '1 minute',now(),
+                      (CASE WHEN i%2=0 THEN 'PUBLISHED' ELSE 'ERROR' END)::"State",
+                      CASE WHEN i%2=0 THEN 'external-'||i END,
+                      CASE WHEN i%2=0 THEN 'https://example.invalid/history/'||i END,
+                      CASE WHEN i%2=1 THEN 'Provider declined' END,'[]'
+               FROM generate_series(0,101) i""",org=a[1])
+    def read():
+        path='/posts?startDate=2023-04-02T00:00:00Z&endDate=2023-04-03T00:00:00Z&page='
+        pages=[public_read(a,path+str(i)) for i in range(3)]
+        assert [len(p['posts']) for p in pages]==[100,2,0]
+        assert [p['hasMore'] for p in pages]==[True,False,False]
+        rows=[]
+        for page,result in enumerate(pages):
+            assert result['total']==102 and result['page']==page and result['limit']==100
+            for row in result['posts']:
+                i=len(rows)
+                assert row['id']=='history-'+str(i)
+                assert row['state']==('ERROR' if i%2 else 'PUBLISHED')
+                assert row['releaseURL']==(None if i%2 else 'https://example.invalid/history/'+str(i))
+                assert row['releaseId']==(None if i%2 else 'external-'+str(i))
+                assert row['error']==('Provider declined' if i%2 else None)
+                rows.append([row[field] for field in ('id','state','releaseURL','releaseId','error','publishDate')])
+        return rows
+    before=read()
+    restart()
+    after=read()
+    assert before==after
+    capture('PR-FUNC-1616',pages=[100,2,0],published=51,failed=51,afterRestart=True,
+            boundary=after[99:101],ordering='ascending by minute')
+
+
+def aggregates(a):
+    from datetime import date,timedelta
+    app.sql("""INSERT INTO "Integration" (id,"internalId","organizationId",name,
+                "providerIdentifier",type,token,disabled,"refreshNeeded","inBetweenSteps",scopes)
+               VALUES ('report-channel','913',:'org','Report','threads','social',
+                       'analytics-fixture',false,false,false,'[]')""",org=a[1])
+    path='/analytics/report-channel?date='
+    assert api(path+'1',cookie=a[0])==[]
+    weekly,=api(path+'7',cookie=a[0])
+    assert weekly['label']=='Views' and weekly['total']=='16' and weekly['aggregation']=='sum'
+    assert [point['total'] for point in weekly['data']]==[5,11]
+    first,last=[date.fromisoformat(point['date']) for point in weekly['data']]
+    assert last-first==timedelta(days=1) and 'previous' not in weekly
+    # Keep the upstream placeholder visible as a separately checked intentional difference.
+    diagnostics['legacyPercentage']=weekly.get('percentageChange')
+    capture('PR-FUNC-1621',points=[5,11],spacingDays=1,aggregation=weekly['aggregation'],
+            views=weekly['total'],oneDay=[],previous=None)
+    assert public_read(a,path+'7')==[weekly] and public_read(a,path+'1')==[]
+    uploaded=app.sql("""SELECT id FROM "Media" WHERE "organizationId"=:'org' AND "deletedAt" IS NULL
+                        ORDER BY "createdAt" LIMIT 1""",org=a[1])
+    status=public_read(a,'/media/'+uploaded+'/status')
+    assert status['id']==uploaded and status['path'].endswith('.png') and status['status']=='ready'
+    lifecycle=observations['PR-FUNC-1628']
+    assert lifecycle['softDeleted'] and lifecycle['state']=='DRAFT'
+    capture('SRC-ba5d8905cf',draft=lifecycle['state'],deleted=lifecycle['softDeleted'],
+            media=status['status'],views=weekly['total'],empty=[])
+
+
 def browser():
     app.start('web', [app.BIN/'next','dev','--webpack','-H',HOST,'-p','4200'],
               lambda: request('/auth/login',port=4200)[0],cwd=app.ROOT/'apps/frontend',timeout=200,
@@ -498,12 +576,14 @@ def main():
         app.stage('multipart library lifecycle',lambda:media(a,b))
         app.stage('post analytics windows',lambda:metrics(a,b,capture))
         app.stage('membership and password recovery',lambda:membership(a,b,messages))
+        app.stage('dated channel totals and public v1',lambda:aggregates(a))
+        app.stage('paginated publishing history',lambda:history(a))
         assert api('/health/status',port=3002)=={'status':'ok'}
         app.stop('temporal')
         assert api('/health/status',port=3002,status=500)=={'status':'error'}
         capture('SRC-25ac2b8c44',available=[200,'ok'],disconnected=[500,'error'])
         (HERE/'result.json').write_text(json.dumps(dict(revision=(HERE/'revision').read_text().strip(),
-                                                    observations=observations),sort_keys=True))
+                                                    observations=observations,diagnostics=diagnostics),sort_keys=True))
         assert not app.FAILED
 
 
