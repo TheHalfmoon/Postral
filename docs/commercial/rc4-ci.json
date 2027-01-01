@@ -1,0 +1,63 @@
+{
+  "revision": "a043ec1199d71575864c519842fa17045411ed22",
+  "checks": {
+    "engineering": {
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53203703361",
+      "attempt": 1,
+      "passed": [
+        "Install the verified Windows kit on a second host",
+        "drafts",
+        "rehearsal (macos-15)",
+        "rehearsal (ubuntu-24.04)",
+        "rehearsal (windows-2025)"
+      ]
+    },
+    "cloud": {
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53203707287",
+      "attempt": 1,
+      "passed": [
+        "retained-stack"
+      ]
+    },
+    "source-recovery": {
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53203715291",
+      "attempt": 1,
+      "passed": [
+        "archive",
+        "restore"
+      ]
+    },
+    "paired": {
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53203710959",
+      "attempt": 1,
+      "passed": [
+        "compare",
+        "runtime (candidate)",
+        "runtime (reference)"
+      ]
+    },
+    "macos-clean": {
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53207267913",
+      "attempt": 1,
+      "passed": [
+        "install"
+      ],
+      "platform": "macos-15-intel"
+    },
+    "intel-build": {
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53206468379",
+      "attempt": 1,
+      "passed": [
+        "rehearsal (macos-15-intel)"
+      ]
+    },
+    "arm64-clean": {
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53204597525",
+      "attempt": 2,
+      "passed": [
+        "install"
+      ],
+      "platform": "macos-15"
+    }
+  }
+}

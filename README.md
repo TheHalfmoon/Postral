@@ -4,7 +4,7 @@
 
 [Founder decisions](docs/commercial/founder-actions.md) · [Provider setup](docs/commercial/provider-setup.md) · [Commercial readiness](docs/commercial/readiness.md) · [Plan V2](docs/commercial/Plan.md) · [Test evidence](docs/commercial/verification.md) · [Operating procedure](docs/commercial/operations.md) · [Bilingual dashboard](docs/commercial/dashboard.html)
 
-[RC3 engineering results](docs/commercial/rc3-results.md) · [Founder actions](docs/commercial/founder-actions.md) · [Individual execution queue](docs/commercial/execution.jsonl)
+[RC4 results](docs/commercial/rc4-results.md) | [RC4 evidence](docs/commercial/rc4-evidence.md) | [RC3 engineering results](docs/commercial/rc3-results.md) · [Founder actions](docs/commercial/founder-actions.md) · [Individual execution queue](docs/commercial/execution.jsonl)
 
 Cloud is the primary product. Development continues on the acquired Next, Nest, Prisma, PostgreSQL and Temporal application. Its [isolated stack check](commercial/stack/README.md) uses synthetic accounts. Customer launch, live social delivery and payment collection are on hold. The [website](marketing/README.md) runs separately with configurable application links. The [payment boundary](commercial/payment/README.md), [provider checks](commercial/providers/README.md) and [channel reports](commercial/analytics/README.md) describe tested behavior and remaining dependencies.
 
