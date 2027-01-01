@@ -1,0 +1,47 @@
+{
+  "revision": "e83643ccb5f43f694e37b76a443233f669a5f272",
+  "checks": {
+    "engineering": {
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53191732182",
+      "attempt": 1,
+      "passed": [
+        "Install the verified Windows kit on a second host",
+        "drafts",
+        "rehearsal (macos-15)",
+        "rehearsal (ubuntu-24.04)",
+        "rehearsal (windows-2025)"
+      ]
+    },
+    "cloud": {
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53191736855",
+      "attempt": 1,
+      "passed": [
+        "retained-stack"
+      ]
+    },
+    "source-recovery": {
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53191746670",
+      "attempt": 1,
+      "passed": [
+        "archive",
+        "restore"
+      ]
+    },
+    "paired": {
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53191741638",
+      "attempt": 1,
+      "passed": [
+        "compare",
+        "runtime (candidate)",
+        "runtime (reference)"
+      ]
+    },
+    "macos-clean": {
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53192717546",
+      "attempt": 1,
+      "passed": [
+        "install"
+      ]
+    }
+  }
+}

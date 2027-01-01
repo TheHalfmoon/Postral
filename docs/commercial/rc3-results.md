@@ -46,6 +46,22 @@ Independent review of [the previous screens](rc2-experience.md) and [initial RC3
 - CG22 requires all supported clients through a shared approval and withdrawal lifecycle. CG24 needs authorized devices, signing and distribution accounts. Internal desktop artifacts and local media commands do not complete mobile or native delivery. Retained TypeScript remains the functional implementation.
 - CG26, CG28, CG29 and CG30 require independent recovery infrastructure, sustained mixed traffic, measured costs and quotes, private staffed escalation, a controlled domain and sender, production security review and launch authorization. The [short load measurement](rc3-evidence.md) cannot establish endurance. [Operating procedure](operations.md) · [Economics](../../commercial/economics/README.md) · [Support](support.md)
 
+## Integrated qualification
+
+All five workflows passed at [e83643cc](https://github.com/TheHalfmoon/Postral/commit/e83643ccb5f43f694e37b76a443233f669a5f272). The [job record](rc3-ci.json) records the official run URLs, attempts and successful jobs. The prior engineering attempt on 7e2833a4 lost the queued macOS job. The [revision comparison](https://github.com/TheHalfmoon/Postral/compare/7e2833a4...e83643cc) changes only reports, evidence and registry generators.
+
+| Hosted workflow | Result |
+| --- | --- |
+| [Engineering](https://github.com/TheHalfmoon/Postral/actions/runs/53191732182) | Application checks, PostgreSQL, Linux, Windows and macOS kits, separate Windows installer host passed. |
+| [Cloud](https://github.com/TheHalfmoon/Postral/actions/runs/53191736855) | Retained customer stack, bilingual browser checks and updated registries passed. |
+| [Paired comparison](https://github.com/TheHalfmoon/Postral/actions/runs/53191741638) | Both installations and comparison passed. All 56 strict, 14 supporting and three differing records reproduced without any changed payload. |
+| [Source recovery](https://github.com/TheHalfmoon/Postral/actions/runs/53191746670) | Archive and separate restore passed. |
+| [Clean macOS host](https://github.com/TheHalfmoon/Postral/actions/runs/53192717546) | The macOS 15 kit from the engineering run passed installation. |
+
+The follow-up receipt commit changes this report and the JSON record only. Check with `git diff --name-only e83643cc HEAD` at the receipt revision. The release remains unsigned and internal. Temporary browser captures and local comparison dependencies were removed after verifying the saved copies and the hosted checks. Git repacking retained all 64,624 objects and all refs before the receipt commit. The checkout, pre-existing support files and acquisition together occupied approximately 535.2 MB in decimal file bytes.
+
+The external rows are PR-FUNC-1608, PR-FUNC-1619, PR-FUNC-1620 and PR-REL-3417 for approved provider testing, PR-UX-3100 through PR-UX-3102 and CP-05-X04 for mobile qualification, and CP-19-X01 for a separate always-on host. Independent implementation work also remains across the partial and open groups.
+
 ## Reproduce
 
 Use a main-branch checkout with GitHub CLI authorized for the official repository. Dispatch `gh workflow run cloud.yml --ref main` to start PostgreSQL, Redis, Temporal, Next and Nest with isolated accounts on an ephemeral Ubuntu runner. Run `gh workflow run paired.yml --ref main` for the separate original and candidate installations. Follow the [Cloud instructions](../../commercial/stack/README.md) and [active application checks](../../.github/workflows/cloud.yml). The isolated process ends with the test. There is no public service or retained customer login. For interactive local use see the [website](../../marketing/README.md), [single-owner studio](../personal-server.md) and [scoped CLI](../../commercial/cli/README.md). Those are distinct surfaces.
