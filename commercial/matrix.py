@@ -326,7 +326,7 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
             status='VERIFIED'
             implementation='A database platform grant permits inspection of active, expiring, expired and cancelled trials, queue totals and redacted reference lookup. Each operation records its own audit. Owner and revoked requests fail without disclosure or resend.'
             evidence=hosted+[routes+'commercial.routes.ts','commercial/db/console-test.cjs','commercial/db/trace-test.cjs','commercial/db/delivery-test.cjs','commercial/stack/browser.py']
-            gap='Read-only operations and trial counts. No support ticket closure or automated retries.'
+            gap='Aggregate inspection only. Publication case handling is tracked separately under CP-18-12 and CP-18-13.'
         if key in ('CP-12-12','CP-12-21','CP-12-22','CP-12-26','CP-12-31','CP-12-32','CP-12-33','CP-12-34','CP-12-35','CP-13-27','CP-18-11'):
             status='PARTIAL'
             implementation='Mastodon text only. OAuth binding, durable consent, a worker claim, redacted diagnostics, validated receipts, separate public metrics and rate-limit handling are wired. The transport was synthetic.'
@@ -372,11 +372,11 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
         if key=='CP-15-X03':
             evidence+=['commercial/db/001.sql','commercial/db/008.sql','commercial/db/011.sql',
                 'commercial/db/delivery-test.cjs','commercial/db/worker-test.cjs']
-        if key=='CP-18-13':
+        if key in ('CP-18-12','CP-18-13'):
             status='VERIFIED'
-            implementation='A current platform operator records a previously inspected publication failure. Concurrent requests return one incident, with separate creation and read audits. Revocation denies access. The response contains only a reference and opening time.'
-            evidence=hosted+[routes+'commercial.routes.ts',ui+'commercial/console.tsx','commercial/db/027.sql','commercial/db/trace-test.cjs','docs/commercial/operations.md']
-            gap='Publication incident records only. Staffing, notifications, resolution and reconciliation remain separate.'
+            implementation='A current platform operator records a previously inspected publication failure. Concurrent requests return one incident, with separate creation and read audits. Revocation denies access. The response contains only a reference, opening time and phase. Owners see the support phase on recent attempts. Only blocked and rejected attempts permit closure after review.'
+            evidence=hosted+[routes+'commercial.routes.ts',ui+'commercial/console.tsx','commercial/db/027.sql','commercial/db/028.sql',ui+'commercial/history.tsx','commercial/db/trace-test.cjs','docs/commercial/operations.md']
+            gap='Publication incident records only. Staffing, direct notifications and provider reconciliation remain separate.'
         if key=='CP-16-12':
             status='PARTIAL'
             implementation='Server ranking across the full seven or thirty day workspace cohort before pagination, with ties by confirmation time and missing counts last. Only matching post revisions supply a text excerpt.'

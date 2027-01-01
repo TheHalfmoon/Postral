@@ -2,7 +2,17 @@
 
 **No customer launch.** This extends [the founder-reviewed revision](https://github.com/TheHalfmoon/Postral/commit/beec674fb570e776c8bb8cabf77940fa49f012f2). The [current register and decision](readiness.md) and [searchable bilingual dashboard](dashboard.html) are generated from the same data. Open the HTML from a source checkout. Neither a local proof nor the existence of a feature grants commercial acceptance.
 
+## Publication support
+
+[Support workflow](https://github.com/TheHalfmoon/Postral/commit/4a290cd02df25f1e87c141a753c811fcd3c9ef05) · [PostgreSQL and handler checks](https://github.com/TheHalfmoon/Postral/actions/runs/53083551304) · [Operator procedure](operations.md#keep-the-owner-informed)
+
+Two requests using the same authorized test identity raced at each transition. One request succeeded and the stale request received a conflict. The audit contained one transition of each kind. Direct closure, a substituted identifier and a revoked grant failed. The publication record retained its original fields and status. These tests do not demonstrate staffed response, customer notification outside the application or provider reconciliation.
+
+[Cloud browser checks](https://github.com/TheHalfmoon/Postral/actions/runs/53083554934) passed on the same implementation in English and Arabic at 1366 and 375 pixels. Each profile recorded a rejection, began review, read the reviewing phase from owner history and closed the case. An independent database check required both audit entries. After operator revocation the ordinary owner saw the closed case in publishing history and the rejected delivery was unchanged. CG29 stays open pending a staffed handoff and resolution communication drill with a distinct recipient.
+
 ## Reference and application checks
+
+[Expanded retained handler checks](https://github.com/TheHalfmoon/Postral/actions/runs/53083926698) at [8fd90616](https://github.com/TheHalfmoon/Postral/commit/8fd90616c45377022416f064529aedc45ac930c1) reproduced 164 matches and 12 classified differences across 176 examples. Coverage rose from 46 to 59 paired handlers of 275. The 26 new examples exercise service success, failure and short-link choices. No full journey credit.
 
 [The extended comparison](https://github.com/TheHalfmoon/Postral/commit/7d2637a7b3915b2789ceef01b2fce8946455a0d1) exercised all six changed handler bodies. [The corrected workflow](https://github.com/TheHalfmoon/Postral/commit/dfc3a4efd5a4db7790d5cba30c443a83dbd1f8a5) runs this comparison even when the native kit rehearsal is skipped. [Application checks](https://github.com/TheHalfmoon/Postral/actions/runs/53082641669) passed with 46 of 275 handlers invoked on both sides, 150 paired cases, 138 matches and 12 reviewed differences. The earlier application-only dispatch was cancelled because it omitted the pinned comparison. See [the scope and differences](../parity.md).
 
@@ -14,7 +24,7 @@ The [four-profile Cloud run](https://github.com/TheHalfmoon/Postral/actions/runs
 
 ## Publication incidents
 
-[Incident implementation](https://github.com/TheHalfmoon/Postral/commit/c4d28552be5a12d913fd7d8f159e635e6837acbf) passed the [full engineering checks](https://github.com/TheHalfmoon/Postral/actions/runs/53081318105). The retained controller refused an ordinary account, an operator without a matching inspection, a mismatched status, an extra tenant parameter and a revoked operator. Competing requests returned one incident ID and timestamp. The audit recorded one creation and one read. Customer history remained unchanged. The schema restore included 114 tables. Windows, macOS and Linux engineering rehearsals passed. No incident was sent to an external system.
+[Incident implementation](https://github.com/TheHalfmoon/Postral/commit/c4d28552be5a12d913fd7d8f159e635e6837acbf) passed the [full engineering checks](https://github.com/TheHalfmoon/Postral/actions/runs/53081318105). The retained controller refused an ordinary account, an operator without a matching inspection, a mismatched status, an extra tenant parameter and a revoked operator. Competing requests returned one incident ID and timestamp. The audit recorded one creation and one read. Customer history remained unchanged. The schema restore included 114 tables. Windows, macOS and Linux engineering rehearsals passed. The macOS 15 job reported a Mach-O 64-bit arm64 desktop executable. This complements the Intel build. Neither proves an interactive installation. No incident was sent to an external system.
 
 ## Personal profile and communication settings
 

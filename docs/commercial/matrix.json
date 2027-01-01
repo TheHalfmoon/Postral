@@ -5890,7 +5890,7 @@
         "apps/frontend/src/components/admin"
       ],
       "implementation": "A database platform grant permits inspection of active, expiring, expired and cancelled trials, queue totals and redacted reference lookup. Each operation records its own audit. Owner and revoked requests fail without disclosure or resend.",
-      "gap": "Read-only operations and trial counts. No support ticket closure or automated retries.",
+      "gap": "Aggregate inspection only. Publication case handling is tracked separately under CP-18-12 and CP-18-13.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -5921,7 +5921,7 @@
         "apps/frontend/src/components/admin"
       ],
       "implementation": "A database platform grant permits inspection of active, expiring, expired and cancelled trials, queue totals and redacted reference lookup. Each operation records its own audit. Owner and revoked requests fail without disclosure or resend.",
-      "gap": "Read-only operations and trial counts. No support ticket closure or automated retries.",
+      "gap": "Aggregate inspection only. Publication case handling is tracked separately under CP-18-12 and CP-18-13.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -6057,7 +6057,7 @@
         "apps/frontend/src/components/admin"
       ],
       "implementation": "A database platform grant permits inspection of active, expiring, expired and cancelled trials, queue totals and redacted reference lookup. Each operation records its own audit. Owner and revoked requests fail without disclosure or resend.",
-      "gap": "Read-only operations and trial counts. No support ticket closure or automated retries.",
+      "gap": "Aggregate inspection only. Publication case handling is tracked separately under CP-18-12 and CP-18-13.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -6118,8 +6118,8 @@
         "apps/backend/src/api/routes/admin.controller.ts",
         "apps/frontend/src/components/admin"
       ],
-      "implementation": "A database platform grant permits inspection of active, expiring, expired and cancelled trials, queue totals and redacted reference lookup. Each operation records its own audit. Owner and revoked requests fail without disclosure or resend.",
-      "gap": "Read-only operations and trial counts. No support ticket closure or automated retries.",
+      "implementation": "A current platform operator records a previously inspected publication failure. Concurrent requests return one incident, with separate creation and read audits. Revocation denies access. The response contains only a reference, opening time and phase. Owners see the support phase on recent attempts. Only blocked and rejected attempts permit closure after review.",
+      "gap": "Publication incident records only. Staffing, direct notifications and provider reconciliation remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -6133,10 +6133,12 @@
         "commercial/browser/journeys.cjs",
         "docs/commercial/verification.md",
         "apps/backend/src/api/routes/commercial.routes.ts",
-        "commercial/db/console-test.cjs",
+        "apps/frontend/src/components/commercial/console.tsx",
+        "commercial/db/027.sql",
+        "commercial/db/028.sql",
+        "apps/frontend/src/components/commercial/history.tsx",
         "commercial/db/trace-test.cjs",
-        "commercial/db/delivery-test.cjs",
-        "commercial/stack/browser.py"
+        "docs/commercial/operations.md"
       ],
       "readiness": "VERIFIED"
     },
@@ -6149,8 +6151,8 @@
         "apps/backend/src/api/routes/admin.controller.ts",
         "apps/frontend/src/components/admin"
       ],
-      "implementation": "A current platform operator records a previously inspected publication failure. Concurrent requests return one incident, with separate creation and read audits. Revocation denies access. The response contains only a reference and opening time.",
-      "gap": "Publication incident records only. Staffing, notifications, resolution and reconciliation remain separate.",
+      "implementation": "A current platform operator records a previously inspected publication failure. Concurrent requests return one incident, with separate creation and read audits. Revocation denies access. The response contains only a reference, opening time and phase. Owners see the support phase on recent attempts. Only blocked and rejected attempts permit closure after review.",
+      "gap": "Publication incident records only. Staffing, direct notifications and provider reconciliation remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -6166,6 +6168,8 @@
         "apps/backend/src/api/routes/commercial.routes.ts",
         "apps/frontend/src/components/commercial/console.tsx",
         "commercial/db/027.sql",
+        "commercial/db/028.sql",
+        "apps/frontend/src/components/commercial/history.tsx",
         "commercial/db/trace-test.cjs",
         "docs/commercial/operations.md"
       ],
@@ -6202,7 +6206,7 @@
         "apps/frontend/src/components/admin"
       ],
       "implementation": "A database platform grant permits inspection of active, expiring, expired and cancelled trials, queue totals and redacted reference lookup. Each operation records its own audit. Owner and revoked requests fail without disclosure or resend.",
-      "gap": "Read-only operations and trial counts. No support ticket closure or automated retries.",
+      "gap": "Aggregate inspection only. Publication case handling is tracked separately under CP-18-12 and CP-18-13.",
       "dependencies": [
         "CW01",
         "CW03",

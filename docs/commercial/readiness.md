@@ -291,19 +291,19 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-07-29 | Sign up | VERIFIED | Route only. The capabilities described on the page, external destinations, notices and production approval remain separate. |
 | CP-18-01 | Customer management | OPEN | Complete end-to-end verification and close differences for Customer management. |
 | CP-18-02 | Organization management | OPEN | Complete end-to-end verification and close differences for Organization management. |
-| CP-18-03 | Subscription status | VERIFIED | Read-only operations and trial counts. No support ticket closure or automated retries. |
-| CP-18-04 | Trial status | VERIFIED | Read-only operations and trial counts. No support ticket closure or automated retries. |
+| CP-18-03 | Subscription status | VERIFIED | Aggregate inspection only. Publication case handling is tracked separately under CP-18-12 and CP-18-13. |
+| CP-18-04 | Trial status | VERIFIED | Aggregate inspection only. Publication case handling is tracked separately under CP-18-12 and CP-18-13. |
 | CP-18-05 | Revenue reporting | OPEN | Complete end-to-end verification and close differences for Revenue reporting. |
 | CP-18-06 | Usage reporting | OPEN | Complete end-to-end verification and close differences for Usage reporting. |
 | CP-18-07 | AI usage | OPEN | Complete end-to-end verification and close differences for AI usage. |
 | CP-18-08 | Storage consumption | OPEN | Complete end-to-end verification and close differences for Storage consumption. |
 | CP-18-09 | Provider health | OPEN | Complete end-to-end verification and close differences for Provider health. |
-| CP-18-10 | Publishing queue health | VERIFIED | Read-only operations and trial counts. No support ticket closure or automated retries. |
+| CP-18-10 | Publishing queue health | VERIFIED | Aggregate inspection only. Publication case handling is tracked separately under CP-18-12 and CP-18-13. |
 | CP-18-11 | Failed job management | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
-| CP-18-12 | Customer support workflows | VERIFIED | Read-only operations and trial counts. No support ticket closure or automated retries. |
-| CP-18-13 | Incident records | VERIFIED | Publication incident records only. Staffing, notifications, resolution and reconciliation remain separate. |
+| CP-18-12 | Customer support workflows | VERIFIED | Publication incident records only. Staffing, direct notifications and provider reconciliation remain separate. |
+| CP-18-13 | Incident records | VERIFIED | Publication incident records only. Staffing, direct notifications and provider reconciliation remain separate. |
 | CP-18-14 | Service configuration | OPEN | Complete end-to-end verification and close differences for Service configuration. |
-| CP-18-15 | Operational analytics | VERIFIED | Read-only operations and trial counts. No support ticket closure or automated retries. |
+| CP-18-15 | Operational analytics | VERIFIED | Aggregate inspection only. Publication case handling is tracked separately under CP-18-12 and CP-18-13. |
 | CP-18-16 | Feature configuration | OPEN | Complete end-to-end verification and close differences for Feature configuration. |
 | DOC-12f5747a4941 | general / Troubleshooting | OPEN | Complete end-to-end verification and close differences for general / Troubleshooting. |
 | DOC-fd078ac49f6c | general / OAuth &amp; Channel Connect Errors | OPEN | Complete end-to-end verification and close differences for general / OAuth &amp; Channel Connect Errors. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `6a7a39438e87`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `423858df79a2`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

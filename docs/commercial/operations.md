@@ -39,6 +39,14 @@ In `/admin/operations`, inspect the failed publication reference supplied throug
 
 The record links a publication attempt, organization, operator, failure classification and opening time. It contains no message body or provider credentials. Reads and creation are audited. Creation does not notify the provider, contact the customer, settle an uncertain delivery, or authorize another attempt. Escalate a missing acknowledgement for receipt reconciliation. Follow the incident procedure below for containment and communications.
 
+### Keep the owner informed
+
+Apply [migration 028](../../commercial/db/028.sql) after 027 before upgrading the API. Previous cases start open. Use **Start review** after accepting responsibility. The owner can refresh **Publishing history** to see the support status beside the delivery result for the last 30 attempts. This is an in-product update. A separate private channel is required for any direct notice or for attempts outside that window.
+
+For a blocked or rejected attempt, verify the reason and agree on next steps with the owner through the approved channel before choosing **Close support case**. That action records a disposition and leaves the failed result in place. It cannot establish that a customer acknowledged a notice. Never infer successful delivery from a closed case. For uncertain or restored attempts, escalate for reconciliation. The application refuses closure for those states. If two operators act at once, refresh and inspect the latest case before deciding what remains to be done. Every successful transition is audited once.
+
+**متابعة حالة الدعم** · افتح سجل النشر في صفحة المؤسسة وحدّثه لمتابعة آخر 30 محاولة. عند بدء المراجعة تظهر حالة الدعم بجانب نتيجة النشر. إغلاق حالة الدعم لا يعني نجاح النشر ولا يؤدي إلى إعادة المحاولة. إذا كانت النتيجة غير مؤكدة، انتظر التحقق من المنصة قبل اتخاذ أي إجراء. شارك مرجع المحاولة ووقتها فقط عبر قناة الدعم الخاصة. لا ترسل كلمة المرور أو رموز الدخول أو محتوى المنشور.
+
 ## AI and reporting
 
 `/studio` accepts an explicit selection from a workspace owner. Without a model it supports manual editing. For isolated inference tests, provision a dedicated Ollama daemon in the backend network namespace, with verified local model rights, outbound network denied, remote inference disabled and prompt logging off. The only endpoint used by the new route is `127.0.0.1:11434/api/chat`. The server requires both `POSTRAL_STUDIO_OFFLINE=1` and a pre-provisioned `POSTRAL_STUDIO_MODEL`. These settings alone cannot guarantee process isolation. Do not enable them on a shared or unreviewed inference host. There is no client-supplied URL, auto-install or agent tool execution.
