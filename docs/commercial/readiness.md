@@ -16,7 +16,7 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 19 | 0 | 4 | 9 |
 | Customer journeys | 25 | 19 | 0 | 6 | 0 |
-| Capabilities | 516 | 117 | 182 | 2 | 215 |
+| Capabilities | 516 | 118 | 182 | 2 | 214 |
 
 ## Preserved V1 records
 
@@ -95,7 +95,7 @@ The [original report](../progress.md#requirements) records 44 verified requireme
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CW01 · Discovery and provenance | 7 | 0 | 5 | 0 | 2 |
 | CW02 · Application integration | 15 | 10 | 2 | 0 | 3 |
-| CW03 · Organizations, workspaces and brands | 42 | 17 | 13 | 0 | 12 |
+| CW03 · Organizations, workspaces and brands | 42 | 18 | 13 | 0 | 11 |
 | CW04 · Subscriptions and limits | 53 | 4 | 36 | 0 | 13 |
 | CW05 · Public pages, onboarding and consoles | 51 | 39 | 0 | 0 | 12 |
 | CW06 · Content, media and approvals | 66 | 16 | 19 | 0 | 31 |
@@ -187,7 +187,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-08-X02 | Multiple brands per organization | PARTIAL | Audit disabled members across the complete management lifecycle. |
 | CP-08-X03 | Tenant-scoped object storage | PARTIAL | Qualify retries following a decoder failure, all supported formats and deletion. |
 | DOC-c44ce20babe5 | general / Settings | OPEN | Complete end-to-end verification and close differences for general / Settings. |
-| DOC-71de4ba9aff4 | general / Team members | OPEN | Complete end-to-end verification and close differences for general / Team members. |
+| DOC-71de4ba9aff4 | general / Team members | VERIFIED | Two authenticated clients in the retained organization. Separate commercial client portfolios have their own tests. |
 | DOC-871e6bb4d8ba | general / Sets and signatures | OPEN | Complete end-to-end verification and close differences for general / Sets and signatures. |
 | DOC-a938f6a5a912 | general / Developer settings | OPEN | Complete end-to-end verification and close differences for general / Developer settings. |
 | DOC-4eb15e0754e6 | oauth.md / OAuth2 Authentication | OPEN | Complete end-to-end verification and close differences for oauth.md / OAuth2 Authentication. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `bfb8e404ef44`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `c0b578591e6d`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

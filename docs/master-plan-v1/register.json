@@ -9615,7 +9615,7 @@
       "need": "Separate portfolio brands",
       "implementation": "native/src",
       "verification": "Attempt cross-brand changes, review aggregate scope",
-      "evidence": "evidence/P14",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
@@ -9626,7 +9626,8 @@
       "dependencies": [
         "P08"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Cloud media library and scoped archive isolation. Seven-brand mixed-failure work remains.",
       "scenario": "P14"
     },
     {
@@ -9661,7 +9662,7 @@
       "need": "Separate portfolio brands",
       "implementation": "native/src",
       "verification": "Attempt cross-brand changes, review aggregate scope",
-      "evidence": "evidence/P14",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
@@ -9672,7 +9673,8 @@
       "dependencies": [
         "P08"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Authenticated Cloud campaign creation, ordered drafts, conflict rejection and rollback. Native data, per-channel constraints and client grant coverage remain separate.",
       "scenario": "P14"
     },
     {
@@ -10369,7 +10371,7 @@
       "need": "Compose reusable content",
       "implementation": "apps/frontend",
       "verification": "Compare content roundtrip and limits for each channel",
-      "evidence": "evidence/P15",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "libraries/helpers/src/utils/count.length.ts"
       ],
@@ -10381,7 +10383,8 @@
         "P13",
         "P14"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Authenticated Cloud campaign creation, ordered drafts, conflict rejection and rollback. Native data, per-channel constraints and client grant coverage remain separate.",
       "scenario": "P15"
     },
     {
@@ -11450,7 +11453,7 @@
       "need": "Automate approved work",
       "implementation": "apps/sdk",
       "verification": "Exercise allow/deny, idempotency, revocation and audit",
-      "evidence": "evidence/P17",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -11462,7 +11465,8 @@
         "P06",
         "P14"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Authenticated Cloud campaign creation, ordered drafts, conflict rejection and rollback. Native data, per-channel constraints and client grant coverage remain separate.",
       "scenario": "P17"
     },
     {
@@ -11620,7 +11624,7 @@
       "need": "Automate approved work",
       "implementation": "apps/sdk",
       "verification": "Exercise allow/deny, idempotency, revocation and audit",
-      "evidence": "evidence/P17",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/sdk/package.json"
       ],
@@ -11632,7 +11636,8 @@
         "P06",
         "P14"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Local MCP reference client with explicit grant, brand denial, retries and withdrawal. Independent third-party client qualification remains open.",
       "scenario": "P17"
     },
     {

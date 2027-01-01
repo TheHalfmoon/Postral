@@ -8350,15 +8350,19 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for general / Team members.",
+      "implementation": "Owner and member sessions shared a draft and calendar through restart. Removal denied the former member and left the owner calendar, preferences and draft unchanged.",
+      "gap": "Two authenticated clients in the retained organization. Separate commercial client portfolios have their own tests.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "general / Team members — Use two clients in one organization. Revoke one member and prove the other client is unaffected.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/paired.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-871e6bb4d8ba",

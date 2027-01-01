@@ -1235,6 +1235,26 @@
     "evidence": "evidence/P05/paired.json",
     "scope": "Controlled OpenAI-compatible writing and interrupted draft retention. Native consent and fallback remain open."
   },
+  "PR-DATA-2512": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Cloud media library and scoped archive isolation. Seven-brand mixed-failure work remains."
+  },
+  "PR-DATA-2514": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Authenticated Cloud campaign creation, ordered drafts, conflict rejection and rollback. Native data, per-channel constraints and client grant coverage remain separate."
+  },
+  "PR-FUNC-2623": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Authenticated Cloud campaign creation, ordered drafts, conflict rejection and rollback. Native data, per-channel constraints and client grant coverage remain separate."
+  },
+  "PR-API-2819": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Authenticated Cloud campaign creation, ordered drafts, conflict rejection and rollback. Native data, per-channel constraints and client grant coverage remain separate."
+  },
+  "PR-API-2826": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Local MCP reference client with explicit grant, brand denial, retries and withdrawal. Independent third-party client qualification remains open."
+  },
   "PR-REL-1903": {
     "evidence": "docs/commercial/rc4-evidence.md",
     "scope": "Two-day recurrence scheduled, paused, resumed and removed. Race, in-flight restart and ambiguous delivery remain."

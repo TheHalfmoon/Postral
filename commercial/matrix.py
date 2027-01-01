@@ -627,6 +627,11 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
         gap='Google Business Profile and Threads isolated responses only. No live grant or other platform qualification.'
         evidence=['commercial/stack/origins.cjs','commercial/stack/browser.py','commercial/browser/journeys.cjs',
                   'apps/frontend/src/components/platform-analytics/daily.readings.tsx','docs/commercial/rc4-evidence.md']
+    if key=='DOC-71de4ba9aff4':
+        status='VERIFIED'
+        implementation='Owner and member sessions shared a draft and calendar through restart. Removal denied the former member and left the owner calendar, preferences and draft unchanged.'
+        evidence=['commercial/stack/paired.py','evidence/P05/paired.json','docs/commercial/rc4-evidence.md']
+        gap='Two authenticated clients in the retained organization. Separate commercial client portfolios have their own tests.'
     rc4_scope={
         'CP-08-X02':('commercial/db/clients-test.cjs','Two scoped brands with separate drafts and reports','Audit disabled members across the complete management lifecycle.'),
         'CP-09-15':('commercial/db/console-test.cjs','Time and tier restricted discount code with tamper rejection','Verify actual redemption and the merchant event history.'),

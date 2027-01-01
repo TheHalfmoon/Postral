@@ -138,6 +138,12 @@ mark('2817 2821','PARTIAL',paired,
      'Public API paginated failed and published rows across restart. Full client, authorization and audit cases remain open.')
 mark('2719','PARTIAL',paired,
      'Controlled OpenAI-compatible writing and interrupted draft retention. Native consent and fallback remain open.')
+mark('2512','PARTIAL','docs/commercial/rc4-evidence.md',
+     'Cloud media library and scoped archive isolation. Seven-brand mixed-failure work remains.')
+mark('2514 2623 2819','PARTIAL','docs/commercial/rc4-evidence.md',
+     'Authenticated Cloud campaign creation, ordered drafts, conflict rejection and rollback. Native data, per-channel constraints and client grant coverage remain separate.')
+mark('2826','PARTIAL','docs/commercial/rc4-evidence.md',
+     'Local MCP reference client with explicit grant, brand denial, retries and withdrawal. Independent third-party client qualification remains open.')
 mark('1903','PARTIAL','docs/commercial/rc4-evidence.md',
      'Two-day recurrence scheduled, paused, resumed and removed. Race, in-flight restart and ambiguous delivery remain.')
 mark('2201 2220','PARTIAL','docs/commercial/rc4-evidence.md',
