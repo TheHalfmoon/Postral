@@ -1235,6 +1235,66 @@
     "evidence": "evidence/P05/paired.json",
     "scope": "Controlled OpenAI-compatible writing and interrupted draft retention. Native consent and fallback remain open."
   },
+  "PR-AI-2703": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Controlled Studio text tasks with per-request consent. No durable brand, image interpretation or model quality qualification."
+  },
+  "PR-AI-2704": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Controlled Studio text tasks with per-request consent. No durable brand, image interpretation or model quality qualification."
+  },
+  "PR-AI-2705": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Controlled Studio text tasks with per-request consent. No durable brand, image interpretation or model quality qualification."
+  },
+  "PR-AI-2706": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Controlled Studio text tasks with per-request consent. No durable brand, image interpretation or model quality qualification."
+  },
+  "PR-AI-2707": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Controlled Studio text tasks with per-request consent. No durable brand, image interpretation or model quality qualification."
+  },
+  "PR-AI-2708": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Controlled Studio text tasks with per-request consent. No durable brand, image interpretation or model quality qualification."
+  },
+  "PR-AI-2709": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Controlled Studio text tasks with per-request consent. No durable brand, image interpretation or model quality qualification."
+  },
+  "PR-AI-2710": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Controlled Studio text tasks with per-request consent. No durable brand, image interpretation or model quality qualification."
+  },
+  "PR-AI-2712": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Controlled Studio text tasks with per-request consent. No durable brand, image interpretation or model quality qualification."
+  },
+  "PR-AI-2714": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Controlled Studio text tasks with per-request consent. No durable brand, image interpretation or model quality qualification."
+  },
+  "PR-AI-2716": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Controlled Studio text tasks with per-request consent. No durable brand, image interpretation or model quality qualification."
+  },
+  "PR-AI-2717": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Controlled Studio text tasks with per-request consent. No durable brand, image interpretation or model quality qualification."
+  },
+  "PR-AI-2715": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Local normalized similarity warning within one campaign. No cross-campaign or semantic matching."
+  },
+  "PR-FUNC-2620": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Atomic native CLI draft import with retries and rollback. No graphical or Cloud import."
+  },
+  "PR-API-2805": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Python v1 reporting client with six scoped reads. No write API or published package."
+  },
   "PR-UX-2401": {
     "evidence": "docs/commercial/rc4-evidence.md",
     "scope": "Home and localized registration handoff. Cross-surface keyboard, theme and accessibility acceptance remains open."

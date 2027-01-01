@@ -1,11 +1,11 @@
 {
   "reference": "b951c4a4d88371733c160b680253590bb045d373",
-  "candidate": "ebdd0650bbf8cd4761763e2b5856a1e0f1acbe06",
-  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53198240869",
+  "candidate": "6e8e7df7e59266c7d53128f8d8ecb1aa9d232ecb",
+  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53201564313",
   "jobs": {
-    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53198240869/job/164739151094",
-    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53198240869/job/164739151248",
-    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53198240869/job/164744375711"
+    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53201564313/job/164749666767",
+    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53201564313/job/164749667017",
+    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53201564313/job/164755113265"
   },
   "supporting": {
     "clipRecovery": {
@@ -819,6 +819,15 @@
       "logout": 200,
       "oldSession": 401
     },
+    "pythonReads": {
+      "channel": "threads",
+      "denied": 6,
+      "group": true,
+      "limit": 500,
+      "metrics": [],
+      "pageSize": 100,
+      "profile": true
+    },
     "scopedClips": {
       "changed": false,
       "detail": "analysing",
@@ -838,13 +847,540 @@
     },
     "scopedMutations": {
       "expiring": true,
+      "group": 200,
       "link": 201,
       "removed": 200,
       "revoked": [
         401,
+        401,
         401
       ],
       "softDeleted": true
+    },
+    "scopedReads": {
+      "alerts": 101,
+      "draftMetrics": [],
+      "draftMissing": [],
+      "pages": [
+        0,
+        1
+      ],
+      "revoked": 401,
+      "threadsLimit": 500
+    },
+    "scopedSettings": {
+      "authorized": 200,
+      "schemas": {
+        "bluesky": {
+          "fields": [],
+          "maxLength": 300,
+          "required": [],
+          "rules": true,
+          "tools": []
+        },
+        "devto": {
+          "fields": [
+            "canonical",
+            "main_image",
+            "organization",
+            "tags",
+            "title"
+          ],
+          "maxLength": 100000,
+          "required": [
+            "tags",
+            "title"
+          ],
+          "rules": false,
+          "tools": [
+            "organizations",
+            "tags"
+          ]
+        },
+        "discord": {
+          "fields": [
+            "channel"
+          ],
+          "maxLength": 1980,
+          "required": [
+            "channel"
+          ],
+          "rules": false,
+          "tools": [
+            "channels"
+          ]
+        },
+        "dribbble": {
+          "fields": [
+            "team",
+            "title"
+          ],
+          "maxLength": 40000,
+          "required": [
+            "title"
+          ],
+          "rules": false,
+          "tools": [
+            "teams"
+          ]
+        },
+        "facebook": {
+          "fields": [
+            "made_with_ai",
+            "post_type",
+            "text_format_preset_id",
+            "title",
+            "url"
+          ],
+          "maxLength": 63206,
+          "required": [],
+          "rules": true,
+          "tools": []
+        },
+        "gmb": {
+          "fields": [
+            "callToActionType",
+            "callToActionUrl",
+            "eventEndDate",
+            "eventEndTime",
+            "eventStartDate",
+            "eventStartTime",
+            "eventTitle",
+            "offerCouponCode",
+            "offerRedeemUrl",
+            "offerTerms",
+            "topicType"
+          ],
+          "maxLength": 1500,
+          "required": [],
+          "rules": true,
+          "tools": []
+        },
+        "hashnode": {
+          "fields": [
+            "canonical",
+            "main_image",
+            "publication",
+            "subtitle",
+            "tags",
+            "title"
+          ],
+          "maxLength": 10000,
+          "required": [
+            "publication",
+            "tags",
+            "title"
+          ],
+          "rules": false,
+          "tools": [
+            "publications",
+            "tagsList"
+          ]
+        },
+        "instagram": {
+          "fields": [
+            "audio",
+            "collaborators",
+            "graduation_strategy",
+            "is_trial_reel",
+            "made_with_ai",
+            "paid_partnership",
+            "post_type"
+          ],
+          "maxLength": 2200,
+          "required": [
+            "post_type"
+          ],
+          "rules": true,
+          "tools": [
+            "audioSearch",
+            "mention"
+          ]
+        },
+        "instagram-standalone": {
+          "fields": [
+            "audio",
+            "collaborators",
+            "graduation_strategy",
+            "is_trial_reel",
+            "made_with_ai",
+            "paid_partnership",
+            "post_type"
+          ],
+          "maxLength": 2200,
+          "required": [
+            "post_type"
+          ],
+          "rules": true,
+          "tools": []
+        },
+        "lemmy": {
+          "fields": [
+            "subreddit"
+          ],
+          "maxLength": 10000,
+          "required": [
+            "subreddit"
+          ],
+          "rules": false,
+          "tools": [
+            "subreddits"
+          ]
+        },
+        "linkedin": {
+          "fields": [
+            "carousel_name",
+            "post_as_images_carousel",
+            "url"
+          ],
+          "maxLength": 3000,
+          "required": [],
+          "rules": true,
+          "tools": [
+            "mention"
+          ]
+        },
+        "linkedin-page": {
+          "fields": [
+            "carousel_name",
+            "post_as_images_carousel",
+            "url"
+          ],
+          "maxLength": 3000,
+          "required": [],
+          "rules": true,
+          "tools": [
+            "mention"
+          ]
+        },
+        "listmonk": {
+          "fields": [
+            "list",
+            "preview",
+            "subject",
+            "template"
+          ],
+          "maxLength": 100000000,
+          "required": [
+            "list",
+            "preview",
+            "subject"
+          ],
+          "rules": true,
+          "tools": [
+            "list",
+            "templates"
+          ]
+        },
+        "mastodon": {
+          "fields": [],
+          "maxLength": 500,
+          "required": [],
+          "rules": false,
+          "tools": []
+        },
+        "medium": {
+          "fields": [
+            "canonical",
+            "publication",
+            "subtitle",
+            "tags",
+            "title"
+          ],
+          "maxLength": 100000,
+          "required": [
+            "subtitle",
+            "title"
+          ],
+          "rules": false,
+          "tools": [
+            "publications"
+          ]
+        },
+        "mewe": {
+          "fields": [
+            "group",
+            "postType"
+          ],
+          "maxLength": 63206,
+          "required": [
+            "postType"
+          ],
+          "rules": false,
+          "tools": [
+            "groups"
+          ]
+        },
+        "moltbook": {
+          "fields": [
+            "submolt"
+          ],
+          "maxLength": 300,
+          "required": [],
+          "rules": false,
+          "tools": []
+        },
+        "nostr": {
+          "fields": [],
+          "maxLength": 100000,
+          "required": [],
+          "rules": false,
+          "tools": []
+        },
+        "pinterest": {
+          "fields": [
+            "board",
+            "dominant_color",
+            "link",
+            "title"
+          ],
+          "maxLength": 500,
+          "required": [
+            "board"
+          ],
+          "rules": true,
+          "tools": [
+            "boards"
+          ]
+        },
+        "reddit": {
+          "fields": [
+            "subreddit"
+          ],
+          "maxLength": 10000,
+          "required": [
+            "subreddit"
+          ],
+          "rules": false,
+          "tools": [
+            "restrictions",
+            "subreddits"
+          ]
+        },
+        "skool": {
+          "fields": [
+            "group",
+            "label",
+            "title"
+          ],
+          "maxLength": 5000,
+          "required": [
+            "group",
+            "label",
+            "title"
+          ],
+          "rules": false,
+          "tools": [
+            "groups",
+            "label"
+          ]
+        },
+        "slack": {
+          "fields": [
+            "channel"
+          ],
+          "maxLength": 400000,
+          "required": [
+            "channel"
+          ],
+          "rules": false,
+          "tools": [
+            "channels"
+          ]
+        },
+        "telegram": {
+          "fields": [],
+          "maxLength": 4096,
+          "required": [],
+          "rules": false,
+          "tools": []
+        },
+        "threads": {
+          "fields": [
+            "made_with_ai"
+          ],
+          "maxLength": 500,
+          "required": [],
+          "rules": true,
+          "tools": []
+        },
+        "tiktok": {
+          "fields": [
+            "autoAddMusic",
+            "brand_content_toggle",
+            "brand_organic_toggle",
+            "comment",
+            "content_posting_method",
+            "duet",
+            "location",
+            "music",
+            "privacy_level",
+            "stitch",
+            "title",
+            "video_made_with_ai"
+          ],
+          "maxLength": 2000,
+          "required": [
+            "autoAddMusic",
+            "brand_content_toggle",
+            "brand_organic_toggle",
+            "comment",
+            "content_posting_method",
+            "duet",
+            "privacy_level",
+            "stitch"
+          ],
+          "rules": true,
+          "tools": []
+        },
+        "tiktok-business": {
+          "fields": [
+            "autoAddMusic",
+            "brand_content_toggle",
+            "brand_organic_toggle",
+            "comment",
+            "content_posting_method",
+            "duet",
+            "location",
+            "music",
+            "privacy_level",
+            "stitch",
+            "title",
+            "video_made_with_ai"
+          ],
+          "maxLength": 2200,
+          "required": [
+            "autoAddMusic",
+            "brand_content_toggle",
+            "brand_organic_toggle",
+            "comment",
+            "content_posting_method",
+            "duet",
+            "privacy_level",
+            "stitch"
+          ],
+          "rules": true,
+          "tools": [
+            "locationSearch",
+            "musicSearch"
+          ]
+        },
+        "tumblr": {
+          "fields": [
+            "link",
+            "sourceUrl",
+            "tags",
+            "title"
+          ],
+          "maxLength": 32768,
+          "required": [],
+          "rules": false,
+          "tools": []
+        },
+        "twitch": {
+          "fields": [
+            "announcementColor",
+            "messageType"
+          ],
+          "maxLength": 500,
+          "required": [],
+          "rules": false,
+          "tools": []
+        },
+        "vk": {
+          "fields": [],
+          "maxLength": 2048,
+          "required": [],
+          "rules": false,
+          "tools": []
+        },
+        "whop": {
+          "fields": [
+            "company",
+            "experience",
+            "title"
+          ],
+          "maxLength": 50000,
+          "required": [
+            "company",
+            "experience"
+          ],
+          "rules": false,
+          "tools": [
+            "companies",
+            "experiences"
+          ]
+        },
+        "wordpress": {
+          "fields": [
+            "categories",
+            "main_image",
+            "status",
+            "tags",
+            "title",
+            "type"
+          ],
+          "maxLength": 100000,
+          "required": [
+            "title",
+            "type"
+          ],
+          "rules": true,
+          "tools": [
+            "categoriesList",
+            "postTypes",
+            "tagsList"
+          ]
+        },
+        "wrapcast": {
+          "fields": [
+            "subreddit"
+          ],
+          "maxLength": 800,
+          "required": [
+            "subreddit"
+          ],
+          "rules": true,
+          "tools": [
+            "subreddits"
+          ]
+        },
+        "x": {
+          "fields": [
+            "article_cover",
+            "article_status",
+            "article_title",
+            "community",
+            "made_with_ai",
+            "paid_partnership",
+            "post_type",
+            "who_can_reply_post"
+          ],
+          "maxLength": 280,
+          "required": [],
+          "rules": true,
+          "tools": []
+        },
+        "youtube": {
+          "fields": [
+            "made_with_ai",
+            "selfDeclaredMadeForKids",
+            "tags",
+            "thumbnail",
+            "title",
+            "type"
+          ],
+          "maxLength": 5000,
+          "required": [
+            "title",
+            "type"
+          ],
+          "rules": true,
+          "tools": []
+        }
+      },
+      "unchanged": true,
+      "withdrawn": 401
     },
     "teamRestart": {
       "drafts": 1,
@@ -2004,6 +2540,26 @@
           3600,
           3600
         ]
+      }
+    },
+    "kickDiscovery": {
+      "candidate": {
+        "fields": [
+          "__type"
+        ],
+        "maxLength": 500,
+        "required": [
+          "__type"
+        ],
+        "rules": false,
+        "tools": []
+      },
+      "reference": {
+        "fields": [],
+        "maxLength": 500,
+        "required": [],
+        "rules": false,
+        "tools": []
       }
     }
   }

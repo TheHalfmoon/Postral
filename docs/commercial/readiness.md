@@ -16,7 +16,7 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 19 | 0 | 4 | 9 |
 | Customer journeys | 25 | 19 | 0 | 6 | 0 |
-| Capabilities | 516 | 120 | 185 | 2 | 209 |
+| Capabilities | 516 | 156 | 198 | 2 | 160 |
 
 ## Preserved V1 records
 
@@ -96,11 +96,11 @@ The [original report](../progress.md#requirements) records 45 verified requireme
 | CW01 · Discovery and provenance | 7 | 0 | 5 | 0 | 2 |
 | CW02 · Application integration | 15 | 10 | 2 | 0 | 3 |
 | CW03 · Organizations, workspaces and brands | 42 | 18 | 13 | 0 | 11 |
-| CW04 · Subscriptions and limits | 53 | 4 | 36 | 0 | 13 |
+| CW04 · Subscriptions and limits | 53 | 4 | 44 | 0 | 5 |
 | CW05 · Public pages, onboarding and consoles | 51 | 39 | 0 | 0 | 12 |
 | CW06 · Content, media and approvals | 66 | 16 | 19 | 0 | 31 |
 | CW07 · Channels and publishing | 66 | 0 | 36 | 0 | 30 |
-| CW08 · Analytics, AI and developer tools | 124 | 31 | 19 | 0 | 74 |
+| CW08 · Analytics, AI and developer tools | 124 | 67 | 24 | 0 | 33 |
 | CW09 · Community and native clients | 15 | 0 | 7 | 1 | 7 |
 | CW10 · Operations, costs and privacy | 77 | 2 | 48 | 1 | 26 |
 
@@ -242,14 +242,14 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-10-X02 | Single fourteen-day trial | PARTIAL | Complete end-to-end verification and close differences for Single fourteen-day trial. |
 | CP-10-X03 | Server-authoritative entitlements | PARTIAL | Complete end-to-end verification and close differences for Server-authoritative entitlements. |
 | CP-10-X04 | Budgeted AI and video usage | PARTIAL | Complete end-to-end verification and close differences for Budgeted AI and video usage. |
-| DOC-daad1f0efaeb | cloud / Postiz Cloud | OPEN | Complete end-to-end verification and close differences for cloud / Postiz Cloud. |
-| DOC-d5bf11a5c9d6 | cloud / Plans and limits | OPEN | Complete end-to-end verification and close differences for cloud / Plans and limits. |
-| DOC-584bb1eab8b4 | cloud / The free trial | OPEN | Complete end-to-end verification and close differences for cloud / The free trial. |
-| DOC-ee9c76f0f3f7 | cloud / Managing your subscription | OPEN | Complete end-to-end verification and close differences for cloud / Managing your subscription. |
-| DOC-0e213021fe1f | cloud / Limits and what happens when you hit them | OPEN | Complete end-to-end verification and close differences for cloud / Limits and what happens when you hit them. |
-| DOC-0312406ba168 | cloud / Downgrades and cancellation | OPEN | Complete end-to-end verification and close differences for cloud / Downgrades and cancellation. |
-| DOC-ce3d51367df3 | cloud / Codes, offers and affiliates | OPEN | Complete end-to-end verification and close differences for cloud / Codes, offers and affiliates. |
-| DOC-6bb670dea9aa | cloud / Refunds and support | OPEN | Complete end-to-end verification and close differences for cloud / Refunds and support. |
+| DOC-daad1f0efaeb | cloud / Postiz Cloud | PARTIAL | Qualify a continuously hosted service. |
+| DOC-d5bf11a5c9d6 | cloud / Plans and limits | PARTIAL | Compare complete entitlements at checkout. |
+| DOC-584bb1eab8b4 | cloud / The free trial | PARTIAL | Confirm conversion against an approved merchant account. |
+| DOC-ee9c76f0f3f7 | cloud / Managing your subscription | PARTIAL | Verify self-service changes against a merchant sandbox. |
+| DOC-0e213021fe1f | cloud / Limits and what happens when you hit them | PARTIAL | Qualify each posted limit and its recovery flow. |
+| DOC-0312406ba168 | cloud / Downgrades and cancellation | PARTIAL | Confirm merchant timing and proration. |
+| DOC-ce3d51367df3 | cloud / Codes, offers and affiliates | PARTIAL | Verify redemption and affiliate settlement. |
+| DOC-6bb670dea9aa | cloud / Refunds and support | PARTIAL | Exercise refund authorization and support escalation. |
 | DELTA-GRANT | Granted subscription handling | OPEN | Complete end-to-end verification and close differences for Granted subscription handling. |
 | DELTA-CANCEL | Cancellation and discount feedback | OPEN | Complete end-to-end verification and close differences for Cancellation and discount feedback. |
 
@@ -474,14 +474,14 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-15-05 | Platform-specific generation | PARTIAL | Complete end-to-end verification and close differences for Platform-specific generation. |
 | CP-15-06 | Brand voice | PARTIAL | Complete end-to-end verification and close differences for Brand voice. |
 | CP-15-07 | Hashtag generation | PARTIAL | Complete end-to-end verification and close differences for Hashtag generation. |
-| CP-15-08 | Content repurposing | OPEN | Complete end-to-end verification and close differences for Content repurposing. |
+| CP-15-08 | Content repurposing | PARTIAL | Assess output fidelity across languages with approved models. |
 | CP-15-09 | Thread generation | PARTIAL | Complete end-to-end verification and close differences for Thread generation. |
 | CP-15-10 | Campaign generation | PARTIAL | Isolated local model protocol and Cloud approval boundary only. Model quality and external provider delivery remain unqualified. |
 | CP-15-11 | AI content calendar | OPEN | Complete end-to-end verification and close differences for AI content calendar. |
 | CP-15-12 | AI image generation integrations | OPEN | Complete end-to-end verification and close differences for AI image generation integrations. |
 | CP-15-13 | AI video generation integrations | OPEN | Complete end-to-end verification and close differences for AI video generation integrations. |
 | CP-15-14 | AI video clipping integrations | PARTIAL | Verify explicit transfer consent, draft retention on failure and external processing. |
-| CP-15-15 | Content recommendations | OPEN | Complete end-to-end verification and close differences for Content recommendations. |
+| CP-15-15 | Content recommendations | PARTIAL | Evaluate usefulness on representative campaigns. |
 | CP-15-16 | Performance insights | OPEN | Complete end-to-end verification and close differences for Performance insights. |
 | CP-15-17 | Agent-assisted scheduling | OPEN | Complete end-to-end verification and close differences for Agent-assisted scheduling. |
 | CP-16-01 | Account overview | VERIFIED | Google Business Profile and Threads isolated responses only. No live grant or other platform qualification. |
@@ -516,7 +516,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-b0694c529b4e | public-api / List Groups (Customers) | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-748586afa85c | public-api / Connect Channel (OAuth) | OPEN | Complete end-to-end verification and close differences for public-api / Connect Channel (OAuth). |
 | DOC-3b37d6195f33 | public-api / Connect Channel (Link) | VERIFIED | Local scoped API operation only. No external account connection or real publishing. |
-| DOC-d44055d1c7ba | public-api / Get Settings &amp; Tools | OPEN | Complete end-to-end verification and close differences for public-api / Get Settings &amp; Tools. |
+| DOC-d44055d1c7ba | public-api / Get Settings &amp; Tools | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
 | DOC-e9339bb3b17e | public-api / Trigger a Tool | OPEN | Complete end-to-end verification and close differences for public-api / Trigger a Tool. |
 | DOC-cb9c2113174e | public-api / Delete Channel | OPEN | Complete end-to-end verification and close differences for public-api / Delete Channel. |
 | DOC-bc51f0a42f7d | public-api / Check Connection | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
@@ -525,15 +525,15 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-311812d68ca0 | public-api / List Posts | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-0d19ea45b784 | public-api / Create Post | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-2443666ca576 | public-api / Delete Post | VERIFIED | Local scoped API operation only. No external account connection or real publishing. |
-| DOC-24bf13d503f7 | public-api / Delete Post by Group | OPEN | Complete end-to-end verification and close differences for public-api / Delete Post by Group. |
-| DOC-a3ebd2bc6b8f | public-api / Get Missing Content | OPEN | Complete end-to-end verification and close differences for public-api / Get Missing Content. |
+| DOC-24bf13d503f7 | public-api / Delete Post by Group | VERIFIED | One draft per group. Multi-item cascades untested. |
+| DOC-a3ebd2bc6b8f | public-api / Get Missing Content | PARTIAL | Verify populated results and resolution on a nonempty case. |
 | DOC-7440a206ff2f | public-api / Update Release ID | OPEN | Complete end-to-end verification and close differences for public-api / Update Release ID. |
 | DOC-3ffdbd4486f4 | public-api / Change Post Status | OPEN | Complete end-to-end verification and close differences for public-api / Change Post Status. |
 | DOC-bda44bbbf4b3 | public-api / Update Post Settings | OPEN | Complete end-to-end verification and close differences for public-api / Update Post Settings. |
 | DOC-6079486174e9 | public-api / Update Post Attachments | OPEN | Complete end-to-end verification and close differences for public-api / Update Post Attachments. |
 | DOC-69fbf21d27fb | public-api / Platform Analytics | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
-| DOC-0649825c2e74 | public-api / Post Analytics | OPEN | Complete end-to-end verification and close differences for public-api / Post Analytics. |
-| DOC-c04bf1d35410 | public-api / List Notifications | OPEN | Complete end-to-end verification and close differences for public-api / List Notifications. |
+| DOC-0649825c2e74 | public-api / Post Analytics | PARTIAL | Compare nonempty published metrics with authorized provider data. |
+| DOC-c04bf1d35410 | public-api / List Notifications | VERIFIED | Scoped pagination only. Delivery and retention have separate requirements. |
 | DOC-62da0b02d864 | public-api / Upload File | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-03636c9f2f9b | public-api / Upload from URL | OPEN | Complete end-to-end verification and close differences for public-api / Upload from URL. |
 | DOC-80dea0ebe89d | public-api / Media Status | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
@@ -543,40 +543,40 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-e9ca42e52f29 | public-api / Start a Clipping | OPEN | Complete end-to-end verification and close differences for public-api / Start a Clipping. |
 | DOC-d2694872abf2 | public-api / Get a Clipping | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-d1e83d12a817 | public-api / List Clippings | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
-| DOC-a5cfd9df5040 | public-api / X (Twitter) Settings | OPEN | Complete end-to-end verification and close differences for public-api / X (Twitter) Settings. |
-| DOC-b515bb72b7b4 | public-api / LinkedIn Settings | OPEN | Complete end-to-end verification and close differences for public-api / LinkedIn Settings. |
-| DOC-d2c50658c368 | public-api / LinkedIn Page Settings | OPEN | Complete end-to-end verification and close differences for public-api / LinkedIn Page Settings. |
-| DOC-749194083998 | public-api / Facebook Settings | OPEN | Complete end-to-end verification and close differences for public-api / Facebook Settings. |
-| DOC-8eab2bca882b | public-api / Instagram Settings | OPEN | Complete end-to-end verification and close differences for public-api / Instagram Settings. |
-| DOC-be8bca4437b4 | public-api / Instagram Standalone Settings | OPEN | Complete end-to-end verification and close differences for public-api / Instagram Standalone Settings. |
-| DOC-d85ced7b2cdc | public-api / Threads Settings | OPEN | Complete end-to-end verification and close differences for public-api / Threads Settings. |
-| DOC-c8d46e374dda | public-api / Bluesky Settings | OPEN | Complete end-to-end verification and close differences for public-api / Bluesky Settings. |
-| DOC-cfd8b9891165 | public-api / Mastodon Settings | OPEN | Complete end-to-end verification and close differences for public-api / Mastodon Settings. |
-| DOC-3b71a4968591 | public-api / Warpcast (Farcaster) Settings | OPEN | Complete end-to-end verification and close differences for public-api / Warpcast (Farcaster) Settings. |
-| DOC-6dd4d00e4b7c | public-api / Nostr Settings | OPEN | Complete end-to-end verification and close differences for public-api / Nostr Settings. |
-| DOC-93de331dbf07 | public-api / VK Settings | OPEN | Complete end-to-end verification and close differences for public-api / VK Settings. |
-| DOC-1cd8f5f3a053 | public-api / YouTube Settings | OPEN | Complete end-to-end verification and close differences for public-api / YouTube Settings. |
-| DOC-3050e0f8affb | public-api / TikTok Settings | OPEN | Complete end-to-end verification and close differences for public-api / TikTok Settings. |
-| DOC-e06898745ba5 | public-api / Reddit Settings | OPEN | Complete end-to-end verification and close differences for public-api / Reddit Settings. |
-| DOC-e74ef7fdad01 | public-api / Lemmy Settings | OPEN | Complete end-to-end verification and close differences for public-api / Lemmy Settings. |
-| DOC-ec0c70ca912d | public-api / Pinterest Settings | OPEN | Complete end-to-end verification and close differences for public-api / Pinterest Settings. |
-| DOC-b36f8e13a7b7 | public-api / Discord Settings | OPEN | Complete end-to-end verification and close differences for public-api / Discord Settings. |
-| DOC-cccf1b02161a | public-api / Slack Settings | OPEN | Complete end-to-end verification and close differences for public-api / Slack Settings. |
-| DOC-af671de0d902 | public-api / Telegram Settings | OPEN | Complete end-to-end verification and close differences for public-api / Telegram Settings. |
-| DOC-b64d55b11dc8 | public-api / Dribbble Settings | OPEN | Complete end-to-end verification and close differences for public-api / Dribbble Settings. |
-| DOC-0aff852dd6fa | public-api / Medium Settings | OPEN | Complete end-to-end verification and close differences for public-api / Medium Settings. |
-| DOC-11f80e809866 | public-api / Dev.to Settings | OPEN | Complete end-to-end verification and close differences for public-api / Dev.to Settings. |
-| DOC-dd60c4253c9f | public-api / Hashnode Settings | OPEN | Complete end-to-end verification and close differences for public-api / Hashnode Settings. |
-| DOC-8617f4e870e2 | public-api / WordPress Settings | OPEN | Complete end-to-end verification and close differences for public-api / WordPress Settings. |
-| DOC-3b188137b395 | public-api / Listmonk Settings | OPEN | Complete end-to-end verification and close differences for public-api / Listmonk Settings. |
-| DOC-25341748df2d | public-api / Google My Business Settings | OPEN | Complete end-to-end verification and close differences for public-api / Google My Business Settings. |
-| DOC-a1faba531af0 | public-api / Whop Settings | OPEN | Complete end-to-end verification and close differences for public-api / Whop Settings. |
-| DOC-5b4fb9fc51f1 | public-api / Skool Settings | OPEN | Complete end-to-end verification and close differences for public-api / Skool Settings. |
-| DOC-5e8acf77f9dd | public-api / Kick Settings | OPEN | Complete end-to-end verification and close differences for public-api / Kick Settings. |
-| DOC-285035468909 | public-api / Twitch Settings | OPEN | Complete end-to-end verification and close differences for public-api / Twitch Settings. |
-| DOC-768df19cf764 | public-api / Moltbook Settings | OPEN | Complete end-to-end verification and close differences for public-api / Moltbook Settings. |
-| DOC-fbdbb0e93f65 | public-api / MeWe Settings | OPEN | Complete end-to-end verification and close differences for public-api / MeWe Settings. |
-| DOC-ef3752f70cea | public-api / Tumblr Settings | OPEN | Complete end-to-end verification and close differences for public-api / Tumblr Settings. |
+| DOC-a5cfd9df5040 | public-api / X (Twitter) Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-b515bb72b7b4 | public-api / LinkedIn Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-d2c50658c368 | public-api / LinkedIn Page Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-749194083998 | public-api / Facebook Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-8eab2bca882b | public-api / Instagram Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-be8bca4437b4 | public-api / Instagram Standalone Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-d85ced7b2cdc | public-api / Threads Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-c8d46e374dda | public-api / Bluesky Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-cfd8b9891165 | public-api / Mastodon Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-3b71a4968591 | public-api / Warpcast (Farcaster) Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-6dd4d00e4b7c | public-api / Nostr Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-93de331dbf07 | public-api / VK Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-1cd8f5f3a053 | public-api / YouTube Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-3050e0f8affb | public-api / TikTok Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-e06898745ba5 | public-api / Reddit Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-e74ef7fdad01 | public-api / Lemmy Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-ec0c70ca912d | public-api / Pinterest Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-b36f8e13a7b7 | public-api / Discord Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-cccf1b02161a | public-api / Slack Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-af671de0d902 | public-api / Telegram Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-b64d55b11dc8 | public-api / Dribbble Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-0aff852dd6fa | public-api / Medium Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-11f80e809866 | public-api / Dev.to Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-dd60c4253c9f | public-api / Hashnode Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-8617f4e870e2 | public-api / WordPress Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-3b188137b395 | public-api / Listmonk Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-25341748df2d | public-api / Google My Business Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-a1faba531af0 | public-api / Whop Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-5b4fb9fc51f1 | public-api / Skool Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-5e8acf77f9dd | public-api / Kick Settings | PARTIAL | Qualify the required discriminator with client payloads and confirm provider compatibility. |
+| DOC-285035468909 | public-api / Twitch Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-768df19cf764 | public-api / Moltbook Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-fbdbb0e93f65 | public-api / MeWe Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
+| DOC-ef3752f70cea | public-api / Tumblr Settings | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
 | DOC-ea153fee8c79 | cli / Introduction | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
 | DOC-5933e9d6e8b6 | cli / Authentication | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
 | DOC-383ef249201c | cli / Managing Posts | VERIFIED | Scoped invocation only. Independent desktop, extension, third-party hosts and full cross-client workflows remain separate. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `d8a9b30a37ac`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `bd4f1edad040`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

@@ -138,6 +138,14 @@ mark('2817 2821','PARTIAL',paired,
      'Public API paginated failed and published rows across restart. Full client, authorization and audit cases remain open.')
 mark('2719','PARTIAL',paired,
      'Controlled OpenAI-compatible writing and interrupted draft retention. Native consent and fallback remain open.')
+mark('2703 2704 2705 2706 2707 2708 2709 2710 2712 2714 2716 2717','PARTIAL','docs/commercial/rc4-evidence.md',
+     'Controlled Studio text tasks with per-request consent. No durable brand, image interpretation or model quality qualification.')
+mark('2715','PARTIAL','docs/commercial/rc4-evidence.md',
+     'Local normalized similarity warning within one campaign. No cross-campaign or semantic matching.')
+mark('2620','PARTIAL','docs/commercial/rc4-evidence.md',
+     'Atomic native CLI draft import with retries and rollback. No graphical or Cloud import.')
+mark('2805','PARTIAL','docs/commercial/rc4-evidence.md',
+     'Python v1 reporting client with six scoped reads. No write API or published package.')
 screens=read('commercial/screen-review.json')
 for key,item in screens.items():
  assert key.startswith('PR-UX-24') and P(item['file']).is_file() and P(item['test']).is_file()

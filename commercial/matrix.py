@@ -15,6 +15,7 @@ def write(name,data):
 old=read('docs/master-plan-v1/register.json')
 assert len(old['requirements'])==455 and len(old['parity'])==68
 scope=read(base/'scope.json')
+paired_support=read('evidence/P05/paired.json')['supporting']
 up=read(base/'upstream.json')
 docs=read(base/'public-index.json')['pages']
 assert len(docs)==len(set(x['path'] for x in docs))==176
@@ -652,7 +653,49 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
                         'Scoped POST returned an expiring same-origin Threads URL. The Redis record matched the organization and channel. A revoked grant could not issue a new link.')
         evidence=['commercial/stack/developer_pair.py','evidence/P05/paired.json','docs/commercial/rc4-evidence.md']
         gap='Local scoped API operation only. No external account connection or real publishing.'
+    provider_doc=link and link.startswith(manual+'public-api/providers/')
+    if provider_doc or key=='DOC-d44055d1c7ba':
+        probe=paired_support['scopedSettings']
+        assert probe['authorized']==200 and probe['withdrawn']==401 and probe['unchanged']
+        schemas=probe['schemas']
+        assert len(schemas)==34
+        name=P(link).stem if provider_doc else None
+        if name=='warpcast':name='wrapcast'
+        assert not name or name=='kick' or name in schemas
+        status='VERIFIED'
+        implementation=(name or '34 channels')+' scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.'
+        gap='Discovery only. Schema values, tool execution and provider delivery require separate tests.'
+        if name=='kick':
+            delta=read('evidence/P05/paired.json')['differences']['kickDiscovery']
+            assert delta['reference']['required']==[] and delta['candidate']['required']==['__type']
+            status='PARTIAL'
+            implementation='Both installations returned 200 before withdrawal and 401 afterward. Only Postral requires the Kick discriminator.'
+            gap='Qualify the required discriminator with client payloads and confirm provider compatibility.'
+        evidence=['commercial/stack/developer_pair.py','evidence/P05/paired.json','docs/commercial/rc4-evidence.md']
+    scoped_cli={
+        'DOC-24bf13d503f7':('VERIFIED','Group deletion returned the draft ID and soft deleted the target. Revocation protected a second draft.','One draft per group. Multi-item cascades untested.'),
+        'DOC-c04bf1d35410':('VERIFIED','Read 101 seeded alerts across two pages and checked ordering, preserved count and withdrawn access.','Scoped pagination only. Delivery and retention have separate requirements.'),
+        'DOC-0649825c2e74':('PARTIAL','The scoped CLI read empty seven-day metrics for a draft and lost access after withdrawal.','Compare nonempty published metrics with authorized provider data.'),
+        'DOC-a3ebd2bc6b8f':('PARTIAL','The scoped CLI received an empty result for a draft and lost access after withdrawal.','Verify populated results and resolution on a nonempty case.'),
+    }
+    if key in scoped_cli:
+        probe=paired_support['scopedReads']
+        assert probe==dict(alerts=101,pages=[0,1],threadsLimit=500,draftMetrics=[],draftMissing=[],revoked=401)
+        actions=paired_support['scopedMutations']
+        assert actions['group']==200 and actions['softDeleted'] and actions['revoked']==[401]*3
+        status,implementation,gap=scoped_cli[key]
+        evidence=['commercial/cli/postral.cjs','commercial/stack/developer_pair.py','evidence/P05/paired.json']
     rc4_scope={
+        'CP-15-08':('commercial/db/writing-test.cjs','Consent-scoped repurposing in Studio','Assess output fidelity across languages with approved models.'),
+        'CP-15-15':('commercial/studio/test.cjs','Separate editorial advice preserves the original draft','Evaluate usefulness on representative campaigns.'),
+        'DOC-0312406ba168':('commercial/browser/journeys.cjs','Tier reduction, ending, resumption and cancellation','Confirm merchant timing and proration.'),
+        'DOC-0e213021fe1f':('commercial/browser/journeys.cjs','Quota changes by contract state and enforced generation limit','Qualify each posted limit and its recovery flow.'),
+        'DOC-584bb1eab8b4':('commercial/browser/journeys.cjs','Trial admission and expiry','Confirm conversion against an approved merchant account.'),
+        'DOC-6bb670dea9aa':('commercial/browser/journeys.cjs','Signed test refund in customer history','Exercise refund authorization and support escalation.'),
+        'DOC-ce3d51367df3':('commercial/browser/journeys.cjs','Offer estimate in two languages','Verify redemption and affiliate settlement.'),
+        'DOC-d5bf11a5c9d6':('commercial/browser/journeys.cjs','Plan catalog and current channel allowance','Compare complete entitlements at checkout.'),
+        'DOC-daad1f0efaeb':('commercial/browser/journeys.cjs','Hosted customer sign-up, workspace and plan journey in CI','Qualify a continuously hosted service.'),
+        'DOC-ee9c76f0f3f7':('commercial/browser/journeys.cjs','Subscription history, tier and grace updates from controlled events','Verify self-service changes against a merchant sandbox.'),
         'CP-08-X02':('commercial/db/clients-test.cjs','Two scoped brands with separate drafts and reports','Audit disabled members across the complete management lifecycle.'),
         'CP-09-15':('commercial/db/console-test.cjs','Time and tier restricted discount code with tamper rejection','Verify actual redemption and the merchant event history.'),
         'CP-09-16':('commercial/browser/journeys.cjs','First-month promotional estimate and full recurring price','Reconcile redemption, eligibility and renewals in an approved merchant sandbox.'),

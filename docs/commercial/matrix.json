@@ -4898,16 +4898,19 @@
         "apps/frontend/src/components/agents",
         "libraries/nestjs-libraries/src/chat"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Content repurposing.",
+      "implementation": "Consent-scoped repurposing in Studio",
+      "gap": "Assess output fidelity across languages with approved models.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "Content repurposing — Require transfer consent, meter a request once and retain the prior draft on failure. Never auto-publish.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/writing-test.cjs",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-15-09",
@@ -5064,16 +5067,19 @@
         "apps/frontend/src/components/agents",
         "libraries/nestjs-libraries/src/chat"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Content recommendations.",
+      "implementation": "Separate editorial advice preserves the original draft",
+      "gap": "Evaluate usefulness on representative campaigns.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "Content recommendations — Require transfer consent, meter a request once and retain the prior draft on failure. Never auto-publish.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/studio/test.cjs",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-15-16",
@@ -8563,15 +8569,18 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for cloud / Postiz Cloud.",
+      "implementation": "Hosted customer sign-up, workspace and plan journey in CI",
+      "gap": "Qualify a continuously hosted service.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "cloud / Postiz Cloud — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "DOC-d5bf11a5c9d6",
@@ -8582,15 +8591,18 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for cloud / Plans and limits.",
+      "implementation": "Plan catalog and current channel allowance",
+      "gap": "Compare complete entitlements at checkout.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "cloud / Plans and limits — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "DOC-584bb1eab8b4",
@@ -8601,15 +8613,18 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for cloud / The free trial.",
+      "implementation": "Trial admission and expiry",
+      "gap": "Confirm conversion against an approved merchant account.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "cloud / The free trial — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "DOC-ee9c76f0f3f7",
@@ -8620,15 +8635,18 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for cloud / Managing your subscription.",
+      "implementation": "Subscription history, tier and grace updates from controlled events",
+      "gap": "Verify self-service changes against a merchant sandbox.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "cloud / Managing your subscription — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "DOC-0e213021fe1f",
@@ -8639,15 +8657,18 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for cloud / Limits and what happens when you hit them.",
+      "implementation": "Quota changes by contract state and enforced generation limit",
+      "gap": "Qualify each posted limit and its recovery flow.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "cloud / Limits and what happens when you hit them — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "DOC-0312406ba168",
@@ -8658,15 +8679,18 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for cloud / Downgrades and cancellation.",
+      "implementation": "Tier reduction, ending, resumption and cancellation",
+      "gap": "Confirm merchant timing and proration.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "cloud / Downgrades and cancellation — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "DOC-ce3d51367df3",
@@ -8677,15 +8701,18 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for cloud / Codes, offers and affiliates.",
+      "implementation": "Offer estimate in two languages",
+      "gap": "Verify redemption and affiliate settlement.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "cloud / Codes, offers and affiliates — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "DOC-6bb670dea9aa",
@@ -8696,15 +8723,18 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for cloud / Refunds and support.",
+      "implementation": "Signed test refund in customer history",
+      "gap": "Exercise refund authorization and support escalation.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "cloud / Refunds and support — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "DOC-3119afc1ea64",
@@ -9751,16 +9781,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Get Settings & Tools.",
+      "implementation": "34 channels scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Get Settings & Tools — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-e9339bb3b17e",
@@ -9946,16 +9980,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Delete Post by Group.",
+      "implementation": "Group deletion returned the draft ID and soft deleted the target. Revocation protected a second draft.",
+      "gap": "One draft per group. Multi-item cascades untested.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Delete Post by Group — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/cli/postral.cjs",
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-a3ebd2bc6b8f",
@@ -9965,16 +10003,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Get Missing Content.",
+      "implementation": "The scoped CLI received an empty result for a draft and lost access after withdrawal.",
+      "gap": "Verify populated results and resolution on a nonempty case.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Get Missing Content — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/cli/postral.cjs",
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "DOC-7440a206ff2f",
@@ -10084,16 +10126,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Post Analytics.",
+      "implementation": "The scoped CLI read empty seven-day metrics for a draft and lost access after withdrawal.",
+      "gap": "Compare nonempty published metrics with authorized provider data.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Post Analytics — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/cli/postral.cjs",
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "DOC-c04bf1d35410",
@@ -10103,16 +10149,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / List Notifications.",
+      "implementation": "Read 101 seeded alerts across two pages and checked ordering, preserved count and withdrawn access.",
+      "gap": "Scoped pagination only. Delivery and retention have separate requirements.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / List Notifications — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/cli/postral.cjs",
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-62da0b02d864",
@@ -10318,16 +10368,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / X (Twitter) Settings.",
+      "implementation": "x scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / X (Twitter) Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-b515bb72b7b4",
@@ -10337,16 +10391,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / LinkedIn Settings.",
+      "implementation": "linkedin scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / LinkedIn Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-d2c50658c368",
@@ -10356,16 +10414,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / LinkedIn Page Settings.",
+      "implementation": "linkedin-page scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / LinkedIn Page Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-749194083998",
@@ -10375,16 +10437,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Facebook Settings.",
+      "implementation": "facebook scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Facebook Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-8eab2bca882b",
@@ -10394,16 +10460,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Instagram Settings.",
+      "implementation": "instagram scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Instagram Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-be8bca4437b4",
@@ -10413,16 +10483,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Instagram Standalone Settings.",
+      "implementation": "instagram-standalone scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Instagram Standalone Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-d85ced7b2cdc",
@@ -10432,16 +10506,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Threads Settings.",
+      "implementation": "threads scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Threads Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-c8d46e374dda",
@@ -10451,16 +10529,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Bluesky Settings.",
+      "implementation": "bluesky scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Bluesky Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-cfd8b9891165",
@@ -10470,16 +10552,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Mastodon Settings.",
+      "implementation": "mastodon scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Mastodon Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-3b71a4968591",
@@ -10489,16 +10575,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Warpcast (Farcaster) Settings.",
+      "implementation": "wrapcast scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Warpcast (Farcaster) Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-6dd4d00e4b7c",
@@ -10508,16 +10598,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Nostr Settings.",
+      "implementation": "nostr scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Nostr Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-93de331dbf07",
@@ -10527,16 +10621,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / VK Settings.",
+      "implementation": "vk scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / VK Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-1cd8f5f3a053",
@@ -10546,16 +10644,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / YouTube Settings.",
+      "implementation": "youtube scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / YouTube Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-3050e0f8affb",
@@ -10565,16 +10667,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / TikTok Settings.",
+      "implementation": "tiktok scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / TikTok Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-e06898745ba5",
@@ -10584,16 +10690,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Reddit Settings.",
+      "implementation": "reddit scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Reddit Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-e74ef7fdad01",
@@ -10603,16 +10713,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Lemmy Settings.",
+      "implementation": "lemmy scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Lemmy Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-ec0c70ca912d",
@@ -10622,16 +10736,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Pinterest Settings.",
+      "implementation": "pinterest scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Pinterest Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-b36f8e13a7b7",
@@ -10641,16 +10759,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Discord Settings.",
+      "implementation": "discord scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Discord Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-cccf1b02161a",
@@ -10660,16 +10782,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Slack Settings.",
+      "implementation": "slack scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Slack Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-af671de0d902",
@@ -10679,16 +10805,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Telegram Settings.",
+      "implementation": "telegram scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Telegram Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-b64d55b11dc8",
@@ -10698,16 +10828,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Dribbble Settings.",
+      "implementation": "dribbble scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Dribbble Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-0aff852dd6fa",
@@ -10717,16 +10851,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Medium Settings.",
+      "implementation": "medium scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Medium Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-11f80e809866",
@@ -10736,16 +10874,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Dev.to Settings.",
+      "implementation": "devto scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Dev.to Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-dd60c4253c9f",
@@ -10755,16 +10897,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Hashnode Settings.",
+      "implementation": "hashnode scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Hashnode Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-8617f4e870e2",
@@ -10774,16 +10920,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / WordPress Settings.",
+      "implementation": "wordpress scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / WordPress Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-3b188137b395",
@@ -10793,16 +10943,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Listmonk Settings.",
+      "implementation": "listmonk scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Listmonk Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-25341748df2d",
@@ -10812,16 +10966,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Google My Business Settings.",
+      "implementation": "gmb scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Google My Business Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-a1faba531af0",
@@ -10831,16 +10989,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Whop Settings.",
+      "implementation": "whop scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Whop Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-5b4fb9fc51f1",
@@ -10850,16 +11012,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Skool Settings.",
+      "implementation": "skool scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Skool Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-5e8acf77f9dd",
@@ -10869,16 +11035,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Kick Settings.",
+      "implementation": "Both installations returned 200 before withdrawal and 401 afterward. Only Postral requires the Kick discriminator.",
+      "gap": "Qualify the required discriminator with client payloads and confirm provider compatibility.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Kick Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "DOC-285035468909",
@@ -10888,16 +11058,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Twitch Settings.",
+      "implementation": "twitch scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Twitch Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-768df19cf764",
@@ -10907,16 +11081,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Moltbook Settings.",
+      "implementation": "moltbook scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Moltbook Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-fbdbb0e93f65",
@@ -10926,16 +11104,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / MeWe Settings.",
+      "implementation": "mewe scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / MeWe Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-ef3752f70cea",
@@ -10945,16 +11127,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Tumblr Settings.",
+      "implementation": "tumblr scoped settings read matched limits, property and required names, tool names and rule presence. Integration rows unchanged. Rejected after withdrawal.",
+      "gap": "Discovery only. Schema values, tool execution and provider delivery require separate tests.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Tumblr Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc4-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-ea153fee8c79",
