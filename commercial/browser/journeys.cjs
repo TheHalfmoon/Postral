@@ -1123,6 +1123,30 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   assert.equal(returned.content,other.content);
   assert.equal(returned.decision,null);
   assert.notEqual(returned.revision,other.revision);
+  mark('copy-held');
+  const original=remaining.find(item=>item.id===id);
+  const sourceRow=page.locator('[data-testid="planner-held-item"][data-post-id="'+id+'"]');
+  await sourceRow.getByTestId('planner-copy').click();
+  await visible('planner-copied');
+  assert.equal(await test('planner-target').inputValue(),original.channelId);
+  assert.equal(await test('planner-draft').inputValue(),original.content);
+  assert.equal(await test('planner-time').inputValue(),'');
+  assert(await test('planner-save').isDisabled());
+  const later=new Date(Date.parse(original.publishDate)+86400000).toISOString();
+  await test('planner-time').fill(later.slice(0,16));
+  const savedCopy=page.waitForResponse(r=>r.url()===api+'/commercial/drafts' && r.request().method()==='POST');
+  await click('planner-save');
+  const newDraft=await (await savedCopy).json();
+  assert(newDraft.id && newDraft.id!==id && newDraft.id!==alsoId && !newDraft.alsoId);
+  await visible('planner-saved');
+  await page.reload();
+  await locale('planner-target');
+  const clone=(await call('reviews')).items.find(item=>item.id===newDraft.id);
+  assert.equal(clone.content,original.content);
+  assert.equal(clone.publishDate,later);
+  assert.equal(clone.decision,null);
+  assert.equal(clone.channelId,original.channelId);
+  assert.deepEqual((await call('calendar')).items,remaining);
   await size(page);
   // The isolated service verifies the local chat protocol. Its deterministic
   // response exercises review and persistence, without running model inference.
@@ -1145,7 +1169,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     language:lang,text:brief,voice:'',platform:'',consent:false});
   const reviewIds=async()=> (await call('reviews')).items.map(item=>item.id).sort();
   const beforeStudio=await reviewIds();
-  assert.deepEqual(beforeStudio,[clients.A.draft,clients.B.draft].sort());
+  assert.deepEqual(beforeStudio,[clients.A.draft,clients.B.draft,alsoId,newDraft.id].sort());
   mark('studio-generate');
   await test('studio-consent').check();
   const generation=page.waitForResponse(r=>r.url()===api+'/commercial/studio' && r.request().method()==='POST');

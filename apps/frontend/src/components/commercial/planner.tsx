@@ -288,6 +288,8 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
   const [channel, setChannel] = useState('');
   const [additional, setAdditional] = useState('');
   const [content, setContent] = useState('');
+  const editor = useRef<HTMLTextAreaElement>(null);
+  const [copied, setCopied] = useState(false);
   const [time, setTime] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<string>();
@@ -331,7 +333,7 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
   }
 
   async function withdraw(item: Held | Delivery) {
-    const held = 'dispatch' in item;
+    const held = !('status' in item);
     if (consentPending.current || withdrawal !== item ||
         !(held ? calendar.items?.includes(item) : calendar.deliveries?.includes(item))) return;
     const operation = new AbortController();
@@ -433,6 +435,27 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
       consentPending.current = null;
       if (!operation.signal.aborted) setAllowing(false);
     }
+  }
+
+  function canCopy(item: Held) {
+    return !saving && !allowing && !content && !time && !additional &&
+      (!channel || channel === item.channelId) && calendar.items?.includes(item) &&
+      targets.items?.some(destination =>
+        destination.channelId === item.channelId && destination.provider === item.provider &&
+        destination.spaceId === item.spaceId && destination.brandId === item.brandId
+      );
+  }
+
+  function copyDraft(item: Held) {
+    if (!canCopy(item) || !editor.current) return;
+    setIntent(undefined);
+    setWithdrawal(undefined);
+    setChannel(item.channelId);
+    setContent(item.content);
+    setProblem(undefined);
+    setNotice(undefined);
+    setCopied(true);
+    editor.current.focus();
   }
 
   async function save(event: React.FormEvent) {
@@ -560,6 +583,7 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
             onSubmit={save}
             className={styles.editor}
             onChange={() => {
+              setCopied(false);
               setProblem(undefined);
               setNotice(undefined);
             }}
@@ -632,6 +656,7 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
               </span>
               <textarea
                 required
+                ref={editor}
                 data-testid="planner-draft"
                 rows={5}
                 maxLength={2000}
@@ -680,6 +705,12 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
         {problem && (
           <p role="alert" data-testid="planner-error">
             {messages[problem]}
+          </p>
+        )}
+        {copied && (
+          <p role="status" data-testid="planner-copied">
+            {t('Text copied. Choose a new time and save a separate draft. Approval and delivery permissions stay with the original.',
+              'نُسخ النص. اختر موعدًا جديدًا واحفظ مسودة منفصلة. تبقى الموافقة وإذن النشر للمنشور الأصلي.')}
           </p>
         )}
         {(notice === 'saved' || notice === 'pair') && (
@@ -757,7 +788,7 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
         )}
         {allowing && (
           <p role="status">
-            {t('Recording authorization…', 'جارٍ تسجيل الإذن…')}
+            {t('Updating schedule…', 'جارٍ تحديث الجدولة…')}
           </p>
         )}
         {consentIssue && (
@@ -801,6 +832,13 @@ function WorkspacePlanner({ orgId, ar, onChange }: Props) {
                     <bdi>{item.channel}</bdi> · <bdi>{item.provider}</bdi>
                   </strong>
                   <p dir="auto">{item.content}</p>
+                  {intent !== item && withdrawal !== item && (
+                    <button type="button" className={styles.secondary}
+                      data-testid="planner-copy" disabled={!canCopy(item)}
+                      onClick={() => copyDraft(item)}>
+                      {t('Copy to empty composer', 'نسخ إلى محرر فارغ')}
+                    </button>
+                  )}
                   {intent !== item && controls(item)}
                   {withdrawal !== item && eligible(item) &&
                     (intent === item ? (

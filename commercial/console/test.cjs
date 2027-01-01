@@ -1059,10 +1059,46 @@ test('no consent action, delivery panel or additional request without an eligibl
   assert.equal(writes.length, 0);
 });
 
+test('copying queued text needs a new time and separate draft without consent',async()=>{
+  const {writes}=mountPlanner({queue:[publishable],destinations:[{...target,provider:'mastodon'}],write:()=>created({id:'separate'})});
+  await screen.findByTestId('planner-copy');
+  await screen.findByTestId('planner-target');
+  clickId('planner-copy');
+  assert.equal(document.activeElement,byId('planner-draft'));
+  assert.equal(byId('planner-draft').value,held.content);
+  assert.equal(byId('planner-target').value,held.channelId);
+  assert.equal(byId('planner-time').value,'');
+  assert.equal(byId('planner-save').disabled,true);
+  assert.equal(byId('planner-copy').disabled,true);
+  assert.equal(writes.length,0);
+  fill('planner-time','2091-10-17T12:31');
+  clickId('planner-save');
+  await screen.findByTestId('planner-saved');
+  assert.equal(writes.length,1);
+  const {requestId,...draft}=writes[0].body;
+  assert.equal(writes[0].url,'/commercial/drafts');
+  assert(requestId && requestId!==held.id);
+  assert.deepEqual(draft,{expectedOrg:enrolled.orgId,spaceId:held.spaceId,brandId:held.brandId,
+    channelId:held.channelId,content:held.content,publishDate:'2091-10-17T12:31:00.000Z'});
+});
+
+test('copy respects existing edits and a reassigned channel',async()=>{
+  mountPlanner({queue:[held,{...held,id:'other-id',brandId:'other-brand'}]});
+  await screen.findByTestId('planner-held');
+  const [eligible,foreign]=screen.getAllByTestId('planner-copy');
+  assert.equal(eligible.disabled,false);
+  assert.equal(foreign.disabled,true);
+  fill('planner-draft','Unsaved');
+  assert.equal(eligible.disabled,true);
+  fireEvent.click(eligible);
+  assert.equal(byId('planner-draft').value,'Unsaved');
+});
+
 for (const expectedStatus of ['held','consented']) {
   test('withdraw one '+expectedStatus+' schedule only after confirmation',async()=>{
     const queue = expectedStatus==='held' ? [held] : [];
-    const deliveries = queue.length ? [] : [{...held,...release}];
+    const deliveries = queue.length ? [] : [{...release,revision:held.revision,
+      spaceId:held.spaceId,brandId:held.brandId,channelId:held.channelId}];
     const {writes} = mountPlanner({queue,deliveries,write:()=>{
       queue.length=0;
       deliveries.length=0;
