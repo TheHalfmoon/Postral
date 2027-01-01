@@ -90,7 +90,10 @@ def main():
             and env.get("POSTRAL_RUNNER_TYPE") == "github-hosted"
             and env.get("GITHUB_REPOSITORY") == "TheHalfmoon/Postral"
             and env.get("GITHUB_REF") == "refs/heads/main"
-            and not Path("target").exists() and not Path("native").exists(),
+            and not Path("target").exists()
+            and set(Path("native").rglob("*")) == {
+                Path("native/migrations"), Path("native/migrations/001.sql")}
+            and Path("native/migrations/001.sql").is_file(),
             "Requires a fresh official hosted runner without a build tree")
     import winreg
     root = Path(env["RUNNER_TEMP"]) / "clean-kit"
