@@ -31,6 +31,13 @@ def commands(capture, diagnostics):
         return result.returncode, output
     status, help_text=run('--help')
     names=['config:check','refresh','run:agent']
+    if (Path(__file__).parent/'revision').read_text().strip()=='b951c4a4d88371733c160b680253590bb045d373':
+        # Report the actual boot failure separately. A failed original
+        # configuration command is never counted as a paired success.
+        for code, text in [(status, help_text),run('config:check')]:
+            assert code==1 and 'TemporalService' in text and 'NotificationService' in text
+        diagnostics['originalCli']='TS2339 and missing TemporalService'
+        return
     assert status==0 and all(name in help_text for name in names)
     status, output=run('config:check')
     issues=output.count('Configuration issue:')
@@ -41,7 +48,7 @@ def commands(capture, diagnostics):
         code, output=run('run:agent')
         assert code==1 and 'Remote research requires explicit consent' in output
         diagnostics['researchRefused']=True
-    capture('PR-FUNC-1630',commands=names,configurationExit=status,issueCount=issues)
+    diagnostics['candidateCli']=dict(commands=names,configurationExit=status,issueCount=issues)
 
 
 def mcp(token):

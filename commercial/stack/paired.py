@@ -439,14 +439,15 @@ def reset_profile(cookie,email,org,messages):
     capture('passwordReset',accepted=[True,False],oldSession=401,login=200,logout=200)
 
 
-def public_read(a,path):
+def public_api(a,path,body=None):
     key=app.sql("""SELECT "apiKey" FROM "Organization" WHERE id=:'org'""",org=a[1])
     assert key
     conn=HTTPConnection(HOST,3000,timeout=30)
     try:
-        conn.request('GET','/public/v1'+path,headers={'Authorization':key})
+        conn.request('POST' if body else 'GET','/public/v1'+path,json.dumps(body) if body else None,
+                     {'Authorization':key,'Content-Type':'application/json'})
         response=conn.getresponse()
-        assert response.status==200,response.status
+        assert response.status==(201 if body else 200),response.status
         return json.loads(response.read())
     finally:
         conn.close()
@@ -465,7 +466,7 @@ def history(a):
                FROM generate_series(0,101) i""",org=a[1])
     def read():
         path='/posts?startDate=2023-04-02T00:00:00Z&endDate=2023-04-03T00:00:00Z&page='
-        pages=[public_read(a,path+str(i)) for i in range(3)]
+        pages=[public_api(a,path+str(i)) for i in range(3)]
         assert [len(p['posts']) for p in pages]==[100,2,0]
         assert [p['hasMore'] for p in pages]==[True,False,False]
         rows=[]
@@ -505,10 +506,10 @@ def aggregates(a):
     diagnostics['legacyPercentage']=weekly.get('percentageChange')
     capture('PR-FUNC-1621',points=[5,11],spacingDays=1,aggregation=weekly['aggregation'],
             views=weekly['total'],oneDay=[],previous=None)
-    assert public_read(a,path+'7')==[weekly] and public_read(a,path+'1')==[]
+    assert public_api(a,path+'7')==[weekly] and public_api(a,path+'1')==[]
     uploaded=app.sql("""SELECT id FROM "Media" WHERE "organizationId"=:'org' AND "deletedAt" IS NULL
                         ORDER BY "createdAt" LIMIT 1""",org=a[1])
-    status=public_read(a,'/media/'+uploaded+'/status')
+    status=public_api(a,'/media/'+uploaded+'/status')
     assert status['id']==uploaded and status['path'].endswith('.png') and status['status']=='ready'
     lifecycle=observations['PR-FUNC-1628']
     assert lifecycle['softDeleted'] and lifecycle['state']=='DRAFT'
@@ -623,6 +624,34 @@ def submit(cookie,content,date,*,mode='draft',previous=None):
     return saved
 
 
+def await_workflow(key,phase):
+    # A scheduling response precedes workflow startup. Wait for a durable timer
+    # before editing, and a confirmed termination before scheduling again.
+    import subprocess
+    script="""const {Client,Connection}=require('@temporalio/client');
+    (async()=>{
+      const connection=await Connection.connect({address:process.env.TEMPORAL_ADDRESS});
+      try {
+        const client=new Client({connection,namespace:process.env.TEMPORAL_NAMESPACE});
+        const handle=client.workflow.getHandle('post_'+process.argv[1]);
+        for(let i=0;i<80;i++){
+          try {
+            const info=await handle.describe();
+            if(process.argv[2]==='paused' && info.status.name==='TERMINATED') return;
+            if(process.argv[2]==='waiting' && info.status.name==='RUNNING'){
+              const history=await handle.fetchHistory();
+              if(history.events.some(event=>event.timerStartedEventAttributes)) return;
+            }
+          } catch(error) { if(error.name!=='WorkflowNotFoundError') throw error; }
+          await new Promise(done=>setTimeout(done,150));
+        }
+        throw new Error('Workflow did not reach the expected phase');
+      } finally { await connection.close(); }
+    })().catch(()=>process.exit(1));"""
+    subprocess.run(['node','-e',script,key,phase],cwd=app.ROOT,stdout=subprocess.DEVNULL,
+                   stderr=subprocess.DEVNULL,timeout=25,check=True)
+
+
 def collaborate(owner,member):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
@@ -659,8 +688,10 @@ def collaborate(owner,member):
         change('PUT',resolution,owner,{'resolved':resolved})
         edited=submit(owner,'Version three',date,mode='schedule',previous=edited)
         assert edited['state']=='QUEUE' and edited['id']==key and not edited['releaseId']
+        await_workflow(key,'waiting')
         edited=submit(owner,'Version three',date,previous=edited)
-        assert edited['state']=='DRAFT'
+        await_workflow(key,'paused')
+        assert edited['state']=='DRAFT' and api(route,cookie=owner)['posts'][0]['state']=='DRAFT'
     capture('PR-FUNC-1624',resolutionRetainedAfterEdit=True,
             scheduleWithOpenReview=True,scheduleWithResolvedReview=True,finalState='DRAFT')
 
@@ -678,6 +709,8 @@ def schedules(owner,member,home):
     second='2030-02-20T12:05:00.000Z'
     primary=submit(owner,'Move me',first,mode='schedule')
     cancelled=submit(owner,'Cancel me',second,mode='schedule')
+    await_workflow(primary['id'],'waiting')
+    await_workflow(cancelled['id'],'waiting')
     assert primary['state']==cancelled['state']=='QUEUE'
     bad={'type':'schedule','shortLink':False,'date':first,'tags':[],
          'posts':[{'integration':{'id':'missing'},'value':[{'content':'Invalid','image':[]}]}]}
@@ -694,6 +727,7 @@ def schedules(owner,member,home):
     assert not calendar(owner,'18') and [p['i'] for p in calendar(member,'19')]==[key]
     assert change('DELETE','/posts/'+cancelled['group'],owner)=={'id':cancelled['id']}
     assert not calendar(owner,'20')
+    await_workflow(cancelled['id'],'paused')
     # An immediate due time drives the actual Temporal workflow. The selected
     # account is disconnected and all provider activity queues remain off.
     assert app.sql("""SELECT count(*) FROM "Integration" WHERE id='cw02-disconnected'
@@ -807,6 +841,120 @@ def rules(a):
             keywords=edited['trigger']['keywords'],remaining=0)
 
 
+def enterprise(a):
+    import subprocess
+    def action(path,params):
+        # The synthetic tenant provisioner uses the isolated runner issuer.
+        script="""const jwt=require('jsonwebtoken');
+            process.stdout.write(jwt.sign(JSON.parse(require('fs').readFileSync(0,'utf8')),
+                                     process.env.JWT_SECRET,{expiresIn:60}));"""
+        signed=subprocess.check_output(['node','-e',script],input=json.dumps(params),text=True,
+                                       cwd=app.ROOT,stderr=subprocess.DEVNULL,timeout=10)
+        return api('/enterprise/'+path,body={'params':signed},status=201)
+    account=action('create-user',{'id':'isolated','name':'Test','saasName':'paired',
+                                   'email':'trial@example.invalid'})
+    org=account['id']
+    assert org!=a[1] and account['apiKey']
+    assert app.sql("""SELECT count(*) FROM "UserOrganization" m JOIN "User" u ON m."userId"=u.id
+                      WHERE m."organizationId"=:'org' AND u.email='trial+paired@example.invalid'
+                      AND m.role='SUPERADMIN' AND u.activated""",org=org)=='1'
+    app.sql("""INSERT INTO "Integration" (id,"internalId","organizationId",name,"providerIdentifier",type,token)
+               VALUES ('tenant-account','inactive',:'org','Test','threads','social','')""",org=org)
+    tenant=(None,org)
+    channel,=public_api(tenant,'/integrations')
+    assert channel['id']=='tenant-account'
+    params={'apiKey':account['apiKey'],'id':'tenant-account'}
+    assert action('delete-channel',params)=={'success':True}
+    assert public_api(tenant,'/integrations')==[]
+    assert app.sql("""SELECT count(*) FROM "Integration" WHERE id='tenant-account'
+                      AND "organizationId"=:'org' AND "deletedAt" IS NOT NULL""",org=org)=='1'
+    assert any(item['id']=='cw02-disconnected' for item in public_api(a,'/integrations'))
+    capture('SRC-8b367d888b',provisioned=True,owner='SUPERADMIN',channels=[1,0],originalUnchanged=True)
+
+
+def connect_limit(a):
+    import subprocess
+    result=public_api(a,'/integrations/connect',{'integration':'threads'})
+    assert result['url'].startswith(WEB+'/integrations/connect/')
+    token=result['url'].split('/')[-1]
+    path='/integrations/public/connect/'+token
+    assert api(path)['identifier']=='threads'
+    # Exercise the same link under the legacy free tier with zero available
+    # channels. Only the plan flag changes, there is no payment transport.
+    app.stop('backend')
+    os.environ['STRIPE_PUBLISHABLE_KEY']='local-entitlement-fixture'
+    service('backend')
+    reason=api(path,body={},status=400)['message']
+    reference=(HERE/'revision').read_text().strip()=='b951c4a4d88371733c160b680253590bb045d373'
+    brand='Postiz' if reference else 'Postral'
+    assert reason==f'This {brand} workspace reached the channel limit of its plan, it has to be upgraded before another channel can be added'
+    diagnostics['limitBrand']=brand
+    assert subprocess.check_output(['redis-cli','-h',HOST,'EXPIRE','connectLink:'+token,'0'],
+                                  stderr=subprocess.DEVNULL,timeout=5).strip()==b'1'
+    missing=api(path,body={},status=404)['message']
+    assert missing=='This connection link expired, please ask for a new one'
+    capture('SRC-e9bca5d376',provider='threads',statuses=[201,200,400,404],expired=missing,
+            limit=reason.replace(brand,'{product}'))
+
+
+def webhook(a):
+    from urllib.parse import urlencode
+    # RFC 5737 documentation address. The isolated origin records this exact
+    # target and never delegates it to the network.
+    path='/webhooks'
+    base='https://192.0.2.42'
+    channel='cw02-disconnected'
+    form={'name':'Test sink','url':base+'/accepted','integrations':[{'id':channel}]}
+    created=api(path,cookie=a[0],body=form,status=201)
+    event={'event':'review','message':'Ready?','sequence':3}
+    responses=[]
+    for suffix in ('accepted','unavailable','interrupted'):
+        if responses:
+            form.update(id=created['id'],url=base+'/'+suffix,name='Revised sink')
+            assert change('PUT',path,a[0],form)==created
+        row,=api(path,cookie=a[0])
+        assert row['name']==form['name'] and row['url']==form['url']
+        assert row['integrations'][0]['integration']['id']==channel
+        target=path+'/send?'+urlencode({'url':row['url']})
+        responses.append(api(target,cookie=a[0],body=event,status=201)['send'])
+    assert responses==[True,False,False]
+    observed=[json.loads(line) for line in (app.LAB/'paired-hooks').read_text().splitlines()]
+    assert observed==[[suffix,event] for suffix in ('accepted','unavailable','interrupted')]
+    change('DELETE',path+'/'+created['id'],a[0])
+    assert api(path,cookie=a[0])==[]
+    capture('SRC-467fddd76c',channel=channel,updated=True,remaining=0,send=responses)
+    capture('PR-FUNC-1627',outcomes=['202','503','interrupted'],payload=event,
+            attempts=len(observed),acknowledged=responses)
+
+
+def recurring(a):
+    first='2030-03-01T11:00:00.000Z'
+    channel='cw02-disconnected'
+    row={'integration':{'id':channel},'settings':{'__type':'threads'},
+         'value':[{'content':'Every two days','image':[]}]}
+    query='/posts?startDate=2030-03-01T00:00:00Z&endDate=2030-03-06T23:59:59Z&page=0'
+    expected=[first.replace('03-01',day) for day in ('03-01','03-03','03-05')]
+    statuses=[]
+    for mode in ('schedule','draft','schedule'):
+        payload={'type':mode,'date':first,'shortLink':False,'tags':[],'posts':[row],'inter':2}
+        created,=api('/posts',cookie=a[0],body=payload,status=201)
+        key=created['postId']
+        assert row['value'][0].get('id',key)==key
+        row['value'][0]['id']=key
+        listing=public_api(a,query)
+        assert listing['total']==3 and [item['publishDate'] for item in listing['posts']]==expected
+        state='DRAFT' if mode=='draft' else 'QUEUE'
+        assert all(item['id']==key and item['state']==state and item['intervalInDays']==2 for item in listing['posts'])
+        await_workflow(key,'paused' if mode=='draft' else 'waiting')
+        row['group']=listing['posts'][0]['group']
+        statuses.append(state)
+    assert app.sql("""SELECT count(*) FROM "Post" WHERE "organizationId"=:'org' AND "intervalInDays"=2
+                      AND "deletedAt" IS NULL""",org=a[1])=='1'
+    assert change('DELETE','/posts/'+row['group'],a[0])=={'id':key}
+    assert not public_api(a,query)['posts']
+    capture('PR-FUNC-1613',dates=expected,states=statuses,storedRoots=1,duplicates=0,afterRemoval=0)
+
+
 def browser():
     app.start('web', [app.BIN/'next','dev','--webpack','-H',HOST,'-p','4200'],
               lambda: request('/auth/login',port=4200)[0],cwd=app.ROOT/'apps/frontend',timeout=200,
@@ -892,7 +1040,11 @@ def main():
         app.stage('draft export and media reuse',lambda:linked_drafts(a))
         app.stage('widget sessions',lambda:widgets(a))
         app.stage('automation lifecycle',lambda:rules(a))
+        app.stage('test webhook outcomes',lambda:webhook(a))
+        app.stage('recurrence and pause',lambda:recurring(a))
+        app.stage('isolated enterprise provisioning',lambda:enterprise(a))
         app.stage('paginated publishing history',lambda:history(a))
+        app.stage('connection link expiry and limit',lambda:connect_limit(a))
         assert api('/health/status',port=3002)=={'status':'ok'}
         app.stop('temporal')
         assert api('/health/status',port=3002,status=500)=={'status':'error'}

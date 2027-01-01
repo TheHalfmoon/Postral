@@ -7,7 +7,7 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "2eccfb49a4914317b2ff00f0c989a7cb7419cc25304b31f2fc7e630b52f86891",
+  "inventorySha256": "1efeb483f8183ec4fcaa0a0ceb18f928f55a5bb6894711f2ae86c521e43b548c",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
@@ -19,9 +19,9 @@
       "CONTRACT_DIFFERENCE": 1
     },
     "sources": {
-      "namespaceOnly": 187,
-      "changed": 66,
-      "same": 57,
+      "namespaceOnly": 186,
+      "changed": 69,
+      "same": 55,
       "missing": 21
     },
     "controllers": {
@@ -1508,9 +1508,9 @@
       ],
       "supplemental": [],
       "counts": {
-        "same": 5,
-        "changed": 2,
-        "namespaceOnly": 3
+        "same": 3,
+        "changed": 5,
+        "namespaceOnly": 2
       },
       "scope": [
         "source",
@@ -8896,22 +8896,24 @@
       "reference": "764e5836e7308dd41be471045a657003decc21e29adb197a0f94b256d52edcc0"
     },
     "apps/commands/nest-cli.json": {
-      "result": "same",
-      "reference": "75e90185640b0545ec8c555d05c5e374ee0a77930f756ef0910352b82d6de228"
+      "result": "changed",
+      "reference": "75e90185640b0545ec8c555d05c5e374ee0a77930f756ef0910352b82d6de228",
+      "current": "693fb450b60ebdf855f1184ca53baf70ac4d9063481cd22fb511dc4fbd29d098"
     },
     "apps/commands/package.json": {
       "result": "changed",
       "reference": "08e7d9dd3721c9e9c501d406eb58d7d2df6455a08d845bad3d07d98b66e2cc43",
-      "current": "0559c93a156a55a6b1fb30eb7ed524ddca7bb19a697c4a99b4ddbfad45635b7f"
+      "current": "1f330e08cca13284ef0cc04e4d93a8cb5382c83b54b36b7c8bf6e181e98844d8"
     },
     "apps/commands/src/command.module.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "a3c4ac1d18f79c2762158d71e05907450470ddc341b171718bf0678358031fd6",
-      "current": "3e4a58247653ba1161d8e650f8ce8b792ae5c8f6b11cc6e9dbaf6477044bdd32"
+      "current": "7131cc1e44920be1144bfbf2dd06ff956332fcbf85f13b7d5e46a4bd333d9b9f"
     },
     "apps/commands/src/main.ts": {
-      "result": "same",
-      "reference": "6d68988e34dba534babfc3919b2bccf41cf9dc283e956d510073ef1b934637cc"
+      "result": "changed",
+      "reference": "6d68988e34dba534babfc3919b2bccf41cf9dc283e956d510073ef1b934637cc",
+      "current": "848ce62cb53d81d36bf4d74e96aea176f85862c8a369390fa5dfecd04cdd5e68"
     },
     "apps/commands/src/tasks/agent.run.ts": {
       "result": "changed",

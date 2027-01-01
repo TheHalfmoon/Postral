@@ -14,5 +14,17 @@
       "old": "  \"entryFile\": \"../../dist/commands/apps/commands/src/main\",",
       "new": "  \"entryFile\": \"apps/commands/src/main\","
     }
+  ],
+  "apps/commands/src/command.module.ts": [
+    {
+      "old": "@Module({\n  imports: [ExternalCommandModule, DatabaseModule, AgentModule],",
+      "new": "import { getTemporalModule } from '@postral/nestjs-libraries/temporal/temporal.module';\n\n@Module({\n  imports: [ExternalCommandModule, DatabaseModule, AgentModule, getTemporalModule(false)],"
+    }
+  ],
+  "apps/commands/src/main.ts": [
+    {
+      "old": "import { CommandModule } from './command.module';\nimport { CommandService } from 'nestjs-command';\n\nasync function bootstrap() {\n  // some comment again",
+      "new": "import { CommandService } from 'nestjs-command';\nimport { ConfigurationTask } from './tasks/configuration';\n\nasync function bootstrap() {\n  // Diagnostics must work even when no database or worker has been set up.\n  const args = process.argv.slice(2);\n  if (!args.length || args.includes('--help') || args.includes('-h')) {\n    console.log('Postral commands\\n  config:check    Check local configuration\\n  refresh         Refresh account tokens\\n  run:agent       Start explicitly authorized research');\n    return;\n  }\n  if (args[0] === 'config:check') {\n    new ConfigurationTask().create();\n    return;\n  }\n  if (args.includes('run:agent') && process.env.POSTRAL_ALLOW_REMOTE_RESEARCH !== '1') {\n    console.error('Remote research requires explicit consent.');\n    process.exitCode = 1;\n    return;\n  }\n  const { CommandModule } = await import('./command.module');"
+    }
   ]
 }

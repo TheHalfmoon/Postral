@@ -8,6 +8,17 @@ assert.deepEqual(Object.keys(networkInterfaces()),['lo']);
 assert.notEqual(process.getuid(),0);
 const direct=globalThis.fetch;
 globalThis.fetch=async (url,options={})=>{
+  if (typeof url==='string' && url.startsWith('https://192.0.2.42/')) {
+    assert.equal(options.method,'POST');
+    assert.equal(new Headers(options.headers).get('content-type'),'application/json');
+    assert.equal(options.redirect,'error');
+    const target=new URL(url).pathname.slice(1);
+    const payload=JSON.parse(options.body);
+    assert.deepEqual(payload,{event:'review',message:'Ready?',sequence:3});
+    appendFileSync(join(homedir(),'paired-hooks'),JSON.stringify([target,payload])+'\n');
+    if(target==='interrupted') throw new TypeError('Test connection interrupted');
+    return Response.json({}, {status:target==='accepted'?202:503});
+  }
   if (typeof url==='string' && url.startsWith('https://graph.threads.net/')) {
     const {pathname,searchParams:q}=new URL(url);
     assert.equal(pathname,'/v1.0/913/threads_insights');
