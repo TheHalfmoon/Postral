@@ -4,6 +4,10 @@ from collections import Counter
 import argparse
 import json
 from urllib.parse import quote
+if __package__:
+    from . import triage
+else:
+    import triage
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT/'docs/commercial'
@@ -131,13 +135,15 @@ def main():
     inputs = read(ORIGINAL),read(COMMERCIAL),read(PAIRED)
     rows = tasks(*inputs)
     parity = classify(inputs[0],inputs[2])
+    queue,audit = triage.review(rows,*inputs)
     if args.id:
-        selected = [r for r in rows+parity['cases'] if r['id']==args.id]
+        selected = [r for r in rows+parity['cases']+queue if r['id']==args.id]
         if not selected:
             parser.error('Unknown ID')
         print(json.dumps(selected,ensure_ascii=False,indent=2))
         return
     for name,body in [('execution.jsonl',''.join(json.dumps(r,ensure_ascii=False,separators=(',',':'))+'\n' for r in rows)),
+                      ('rc4-queue.jsonl',''.join(json.dumps(r,ensure_ascii=False,separators=(',',':'))+'\n' for r in queue)),
                       ('classifications.json',json.dumps(parity,ensure_ascii=False,indent=2)+'\n')]:
         path = OUT/name
         if args.check:
@@ -148,6 +154,8 @@ def main():
     for group in ('original','commercial'):
         print(group,Counter(r['decision'] for r in rows if r['registry']==group))
     print(parity['counts'])
+    print('Source inventory',dict(audit))
+    print('RC3 cohort',len(queue),Counter(r['classification'] or 'admitted' for r in queue))
 
 
 if __name__=='__main__':

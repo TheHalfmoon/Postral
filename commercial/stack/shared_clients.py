@@ -39,8 +39,9 @@ def exercise_grant(owner, publisher, sql, restart):
     sql("""INSERT INTO "Integration"(id,"internalId","organizationId",name,"providerIdentifier",
         type,token,disabled,"refreshNeeded","inBetweenSteps",scopes)
         VALUES (:'channel','cg22',:'org','Local','threads','social','',false,false,false,'[]');
-        INSERT INTO postral.channel_brand(channel,org,space,brand)
-          VALUES (:'channel',:'org',:'space',:'brand');""",channel=channel,org=org,space=sid,brand=bid)
+        """,channel=channel,org=org)
+    assert sql("""SELECT count(*) FROM postral.owner_channel WHERE org=:'org' AND channel=:'channel'
+        AND space=:'space' AND brand=:'brand' AND available""",channel=channel,org=org,space=sid,brand=bid)=='1'
     date='2032-03-15T12:00:00.000Z'
     body='Review one revision · للمراجعة'
     scope=dict(expectedOrg=org,spaceId=sid,brandId=bid,channelId=channel)
@@ -95,7 +96,8 @@ def exercise_grant(owner, publisher, sql, restart):
     decision=api('/commercial/reviews',action='review',cookie=cookie,body=dict(revision,approve=True),status=201)
     assert decision['decision'] is True
     restart()
-    assert current()['revision']==first['revision']
+    restored=current()
+    assert restored['revision']==first['revision'] and restored['decision'] is True
     rpc,_,_=open_mcp(token)
     clients('DRAFT',4)
     result=api('/commercial/schedule',action='schedule',cookie=cookie,body=schedule,status=201)
