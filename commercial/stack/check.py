@@ -296,6 +296,67 @@ def studio_protocol():
             thread.join()
 
 
+def sustained(a, b, resume):
+    """Two tenants keep reading through an orchestrator interruption on loopback."""
+    from concurrent.futures import ThreadPoolExecutor
+    from journey import calendar, MARKER
+    import math
+    import threading
+
+    start, before, db, media = resources()
+    clock = time.monotonic
+    began = clock()
+    events = [threading.Event() for _ in range(4)]
+
+    def client(index):
+        cookie, org = (a,b)[index % 2]
+        samples = []
+        while clock() - began < 120:
+            t = clock()
+            if (len(samples) + index//2) % 2:
+                assert api('/user/self',cookie=cookie)['orgId']==org
+                route = 'profile'
+            else:
+                rows = calendar(cookie,'01')
+                if org == a[1]:
+                    row, = rows
+                    assert row['c']==MARKER and row['s']=='DRAFT'
+                else:
+                    assert not rows
+                route = 'calendar'
+            samples.append((route,t,clock()))
+            events[index].set()
+            time.sleep(.25)
+        return samples
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futures = [pool.submit(client,i) for i in range(4)]
+        assert all(event.wait(10) for event in events)
+        time.sleep(25)
+        interrupted = clock()
+        resume()
+        recovered = clock()
+        observations = [f.result() for f in futures]
+    elapsed = clock()-began
+    assert elapsed >= 120
+    for series in observations:
+        assert any(end < interrupted for _,_,end in series)
+        assert any(interrupted < t < end < recovered for _,t,end in series)
+        assert any(t > recovered for _,t,_ in series)
+    stats = {}
+    for name in ('profile','calendar'):
+        ms = sorted(1000*(end-t) for series in observations for route,t,end in series if route==name)
+        assert len(ms)>=120
+        stats[name] = dict(count=len(ms),p95_ms=round(ms[math.ceil(.95*len(ms))-1],2),
+                           maximum_ms=round(ms[-1],2))
+    _, after, db_end, media_end = resources()
+    assert before['backend'][0]==after['backend'][0]
+    print('SUSTAINED',json.dumps(dict(seconds=round(elapsed,2),clients=4,tenants=2,
+          worker_drill_seconds=round(recovered-interrupted,2),routes=stats,
+          backend_cpu_seconds=round(after['backend'][1]-before['backend'][1],2),
+          database_delta_bytes=db_end-db,uploads_delta_bytes=media_end-media),sort_keys=True))
+
+
 def burst(a, b):
     """Short, read-only loopback measurement, never a production capacity forecast."""
     from concurrent.futures import ThreadPoolExecutor
@@ -417,7 +478,7 @@ def main():
                     worker(messages, "-again")
                     assert api("/user/self", cookie=a[0])["orgId"] == a[1]
                     assert api("/user/self", cookie=b[0])["orgId"] == b[1]
-                stage("Temporal worker restart, fresh mail and both customer sessions", resume)
+                stage("Temporal worker restart, fresh mail and both customer sessions", lambda:sustained(a,b,resume))
             if b and builds["frontend"]:
                 start_time, processes, db, media = resources()
                 stage("Chromium customer journeys through Next, Nest and PostgreSQL",
