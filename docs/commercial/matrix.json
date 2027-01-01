@@ -1372,7 +1372,10 @@
         "commercial/db/018.sql",
         "commercial/db/clients-test.cjs",
         "commercial/db/worker-test.cjs",
-        "commercial/stack/browser.py"
+        "commercial/stack/browser.py",
+        "commercial/db/021.sql",
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/browser/storage.cjs"
       ],
       "readiness": "VERIFIED"
     },
@@ -4712,8 +4715,8 @@
         "apps/frontend/src/components/agents",
         "libraries/nestjs-libraries/src/chat"
       ],
-      "implementation": "Opt-in offline Studio with a durable reservation per request. A reviewed edit can create one workspace draft. A failed generation preserves the prior edit. No automatic scheduling or approval.",
-      "gap": "Local draft meter only. No paid provider, generation quality or full autonomous campaign qualification.",
+      "implementation": "A metered local Studio request creates one editable proposal or three campaign drafts. Explicit transfer saves all three together. Each needs separate approval for its current revision. A failed request preserves the prior edit.",
+      "gap": "Isolated local model protocol and Cloud approval boundary only. Model quality and external provider delivery remain unqualified.",
       "dependencies": [
         "CW04",
         "CW07"
@@ -4733,7 +4736,10 @@
         "commercial/db/clients-test.cjs",
         "commercial/db/ai.sql",
         "commercial/db/restore.sh",
-        "commercial/stack/browser.py"
+        "commercial/stack/browser.py",
+        "commercial/db/020.sql",
+        "commercial/db/campaign-test.cjs",
+        "apps/frontend/src/components/commercial/reviews.tsx"
       ],
       "readiness": "PARTIAL"
     },
@@ -4944,7 +4950,10 @@
         "commercial/db/018.sql",
         "commercial/db/clients-test.cjs",
         "commercial/db/worker-test.cjs",
-        "commercial/stack/browser.py"
+        "commercial/stack/browser.py",
+        "commercial/db/021.sql",
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/browser/storage.cjs"
       ],
       "readiness": "PARTIAL"
     },
@@ -5035,7 +5044,10 @@
         "commercial/db/018.sql",
         "commercial/db/clients-test.cjs",
         "commercial/db/worker-test.cjs",
-        "commercial/stack/browser.py"
+        "commercial/stack/browser.py",
+        "commercial/db/021.sql",
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/browser/storage.cjs"
       ],
       "readiness": "PARTIAL"
     },
@@ -5088,16 +5100,25 @@
         "apps/frontend/src/components/analytics",
         "apps/backend/src/api/routes/analytics.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Publishing frequency.",
+      "implementation": "Seven or thirty rolling 24-hour buckets for confirmed Mastodon posts, including inactive days and confirmations beyond the 100-row page. The client displays exact UTC intervals in both languages.",
+      "gap": "Counts use local confirmation timestamps. Vendor period reconciliation and authorized account evidence remain open.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "Publishing frequency — Compare totals for a fixed period with provider records, true zero, missing metrics and expired access.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/clients.tsx",
+        "commercial/console/test.cjs",
+        "commercial/db/worker-test.cjs"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-16-11",
@@ -5232,7 +5253,10 @@
         "commercial/db/018.sql",
         "commercial/db/clients-test.cjs",
         "commercial/db/worker-test.cjs",
-        "commercial/stack/browser.py"
+        "commercial/stack/browser.py",
+        "commercial/db/021.sql",
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/browser/storage.cjs"
       ],
       "readiness": "PARTIAL"
     },
@@ -5636,7 +5660,10 @@
         "commercial/db/018.sql",
         "commercial/db/clients-test.cjs",
         "commercial/db/worker-test.cjs",
-        "commercial/stack/browser.py"
+        "commercial/stack/browser.py",
+        "commercial/db/021.sql",
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/browser/storage.cjs"
       ],
       "readiness": "PARTIAL"
     },
@@ -6435,7 +6462,10 @@
         "commercial/db/018.sql",
         "commercial/db/clients-test.cjs",
         "commercial/db/worker-test.cjs",
-        "commercial/stack/browser.py"
+        "commercial/stack/browser.py",
+        "commercial/db/021.sql",
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/browser/storage.cjs"
       ],
       "readiness": "PARTIAL"
     },
@@ -7106,8 +7136,8 @@
         "apps/frontend/src/components/agents",
         "libraries/nestjs-libraries/src/chat"
       ],
-      "implementation": "Opt-in offline Studio with a durable reservation per request. A reviewed edit can create one workspace draft. A failed generation preserves the prior edit. No automatic scheduling or approval.",
-      "gap": "Local draft meter only. No paid provider, generation quality or full autonomous campaign qualification.",
+      "implementation": "A metered local Studio request creates one editable proposal or three campaign drafts. Explicit transfer saves all three together. Each needs separate approval for its current revision. A failed request preserves the prior edit.",
+      "gap": "Isolated local model protocol and Cloud approval boundary only. Model quality and external provider delivery remain unqualified.",
       "dependencies": [
         "CW04",
         "CW07"
@@ -7127,7 +7157,10 @@
         "commercial/db/clients-test.cjs",
         "commercial/db/ai.sql",
         "commercial/db/restore.sh",
-        "commercial/stack/browser.py"
+        "commercial/stack/browser.py",
+        "commercial/db/020.sql",
+        "commercial/db/campaign-test.cjs",
+        "apps/frontend/src/components/commercial/reviews.tsx"
       ],
       "readiness": "VERIFIED"
     },
@@ -7164,8 +7197,8 @@
         "apps/frontend/src/components/agents",
         "libraries/nestjs-libraries/src/chat"
       ],
-      "implementation": "Opt-in offline Studio with a durable reservation per request. A reviewed edit can create one workspace draft. A failed generation preserves the prior edit. No automatic scheduling or approval.",
-      "gap": "Local draft meter only. No paid provider, generation quality or full autonomous campaign qualification.",
+      "implementation": "A metered local Studio request creates one editable proposal or three campaign drafts. Explicit transfer saves all three together. Each needs separate approval for its current revision. A failed request preserves the prior edit.",
+      "gap": "Isolated local model protocol and Cloud approval boundary only. Model quality and external provider delivery remain unqualified.",
       "dependencies": [
         "CW04",
         "CW07"
@@ -7185,9 +7218,17 @@
         "commercial/db/clients-test.cjs",
         "commercial/db/ai.sql",
         "commercial/db/restore.sh",
-        "commercial/stack/browser.py"
+        "commercial/stack/browser.py",
+        "commercial/db/020.sql",
+        "commercial/db/campaign-test.cjs",
+        "apps/frontend/src/components/commercial/reviews.tsx",
+        "commercial/db/001.sql",
+        "commercial/db/008.sql",
+        "commercial/db/011.sql",
+        "commercial/db/delivery-test.cjs",
+        "commercial/db/worker-test.cjs"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-16-X01",
@@ -7216,7 +7257,10 @@
         "commercial/db/018.sql",
         "commercial/db/clients-test.cjs",
         "commercial/db/worker-test.cjs",
-        "commercial/stack/browser.py"
+        "commercial/stack/browser.py",
+        "commercial/db/021.sql",
+        "apps/orchestrator/src/cloud-delivery.ts",
+        "commercial/browser/storage.cjs"
       ],
       "readiness": "PARTIAL"
     },
@@ -10980,7 +11024,7 @@
       "id": "CG17",
       "name": "AI functionality",
       "status": "VERIFIED",
-      "proof": "Prove consent, metering and human approval · Local model protocol, per-request consent and metering, explicit review and one unapproved draft. No inference quality claim. See the linked run records in verification.md.",
+      "proof": "Prove consent, metering and human approval · Local model protocol, per-request consent and metering, atomic campaign transfer and per-revision approval. No inference quality claim. See the linked run records in verification.md.",
       "acceptance": "Prove consent, metering and human approval",
       "evidence": [
         "docs/commercial/verification.md"
@@ -10999,8 +11043,12 @@
     {
       "id": "CG19",
       "name": "Agency workflows",
-      "status": "OPEN",
-      "proof": "Prevent cross-client publication and export"
+      "status": "VERIFIED",
+      "proof": "Prevent cross-client publication and export · Two workspaces owned by one account. Foreign destinations failed at creation, approval, scheduling and final consent. Archive content and download access remained scoped. No live publication. See the linked run records in verification.md.",
+      "acceptance": "Prevent cross-client publication and export",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CG20",
@@ -11313,8 +11361,12 @@
     {
       "id": "CJ25",
       "name": "AI agent creates an approval-required campaign",
-      "status": "OPEN",
-      "proof": "Reject unauthorized transfer and prevent publication before approval"
+      "status": "VERIFIED",
+      "proof": "Reject unauthorized transfer and prevent publication before approval · Three proposals from the isolated model protocol were edited and saved together. Foreign workspace transfers and unapproved scheduling failed. Approving one draft did not approve its siblings, and editing revoked that approval. See the linked run records in verification.md.",
+      "acceptance": "Reject unauthorized transfer and prevent publication before approval",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     }
   ]
 }

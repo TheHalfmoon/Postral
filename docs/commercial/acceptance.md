@@ -2,17 +2,21 @@
 
 **Hold public launch and payment collection.** This source review covers the public website, the retained Cloud workflow and payment controls in the working tree based on `b32a87e3`. It uses existing evidence. No build, hosted run or external request was performed for this review. Later corrections require a fresh check on their exact revision.
 
+## Agency authorization
+
+Independent review flagged that an unapproved post could fail scheduling for either of two reasons. The added positive control approves the Studio draft, attempts the other client's valid destination, then successfully holds the original destination. See [the evidence and restrictions](verification.md#agency-publication-and-archive-boundaries).
+
 ## Trial account closure
 
 The independent review identified old deletion links, pending writes against retained parent records and external payout links as risks. The Cloud service blocks the old routes, rechecks credentials and excludes connected accounts. Database tests exercise a late insert blocked on the closure transaction. CJ22 and CP-08-15 cover the tested single-owner trial. CP-19-18 stays partial because a cross-host recovery and deletion policy covering backups have not been demonstrated. No customer data was used.
 
 ## Studio and provider review
 
-Independent review found a stale destination after erasing both Studio text fields. The workspace now remains locked through an active attempt until explicitly cleared. The reviewer also flagged ambiguous Reddit listing matches and reuse of a preceding Instagram story receipt. The adapter tests cover both failures and the legacy Reddit activity retry. [Acceptance scope](verification.md#reviewed-studio-drafts-and-provider-receipts) covers local metering and review only. External provider and full campaign acceptance remain open.
+Independent review found a stale destination after erasing both Studio text fields. The workspace now remains locked through an active attempt until explicitly cleared. The reviewer also flagged ambiguous Reddit listing matches and reuse of a preceding Instagram story receipt. The adapter tests cover both failures and the legacy Reddit activity retry. [Acceptance scope](verification.md#reviewed-studio-drafts-and-provider-receipts) covers local metering and review only. The [subsequent campaign review](verification.md#campaign-review-and-measured-client-reports) covered the three-draft workflow. External provider and inference quality acceptance remain open.
 
 ## Client isolation and data access
 
-Independent review required a disabled owner test, an unchanged audit count on denials, matching metric visibility after access expiry and a separate state for consent restored to another database. The implementation now checks each condition. The [hosted results and limits](verification.md#client-reports-and-workspace-archives) support CJ21, CJ23, CG16 and CP-08-16 for current Cloud workspace data. Cross-client publication, account erasure, historical migration and vendor reconciliation stay open. Mobile-width browser coverage contributes partial evidence to PR-UX-2412. It does not establish native phone behavior or full accessibility.
+Independent review required a disabled owner test, an unchanged audit count on denials, matching metric visibility after access expiry and a separate state for consent restored to another database. The implementation now checks each condition. The [hosted results and limits](verification.md#client-reports-and-workspace-archives) support CJ21, CJ23, CG16 and CP-08-16 for current Cloud workspace data. Historical migration, complete account erasure and vendor reconciliation stay open. Mobile-width browser coverage contributes partial evidence to PR-UX-2412. It does not establish native phone behavior or full accessibility.
 
 ## EGM execution review at 59463c23
 

@@ -1,8 +1,8 @@
 # Postral · Commercial readiness
 
-**Release on hold.** 18 of 32 release gates still need verification. Live payments, social publication and production deployment require separate authorization.
+**Release on hold.** 17 of 32 release gates still need verification. Live payments, social publication and production deployment require separate authorization.
 
-**الجاهزية التجارية** · عدد شروط الإطلاق التي لا تزال بحاجة إلى التحقق هو 18 من أصل 32. يتطلب تفعيل الدفع والنشر الفعلي وإطلاق الخدمة موافقة مستقلة.
+**الجاهزية التجارية** · عدد شروط الإطلاق التي لا تزال بحاجة إلى التحقق هو 17 من أصل 32. يتطلب تفعيل الدفع والنشر الفعلي وإطلاق الخدمة موافقة مستقلة.
 
 [Master plan](Plan.md) · [Independent review](review.md) · [Commercial matrix](matrix.json) · [Bilingual dashboard](dashboard.html) · [Evidence and active blockers](verification.md) · [Operating procedure](operations.md)
 
@@ -14,9 +14,9 @@ Only verified entries count toward completion. Partial work and external depende
 
 | Group | Total | Verified | Partial | External blocker | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Release gates | 32 | 14 | 0 | 4 | 14 |
-| Customer journeys | 25 | 17 | 0 | 6 | 2 |
-| Capabilities | 516 | 69 | 135 | 2 | 310 |
+| Release gates | 32 | 15 | 0 | 4 | 13 |
+| Customer journeys | 25 | 18 | 0 | 6 | 1 |
+| Capabilities | 516 | 70 | 135 | 2 | 309 |
 
 ## Preserved V1 records
 
@@ -42,9 +42,9 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | CG14 | Real publishing integration | OPEN | Match receipts to provider objects and history |
 | CG15 | Provider qualification | BLOCKED_EXTERNAL | Review operation-specific provider evidence |
 | CG16 | Analytics | VERIFIED | Reconcile totals and unavailable metrics · Reconciled the confirmed-post cohort with seeded receipts and isolated worker observations. No vendor period attestation. See the linked run records in verification.md. |
-| CG17 | AI functionality | VERIFIED | Prove consent, metering and human approval · Local model protocol, per-request consent and metering, explicit review and one unapproved draft. No inference quality claim. See the linked run records in verification.md. |
+| CG17 | AI functionality | VERIFIED | Prove consent, metering and human approval · Local model protocol, per-request consent and metering, atomic campaign transfer and per-revision approval. No inference quality claim. See the linked run records in verification.md. |
 | CG18 | Team collaboration | VERIFIED | Revoke roles and verify revision decisions · The owner approved only the submitted text and WebP digest. Revocation cut off the contributor. The frozen submission and audit survived a database restart. No publishing authority granted. See the linked run records in verification.md. |
-| CG19 | Agency workflows | OPEN | Prevent cross-client publication and export |
+| CG19 | Agency workflows | VERIFIED | Prevent cross-client publication and export · Two workspaces owned by one account. Foreign destinations failed at creation, approval, scheduling and final consent. Archive content and download access remained scoped. No live publication. See the linked run records in verification.md. |
 | CG20 | Administrative console | VERIFIED | Independently audit redacted operator actions · An independent audit checked role denial, exact response fields, successful lookup count and revocation. See the linked run records in verification.md. |
 | CG21 | Marketing website | VERIFIED | Test every page in two languages, accessibility and destination configuration · All 116 renders, keyboard, automated accessibility and origin configuration checks passed at 32620f82. See the linked run records in verification.md. |
 | CG22 | API, SDK, CLI and MCP | OPEN | Round-trip each authorized client and revoke access |
@@ -87,7 +87,7 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | CJ22 | Customer deletes an account | VERIFIED | Verify removal, retention exceptions and session revocation · Deleted a local personal trial, verified retained audit and identity records, removal of draft and media, and refusal of the original session after restart. See the linked run records in verification.md. |
 | CJ23 | Agency manages multiple clients | VERIFIED | Switch clients and prove no draft or metric crosses scope · Switched between two clients in one organization, including separate drafts and measured, missing and zero counts. See the linked run records in verification.md. |
 | CJ24 | Operator investigates a failed publication | VERIFIED | Audit redacted diagnosis without a second send · One redacted, audited operator lookup of a synthetic archived rejection. No new delivery and access denied after revocation. See the linked run records in verification.md. |
-| CJ25 | AI agent creates an approval-required campaign | OPEN | Reject unauthorized transfer and prevent publication before approval |
+| CJ25 | AI agent creates an approval-required campaign | VERIFIED | Reject unauthorized transfer and prevent publication before approval · Three proposals from the isolated model protocol were edited and saved together. Foreign workspace transfers and unapproved scheduling failed. Approving one draft did not approve its siblings, and editing revoked that approval. See the linked run records in verification.md. |
 
 ## Capability status by work order
 
@@ -100,7 +100,7 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | CW05 · Public pages, onboarding and consoles | 51 | 34 | 1 | 0 | 16 |
 | CW06 · Content, media and approvals | 66 | 14 | 2 | 0 | 50 |
 | CW07 · Channels and publishing | 66 | 0 | 28 | 0 | 38 |
-| CW08 · Analytics, AI and developer tools | 124 | 1 | 17 | 0 | 106 |
+| CW08 · Analytics, AI and developer tools | 124 | 2 | 17 | 0 | 105 |
 | CW09 · Community and native clients | 15 | 0 | 0 | 1 | 14 |
 | CW10 · Operations, costs and privacy | 77 | 2 | 37 | 1 | 37 |
 
@@ -476,7 +476,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-15-07 | Hashtag generation | PARTIAL | Complete end-to-end verification and close differences for Hashtag generation. |
 | CP-15-08 | Content repurposing | OPEN | Complete end-to-end verification and close differences for Content repurposing. |
 | CP-15-09 | Thread generation | PARTIAL | Complete end-to-end verification and close differences for Thread generation. |
-| CP-15-10 | Campaign generation | PARTIAL | Local draft meter only. No paid provider, generation quality or full autonomous campaign qualification. |
+| CP-15-10 | Campaign generation | PARTIAL | Isolated local model protocol and Cloud approval boundary only. Model quality and external provider delivery remain unqualified. |
 | CP-15-11 | AI content calendar | OPEN | Complete end-to-end verification and close differences for AI content calendar. |
 | CP-15-12 | AI image generation integrations | OPEN | Complete end-to-end verification and close differences for AI image generation integrations. |
 | CP-15-13 | AI video generation integrations | OPEN | Complete end-to-end verification and close differences for AI video generation integrations. |
@@ -493,7 +493,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-16-07 | Content performance | PARTIAL | Latest public counters for the confirmation cohort. No vendor period reconciliation or authorized live receipt. |
 | CP-16-08 | Platform comparisons | OPEN | Complete end-to-end verification and close differences for Platform comparisons. |
 | CP-16-09 | Historical trends | OPEN | Complete end-to-end verification and close differences for Historical trends. |
-| CP-16-10 | Publishing frequency | OPEN | Complete end-to-end verification and close differences for Publishing frequency. |
+| CP-16-10 | Publishing frequency | PARTIAL | Counts use local confirmation timestamps. Vendor period reconciliation and authorized account evidence remain open. |
 | CP-16-11 | Campaign analytics | OPEN | Complete end-to-end verification and close differences for Campaign analytics. |
 | CP-16-12 | Best-performing content | OPEN | Complete end-to-end verification and close differences for Best-performing content. |
 | CP-16-13 | Recommended publishing times | OPEN | Complete end-to-end verification and close differences for Recommended publishing times. |
@@ -505,9 +505,9 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-16-19 | UTM management | OPEN | Complete end-to-end verification and close differences for UTM management. |
 | CP-16-20 | Landing page performance | OPEN | Complete end-to-end verification and close differences for Landing page performance. |
 | CP-16-21 | Conversion analytics | OPEN | Complete end-to-end verification and close differences for Conversion analytics. |
-| CP-15-X01 | Metering and quota reservations | VERIFIED | Local draft meter only. No paid provider, generation quality or full autonomous campaign qualification. |
+| CP-15-X01 | Metering and quota reservations | VERIFIED | Isolated local model protocol and Cloud approval boundary only. Model quality and external provider delivery remain unqualified. |
 | CP-15-X02 | Customer-selected provider and opt-in transfer | PARTIAL | Complete end-to-end verification and close differences for Customer-selected provider and opt-in transfer. |
-| CP-15-X03 | Publish only approved content | PARTIAL | Local draft meter only. No paid provider, generation quality or full autonomous campaign qualification. |
+| CP-15-X03 | Publish only approved content | VERIFIED | Isolated local model protocol and Cloud approval boundary only. Model quality and external provider delivery remain unqualified. |
 | CP-16-X01 | Preserve missing observations separately from zero | PARTIAL | Latest public counters for the confirmation cohort. No vendor period reconciliation or authorized live receipt. |
 | DOC-2ef4a47a6ee8 | general / Analytics | OPEN | Complete end-to-end verification and close differences for general / Analytics. |
 | DOC-122ae3d123b0 | general / The AI agent | OPEN | Complete end-to-end verification and close differences for general / The AI agent. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `761f8c7ab31d`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `a76dd8d4f087`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

@@ -6,6 +6,8 @@ Run [Postral Cloud application check](../../.github/workflows/cloud.yml) manuall
 
 On `/billing`, open Client reports and select the workspace. Choose seven or thirty days. The period applies to confirmations. Counts show the latest available measurement for each confirmed post. Coverage gives the number measured, including zero. The display shows at most 30 drafts and 100 confirmed posts. The archive covers the selected workspace independently of this period and these display limits. Keep the downloaded archive private. It contains customer text and media.
 
+The publication chart includes days with zero confirmations. Each interval is 24 hours ending at the next boundary shown in UTC. The last interval ends when the report runs. These are counts of posts confirmed by Postral. The visible engagement counters are latest observations for that set of posts. They do not measure how much engagement occurred during each day.
+
 ## Entry points inside the disposable stack
 
 Use the workflow above to start the isolated qualification environment from a clean checkout. The lab owns the loopback addresses and is destroyed after testing. There is no public deployment. The marketing server uses port 4300, Next uses 4200, Nest uses 3000 and the worker health endpoint uses 3002. The site starts at `/en/` or `/ar/`. Choose pricing, register at `/auth` and activate through the lab inbox. Sign-in is at `/auth/login`. In Cloud preview, `/billing` opens the organization console with the trial, subscription, workspace, drafts, review decisions, schedule, publishing history, private image library and workspace invitations. The acquired calendar is at `/launches`. The operator needs a separate platform grant at `/admin/operations`. Studio at `/studio` is disabled without an approved local model.
@@ -19,6 +21,8 @@ This path accepts an unshared local owner with one trial and no provider grants 
 ### Review a Studio proposal
 
 The HTTP check first verifies that Studio is disabled without configuration. Inside the isolated namespace the supervisor then starts a test service on loopback port 11434 and enables the offline model protocol for Nest only. The fixture validates the campaign request and returns fixed text in the requested language. It cannot test inference quality. No model download is required.
+
+For a three-part campaign, choose **Plan a campaign**. When the model returns three distinct paragraphs, switch to the campaign editor. Choose one destination and three increasing UTC times, edit the proposed texts and review all three before saving. If the result cannot be split safely, Studio still offers the single draft editor. Follow the review link and match the campaign reference and draft number. Approve each draft separately. A later edit requires a new decision. Approval alone never authorizes a public post.
 
 In `/studio`, select an owner workspace, give consent for a request, edit the result, then choose the destination and proposed UTC time. Review the text before saving. The draft appears in the review queue on `/billing`. A saved proposal has no approval, schedule or permission to publish. If the save acknowledgement is lost, retry the same request. Clear the proposal before switching clients.
 

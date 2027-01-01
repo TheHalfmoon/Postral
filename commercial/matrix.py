@@ -335,15 +335,25 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
             evidence=hosted+[routes+'commercial.routes.ts',ui+'commercial/console.tsx','commercial/db/019.sql',
                 'commercial/db/closure-test.cjs','commercial/db/test.sh','commercial/stack/browser.py']
         if key in ('CP-15-10','CP-15-X01','CP-15-X03'):
-            status='VERIFIED' if key=='CP-15-X01' else 'PARTIAL'
-            implementation='Opt-in offline Studio with a durable reservation per request. A reviewed edit can create one workspace draft. A failed generation preserves the prior edit. No automatic scheduling or approval.'
-            gap='Local draft meter only. No paid provider, generation quality or full autonomous campaign qualification.'
+            status='VERIFIED' if key in ('CP-15-X01','CP-15-X03') else 'PARTIAL'
+            implementation='A metered local Studio request creates one editable proposal or three campaign drafts. Explicit transfer saves all three together. Each needs separate approval for its current revision. A failed request preserves the prior edit.'
+            gap='Isolated local model protocol and Cloud approval boundary only. Model quality and external provider delivery remain unqualified.'
             evidence=hosted+[routes+'studio.routes.ts',routes+'commercial.routes.ts',ui+'commercial/studio.tsx',
                 'commercial/studio/test.cjs','commercial/db/console-test.cjs','commercial/db/clients-test.cjs',
-                'commercial/db/ai.sql','commercial/db/restore.sh','commercial/stack/browser.py']
+                'commercial/db/ai.sql','commercial/db/restore.sh','commercial/stack/browser.py',
+                'commercial/db/020.sql','commercial/db/campaign-test.cjs',ui+'commercial/reviews.tsx']
+        if key=='CP-15-X03':
+            evidence+=['commercial/db/001.sql','commercial/db/008.sql','commercial/db/011.sql',
+                'commercial/db/delivery-test.cjs','commercial/db/worker-test.cjs']
+        if key=='CP-16-10':
+            status='PARTIAL'
+            implementation='Seven or thirty rolling 24-hour buckets for confirmed Mastodon posts, including inactive days and confirmations beyond the 100-row page. The client displays exact UTC intervals in both languages.'
+            gap='Counts use local confirmation timestamps. Vendor period reconciliation and authorized account evidence remain open.'
+            evidence=hosted+[routes+'commercial.routes.ts',ui+'commercial/clients.tsx','commercial/console/test.cjs','commercial/db/worker-test.cjs']
         if key in ('CP-16-03','CP-16-07','CP-16-16','CP-16-X01','CP-17-13','CP-08-16','CP-19-17'):
             evidence=hosted+[routes+'commercial.routes.ts',ui+'commercial/clients.tsx','commercial/db/018.sql',
-                'commercial/db/clients-test.cjs','commercial/db/worker-test.cjs','commercial/stack/browser.py']
+                'commercial/db/clients-test.cjs','commercial/db/worker-test.cjs','commercial/stack/browser.py',
+                'commercial/db/021.sql','apps/orchestrator/src/cloud-delivery.ts','commercial/browser/storage.cjs']
             status='PARTIAL'
             implementation='Owner switches between two clients and 7 or 30 days of confirmed posts. Exact engagement totals, measured coverage and unavailable observations survive restore.'
             gap='Latest public counters for the confirmation cohort. No vendor period reconciliation or authorized live receipt.'
@@ -396,7 +406,7 @@ accepted={
  'CJ22':'Deleted a local personal trial, verified retained audit and identity records, removal of draft and media, and refusal of the original session after restart.',
  'CJ21':'Downloaded both Cloud workspace archives and verified scoped records, image bytes and access denials.',
  'CJ23':'Switched between two clients in one organization, including separate drafts and measured, missing and zero counts.',
- 'CG17':'Local model protocol, per-request consent and metering, explicit review and one unapproved draft. No inference quality claim.',
+ 'CG17':'Local model protocol, per-request consent and metering, atomic campaign transfer and per-revision approval. No inference quality claim.',
  'CG16':'Reconciled the confirmed-post cohort with seeded receipts and isolated worker observations. No vendor period attestation.',
  'CG03':'All three builds and services started on a clean hosted runner.',
  'CG04':'Two verified owners, single-use activation and duplicate registration denial.',
@@ -414,8 +424,10 @@ accepted={
  'CJ12':'Scoped history persisted across restart with no second attempt after acknowledgement loss.',
  'CJ14':'Two activated accounts, last-seat denial, single acceptance, wrong recipient and stale acceptance denial. A refreshed inbox lost brand access on revocation.',
  'CJ15':'The contributor submitted one text with an explicitly shared image. Neither the image digest nor the submitted copy could change before or after the decision.',
+ 'CG19':'Two workspaces owned by one account. Foreign destinations failed at creation, approval, scheduling and final consent. Archive content and download access remained scoped. No live publication.',
  'CG18':'The owner approved only the submitted text and WebP digest. Revocation cut off the contributor. The frozen submission and audit survived a database restart. No publishing authority granted.',
  'CJ16':'A second tab edited the text. The prior approval failed with conflict and the owner approved the new revision.',
+ 'CJ25':'Three proposals from the isolated model protocol were edited and saved together. Foreign workspace transfers and unapproved scheduling failed. Approving one draft did not approve its siblings, and editing revoked that approval.',
  'CJ24':'One redacted, audited operator lookup of a synthetic archived rejection. No new delivery and access denied after revocation.',
  'CG06':'Two brands in separate workspaces of one organization. The first contributor lost access while the other submission and audit remained independent.',
  'CG11':'Edited the Threads copy while preserving the Mastodon text and reviewed each revision separately.',
