@@ -26,7 +26,9 @@ def service(name):
     ready = (lambda: api('/auth/can-register')['register']) if name == 'backend' else (
         lambda: api('/health/status', port=3002)['status'] == 'ok')
     app.start(name, ['node', '--experimental-require-module', f'dist/apps/{name}/src/main.js'],
-              ready, cwd=app.ROOT / 'apps' / name)
+              ready, cwd=app.ROOT / 'apps' / name,
+              env=dict(os.environ,NODE_OPTIONS=os.environ['NODE_OPTIONS']+' --require='+str(HERE/'paired-origin.cjs'))
+              if name=='backend' else None)
 
 
 def change(method, path, cookie, body=None):
@@ -179,7 +181,7 @@ def browser():
 def main():
     app.configure()
     os.environ.pop('POSTRAL_CLOUD_PREVIEW')
-    os.environ['MASTODON_URL']='http://127.0.0.1:4618'
+    os.environ['MASTODON_URL']='https://news.example.invalid'
     os.environ['MOBILE_APP_SCHEME']='fixture://return'
     for name in ('backend','orchestrator'):
         app.run('build-'+name,[app.BIN/'nest','build'],cwd=app.ROOT/'apps'/name,timeout=600)

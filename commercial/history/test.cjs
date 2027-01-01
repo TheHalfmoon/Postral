@@ -88,7 +88,7 @@ function mount(steps, ar = false) {
   };
 }
 
-test('each state stays distinct, only a provider receipt confirms delivery, and the only control refreshes', async () => {
+test('each state stays distinct, only a provider receipt confirms delivery, and support reports stay private', async () => {
   const statuses = [
     'held',
     'armed',
@@ -157,7 +157,21 @@ test('each state stays distinct, only a provider receipt confirms delivery, and 
   assert.match(rows[6].textContent, /was not sent/);
   assert.doesNotMatch(list.textContent, /private token|secret/);
   assert.equal(screen.getAllByRole('button').length, 1);
-  assert.equal(screen.queryByRole('link'), null);
+  const reports = screen.getAllByRole('link');
+  assert.equal(reports.length, 4);
+  assert.equal(screen.queryByTestId('support-agreement'), null);
+  for (const [position, index] of [3, 5, 6, 8].entries()) {
+    const file = reports[position];
+    assert.equal(file.download, 'postral-attempt.json');
+    assert.equal(file, within(rows[index]).getByTestId('support-report'));
+    const prefix = 'data:application/json;charset=utf-8,';
+    assert(file.href.startsWith(prefix));
+    const record = items[index];
+    assert.deepEqual(JSON.parse(decodeURIComponent(file.href.slice(prefix.length))), {
+      reference: record.id, status: record.status, scheduled: record.publishDate,
+      attempted: record.attemptedAt, confirmed: null, support: null,
+    });
+  }
   change('A', true);
   assert.equal(screen.getByRole('region', { name: 'سجل النشر' }).dir, 'rtl');
   assert.equal(screen.getByTestId('history-confirmed-at').dir, 'ltr');
