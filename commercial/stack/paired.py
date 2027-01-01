@@ -1164,7 +1164,7 @@ def connection(a,b):
     assert item['id']==accepted['id'] and not item['disabled'] and not item['refreshNeeded']
     assert not visible(b[0])
     from delivery_pair import delivery
-    app.stage('isolated scheduled delivery',lambda:delivery(a,b,item['id'],service,await_workflow,capture))
+    app.stage('isolated scheduled delivery',lambda:delivery(a,b,item['id'],service,await_workflow,capture,diagnostics))
     change('DELETE','/integrations',a[0],{'id':item['id']})
     assert not visible(a[0])
     assert app.sql("""SELECT count(*) FROM "Integration" WHERE id=:'key' AND "organizationId"=:'org'

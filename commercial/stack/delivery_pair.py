@@ -57,7 +57,7 @@ def upload(a,b,kind,fixture=None):
     return {'id':media['id'],'path':url}
 
 
-def delivery(a,b,channel,service,await_workflow,capture):
+def delivery(a,b,channel,service,await_workflow,capture,diagnostics):
     if not __debug__ or os.getpid()!=1 or os.geteuid()==0 or socket.if_nameindex()!=[(1,'lo')]:
         raise RuntimeError('Requires an unprivileged private network namespace under run.sh')
     assert os.environ['TEMPORAL_ADDRESS']=='127.0.0.1:7233'
@@ -165,7 +165,7 @@ def delivery(a,b,channel,service,await_workflow,capture):
         app.stage('recording channels',lambda:publish(a,b,await_workflow,capture,image,clip))
         from content_limits import limits
         app.stage('registered content limits',lambda:limits(
-            a,b,image,{'id':video['id'],'path':video['path']},capture))
+            a,b,image,clip,capture,diagnostics))
     finally:
         if 'orchestrator' in app.PROCESSES:
             app.stop('orchestrator')

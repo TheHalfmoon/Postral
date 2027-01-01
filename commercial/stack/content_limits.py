@@ -76,11 +76,11 @@ def stream(prefix,suffix,n):
     yield suffix
 
 
-def limits(a,b,image,video,capture):
+def limits(a,b,image,video,capture,diagnostics):
     inventory()
     results={}
     baseline=app.sql("""SELECT count(*) FROM "Post" WHERE "organizationId"=:'org' """,org=a[1])
-    for provider,size in LIMITS.items():
+    def check_one(provider,size):
         channel='limits-'+provider
         app.sql("""INSERT INTO "Integration" (id,"internalId","organizationId",name,
                      "providerIdentifier",type,token,disabled,"refreshNeeded","inBetweenSteps",scopes)
@@ -112,7 +112,18 @@ def limits(a,b,image,video,capture):
             left,right=validate([at,over])
             print('LIMIT',provider,left['valid'],left['errors'] is True,left['tooLong'],right['tooLong'])
             assert not left['tooLong'] and right['tooLong']
-            assert left['valid'] and right['valid']
+            kick=provider=='kick'
+            if kick:
+                from pathlib import Path
+                revision=Path(__file__).with_name('revision').read_text().strip()
+                candidate=revision!='b951c4a4d88371733c160b680253590bb045d373'
+                extra=dict(at,settings={'__type':'kick','unexpected':True})
+                wrong=dict(at,settings={'__type':'threads'})
+                invalid,mismatch=validate([extra,wrong])
+                assert not invalid['valid'] and not mismatch['valid']
+                assert left['valid']==right['valid']==candidate
+            else:
+                assert left['valid'] and right['valid']
             assert left['errors']==right['errors']
             # Dribbble also needs an exact-size image. Preserve the order of
             # validation errors and exercise that independent prerequisite.
@@ -121,10 +132,20 @@ def limits(a,b,image,video,capture):
             payload=dict(posts=[over],type='schedule',shortLink=False,tags=[],date='2030-06-01T00:00:00.000Z')
             rejection=api('/posts',cookie=a[0],body=payload,status=400)
             assert rejection['provider']==provider
-            assert rejection['message']==('post is too long, please fix it' if expected is True else expected)
-            results[provider]=dict(maximum=size,tooLong=[False,True],rejection=rejection['message'])
+            if kick:
+                refusal='post is too long, please fix it' if candidate else right['settingsError']
+                assert refusal and rejection['message']==refusal
+                diagnostics['kickSettings']=dict(valid=left['valid'],extraDenied=not invalid['valid'],
+                                                 wrongDiscriminatorDenied=not mismatch['valid'],overLimitDenied=True)
+                results[provider]=dict(maximum=size,tooLong=[False,True],status=400)
+            else:
+                assert rejection['message']==('post is too long, please fix it' if expected is True else expected)
+                results[provider]=dict(maximum=size,tooLong=[False,True],rejection=rejection['message'])
         app.sql("""UPDATE "Integration" SET "deletedAt"=now() WHERE id=:'channel'
                    AND "organizationId"=:'org' """,channel=channel,org=a[1])
+    for provider,size in LIMITS.items():
+        app.stage('length limit '+provider,lambda:check_one(provider,size))
+    assert set(results)==set(LIMITS)
     after=app.sql("""SELECT count(*) FROM "Post" WHERE "organizationId"=:'org' """,org=a[1])
     assert baseline==after
     capture('controlledLimits',registered=len(results),channels=results,foreign=400,writes=0)

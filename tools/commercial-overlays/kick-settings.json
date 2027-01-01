@@ -1,0 +1,8 @@
+{
+  "libraries/nestjs-libraries/src/dtos/posts/providers-settings/kick.dto.ts": [
+    {
+      "old": "export class KickDto {}",
+      "new": "import { ValidateBy } from 'class-validator';\n\n// Kick chat has no user-configurable settings. The discriminator is the\n// only supported field. An undecorated DTO fails unknown-value validation.\nexport class KickDto {\n  @ValidateBy({\n    name: 'kickSettings',\n    validator: {\n      validate: (value, args) =>\n        value === 'kick' &&\n        !!args &&\n        Object.keys(args.object).every((key) => key === '__type'),\n      defaultMessage: () => 'Only the kick provider discriminator is allowed',\n    },\n  })\n  __type: 'kick' = 'kick';\n}"
+    }
+  ]
+}

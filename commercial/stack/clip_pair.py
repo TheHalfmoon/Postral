@@ -31,11 +31,18 @@ def clip(a,b,service,capture):
                 app.stop(role)
         for role in ['backend','orchestrator']:
             service(role)
+    temporary=False
     try:
         with patch.dict(os.environ,NODE_OPTIONS=options):
             boot()
         data={'url':asset['path'],'clips':1,'fit':'crop'}
         request('/clipping',cookie=b[0],body=data,status=400)
+        # Preserve the trial refusal, then exercise a nontrial synthetic
+        # organization in this disposable PostgreSQL instance. No merchant.
+        request('/clipping',cookie=a[0],body=data,status=406)
+        assert app.sql("""UPDATE "Organization" SET "isTrailing"=false WHERE id=:'org'
+                AND "isTrailing" AND name='Postral test a' RETURNING id""",org=a[1])==a[1]
+        temporary=True
         key=api('/clipping',cookie=a[0],body=data,status=201)['id']
         uri='/clipping/'+key
         request(uri,cookie=b[0],status=404)
@@ -74,6 +81,9 @@ def clip(a,b,service,capture):
                 states=['analysing','rendering','completed'],renderRetries=1,foreign=404,mediaRows=1,
                 failedStaleJob='clipRecovery')
     finally:
+        if temporary:
+            app.sql("""UPDATE "Organization" SET "isTrailing"=true WHERE id=:'org'
+                AND name='Postral test a'""",org=a[1])
         if (lab/'calls').exists():
             print('CLIP calls',(lab/'calls').read_text().splitlines())
         boot()

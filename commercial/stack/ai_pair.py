@@ -125,6 +125,7 @@ def answer(cookie,model,mode,agent='default',thread=None):
     endpoint='/copilot/'+('chat' if agent=='default' else 'agent')
     events=[]
     chunks=[]
+    usage=[]
     try:
         client.request('POST',endpoint,json.dumps(packet),{'Cookie':cookie,'Origin':WEB,
                        'Content-Type':'application/json','Accept':'text/event-stream'})
@@ -138,6 +139,9 @@ def answer(cookie,model,mode,agent='default',thread=None):
             kind=event.get('type')
             if kind in ('RUN_STARTED','RUN_ERROR','RUN_FINISHED','TEXT_MESSAGE_CONTENT','TEXT_MESSAGE_START','TEXT_MESSAGE_END'):
                 events.append(kind)
+            if kind=='RUN_FINISHED' and agent=='default':
+                for entry in event.get('usage',[]):
+                    usage.append([entry.get(k) for k in ('inputTokens','outputTokens','totalTokens')])
             if kind=='TEXT_MESSAGE_CONTENT':
                 chunks.append(event['delta'])
                 if mode=='stall':
@@ -152,6 +156,9 @@ def answer(cookie,model,mode,agent='default',thread=None):
         client.close()
         print('WRITING events',events[:12],sum(map(len,chunks)))
     if mode=='success':
+        if agent=='default':
+            print('WRITING token accounting',usage)
+            assert usage==[[20,4,24]]
         assert 'RUN_FINISHED' in events and 'RUN_ERROR' not in events
         assert ''.join(chunks)==''.join(ANSWER)
     elif mode=='failed':
@@ -194,11 +201,12 @@ def writing(a,b,service,capture):
         answer(a[0],model,'failed')
         assert model.calls==['success','stall','failed']
         assert credits()==initial and api(route,cookie=a[0])['posts']==[post]
-        capture('controlledWriting',completed=result,draft='DRAFT',timeoutAfterFirstDelta=True,
-                unchangedAfterCancel=True,mediaCreditsUnchanged=True,foreign=404,failureWithoutAppliedText=True)
         outcome=agent_history(a,b,model)
         assert credits()==initial
     assert api(route,cookie=a[0])['posts']==[post] and credits()==initial
+    capture('PR-FUNC-1622',completed=result,draft='DRAFT',timeoutAfterFirstDelta=True,
+            unchangedAfterCancel=True,mediaCreditsUnchanged=True,foreign=404,failureWithoutAppliedText=True,
+            unchangedAfterRestart=True,usage=USAGE)
     assert history(a[0],outcome[0])==outcome[1]
     capture('SRC-7ba2cfab1a',answer=''.join(ANSWER),mediaCreditsUnchanged=True,
             ledgerUnchanged=True,foreign=[],afterInterruption=outcome[1],retainedAfterRestart=True)
