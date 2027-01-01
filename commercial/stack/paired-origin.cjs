@@ -92,6 +92,12 @@ globalThis.fetch=async (url,options={})=>{
     });
     return Response.json({data:values.length?[{name:'views',values}]:[]});
   }
+  if (url==='https://news.example.invalid/api/v1/statuses/903') {
+    assert.equal(options.method??'GET','GET');
+    assert(!new Headers(options.headers).has('authorization'));
+    appendFileSync(join(homedir(),'paired-channel-insights'),'903\n');
+    return Response.json({id:'903',favourites_count:0,reblogs_count:2,replies_count:3});
+  }
   if(typeof url!=='string' || !url.startsWith('https://news.example.invalid/')) return direct(url,options);
   const status=/^https:\/\/news\.example\.invalid\/api\/v1\/statuses\/(901|902)$/.exec(url);
   const valid=status && (options.method??'GET')==='GET' && !new Headers(options.headers).has('authorization');

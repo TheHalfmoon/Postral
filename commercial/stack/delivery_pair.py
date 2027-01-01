@@ -63,7 +63,9 @@ def delivery(a,b,channel,service,await_workflow,capture):
                    AND "deletedAt" IS NULL AND NOT "refreshNeeded" AND NOT disabled""",id=channel,org=a[1])=='1'
     excluded=os.environ['EXCLUDE_QUEUE'].split(',')
     assert excluded.count('threads')==1
-    excluded.remove('threads')
+    from channel_pair import CHANNELS,publish
+    for queue in {'threads'}|{k.split('-')[0] for k in CHANNELS}:
+        excluded.remove(queue)
     log=app.LAB/'paired-delivery'
     assert not log.exists()
     driver=Path(__file__).resolve().with_suffix('.cjs')
@@ -135,6 +137,8 @@ def delivery(a,b,channel,service,await_workflow,capture):
         results={}
         for kind in ('image','video'):
             _,post,_,_,events=exercise(kind)
+            if kind=='image':
+                png,=post['image']
             results[kind]={'receipt':post['releaseId'],'url':post['releaseURL'],'calls':events}
         capture('controlledMedia',transport='offline',provider='threads',results=results,
                 media=['png','h264'],videoFrames=48,byteVerified=True)
@@ -142,6 +146,9 @@ def delivery(a,b,channel,service,await_workflow,capture):
         _,declined,_,_,events=exercise('declined',{'id':video['id'],'path':video['path']})
         capture('PR-FUNC-1619',media='h264',accepted=results['video'],provider='threads',transport='offline',calls=events,
                 states=['QUEUE',declined['state']],receipt=declined['releaseId'],errors=1,retries=0)
+        image={'id':png['id'],'path':png['path']}
+        (app.LAB/'paired-channel-image').write_text(image['path'])
+        publish(a,b,await_workflow,capture,image)
     finally:
         if 'orchestrator' in app.PROCESSES:
             app.stop('orchestrator')

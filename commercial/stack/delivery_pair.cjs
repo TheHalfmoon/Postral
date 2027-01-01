@@ -14,7 +14,11 @@ const direct=globalThis.fetch;
 globalThis.fetch=async (input,options={})=>{
   const target=new URL(input?.url||input);
   if(target.hostname==='127.0.0.1') return direct(input,options);
-  assert.equal(target.origin,'https://graph.threads.net');
+  if(target.origin!=='https://graph.threads.net'){
+    const image=readFileSync(join(homedir(),'paired-channel-image'),'utf8');
+    return require('./channel_pair.cjs')(target,options,image,
+      label=>appendFileSync(join(homedir(),'paired-channels'),label+'\n'));
+  }
   const query=target.searchParams;
   const method=options.method||'GET';
   const {kind,url}=JSON.parse(readFileSync(join(homedir(),'paired-target'),'utf8'));
