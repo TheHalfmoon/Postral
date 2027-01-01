@@ -98,7 +98,12 @@ async function database() {
         await verify(other);
       } finally { await other.$disconnect(); }
     };
-    return {db,stop,capture,restored,restart:async()=>{await db.$disconnect();await send('restart','ready');await connect();}};
+    const independent=async read=>{
+      const reader=new PrismaClient({datasourceUrl:url});
+      try { return await read(reader); }
+      finally { await reader.$disconnect(); }
+    };
+    return {db,stop,capture,restored,independent,restart:async()=>{await db.$disconnect();await send('restart','ready');await connect();}};
   }catch(error){await stop().catch(e=>console.error('Lab exit',e.actual));throw error;}
 }
 

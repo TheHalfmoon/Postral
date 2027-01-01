@@ -7,6 +7,16 @@ const assert = require('node:assert/strict');
 module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, owner, member, deliverNext, refreshSnapshot, mastodonEnabled, pg }) =>
   async function verify(account, token, content, postId, job, lost) {
     const requests = [];
+    let witnessed = false;
+    const independentPoll = expected => pg.independent(async reader => {
+      const event=(await controller(reader).history(org,owner)).items.find(r=>r.id===job);
+      assert.equal(event.status,expected);
+      assert.equal(event.confirmedAt !== null,expected==='confirmed');
+      let attempts=0;
+      const deny=async()=>{attempts++; throw Error('Unexpected second attempt');};
+      assert.equal(await deliverNext(reader,deny,deny),false);
+      assert.equal(attempts,0);
+    });
     const remote = '8765432100123456789';
     const origin = 'https://mastodon.social';
     const unlock = async value => {
@@ -28,6 +38,10 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
       assert.equal(path,'/api/v1/statuses');
       assert.equal(req.headers.get('Idempotency-Key'),job);
       assert.deepEqual(Object.fromEntries(await req.formData()),{status:content,visibility:'public'});
+      // Hold the response until a new connection has read the committed
+      // claim and polled the real dispatcher without another provider call.
+      await independentPoll('sending');
+      witnessed = true;
       if (lost) throw Error('Synthetic loss of acknowledgement after request');
       return Response.json(receipt,{status:201});
     };
@@ -144,6 +158,10 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
       } else {
         assert.deepEqual((await Promise.all([tick(),tick()])).sort(),[false,true]);
       }
+      assert(witnessed);
+      await pg.restart();
+      await independentPoll(lost?'uncertain':'confirmed');
+      console.log('PASS independent customer history and duplicate suppression before acknowledgement and after restart',lost?'lost':'confirmed');
       const stored=await db.post.findUniqueOrThrow({where:{id:postId}});
       if (lost) {
         assert.equal(stored.state,'QUEUE');
