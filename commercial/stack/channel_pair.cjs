@@ -136,6 +136,36 @@ module.exports=(target,options,image,record)=>{
     assert.match(query,/slug:\s*"javascript"/);
     return Response.json({data:{publishPost:{post:{id:'6020',url:'https://fixture.hashnode.dev/local-news'}}}});
   }
+  if(target.href==='https://api.whop.com/api/v1/forum_posts'){
+    check('POST','whop','publish');
+    assert.equal(token,'Bearer recording-whop');
+    assert.deepEqual(JSON.parse(options.body),{experience_id:'exp_local',title:'Local news',
+                                              content:'Recording 521 اختبار'});
+    return Response.json({id:'post_local'},{status:201});
+  }
+  if(target.href==='https://api.tumblr.com/v2/blog/fixtureblog/posts'){
+    check('POST','tumblr','publish');
+    assert.equal(token,'Bearer recording-tumblr');
+    assert.deepEqual(JSON.parse(options.body),{
+      content:[{type:'text',subtype:'heading1',text:'Local news'},
+               {type:'text',text:'Recording fixtureblog اختبار'}],
+      state:'published',tags:'local,news'});
+    return Response.json({response:{id_string:'9007199254741022'}},{status:201});
+  }
+  if(target.origin==='https://community.example.invalid'){
+    if(target.pathname==='/api/v3/user/login'){
+      check('POST','lemmy','login');
+      assert.equal(token,null);
+      assert.deepEqual(JSON.parse(options.body),{username_or_email:'local-author',password:'offline'});
+      return Response.json({jwt:'offline-community-session'});
+    }
+    check('POST','lemmy','publish');
+    assert.equal(target.pathname,'/api/v3/post');
+    assert.equal(token,'Bearer offline-community-session');
+    assert.deepEqual(JSON.parse(options.body),{community_id:8023,name:'Local news',
+                                               body:'Recording 523 اختبار',nsfw:false});
+    return Response.json({post_view:{post:{id:6023}}});
+  }
   if(target.href==='https://dev.to/api/articles'){
     check('POST','devto','publish');
     assert.equal(headers.get('api-key'),'recording-devto');

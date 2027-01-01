@@ -566,6 +566,57 @@ def portfolios(a,b):
     capture('PR-FUNC-1607',portfolios=seen,foreignCount=0)
 
 
+def multi_schedule(a,b):
+    """Persist both sides of a two-channel edit and inspect the same timers after restart."""
+    assert 'threads' in os.environ['EXCLUDE_QUEUE'].split(',')
+    cookie=a[0]
+    start='2032-02-11T14:00:00.000Z'
+    end='2032-02-11T17:00:00.000Z'
+    channels=['cw02-disconnected','report-channel']
+    payload=dict(type='schedule',shortLink=False,date=start,tags=[],posts=[
+        dict(integration=dict(id=c),settings=dict(__type='threads'),
+             value=[dict(content='Shared revision '+str(i),image=[])]) for i,c in enumerate(channels)])
+    created=api('/posts',cookie=cookie,body=payload,status=201)
+    ids={r['integration']:r['postId'] for r in created}
+    assert set(ids)==set(channels) and len(set(ids.values()))==2
+    def read(i):
+        path='/posts/'+ids[channels[i]]
+        request(path,cookie=b[0],status=404)
+        row,=api(path,cookie=cookie)['posts']
+        assert row['state']=='QUEUE' and not row['releaseId']
+        return row
+    initial=[read(i) for i in range(2)]
+    runs=[await_workflow(row['id'],'waiting') for row in initial]
+    assert all(row['publishDate']==start for row in initial)
+    assert initial[0]['group']!=initial[1]['group']
+    for i,row in enumerate(initial):
+        item=payload['posts'][i]
+        item['group']=row['group']
+        item['value'][0].update(id=row['id'],content='Edited revision '+str(i))
+    payload['date']=end
+    again=api('/posts',cookie=cookie,body=payload,status=201)
+    assert {r['integration']:r['postId'] for r in again}==ids
+    timers=[await_workflow(row['id'],'waiting',runs[i]) for i,row in enumerate(initial)]
+    def snapshot():
+        rows=[read(i) for i in range(2)]
+        assert [row['content'] for row in rows]==['Edited revision 0','Edited revision 1']
+        assert all(row['publishDate']==end for row in rows)
+        page=public_api(a,'/posts?startDate=2032-02-11T00:00:00Z&endDate=2032-02-12T00:00:00Z')
+        assert page['total']==2 and {r['id'] for r in page['posts']}==set(ids.values())
+        assert all(r['state']=='QUEUE' and r['publishDate']==end and not r['releaseId'] for r in page['posts'])
+        return rows
+    before=snapshot()
+    app.stop('orchestrator')
+    service('orchestrator')
+    assert snapshot()==before
+    for i,row in enumerate(before):
+        assert await_workflow(row['id'],'waiting')==timers[i]
+        assert change('DELETE','/posts/'+row['group'],cookie)=={'id':row['id']}
+        await_workflow(row['id'],'paused')
+    capture('multiSchedule',channels=channels,original=start,edited=end,retained=2,replacedTimers=2,
+            foreign=404,afterWorkerRestart=True,cancelled=2)
+
+
 def linked_drafts(a):
     from journey import calendar
     cookie=a[0]
@@ -1271,6 +1322,7 @@ def main():
         app.stage('controlled clipping',lambda:clip_pair.clip(a,b,service,capture))
         app.stage('membership and password recovery',lambda:membership(a,b,messages))
         app.stage('dated channel totals and public v1',lambda:aggregates(a))
+        app.stage('edited two-channel schedule',lambda:multi_schedule(a,b))
         app.stage('rendered bilingual thread',lambda:thread_preview(a))
         app.stage('draft export and media reuse',lambda:linked_drafts(a))
         app.stage('widget sessions',lambda:widgets(a))

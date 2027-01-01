@@ -1,6 +1,7 @@
 """Exercise every enabled adapter's service-side validation and reject invalid scheduling."""
 import json
 import re
+import subprocess
 from http.client import HTTPConnection
 
 import check as app
@@ -76,6 +77,55 @@ def stream(prefix,suffix,n):
     yield suffix
 
 
+def adapter_edges():
+    # Run the exact compiled adapters, separately from HTTP ingress checks.
+    # No real image origin or permission to read a loopback URL is required.
+    script=r"""
+    const assert=require('node:assert/strict');
+    const sharp=require('sharp');
+    const social='./dist/libraries/nestjs-libraries/src/integrations/social/';
+    const {DribbbleProvider}=require(social+'dribbble.provider.js');
+    const {ListmonkProvider}=require(social+'listmonk.provider.js');
+    const {countLength}=require('./dist/libraries/helpers/src/utils/count.length.js');
+    async function check(){
+      const list=new ListmonkProvider();
+      assert.equal(list.maxLength(),100000000);
+      assert.equal(list.inlineImages(),true);
+      const counts=[0,1].map(extra=>countLength(list.identifier,'a'.repeat(list.maxLength()+extra)));
+      assert.deepEqual(counts,[100000000,100000001]);
+      const shots=new DribbbleProvider();
+      const dimensions=[];
+      for(const [width,height,allowed] of [[400,300,true],[800,600,true],[399,300,false],[800,601,false]]){
+        const url='https://fixture.example.invalid/'+width+'x'+height+'.png';
+        const data=await sharp({create:{width,height,channels:3,background:'#123456'}}).png().toBuffer();
+        let reads=0;
+        // Substitute only the byte transport. The adapter must still decode
+        // each PNG and apply its own pixel constraints via getImageDimensions.
+        shots.getSsrfSafeAxios=()=>async request=>{
+          assert.equal(request.url,url);
+          assert.equal(request.method,'GET');
+          assert.equal(request.responseType,'arraybuffer');
+          reads++;
+          return {data};
+        };
+        const result=await shots.checkValidity([[{path:url}]]);
+        assert.equal(reads,1);
+        assert.equal(result,allowed?true:'Invalid image size. Requires 400x300 or 800x600 px images.');
+        dimensions.push([width,height,result===true]);
+      }
+      return {counts,dimensions};
+    }
+    check().then(value=>console.log('EDGES '+JSON.stringify(value))).catch(error=>{
+      console.error(error.name);
+      process.exitCode=1;
+    });
+    """
+    raw=subprocess.check_output(['node','--experimental-require-module','-e',script],
+        cwd=app.ROOT/'apps/backend',text=True,timeout=25)
+    row,=[s[6:] for s in raw.splitlines() if s.startswith('EDGES ')]
+    return json.loads(row)
+
+
 def limits(a,b,image,video,capture,diagnostics):
     inventory()
     results={}
@@ -141,11 +191,23 @@ def limits(a,b,image,video,capture,diagnostics):
             else:
                 assert rejection['message']==('post is too long, please fix it' if expected is True else expected)
                 results[provider]=dict(maximum=size,tooLong=[False,True],rejection=rejection['message'])
+            if provider=='dribbble':
+                def with_media(files):
+                    post=item('Local')
+                    post['value'][0]['image']=files
+                    return post
+                several,movie=validate([with_media([image,image]),with_media([video])])
+                assert several['errors']=='Requires one item'
+                assert movie['errors']=='Does not support mp4 files'
+                results[provider]['mediaErrors']=[several['errors'],movie['errors']]
         app.sql("""UPDATE "Integration" SET "deletedAt"=now() WHERE id=:'channel'
                    AND "organizationId"=:'org' """,channel=channel,org=a[1])
     for provider,size in LIMITS.items():
         app.stage('length limit '+provider,lambda:check_one(provider,size))
     assert set(results)==set(LIMITS)
+    edges=adapter_edges()
+    results['dribbble']['adapterDimensions']=edges['dimensions']
+    results['listmonk']['helperCounts']=edges['counts']
     after=app.sql("""SELECT count(*) FROM "Post" WHERE "organizationId"=:'org' """,org=a[1])
     assert baseline==after
     capture('controlledLimits',registered=len(results),channels=results,foreign=400,writes=0)

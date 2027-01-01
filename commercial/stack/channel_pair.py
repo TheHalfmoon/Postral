@@ -23,6 +23,9 @@ CHANNELS = {
     'medium': ('518','6018','https://medium.com/@fixture/local-news-6018'),
     'wordpress': ('519','6019','https://blog.example.invalid/local-news/'),
     'hashnode': ('520','6020','https://fixture.hashnode.dev/local-news'),
+    'whop': ('521','post_local','https://whop.com/experiences/exp_local/post_local'),
+    'tumblr': ('fixtureblog','9007199254741022','https://www.tumblr.com/fixtureblog/9007199254741022'),
+    'lemmy': ('523','6023','https://community.example.invalid/post/6023'),
     'x': ('513','6013','https://twitter.com/fixture/status/6013'),
     'bluesky': ('did:plc:abcdefghijklmnopqrstuvwx',
                 'at://did:plc:abcdefghijklmnopqrstuvwx/app.bsky.feed.post/3kftjoqu4hl2u',
@@ -44,6 +47,7 @@ def publish(a,b,await_workflow,capture,image,video):
     # secret. Neither a secret nor the sealed settings leave this namespace.
     script="""const {AuthService}=require('./dist/libraries/helpers/src/auth/auth.service.js');
       const fixtures={
+        lemmy:{service:'https://community.example.invalid',identifier:'local-author',password:'offline'},
         listmonk:{url:'https://letters.example.invalid',username:'fixture',password:'offline'},
         bluesky:{service:'https://social.example.invalid',identifier:'local.example.invalid',password:'offline'}
       };
@@ -52,7 +56,7 @@ def publish(a,b,await_workflow,capture,image,video):
     sealed=subprocess.check_output(['node','--experimental-require-module','-e',script],
                                     cwd=app.ROOT/'apps/backend',text=True,timeout=10)
     sealed=json.loads(sealed)
-    assert set(sealed)=={'listmonk','bluesky'}
+    assert set(sealed)=={'listmonk','bluesky','lemmy'}
     pending={}
     results={}
     calls=app.LAB/'paired-channels'
@@ -100,6 +104,12 @@ def publish(a,b,await_workflow,capture,image,video):
         if provider=='hashnode':
             settings.update(title='Local news',publication='8020',
                             tags=[dict(label='JavaScript',value='56744721958ef13879b94cad')])
+        if provider=='whop':
+            settings.update(company='biz_local',experience='exp_local',title='Local news')
+        if provider=='tumblr':
+            settings.update(title='Local news',tags='local,news')
+        if provider=='lemmy':
+            settings.update(subreddit=[dict(value=dict(subreddit='local',title='Local news',id='8023'))])
         if provider=='slack':
             settings.update(channel='C811')
         if provider=='pinterest':
@@ -184,6 +194,7 @@ def publish(a,b,await_workflow,capture,image,video):
             'pinterest':['owner','publish'],
             'listmonk':['create','start'],
             'wordpress':['types','publish'],
+            'lemmy':['login','publish'],
             'reddit':['rate','publish'],
             'youtube':['session','probe','probe','upload'],
             'tiktok':['init','upload','check'],
