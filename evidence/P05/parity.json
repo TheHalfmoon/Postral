@@ -107,7 +107,9 @@
       "BREAKING_DEFAULT": 2
     },
     "coverage": {
-      "pairedHandlers": 59,
+      "pairedHandlers": 275,
+      "additionalBoundaryChecks": 216,
+      "injectedFailures": 204,
       "changedHandlersWithoutPair": [],
       "fixtureLinks": 230,
       "rowsByFixtureCount": {
@@ -2655,7 +2657,9 @@
       "signatureSha256": "f27d3fa7b286c1443223a9c4a75443b7a7f80e28ad7d2c886b1944c185b8e9af",
       "changedBodies": [],
       "pairedHandlers": [
-        "AdminController.listPlatforms"
+        "AdminController.listErrors",
+        "AdminController.listPlatforms",
+        "AdminController.getStats"
       ]
     },
     "apps/backend/src/api/routes/analytics.controller.ts": {
@@ -2668,6 +2672,8 @@
       "signatureSha256": "23ed3d51b893f71edd2558f31155774c099313647d9038658214cb49b7c508fc",
       "changedBodies": [],
       "pairedHandlers": [
+        "AnalyticsController.getIntegration",
+        "AnalyticsController.getIntegrationPosts",
         "AnalyticsController.getPostAnalytics"
       ]
     },
@@ -2681,7 +2687,9 @@
       "signatureSha256": "2ddb1903ee12af1cc13cd7d73cf558a9791897fe7cee54a63d2ada8eaf7de9f1",
       "changedBodies": [],
       "pairedHandlers": [
-        "AnnouncementsController.getAnnouncements"
+        "AnnouncementsController.getAnnouncements",
+        "AnnouncementsController.createAnnouncement",
+        "AnnouncementsController.deleteAnnouncement"
       ]
     },
     "apps/backend/src/api/routes/approved-apps.controller.ts": {
@@ -2693,7 +2701,8 @@
       "signatureSha256": "0d55e6e2f995e6e85f37fe4f0f1a2e3b1dbbbc6ac3ed0a731153f88084fd2c39",
       "changedBodies": [],
       "pairedHandlers": [
-        "ApprovedAppsController.list"
+        "ApprovedAppsController.list",
+        "ApprovedAppsController.revoke"
       ]
     },
     "apps/backend/src/api/routes/auth.controller.ts": {
@@ -2720,7 +2729,19 @@
       ],
       "pairedHandlers": [
         "AuthController.canRegister",
-        "AuthController.mobileCallback"
+        "AuthController.attribution",
+        "AuthController.register",
+        "AuthController.login",
+        "AuthController.forgot",
+        "AuthController.forgotReturn",
+        "AuthController.mobileCallback",
+        "AuthController.oauthLink",
+        "AuthController.activate",
+        "AuthController.resendActivation",
+        "AuthController.farcasterSigner",
+        "AuthController.farcasterSignerStatus",
+        "AuthController.oauthRedirect",
+        "AuthController.oauthExists"
       ]
     },
     "apps/backend/src/api/routes/automations.controller.ts": {
@@ -2738,7 +2759,14 @@
       "signatureSha256": "3902a3eb3260cb6c362e0c2eca2ccee69106a327d9481d7d8be589a45959f92d",
       "changedBodies": [],
       "pairedHandlers": [
-        "AutomationsController.getAutomations"
+        "AutomationsController.getAutomationTypes",
+        "AutomationsController.getAutomations",
+        "AutomationsController.getPostRuns",
+        "AutomationsController.getAutomation",
+        "AutomationsController.createAutomation",
+        "AutomationsController.updateAutomation",
+        "AutomationsController.changeActivation",
+        "AutomationsController.deleteAutomation"
       ]
     },
     "apps/backend/src/api/routes/autopost.controller.ts": {
@@ -2754,7 +2782,12 @@
       "signatureSha256": "3d58de7debc4ed8852871fbc04b4810eb061f6c40111bb178f08ea04b86ad0a0",
       "changedBodies": [],
       "pairedHandlers": [
-        "AutopostController.getAutoposts"
+        "AutopostController.getAutoposts",
+        "AutopostController.createAutopost",
+        "AutopostController.updateAutopost",
+        "AutopostController.deleteAutopost",
+        "AutopostController.changeActive",
+        "AutopostController.sendWebhook"
       ]
     },
     "apps/backend/src/api/routes/billing.controller.ts": {
@@ -3266,9 +3299,31 @@
         }
       ],
       "pairedHandlers": [
+        "BillingController.checkId",
+        "BillingController.checkDiscount",
+        "BillingController.applyDiscount",
+        "BillingController.finishTrial",
         "BillingController.isTrialFinished",
+        "BillingController.embedded",
+        "BillingController.subscribe",
         "BillingController.sync",
+        "BillingController.modifyPayment",
+        "BillingController.getInvoices",
+        "BillingController.getRenewal",
+        "BillingController.getCurrentBilling",
         "BillingController.cancel",
+        "BillingController.prorate",
+        "BillingController.getCharges",
+        "BillingController.getGrantedCredits",
+        "BillingController.getCreditsUsage",
+        "BillingController.grantCredits",
+        "BillingController.refundCharges",
+        "BillingController.cancelSubscription",
+        "BillingController.couponInfo",
+        "BillingController.applyCoupon",
+        "BillingController.cancelCoupon",
+        "BillingController.chatbaseRefundPreview",
+        "BillingController.chatbaseRefund",
         "BillingController.addSubscription"
       ]
     },
@@ -3282,7 +3337,9 @@
       "signatureSha256": "7ca1b86b905a805172bac111a1c1372814902384af3e481089b294b7b74bc8f8",
       "changedBodies": [],
       "pairedHandlers": [
-        "ClippingController.getClippings"
+        "ClippingController.startClipping",
+        "ClippingController.getClippings",
+        "ClippingController.getClipping"
       ]
     },
     "apps/backend/src/api/routes/clipping.widget.controller.ts": {
@@ -3309,7 +3366,10 @@
       "changedBodies": [],
       "pairedHandlers": [
         "CopilotController.chatAgent",
-        "CopilotController.agent"
+        "CopilotController.agent",
+        "CopilotController.calculateCredits",
+        "CopilotController.getMessagesList",
+        "CopilotController.getList"
       ]
     },
     "apps/backend/src/api/routes/enterprise.controller.ts": {
@@ -3322,6 +3382,8 @@
       "signatureSha256": "511679057dda66a3429f7165774034daafaf28ce02b6d12b6913ee58bf2bc5ee",
       "changedBodies": [],
       "pairedHandlers": [
+        "EnterpriseController.createUser",
+        "EnterpriseController.redirectParams",
         "EnterpriseController.deleteChannel"
       ]
     },
@@ -3358,8 +3420,32 @@
       "signatureSha256": "d01e0cfbf06096e10def05c658f93bd031774361a1a8bd4c233dcbe1984bbd7c",
       "changedBodies": [],
       "pairedHandlers": [
+        "IntegrationsController.saveProviderPage",
+        "IntegrationsController.getInternalPlugs",
+        "IntegrationsController.getCustomers",
+        "IntegrationsController.updateCustomerName",
         "IntegrationsController.updateIntegrationGroup",
-        "IntegrationsController.getIntegrationList"
+        "IntegrationsController.updateOnCustomerName",
+        "IntegrationsController.updateCustomName",
+        "IntegrationsController.getIntegrationList",
+        "IntegrationsController.updateProviderSettings",
+        "IntegrationsController.setNickname",
+        "IntegrationsController.getSingleIntegration",
+        "IntegrationsController.getIntegrationUrl",
+        "IntegrationsController.setTime",
+        "IntegrationsController.mentions",
+        "IntegrationsController.functionIntegration",
+        "IntegrationsController.disableChannel",
+        "IntegrationsController.enableChannel",
+        "IntegrationsController.deleteChannel",
+        "IntegrationsController.getPlugList",
+        "IntegrationsController.getPlugsByIntegrationId",
+        "IntegrationsController.postPlugsByIntegrationId",
+        "IntegrationsController.changePlugActivation",
+        "IntegrationsController.getTelegramLinks",
+        "IntegrationsController.getUpdates",
+        "IntegrationsController.moltbookRegister",
+        "IntegrationsController.moltbookStatus"
       ]
     },
     "apps/backend/src/api/routes/media.controller.ts": {
@@ -3382,7 +3468,19 @@
       "signatureSha256": "1c0f60e8fb615cde98cd273c4f5c1af9fafd33f34523d5f7ed0a3446ab51ec5e",
       "changedBodies": [],
       "pairedHandlers": [
-        "MediaController.getMedia"
+        "MediaController.deleteMedia",
+        "MediaController.generateVideo",
+        "MediaController.generateImage",
+        "MediaController.generateImageFromText",
+        "MediaController.uploadServer",
+        "MediaController.saveMediaInformation",
+        "MediaController.uploadSimple",
+        "MediaController.uploadFile",
+        "MediaController.getMediaStatus",
+        "MediaController.getMedia",
+        "MediaController.getVideos",
+        "MediaController.videoFunction",
+        "MediaController.generateVideoAllowed"
       ]
     },
     "apps/backend/src/api/routes/media.widget.controller.ts": {
@@ -3394,6 +3492,7 @@
       "signatureSha256": "7252793024ca7548256b0e368ad751e0fb6c1cad7dd7d37e57887c29a7186048",
       "changedBodies": [],
       "pairedHandlers": [
+        "MediaWidgetController.upload",
         "MediaWidgetController.status"
       ]
     },
@@ -3424,7 +3523,11 @@
       ],
       "pairedHandlers": [
         "NoAuthIntegrationsController.getIntegrations",
-        "NoAuthIntegrationsController.startConnectLink"
+        "NoAuthIntegrationsController.connectSocialMedia",
+        "NoAuthIntegrationsController.saveProviderPage",
+        "NoAuthIntegrationsController.getConnectLink",
+        "NoAuthIntegrationsController.startConnectLink",
+        "NoAuthIntegrationsController.extensionRefreshCookies"
       ]
     },
     "apps/backend/src/api/routes/notifications.controller.ts": {
@@ -3436,6 +3539,7 @@
       "signatureSha256": "ab6e732bc8e35cca37a1a739aa8d3ecf440e387c2f86d09ef768ff6d7c43489c",
       "changedBodies": [],
       "pairedHandlers": [
+        "NotificationsController.mainPageList",
         "NotificationsController.notifications"
       ]
     },
@@ -3451,7 +3555,11 @@
       "signatureSha256": "9984758702a83c2180969915b75de66eccc70f9b3acab1df77a7641c914a5424",
       "changedBodies": [],
       "pairedHandlers": [
-        "OAuthAppController.getApp"
+        "OAuthAppController.getApp",
+        "OAuthAppController.createApp",
+        "OAuthAppController.updateApp",
+        "OAuthAppController.deleteApp",
+        "OAuthAppController.rotateSecret"
       ]
     },
     "apps/backend/src/api/routes/oauth.controller.ts": {
@@ -3469,7 +3577,14 @@
       "signatureSha256": "75066cb0fb15b9f902123ade170e00cb757575930b01514ecc02279f2b8c5ebb",
       "changedBodies": [],
       "pairedHandlers": [
-        "OAuthController.userinfoPost"
+        "OAuthController.register",
+        "OAuthController.authorize",
+        "OAuthController.authorizeSelfHosted",
+        "OAuthController.token",
+        "OAuthController.userinfo",
+        "OAuthController.userinfoPost",
+        "OAuthController.hubspotCallback",
+        "OAuthAuthorizedController.approveOrDeny"
       ]
     },
     "apps/backend/src/api/routes/payment.controller.ts": {
@@ -3534,8 +3649,18 @@
         "PostsController.findSlotIntegration",
         "PostsController.getPostsList",
         "PostsController.searchPosts",
+        "PostsController.linkPreview",
+        "PostsController.oldPosts",
         "PostsController.getPostGroupDebugExport",
-        "PostsController.createPost"
+        "PostsController.getPostsByGroup",
+        "PostsController.getPost",
+        "PostsController.validatePosts",
+        "PostsController.createPost",
+        "PostsController.generatePostsDraft",
+        "PostsController.generatePosts",
+        "PostsController.deletePost",
+        "PostsController.changeDate",
+        "PostsController.separatePosts"
       ]
     },
     "apps/backend/src/api/routes/public.controller.ts": {
@@ -3557,7 +3682,18 @@
       "signatureSha256": "1be47a3c2b6e68a97238554e692fc9cb5762395d4d4bfbea6d13455e6412fb0c",
       "changedBodies": [],
       "pairedHandlers": [
-        "PublicController.getComments"
+        "PublicController.createAgent",
+        "PublicController.verifyAutomationWebhook",
+        "PublicController.automationWebhook",
+        "PublicController.reviewAskLink",
+        "PublicController.deletionLinkStatus",
+        "PublicController.deleteAccountFromLink",
+        "PublicController.getPreview",
+        "PublicController.getComments",
+        "PublicController.createComment",
+        "PublicController.trackEvent",
+        "PublicController.modifySubscription",
+        "PublicController.streamFile"
       ]
     },
     "apps/backend/src/api/routes/root.controller.ts": {
@@ -3582,7 +3718,10 @@
       "signatureSha256": "9d02ea4a13d2f547ffff2f5d8d6e906fcc7cc45e40d7a2bea9d86d67a3d48317",
       "changedBodies": [],
       "pairedHandlers": [
-        "SetsController.getSets"
+        "SetsController.getSets",
+        "SetsController.createASet",
+        "SetsController.updateSet",
+        "SetsController.deleteSet"
       ]
     },
     "apps/backend/src/api/routes/settings.controller.ts": {
@@ -3601,7 +3740,15 @@
       "signatureSha256": "e7d7eb5fc16796118a176dd488a58c54086d415e07ae28c019902593c283b58f",
       "changedBodies": [],
       "pairedHandlers": [
-        "SettingsController.getTeam"
+        "SettingsController.getTeam",
+        "SettingsController.inviteTeamMember",
+        "SettingsController.addTeamMember",
+        "SettingsController.updateTeamMemberRole",
+        "SettingsController.deleteTeamMember",
+        "SettingsController.getShortlinkPreference",
+        "SettingsController.updateShortlinkPreference",
+        "SettingsController.getAutoLinkPreview",
+        "SettingsController.updateAutoLinkPreview"
       ]
     },
     "apps/backend/src/api/routes/signature.controller.ts": {
@@ -3616,7 +3763,11 @@
       "signatureSha256": "58a0368bccebbc677b06cedd225dc46f58f4f6862c9f1eb70497a1cdd2e9c524",
       "changedBodies": [],
       "pairedHandlers": [
-        "SignatureController.getSignatures"
+        "SignatureController.getSignatures",
+        "SignatureController.getDefaultSignature",
+        "SignatureController.createSignature",
+        "SignatureController.deleteSignature",
+        "SignatureController.updateSignature"
       ]
     },
     "apps/backend/src/api/routes/stripe.controller.ts": {
@@ -3644,7 +3795,13 @@
       "signatureSha256": "35b09ce03cbe1e01fe03465c86dacb3bbb17b156effb84421de98452a5839ea8",
       "changedBodies": [],
       "pairedHandlers": [
-        "ThirdPartyController.getThirdPartyList"
+        "ThirdPartyController.getThirdPartyList",
+        "ThirdPartyController.getSavedThirdParty",
+        "ThirdPartyController.deleteById",
+        "ThirdPartyController.generate",
+        "ThirdPartyController.callFunction",
+        "ThirdPartyController.importMedia",
+        "ThirdPartyController.addApiKey"
       ]
     },
     "apps/backend/src/api/routes/users.controller.ts": {
@@ -3679,9 +3836,29 @@
         "UsersController.getSelf"
       ],
       "pairedHandlers": [
+        "UsersController.getChatbaseToken",
         "UsersController.getSelf",
+        "UsersController.getPersonalInformation",
+        "UsersController.getImpersonate",
+        "UsersController.setImpersonate",
+        "UsersController.switchUser",
+        "UsersController.changePersonal",
+        "UsersController.getEmailNotifications",
+        "UsersController.updateEmailNotifications",
+        "UsersController.getReviewAsk",
+        "UsersController.setReviewAsk",
+        "UsersController.updateTimezone",
+        "UsersController.rotateApiKey",
+        "UsersController.getSubscription",
+        "UsersController.tiers",
+        "UsersController.joinOrg",
         "UsersController.getOrgs",
-        "UsersController.changeOrg"
+        "UsersController.changeOrg",
+        "UsersController.getDeleteAccountInfo",
+        "UsersController.deleteAccount",
+        "UsersController.sendDeletionLink",
+        "UsersController.logout",
+        "UsersController.trackEvent"
       ]
     },
     "apps/backend/src/api/routes/webhooks.controller.ts": {
@@ -3696,7 +3873,11 @@
       "signatureSha256": "65c00b7f28620efdfe0d0e1cf19bd42312f65184c446bc728d358b3bc83830e2",
       "changedBodies": [],
       "pairedHandlers": [
-        "WebhookController.getStatistics"
+        "WebhookController.getStatistics",
+        "WebhookController.createAWebhook",
+        "WebhookController.updateWebhook",
+        "WebhookController.deleteWebhook",
+        "WebhookController.sendWebhook"
       ]
     },
     "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts": {
@@ -3744,7 +3925,44 @@
       "signatureSha256": "54d5f08eeff69b1b629e3e71609255317a9148993f85da64492644575f7bfac4",
       "changedBodies": [],
       "pairedHandlers": [
-        "PublicIntegrationsController.listGroups"
+        "PublicIntegrationsController.uploadSimple",
+        "PublicIntegrationsController.uploadsFromUrl",
+        "PublicIntegrationsController.findSlotIntegration",
+        "PublicIntegrationsController.getPosts",
+        "PublicIntegrationsController.createPost",
+        "PublicIntegrationsController.deletePost",
+        "PublicIntegrationsController.deletePostByGroup",
+        "PublicIntegrationsController.getActiveIntegrations",
+        "PublicIntegrationsController.getMedia",
+        "PublicIntegrationsController.getMediaStatus",
+        "PublicIntegrationsController.getMe",
+        "PublicIntegrationsController.listGroups",
+        "PublicIntegrationsController.listIntegration",
+        "PublicIntegrationsController.getIntegrationUrl",
+        "PublicIntegrationsController.createConnectLink",
+        "PublicIntegrationsController.listUsers",
+        "PublicIntegrationsController.getPostTimeline",
+        "PublicIntegrationsController.getAccountOverview",
+        "PublicIntegrationsController.getChannelHealth",
+        "PublicIntegrationsController.getOrgActivity",
+        "PublicIntegrationsController.resetCredits",
+        "PublicIntegrationsController.getNotifications",
+        "PublicIntegrationsController.generateVideo",
+        "PublicIntegrationsController.videoFunction",
+        "PublicIntegrationsController.startClipping",
+        "PublicIntegrationsController.getClippings",
+        "PublicIntegrationsController.getClipping",
+        "PublicIntegrationsController.deleteChannel",
+        "PublicIntegrationsController.getIntegrationSettings",
+        "PublicIntegrationsController.getMissingContent",
+        "PublicIntegrationsController.updatePostSettings",
+        "PublicIntegrationsController.updatePostAttachments",
+        "PublicIntegrationsController.updatePostDate",
+        "PublicIntegrationsController.changePostStatus",
+        "PublicIntegrationsController.updateReleaseId",
+        "PublicIntegrationsController.getAnalytics",
+        "PublicIntegrationsController.getPostAnalytics",
+        "PublicIntegrationsController.triggerIntegrationTool"
       ]
     },
     "apps/orchestrator/src/health.controller.ts": {
@@ -10012,5 +10230,3791 @@
       "reference": "1e238364f6f0dea52529d11cc010ddf8daa8e0c1362b220803a641a9830f8b2c",
       "current": "50b543d78b45932189fbdf7c79e2b614b416fdb85e9ff7e77bbc46ef0e1fb748"
     }
-  }
+  },
+  "boundaries": [
+    {
+      "handler": "AdminController.listErrors",
+      "calls": [
+        [
+          "_errorsService.listErrors",
+          [
+            {
+              "page": null,
+              "limit": null,
+              "platform": "platform-1",
+              "email": "email-1",
+              "unknownFirst": false
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AdminController.getStats",
+      "calls": [
+        [
+          "_adminStatsService.getStats",
+          [
+            {
+              "from": "1970-01-01T00:00:00.000Z",
+              "to": "1970-01-01T00:00:00.000Z",
+              "unknownOnly": false
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AnalyticsController.getIntegration",
+      "calls": [
+        [
+          "_integrationService.checkAnalytics",
+          [
+            {
+              "id": "org-1",
+              "name": "Fixture",
+              "subscription": {},
+              "users": []
+            },
+            "integration-1",
+            "date-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AnalyticsController.getIntegrationPosts",
+      "calls": [
+        [
+          "_postsService.getChannelPostsAnalytics",
+          [
+            "org-1",
+            "integration-1",
+            null
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AnnouncementsController.createAnnouncement",
+      "calls": [
+        [
+          "_announcementsService.createAnnouncement",
+          [
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AnnouncementsController.deleteAnnouncement",
+      "calls": [
+        [
+          "_announcementsService.deleteAnnouncement",
+          [
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "ApprovedAppsController.revoke",
+      "calls": [
+        [
+          "_oauthService.revokeApp",
+          [
+            "user-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AuthController.attribution",
+      "calls": [
+        [
+          "_attributionService.queryParams",
+          []
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AuthController.register",
+      "calls": [
+        [
+          "_authService.getOrgFromCookie",
+          [
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [
+        [
+          "status",
+          [
+            400
+          ]
+        ],
+        [
+          "type",
+          [
+            "text/plain"
+          ]
+        ],
+        [
+          "send",
+          [
+            "fixture unavailable"
+          ]
+        ]
+      ],
+      "result": "<undefined>"
+    },
+    {
+      "handler": "AuthController.login",
+      "calls": [
+        [
+          "_authService.getOrgFromCookie",
+          [
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [
+        [
+          "status",
+          [
+            400
+          ]
+        ],
+        [
+          "type",
+          [
+            "text/plain"
+          ]
+        ],
+        [
+          "send",
+          [
+            "fixture unavailable"
+          ]
+        ]
+      ],
+      "result": "<undefined>"
+    },
+    {
+      "handler": "AuthController.forgot",
+      "calls": [
+        [
+          "_authService.forgot",
+          [
+            "person@example.invalid"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": {
+        "forgot": false
+      }
+    },
+    {
+      "handler": "AuthController.forgotReturn",
+      "calls": [
+        [
+          "_authService.forgotReturn",
+          [
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AuthController.oauthLink",
+      "calls": [
+        [
+          "_authService.oauthLink",
+          [
+            "provider-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "query-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": [],
+              "state": "login-fixture-id"
+            }
+          ]
+        ]
+      ],
+      "output": [
+        [
+          "cookie",
+          [
+            "oauth_state",
+            "login-fixture-id",
+            {
+              "domain": "fixture.invalid",
+              "secure": true,
+              "httpOnly": true,
+              "sameSite": "none",
+              "expires": "1970-01-01T00:10:00.000Z"
+            }
+          ]
+        ]
+      ],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AuthController.activate",
+      "calls": [
+        [
+          "_authService.activate",
+          [
+            "code-1",
+            "datafast_visitor_id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AuthController.resendActivation",
+      "calls": [
+        [
+          "_authService.resendActivationEmail",
+          [
+            "person@example.invalid"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": {
+        "success": false,
+        "message": "fixture unavailable"
+      }
+    },
+    {
+      "handler": "AuthController.farcasterSigner",
+      "calls": [
+        [
+          "FarcasterProvider.createSigner",
+          []
+        ]
+      ],
+      "output": [],
+      "result": {
+        "error": "fixture unavailable"
+      }
+    },
+    {
+      "handler": "AuthController.farcasterSignerStatus",
+      "calls": [
+        [
+          "FarcasterProvider.signerStatus",
+          [
+            "signerUuid-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": {
+        "error": "fixture unavailable"
+      }
+    },
+    {
+      "handler": "AuthController.oauthRedirect",
+      "calls": [],
+      "output": [
+        [
+          "redirect",
+          [
+            303,
+            "https://fixture.invalid/auth?code=code-1&state=state-1&provider=PROVIDER-1"
+          ]
+        ]
+      ],
+      "result": "<response>"
+    },
+    {
+      "handler": "AuthController.oauthExists",
+      "calls": [],
+      "output": [
+        [
+          "status",
+          [
+            400
+          ]
+        ],
+        [
+          "send",
+          [
+            "Invalid request"
+          ]
+        ]
+      ],
+      "result": "<response>"
+    },
+    {
+      "handler": "AutomationsController.getAutomationTypes",
+      "calls": [
+        [
+          "_automationService.getAutomationTypes",
+          []
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AutomationsController.getPostRuns",
+      "calls": [
+        [
+          "_automationService.getPostRuns",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AutomationsController.getAutomation",
+      "calls": [
+        [
+          "_automationService.getAutomation",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AutomationsController.createAutomation",
+      "calls": [
+        [
+          "_automationService.createOrUpdateAutomation",
+          [
+            "org-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AutomationsController.updateAutomation",
+      "calls": [
+        [
+          "_automationService.createOrUpdateAutomation",
+          [
+            "org-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            },
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AutomationsController.changeActivation",
+      "calls": [
+        [
+          "_automationService.changeActivation",
+          [
+            "org-1",
+            "id-1",
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AutomationsController.deleteAutomation",
+      "calls": [
+        [
+          "_automationService.deleteAutomation",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AutopostController.createAutopost",
+      "calls": [
+        [
+          "_autopostsService.createAutopost",
+          [
+            "org-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AutopostController.updateAutopost",
+      "calls": [
+        [
+          "_autopostsService.createAutopost",
+          [
+            "org-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            },
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AutopostController.deleteAutopost",
+      "calls": [
+        [
+          "_autopostsService.deleteAutopost",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AutopostController.changeActive",
+      "calls": [
+        [
+          "_autopostsService.changeActive",
+          [
+            "org-1",
+            "id-1",
+            false
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "AutopostController.sendWebhook",
+      "calls": [
+        [
+          "_autopostsService.loadXML",
+          [
+            "https://fixture.invalid/test.png"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.checkId",
+      "calls": [
+        [
+          "billingProvider.then",
+          [
+            "<callback>",
+            "<callback>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.checkDiscount",
+      "calls": [
+        [
+          "billingProvider.then",
+          [
+            "<callback>",
+            "<callback>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.applyDiscount",
+      "calls": [
+        [
+          "billingProvider.then",
+          [
+            "<callback>",
+            "<callback>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.finishTrial",
+      "calls": [
+        [
+          "billingProvider.then",
+          [
+            "<callback>",
+            "<callback>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.embedded",
+      "calls": [
+        [
+          "assertNoOtherSubscribedAccount"
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.subscribe",
+      "calls": [
+        [
+          "assertNoOtherSubscribedAccount"
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.modifyPayment",
+      "calls": [
+        [
+          "billingProvider.then",
+          [
+            "<callback>",
+            "<callback>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.getInvoices",
+      "calls": [
+        [
+          "billingProvider.then",
+          [
+            "<callback>",
+            "<callback>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.getRenewal",
+      "calls": [
+        [
+          "billingProvider.then",
+          [
+            "<callback>",
+            "<callback>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.getCurrentBilling",
+      "calls": [
+        [
+          "_paymentService.getSubscription",
+          [
+            "org-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.prorate",
+      "calls": [
+        [
+          "billingProvider.then",
+          [
+            "<callback>",
+            "<callback>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.getCharges",
+      "calls": [
+        [
+          "billingProvider.then",
+          [
+            "<callback>",
+            "<callback>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.getGrantedCredits",
+      "calls": [
+        [
+          "_subscriptionService.getGrantedCredits",
+          [
+            "org-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.getCreditsUsage",
+      "calls": [
+        [
+          "_subscriptionService.getCreditsUsage",
+          [
+            "org-1",
+            2
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.grantCredits",
+      "calls": [
+        [
+          "_subscriptionService.grantCredits",
+          [
+            "org-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.refundCharges",
+      "calls": [
+        [
+          "billingProvider.then",
+          [
+            "<callback>",
+            "<callback>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.cancelSubscription",
+      "calls": [
+        [
+          "billingProvider.then",
+          [
+            "<callback>",
+            "<callback>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.couponInfo",
+      "calls": [
+        [
+          "billingProvider.then",
+          [
+            "<callback>",
+            "<callback>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.applyCoupon",
+      "calls": [
+        [
+          "billingProvider.then",
+          [
+            "<callback>",
+            "<callback>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.cancelCoupon",
+      "calls": [
+        [
+          "billingProvider.then",
+          [
+            "<callback>",
+            "<callback>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.chatbaseRefundPreview",
+      "calls": [
+        [
+          "billingProvider.then",
+          [
+            "<callback>",
+            "<callback>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "BillingController.chatbaseRefund",
+      "calls": [
+        [
+          "billingProvider.then",
+          [
+            "<callback>",
+            "<callback>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "ClippingController.startClipping",
+      "calls": [
+        [
+          "_clippingService.startClipping",
+          [
+            {
+              "id": "org-1",
+              "name": "Fixture",
+              "subscription": {},
+              "users": []
+            },
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "ClippingController.getClipping",
+      "calls": [
+        [
+          "_clippingService.getClipping",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "CopilotController.calculateCredits",
+      "calls": [
+        [
+          "_subscriptionService.checkCredits",
+          [
+            {
+              "id": "org-1",
+              "name": "Fixture",
+              "subscription": {},
+              "users": []
+            },
+            "type-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "CopilotController.getMessagesList",
+      "calls": [
+        [
+          "_mastraService.mastra",
+          []
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "CopilotController.getList",
+      "calls": [
+        [
+          "_mastraService.mastra",
+          []
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "EnterpriseController.createUser",
+      "calls": [
+        [
+          "verifyEnterpriseToken"
+        ]
+      ],
+      "output": [],
+      "result": {
+        "success": false
+      }
+    },
+    {
+      "handler": "EnterpriseController.redirectParams",
+      "calls": [
+        [
+          "verifyEnterpriseToken"
+        ]
+      ],
+      "output": [],
+      "result": "<undefined>"
+    },
+    {
+      "handler": "IntegrationsController.saveProviderPage",
+      "calls": [
+        [
+          "_integrationService.saveProviderPage",
+          [
+            "org-1",
+            "id-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.getInternalPlugs",
+      "calls": [
+        [
+          "_integrationManager.getInternalPlugs",
+          [
+            "identifier-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.getCustomers",
+      "calls": [
+        [
+          "_integrationService.customers",
+          [
+            "org-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.updateCustomerName",
+      "calls": [
+        [
+          "_integrationService.updateCustomerName",
+          [
+            "org-1",
+            "id-1",
+            "Fixture"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.updateOnCustomerName",
+      "calls": [
+        [
+          "_integrationService.updateOnCustomerName",
+          [
+            "org-1",
+            "id-1",
+            "Fixture"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.updateCustomName",
+      "calls": [
+        [
+          "_integrationService.updateCustomName",
+          [
+            "org-1",
+            "id-1",
+            "Fixture"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.updateProviderSettings",
+      "calls": [
+        [
+          "_integrationService.updateProviderSettings",
+          [
+            "org-1",
+            "id-1",
+            "body-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.setNickname",
+      "calls": [
+        [
+          "_integrationService.getIntegrationById",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.getSingleIntegration",
+      "calls": [
+        [
+          "_integrationService.getIntegrationForOrder",
+          [
+            "id-1",
+            "order-1",
+            "user-1",
+            "org-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.getIntegrationUrl",
+      "calls": [
+        [
+          "_integrationManager.getAllowedSocialsIntegrations",
+          []
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.setTime",
+      "calls": [
+        [
+          "_integrationService.setTimes",
+          [
+            "org-1",
+            "id-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.mentions",
+      "calls": [
+        [
+          "_integrationService.getIntegrationById",
+          [
+            "org-1",
+            "body-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.functionIntegration",
+      "calls": [
+        [
+          "_integrationService.getIntegrationById",
+          [
+            "org-1",
+            "body-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.disableChannel",
+      "calls": [
+        [
+          "_integrationService.disableChannel",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.enableChannel",
+      "calls": [
+        [
+          "_integrationService.enableChannel",
+          [
+            "org-1",
+            5,
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.deleteChannel",
+      "calls": [
+        [
+          "_integrationService.getPostsForChannel",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.getPlugList",
+      "calls": [
+        [
+          "_integrationManager.getAllPlugs",
+          []
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.getPlugsByIntegrationId",
+      "calls": [
+        [
+          "_integrationService.getPlugsByIntegrationId",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.postPlugsByIntegrationId",
+      "calls": [
+        [
+          "_integrationService.createOrUpdatePlug",
+          [
+            "org-1",
+            "id-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.changePlugActivation",
+      "calls": [
+        [
+          "_integrationService.changePlugActivation",
+          [
+            "org-1",
+            "id-1",
+            false
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.getTelegramLinks",
+      "calls": [
+        [
+          "TelegramProvider.getBotLinks",
+          []
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.getUpdates",
+      "calls": [
+        [
+          "TelegramProvider.getBotId",
+          [
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "query-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "IntegrationsController.moltbookRegister",
+      "calls": [
+        [
+          "MoltbookProvider.registerAgent",
+          [
+            "Fixture",
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": {
+        "error": "fixture unavailable"
+      }
+    },
+    {
+      "handler": "IntegrationsController.moltbookStatus",
+      "calls": [
+        [
+          "MoltbookProvider.checkAgentStatus",
+          [
+            "apiKey-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": {
+        "claimed": false
+      }
+    },
+    {
+      "handler": "MediaController.deleteMedia",
+      "calls": [
+        [
+          "_mediaService.deleteMedia",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "MediaController.generateVideo",
+      "calls": [
+        [
+          "_mediaService.generateVideo",
+          [
+            {
+              "id": "org-1",
+              "name": "Fixture",
+              "subscription": {},
+              "users": []
+            },
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "MediaController.generateImage",
+      "calls": [
+        [
+          "_subscriptionService.checkCredits",
+          [
+            {
+              "id": "org-1",
+              "name": "Fixture",
+              "subscription": {},
+              "users": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "MediaController.generateImageFromText",
+      "calls": [
+        [
+          "generateImage"
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "MediaController.uploadServer",
+      "calls": [
+        [
+          "_mediaService.saveFile",
+          [
+            "org-1",
+            "<undefined>",
+            "<undefined>",
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "MediaController.saveMediaInformation",
+      "calls": [
+        [
+          "_mediaService.saveMediaInformation",
+          [
+            "org-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "MediaController.uploadSimple",
+      "calls": [
+        [
+          "_mediaService.saveFile",
+          [
+            "org-1",
+            "<undefined>",
+            "<undefined>",
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "MediaController.uploadFile",
+      "calls": [
+        [
+          "storage.upload",
+          [
+            "endpoint-1",
+            {
+              "headers": {},
+              "cookies": {},
+              "query": {},
+              "body": {},
+              "ip": "192.0.2.2"
+            },
+            {
+              "write": "<callback>",
+              "type": "<callback>",
+              "status": "<callback>",
+              "json": "<callback>",
+              "send": "<callback>",
+              "end": "<callback>",
+              "redirect": "<callback>",
+              "setHeader": "<callback>",
+              "header": "<callback>",
+              "cookie": "<callback>",
+              "clearCookie": "<callback>"
+            },
+            "org-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "MediaController.getMediaStatus",
+      "calls": [
+        [
+          "_mediaService.getMediaStatus",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "MediaController.getVideos",
+      "calls": [
+        [
+          "_mediaService.getVideoOptions",
+          []
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "MediaController.videoFunction",
+      "calls": [
+        [
+          "_mediaService.videoFunction",
+          [
+            "<undefined>",
+            "<undefined>",
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "MediaController.generateVideoAllowed",
+      "calls": [
+        [
+          "_mediaService.generateVideoAllowed",
+          [
+            {
+              "id": "org-1",
+              "name": "Fixture",
+              "subscription": {},
+              "users": []
+            },
+            "type-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "MediaWidgetController.upload",
+      "calls": [
+        [
+          "_mediaService.saveUploadSessionFile",
+          [
+            "org-1",
+            "<undefined>",
+            "<undefined>",
+            "<undefined>",
+            "<undefined>",
+            false
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "NoAuthIntegrationsController.connectSocialMedia",
+      "calls": [
+        [
+          "connectSocialInternal"
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "NoAuthIntegrationsController.saveProviderPage",
+      "calls": [],
+      "output": [],
+      "result": {
+        "error": "Invalid state"
+      }
+    },
+    {
+      "handler": "NoAuthIntegrationsController.getConnectLink",
+      "calls": [
+        [
+          "_integrationService.getConnectLink",
+          [
+            "token-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "NoAuthIntegrationsController.extensionRefreshCookies",
+      "calls": [
+        [
+          "AuthService.verifyJWT",
+          [
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": {
+        "http": 401,
+        "error": "Invalid token"
+      }
+    },
+    {
+      "handler": "NotificationsController.mainPageList",
+      "calls": [
+        [
+          "_notificationsService.getMainPageCount",
+          [
+            "org-1",
+            "user-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "OAuthAppController.createApp",
+      "calls": [
+        [
+          "_oauthService.createApp",
+          [
+            "org-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "OAuthAppController.updateApp",
+      "calls": [
+        [
+          "_oauthService.updateApp",
+          [
+            "org-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "OAuthAppController.deleteApp",
+      "calls": [
+        [
+          "_oauthService.deleteApp",
+          [
+            "org-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "OAuthAppController.rotateSecret",
+      "calls": [
+        [
+          "_oauthService.rotateSecret",
+          [
+            "org-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "OAuthController.register",
+      "calls": [
+        [
+          "_oauthService.registerDynamicClient",
+          [
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "OAuthController.authorize",
+      "calls": [
+        [
+          "_oauthService.validateAuthorizationRequest",
+          [
+            "<undefined>",
+            {
+              "redirectUri": "<undefined>",
+              "codeChallenge": "<undefined>",
+              "codeChallengeMethod": "<undefined>"
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "OAuthController.authorizeSelfHosted",
+      "calls": [
+        [
+          "_oauthService.validateAuthorizationRequest",
+          [
+            "<undefined>",
+            {
+              "redirectUri": "<undefined>",
+              "codeChallenge": "<undefined>",
+              "codeChallengeMethod": "<undefined>"
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "OAuthController.token",
+      "calls": [],
+      "output": [],
+      "result": {
+        "http": 400,
+        "error": {
+          "error": "unsupported_grant_type"
+        }
+      }
+    },
+    {
+      "handler": "OAuthController.userinfo",
+      "calls": [
+        [
+          "_oauthService.getUserInfo",
+          [
+            "authorization-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "OAuthController.hubspotCallback",
+      "calls": [
+        [
+          "_oauthService.completeHubspotInstall",
+          [
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "OAuthAuthorizedController.approveOrDeny",
+      "calls": [
+        [
+          "_oauthService.validateAuthorizationRequest",
+          [
+            "<undefined>",
+            {
+              "redirectUri": "<undefined>",
+              "codeChallenge": "<undefined>",
+              "codeChallengeMethod": "<undefined>"
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PostsController.linkPreview",
+      "calls": [
+        [
+          "_extractContentService.linkPreview",
+          [
+            "https://fixture.invalid/test.png"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PostsController.oldPosts",
+      "calls": [
+        [
+          "_postsService.getOldPosts",
+          [
+            "org-1",
+            "date-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PostsController.getPostsByGroup",
+      "calls": [
+        [
+          "_postsService.getPostsByGroup",
+          [
+            "org-1",
+            "group-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PostsController.getPost",
+      "calls": [
+        [
+          "_postsService.getPost",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PostsController.validatePosts",
+      "calls": [
+        [
+          "_postsService.validatePosts",
+          [
+            "org-1",
+            []
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PostsController.generatePostsDraft",
+      "calls": [
+        [
+          "_postsService.generatePostsDraft",
+          [
+            "org-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PostsController.generatePosts",
+      "calls": [
+        [
+          "_agentGraphService.start",
+          [
+            "org-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [
+        [
+          "setHeader",
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ]
+        ],
+        [
+          "write",
+          [
+            "{\"name\":\"error\",\"error\":true,\"message\":\"Something went wrong while generating your posts, please try again.\"}\n"
+          ]
+        ],
+        [
+          "end",
+          []
+        ]
+      ],
+      "result": "<undefined>"
+    },
+    {
+      "handler": "PostsController.deletePost",
+      "calls": [
+        [
+          "_postsService.deletePost",
+          [
+            "org-1",
+            "group-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PostsController.changeDate",
+      "calls": [
+        [
+          "_postsService.changeDate",
+          [
+            "org-1",
+            "id-1",
+            "date-1",
+            "action-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PostsController.separatePosts",
+      "calls": [
+        [
+          "_postsService.separatePosts",
+          [
+            "<undefined>",
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicController.createAgent",
+      "calls": [],
+      "output": [],
+      "result": "<undefined>"
+    },
+    {
+      "handler": "PublicController.verifyAutomationWebhook",
+      "calls": [
+        [
+          "_automationService.verifyWebhook",
+          [
+            "platform-1",
+            {
+              "headers": {},
+              "cookies": {},
+              "query": {},
+              "body": {},
+              "ip": "192.0.2.2"
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicController.automationWebhook",
+      "calls": [
+        [
+          "_automationService.receivesWebhooks",
+          [
+            "platform-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicController.reviewAskLink",
+      "calls": [
+        [
+          "_usersService.reviewAskLinkOpened",
+          [
+            "action-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicController.deletionLinkStatus",
+      "calls": [
+        [
+          "_accountAuthService.getDeletionLink",
+          [
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicController.deleteAccountFromLink",
+      "calls": [
+        [
+          "_accountAuthService.deleteAccountFromLink",
+          [
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicController.getPreview",
+      "calls": [
+        [
+          "_postsService.getPostsRecursively",
+          [
+            "id-1",
+            true
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicController.createComment",
+      "calls": [
+        [
+          "_postsService.createPublicComment",
+          [
+            "postId-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            },
+            null,
+            "ip-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicController.trackEvent",
+      "calls": [
+        [
+          "_trackService.identify",
+          [
+            {
+              "headers": {},
+              "cookies": {},
+              "query": {},
+              "body": {},
+              "ip": "192.0.2.2"
+            },
+            {
+              "write": "<callback>",
+              "type": "<callback>",
+              "status": "<callback>",
+              "json": "<callback>",
+              "send": "<callback>",
+              "end": "<callback>",
+              "redirect": "<callback>",
+              "setHeader": "<callback>",
+              "header": "<callback>",
+              "cookie": "<callback>",
+              "clearCookie": "<callback>"
+            },
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicController.modifySubscription",
+      "calls": [
+        [
+          "AuthService.verifyJWT",
+          [
+            "params-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": {
+        "success": false
+      }
+    },
+    {
+      "handler": "PublicController.streamFile",
+      "calls": [],
+      "output": [
+        [
+          "status",
+          [
+            400
+          ]
+        ],
+        [
+          "send",
+          [
+            "Invalid video URL"
+          ]
+        ]
+      ],
+      "result": "<response>"
+    },
+    {
+      "handler": "SetsController.createASet",
+      "calls": [
+        [
+          "_setsService.createSet",
+          [
+            "org-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "SetsController.updateSet",
+      "calls": [
+        [
+          "_setsService.createSet",
+          [
+            "org-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "SetsController.deleteSet",
+      "calls": [
+        [
+          "_setsService.deleteSet",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "SettingsController.inviteTeamMember",
+      "calls": [
+        [
+          "_organizationService.inviteTeamMember",
+          [
+            {
+              "id": "org-1",
+              "name": "Fixture",
+              "subscription": {},
+              "users": []
+            },
+            {
+              "id": "user-1",
+              "email": "person@example.invalid",
+              "isSuperAdmin": true
+            },
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "SettingsController.addTeamMember",
+      "calls": [
+        [
+          "_organizationService.addTeamMemberByEmail",
+          [
+            {
+              "id": "org-1",
+              "name": "Fixture",
+              "subscription": {},
+              "users": []
+            },
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "SettingsController.updateTeamMemberRole",
+      "calls": [
+        [
+          "_organizationService.updateTeamMemberRole",
+          [
+            {
+              "id": "org-1",
+              "name": "Fixture",
+              "subscription": {},
+              "users": []
+            },
+            "id-1",
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "SettingsController.deleteTeamMember",
+      "calls": [
+        [
+          "_organizationService.deleteTeamMember",
+          [
+            {
+              "id": "org-1",
+              "name": "Fixture",
+              "subscription": {},
+              "users": []
+            },
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "SettingsController.getShortlinkPreference",
+      "calls": [
+        [
+          "_organizationService.getShortlinkPreference",
+          [
+            "org-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "SettingsController.updateShortlinkPreference",
+      "calls": [
+        [
+          "_organizationService.updateShortlinkPreference",
+          [
+            "org-1",
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "SettingsController.getAutoLinkPreview",
+      "calls": [
+        [
+          "_organizationService.getAutoLinkPreview",
+          [
+            "org-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "SettingsController.updateAutoLinkPreview",
+      "calls": [
+        [
+          "_organizationService.updateAutoLinkPreview",
+          [
+            "org-1",
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "SignatureController.getDefaultSignature",
+      "calls": [
+        [
+          "_signatureService.getDefaultSignature",
+          [
+            "org-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "SignatureController.createSignature",
+      "calls": [
+        [
+          "_signatureService.createOrUpdateSignature",
+          [
+            "org-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "SignatureController.deleteSignature",
+      "calls": [
+        [
+          "_signatureService.deleteSignature",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "SignatureController.updateSignature",
+      "calls": [
+        [
+          "_signatureService.createOrUpdateSignature",
+          [
+            "org-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            },
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "ThirdPartyController.getSavedThirdParty",
+      "calls": [
+        [
+          "_thirdPartyManager.getAllThirdPartiesByOrganization",
+          [
+            "org-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "ThirdPartyController.deleteById",
+      "calls": [
+        [
+          "_thirdPartyManager.deleteIntegration",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "ThirdPartyController.generate",
+      "calls": [
+        [
+          "_thirdPartyManager.getIntegrationById",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "ThirdPartyController.callFunction",
+      "calls": [
+        [
+          "_thirdPartyManager.getIntegrationById",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "ThirdPartyController.importMedia",
+      "calls": [
+        [
+          "_thirdPartyManager.getIntegrationById",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "ThirdPartyController.addApiKey",
+      "calls": [
+        [
+          "_thirdPartyManager.getThirdPartyByName",
+          [
+            "identifier-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "UsersController.getChatbaseToken",
+      "calls": [],
+      "output": [],
+      "result": {
+        "http": 400,
+        "error": "Chatbase SSO is not configured"
+      }
+    },
+    {
+      "handler": "UsersController.getPersonalInformation",
+      "calls": [
+        [
+          "_userService.getPersonal",
+          [
+            "user-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "UsersController.getImpersonate",
+      "calls": [
+        [
+          "_userService.getImpersonateUser",
+          [
+            "name-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "UsersController.setImpersonate",
+      "calls": [],
+      "output": [
+        [
+          "cookie",
+          [
+            "impersonate",
+            "id-1",
+            {
+              "domain": "fixture.invalid",
+              "secure": true,
+              "httpOnly": true,
+              "sameSite": "none",
+              "expires": "1971-01-01T00:00:00.000Z"
+            }
+          ]
+        ]
+      ],
+      "result": "<undefined>"
+    },
+    {
+      "handler": "UsersController.switchUser",
+      "calls": [],
+      "output": [],
+      "result": {
+        "http": 400,
+        "error": "Invalid user to switch to"
+      }
+    },
+    {
+      "handler": "UsersController.changePersonal",
+      "calls": [
+        [
+          "_userService.changePersonal",
+          [
+            "user-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "UsersController.getEmailNotifications",
+      "calls": [
+        [
+          "_userService.getEmailNotifications",
+          [
+            "user-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "UsersController.updateEmailNotifications",
+      "calls": [
+        [
+          "_userService.updateEmailNotifications",
+          [
+            "user-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "UsersController.getReviewAsk",
+      "calls": [
+        [
+          "_userService.getReviewAsk",
+          [
+            "user-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "UsersController.setReviewAsk",
+      "calls": [
+        [
+          "_userService.setReviewAsk",
+          [
+            "user-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "UsersController.updateTimezone",
+      "calls": [
+        [
+          "_userService.updateTimezone",
+          [
+            "user-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "UsersController.rotateApiKey",
+      "calls": [
+        [
+          "_orgService.updateApiKey",
+          [
+            "org-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "UsersController.getSubscription",
+      "calls": [
+        [
+          "_paymentService.getSubscription",
+          [
+            "org-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "UsersController.tiers",
+      "calls": [
+        [
+          "_paymentService.getDefaultProvider",
+          [
+            "web"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "UsersController.joinOrg",
+      "calls": [
+        [
+          "_authService.getOrgFromCookie",
+          [
+            "org-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "UsersController.getDeleteAccountInfo",
+      "calls": [
+        [
+          "_userService.getDeleteAccountInfo",
+          [
+            "user-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "UsersController.deleteAccount",
+      "calls": [
+        [
+          "_authService.cancelBillingAndDeleteAccount",
+          [
+            "user-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "UsersController.sendDeletionLink",
+      "calls": [],
+      "output": [],
+      "result": {
+        "http": 400,
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "handler": "UsersController.logout",
+      "calls": [],
+      "output": [
+        [
+          "header",
+          [
+            "logout",
+            "true"
+          ]
+        ],
+        [
+          "cookie",
+          [
+            "auth",
+            "",
+            {
+              "domain": "fixture.invalid",
+              "secure": true,
+              "httpOnly": true,
+              "sameSite": "none",
+              "maxAge": -1,
+              "expires": "1970-01-01T00:00:00.000Z"
+            }
+          ]
+        ],
+        [
+          "cookie",
+          [
+            "showorg",
+            "",
+            {
+              "domain": "fixture.invalid",
+              "secure": true,
+              "httpOnly": true,
+              "sameSite": "none",
+              "maxAge": -1,
+              "expires": "1970-01-01T00:00:00.000Z"
+            }
+          ]
+        ],
+        [
+          "cookie",
+          [
+            "impersonate",
+            "",
+            {
+              "domain": "fixture.invalid",
+              "secure": true,
+              "httpOnly": true,
+              "sameSite": "none",
+              "maxAge": -1,
+              "expires": "1970-01-01T00:00:00.000Z"
+            }
+          ]
+        ],
+        [
+          "status",
+          [
+            200
+          ]
+        ],
+        [
+          "send",
+          []
+        ]
+      ],
+      "result": "<undefined>"
+    },
+    {
+      "handler": "UsersController.trackEvent",
+      "calls": [
+        [
+          "_trackService.identify",
+          [
+            {
+              "headers": {},
+              "cookies": {},
+              "query": {},
+              "body": {},
+              "ip": "192.0.2.2"
+            },
+            {
+              "write": "<callback>",
+              "type": "<callback>",
+              "status": "<callback>",
+              "json": "<callback>",
+              "send": "<callback>",
+              "end": "<callback>",
+              "redirect": "<callback>",
+              "setHeader": "<callback>",
+              "header": "<callback>",
+              "cookie": "<callback>",
+              "clearCookie": "<callback>"
+            },
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "WebhookController.createAWebhook",
+      "calls": [
+        [
+          "_webhooksService.createWebhook",
+          [
+            "org-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "WebhookController.updateWebhook",
+      "calls": [
+        [
+          "_webhooksService.updateWebhook",
+          [
+            "org-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "WebhookController.deleteWebhook",
+      "calls": [
+        [
+          "_webhooksService.deleteWebhook",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "WebhookController.sendWebhook",
+      "calls": [
+        [
+          "http.fetch",
+          [
+            "https://fixture.invalid/test.png",
+            {
+              "method": "POST",
+              "body": "{\"url\":\"https://fixture.invalid/test.png\",\"id\":\"body-1\",\"name\":\"Fixture\",\"email\":\"person@example.invalid\",\"provider\":\"LOCAL\",\"page\":1,\"limit\":10,\"integrationId\":\"channel-1\",\"postId\":\"post-1\",\"timezone\":\"UTC\",\"type\":\"draft\",\"posts\":[]}",
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "dispatcher": "<dispatcher>"
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": {
+        "send": true
+      }
+    },
+    {
+      "handler": "PublicIntegrationsController.uploadSimple",
+      "calls": [
+        [
+          "_mediaService.saveFile",
+          [
+            "org-1",
+            "<undefined>",
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.uploadsFromUrl",
+      "calls": [
+        [
+          "_mediaService.uploadFromUrl",
+          [
+            "org-1",
+            "https://fixture.invalid/test.png",
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.findSlotIntegration",
+      "calls": [
+        [
+          "_postsService.findFreeDateTime",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.getPosts",
+      "calls": [
+        [
+          "_postsService.getPostsPage",
+          [
+            "org-1",
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "query-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            },
+            100
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.createPost",
+      "calls": [
+        [
+          "_postsService.mapTypeToPost",
+          [
+            {
+              "0": "r",
+              "1": "a",
+              "2": "w",
+              "3": "B",
+              "4": "o",
+              "5": "d",
+              "6": "y",
+              "7": "-",
+              "8": "1",
+              "posts": "<undefined>"
+            },
+            "org-1",
+            true
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.deletePost",
+      "calls": [
+        [
+          "_postsService.getPost",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.deletePostByGroup",
+      "calls": [
+        [
+          "_postsService.deletePost",
+          [
+            "org-1",
+            "group-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.getActiveIntegrations",
+      "calls": [],
+      "output": [],
+      "result": {
+        "connected": true
+      }
+    },
+    {
+      "handler": "PublicIntegrationsController.getMedia",
+      "calls": [
+        [
+          "_mediaService.getMedia",
+          [
+            "org-1",
+            1,
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.getMediaStatus",
+      "calls": [
+        [
+          "_mediaService.getMediaUploadStatus",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.getMe",
+      "calls": [
+        [
+          "_usersService.getPersonal",
+          [
+            "userId-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.listIntegration",
+      "calls": [
+        [
+          "_integrationService.getIntegrationsList",
+          [
+            "org-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.getIntegrationUrl",
+      "calls": [
+        [
+          "_integrationManager.getAllowedSocialsIntegrations",
+          []
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.createConnectLink",
+      "calls": [
+        [
+          "_integrationService.createConnectLink",
+          [
+            "org-1",
+            "<undefined>",
+            "<undefined>",
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.listUsers",
+      "calls": [
+        [
+          "_usersService.getImpersonateUser",
+          [
+            "name-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.getPostTimeline",
+      "calls": [
+        [
+          "_postsService.getPostTimeline",
+          [
+            "id-1",
+            "org-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.getAccountOverview",
+      "calls": [
+        [
+          "_organizationService.getAccountOverview",
+          [
+            "org-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.getChannelHealth",
+      "calls": [
+        [
+          "_integrationService.getChannelHealth",
+          [
+            "org-1",
+            false
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.getOrgActivity",
+      "calls": [
+        [
+          "_adminStatsService.getOrgActivity",
+          [
+            {
+              "organizationId": "org-1",
+              "from": "1970-01-01T00:00:00.000Z",
+              "to": "1970-01-01T00:00:00.000Z",
+              "includeDeleted": false
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.resetCredits",
+      "calls": [
+        [
+          "_subscriptionService.resetCredits",
+          [
+            "org-1",
+            "draft"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.getNotifications",
+      "calls": [
+        [
+          "_notificationService.getNotificationsPaginated",
+          [
+            "org-1",
+            1
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.generateVideo",
+      "calls": [
+        [
+          "_mediaService.generateVideo",
+          [
+            {
+              "id": "org-1",
+              "name": "Fixture",
+              "subscription": {},
+              "users": []
+            },
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.videoFunction",
+      "calls": [
+        [
+          "_mediaService.videoFunction",
+          [
+            "<undefined>",
+            "<undefined>",
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.startClipping",
+      "calls": [
+        [
+          "_clippingService.startClipping",
+          [
+            {
+              "id": "org-1",
+              "name": "Fixture",
+              "subscription": {},
+              "users": []
+            },
+            {
+              "url": "https://fixture.invalid/test.png",
+              "id": "body-1",
+              "name": "Fixture",
+              "email": "person@example.invalid",
+              "provider": "LOCAL",
+              "page": 1,
+              "limit": 10,
+              "integrationId": "channel-1",
+              "postId": "post-1",
+              "timezone": "UTC",
+              "type": "draft",
+              "posts": []
+            }
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.getClippings",
+      "calls": [
+        [
+          "_clippingService.getClippings",
+          [
+            "org-1",
+            2
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.getClipping",
+      "calls": [
+        [
+          "_clippingService.getClipping",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.deleteChannel",
+      "calls": [
+        [
+          "_integrationService.getPostsForChannel",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.getIntegrationSettings",
+      "calls": [
+        [
+          "_integrationService.getIntegrationById",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.getMissingContent",
+      "calls": [
+        [
+          "_postsService.getMissingContent",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.updatePostSettings",
+      "calls": [
+        [
+          "_postsService.updatePostSettings",
+          [
+            "org-1",
+            "id-1",
+            "<undefined>",
+            "API"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.updatePostAttachments",
+      "calls": [
+        [
+          "_postsService.updatePostAttachments",
+          [
+            "org-1",
+            "id-1",
+            "<undefined>",
+            "API"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.updatePostDate",
+      "calls": [
+        [
+          "_postsService.updatePostDate",
+          [
+            "org-1",
+            "id-1",
+            "<undefined>",
+            "UTC"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.changePostStatus",
+      "calls": [
+        [
+          "_postsService.changePostStatus",
+          [
+            "org-1",
+            "id-1",
+            "<undefined>"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.updateReleaseId",
+      "calls": [
+        [
+          "_postsService.updateReleaseId",
+          [
+            "org-1",
+            "id-1",
+            "releaseId-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.getAnalytics",
+      "calls": [
+        [
+          "_integrationService.checkAnalytics",
+          [
+            {
+              "id": "org-1",
+              "name": "Fixture",
+              "subscription": {},
+              "users": []
+            },
+            "integration-1",
+            "date-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.getPostAnalytics",
+      "calls": [
+        [
+          "_postsService.checkPostAnalytics",
+          [
+            "org-1",
+            "postId-1",
+            null
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    },
+    {
+      "handler": "PublicIntegrationsController.triggerIntegrationTool",
+      "calls": [
+        [
+          "_integrationService.getIntegrationById",
+          [
+            "org-1",
+            "id-1"
+          ]
+        ]
+      ],
+      "output": [],
+      "result": "<propagated>"
+    }
+  ]
 }

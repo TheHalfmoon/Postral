@@ -942,6 +942,9 @@ function compareRow({ id, feature, source }) {
 async function main() {
   assert(process.argv.length === 2 || (process.argv.length === 3 && process.argv[2] === '--check'));
   await exercise();
+  const boundaries = await require('./controller-boundaries.cjs')({routes,invoked,before,classes,methods,ts});
+  assert.equal(boundaries.length,216);
+  assert.equal(invoked[0].size,275);
   const rows = parity.map(compareRow);
   assert(rows.every(row => Object.keys(row.fixtureGroups).length > 0), 'Every comparison needs a paired example');
   assert.deepEqual(invoked[0], invoked[1], 'Different controller handlers ran on each side');
@@ -962,6 +965,8 @@ async function main() {
     differences: reviewDifferences(rows),
     coverage: {
       pairedHandlers: invoked[0].size,
+      additionalBoundaryChecks: boundaries.length,
+      injectedFailures: boundaries.filter(row=>row.calls.length).length,
       changedHandlersWithoutPair: Object.values(routes).flatMap(r =>
         r.changedBodies.filter(handler => !r.pairedHandlers.includes(handler))),
       fixtureLinks: counts.reduce((sum, n) => sum + n, 0),
@@ -974,7 +979,7 @@ async function main() {
     status: 'PARTIAL', scope: 'Source comparison, TypeScript route declarations and isolated synthetic fixtures. See docs/parity.md.',
     tools: { typescript: ts.version, twitterText: require('twitter-text/package.json').version },
     inventorySha256: digest(JSON.stringify(sources)),
-    summary, rows, routes, fixtures, sources,
+    summary, rows, routes, fixtures, sources, boundaries,
   };
   const output = JSON.stringify(report, null, 2) + '\n';
   assert(Buffer.byteLength(output) < 500000);

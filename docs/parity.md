@@ -7,7 +7,7 @@ and one optional diagnostic service are intentional. Two messages use the new pr
 in these examples.
 
 The [report](../evidence/P05/parity.json) covers all 35 features and 33 controller files
-in the [register](master-plan-v1/register.json). The runner invoked 59 of the 275 original
+in the [register](master-plan-v1/register.json). The runner invoked all 275 original
 HTTP handlers on both sides. All 68 comparisons still have an open runtime case. No paired
 full-stack journey has passed. Keep the TypeScript implementation available.
 
@@ -64,7 +64,11 @@ The 68 rows contain 230 links to 176 examples. **37 rows have a single example**
 Another 15 have two, five have three, five have six, two have eight, two have 14, one has 16 and one has 58.
 Examples shared by multiple rows count once in the execution totals.
 
-**216 handlers have no paired invocation.** All six changed handler bodies now have a paired invocation. The earlier callback check and the following isolated checks leave important integration work open.
+**All 275 original handlers have a paired invocation.** The 176 examples above cover 59 handlers plus helper and provider code. A separate [boundary check](../tools/controller-boundaries.cjs) runs each of the remaining 216 handlers on both sides. It injects an exception at the first collaborator call in 204 cases and observes local validation, response or early return in 12 cases. The runner compares recorded arguments, HTTP response operations, returned values and propagated errors. The report stores the shared result once under `boundaries` after a deep equality check. A changed handler body, missing invocation or unexpected runtime exception fails the check.
+
+Those 216 checks use synthetic parameters and stubbed collaborators. They do not run request guards, networking, actual service writes or provider acknowledgements. Matching error behavior may still be undesirable. For example, both webhook send handlers report success on transport failure. Never use that response as a delivery receipt.
+
+All six changed handler bodies now have a paired invocation. The earlier callback check and the following isolated checks leave important integration work open.
 
 | Handler | Paired observation | Remaining runtime check |
 | --- | --- | --- |

@@ -46,7 +46,9 @@ def assess(read, mark):
     assert comparison['summary']['routes'] == 275 and len(comparison['rows']) == 68
     assert comparison['summary']['rowsWithFixtures'] == 68
     assert comparison['summary']['fixtures'] == dict(MATCH=164, DIFFERENT=12)
-    assert comparison['summary']['coverage']['pairedHandlers'] == 59
+    assert comparison['summary']['coverage']['pairedHandlers'] == 275
+    assert len(comparison['boundaries']) == comparison['summary']['coverage']['additionalBoundaryChecks'] == 216
+    assert sum(bool(row['calls']) for row in comparison['boundaries']) == 204
     assert comparison['summary']['coverage']['changedHandlersWithoutPair'] == []
     assert comparison['summary']['differences'] == dict(
         VALIDATION_CORRECTION=7, IDENTITY_CHANGE=2, OPTIONAL_DIAGNOSTIC=1, BREAKING_DEFAULT=2)
