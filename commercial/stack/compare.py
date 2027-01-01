@@ -17,9 +17,6 @@ def compare(directory, candidate):
             print('INTENTIONAL',side,'connection limit product name',brand)
         if 'PR-FUNC-1609' in result['observations']:
             assert result['diagnostics']['storedDirections']==[side=='candidate']*2
-            direction=result['diagnostics']['previewDirection']
-            assert direction==([None,'ltr'] if side=='reference' else ['rtl','rtl']),direction
-            print('INTENTIONAL',side,'PR-FUNC-1609 Arabic reply direction and computed style',direction)
         late=result['diagnostics']['lateStart']
         expected={'state':'ERROR','error':'Already posted','unchanged':False} if side=='reference' else {
             'state':'DRAFT','error':None,'unchanged':True}
@@ -63,6 +60,17 @@ def compare(directory, candidate):
                 'SRC-8b367d888b','SRC-e9bca5d376',
                 'SRC-467fddd76c','PR-FUNC-1627','PR-FUNC-1613','PR-FUNC-1609','controlledConnection','controlledContent','controlledDelivery'}
     for key in sorted(required & left.keys() & right.keys()):
+        if key=='PR-FUNC-1609':
+            before,after=left[key].copy(),right[key].copy()
+            assert before.pop('reply')=='<p>تحديث جديد</p>'
+            assert after.pop('reply')=='<p dir="rtl">تحديث جديد</p>'
+            assert before.pop('browser')=={'statuses':[500,500]}
+            assert after.pop('browser')=={'statuses':[200],'direction':'rtl','css':'rtl',
+                                          'en':'Updated thread Read story','ar':'تحديث جديد',
+                                          'link':'https://example.invalid/story','image':[1,1]}
+            assert before==after,key
+            print('INTENTIONAL',key,json.dumps({'reference':left[key],'candidate':right[key]},ensure_ascii=False,sort_keys=True))
+            continue
         if key in ('PR-FUNC-1627','SRC-467fddd76c'):
             before,after=left[key].copy(),right[key].copy()
             field='acknowledged' if key=='PR-FUNC-1627' else 'send'

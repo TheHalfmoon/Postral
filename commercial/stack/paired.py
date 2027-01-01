@@ -1078,8 +1078,9 @@ def thread_preview(a):
     head,reply=api('/public/posts/'+key)
     assert head['id']==key and reply['id']==before['posts'][1]['id']
     assert json.loads(head['image'])[0]['id']==media['id'] and reply['parentPostId']==key
-    assert 'Updated thread' in head['content'] and 'Read story' in head['content']
-    assert 'تحديث جديد' in reply['content']
+    assert head['content']==item['value'][0]['content']
+    reference=(HERE/'revision').read_text().strip()=='b951c4a4d88371733c160b680253590bb045d373'
+    assert reply['content']==('<p>تحديث جديد</p>' if reference else item['value'][1]['content'])
     try:
         app.run('visible-thread',['node',HERE/'paired.cjs'],timeout=210,cwd=app.LAB,
                 env=dict(os.environ,NODE_PATH=str(app.LAB/'node_modules'),PAIRED_PREVIEW=key,
@@ -1092,12 +1093,13 @@ def thread_preview(a):
         for diagnostic in re.findall(r'^PREVIEW [a-z]+[ 0-9]*$',log,re.M):
             print(diagnostic)
     result=json.loads((app.LAB/'thread.json').read_text())
-    direction=[result.pop('direction'),result.pop('css')]
-    assert direction in ([None,'ltr'],['rtl','rtl'])
-    diagnostics['previewDirection']=direction
-    assert result=={'en':'Updated thread Read story','ar':'تحديث جديد','link':'https://example.invalid/story',
-                    'image':[1,1]}
-    capture('PR-FUNC-1609',**result,linkedReply=True,sameRoot=True)
+    if reference:
+        assert result=={'statuses':[500,500]}
+    else:
+        assert result=={'statuses':[200],'en':'Updated thread Read story','ar':'تحديث جديد',
+                        'link':'https://example.invalid/story','image':[1,1],'direction':'rtl','css':'rtl'}
+    capture('PR-FUNC-1609',root=head['content'],reply=reply['content'],linkedReply=True,sameRoot=True,
+            linkedMedia=True,browser=result)
 
 
 def late_start(a):

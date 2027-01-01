@@ -17,11 +17,17 @@ let step = 'launch';
       const target=web+'/p/'+encodeURIComponent(process.env.PAIRED_PREVIEW);
       console.log('PREVIEW navigation');
       let response=await page.goto(target,{waitUntil:'domcontentloaded',timeout:135000});
+      const statuses=[response.status()];
       if(response.status()===500) {
         console.log('PREVIEW retry');
         response=await page.reload({waitUntil:'domcontentloaded',timeout:60000});
+        statuses.push(response.status());
       }
       console.log('PREVIEW response',response.status());
+      if(response.status()===500) {
+        writeFileSync('thread.json',JSON.stringify({statuses}));
+        return;
+      }
       assert.equal(response.status(),200);
       const en=page.locator('.preview').filter({hasText:'Updated thread'}).first();
       const ar=page.locator('.preview p').filter({hasText:'تحديث جديد'}).first();
@@ -40,7 +46,7 @@ let step = 'launch';
         await element.decode();
         return [element.naturalWidth,element.naturalHeight];
       });
-      writeFileSync('thread.json',JSON.stringify({en:(await en.innerText()).trim(),ar:(await ar.innerText()).trim(),
+      writeFileSync('thread.json',JSON.stringify({statuses,en:(await en.innerText()).trim(),ar:(await ar.innerText()).trim(),
         link:await link.getAttribute('href'),image:dimensions,direction:await ar.getAttribute('dir'),css:await ar.evaluate(el=>getComputedStyle(el).direction)}));
       return;
     }
