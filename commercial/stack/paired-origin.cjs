@@ -40,6 +40,27 @@ globalThis.fetch=async (url,options={})=>{
     const target=new URL(url).pathname.slice(1);
     const payload=JSON.parse(options.body);
     assert.deepEqual(payload,{event:'review',message:'Ready?',sequence:3});
+    if(target==='redirect') {
+      // Use native fetch for the 307. Only the reserved test destination maps
+      // to the disposable listener. Application redirect policy stays intact.
+      const server=require('node:http').createServer((req,res)=>{
+        let body='';
+        req.on('data',chunk=>{body+=chunk;});
+        req.on('end',()=>{
+          assert.equal(req.method,'POST');
+          assert.deepEqual(JSON.parse(body),payload);
+          appendFileSync(join(homedir(),'paired-307'),req.url+'\n');
+          if(req.url==='/first') res.writeHead(307,{Location:'/second'});
+          else res.writeHead(202);
+          res.end();
+        });
+      });
+      await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok));
+      try {
+        const {dispatcher,...init}=options;
+        return await direct('http://127.0.0.1:'+server.address().port+'/first',init);
+      } finally { server.close(); }
+    }
     appendFileSync(join(homedir(),'paired-hooks'),JSON.stringify([target,payload,options.redirect??'default'])+'\n');
     if(target==='interrupted') throw new TypeError('Test connection interrupted');
     return Response.json({}, {status:target==='accepted'?202:503});

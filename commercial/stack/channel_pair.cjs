@@ -4,6 +4,66 @@ const assert=require('node:assert/strict');
 module.exports=(target,options,image,record)=>{
   const headers=new Headers(options.headers);
   const token=headers.get('Authorization');
+  const check=(method,provider,label)=>{
+    record(provider+':'+label);
+    assert.equal(options.method||'GET',method);
+  };
+  if(target.origin==='https://graph.instagram.com'||
+     (target.origin==='https://graph.facebook.com'&&!target.pathname.endsWith('/feed'))){
+    const standalone=target.hostname==='graph.instagram.com';
+    const provider=standalone?'instagram-standalone':'instagram';
+    const account=standalone?'507':'506';
+    const container=standalone?'7007':'7006';
+    const receipt=standalone?'6007':'6006';
+    const grant='recording-'+provider;
+    const query=Object.fromEntries(target.searchParams);
+    switch(target.pathname){
+      case '/v25.0/'+account+'/media':
+        check('POST',provider,'create');
+        assert.deepEqual(query,{image_url:image,caption:'Recording '+account+' اختبار',
+                                alt_text:'One pixel صورة',access_token:grant});
+        return Response.json({id:container});
+      case '/v25.0/'+container:
+        check('GET',provider,'check');
+        assert.deepEqual(query,{access_token:grant,fields:'status_code,status'});
+        return Response.json({status_code:'FINISHED'});
+      case '/v25.0/'+account+'/media_publish':
+        check('POST',provider,'publish');
+        assert.deepEqual(query,{creation_id:container,access_token:grant,field:'id'});
+        return Response.json({id:receipt});
+      case '/v25.0/'+receipt:
+        check('GET',provider,'link');
+        assert.deepEqual(query,{fields:'permalink',access_token:grant});
+        return Response.json({permalink:'https://www.instagram.com/p/'+receipt+'/'});
+    }
+  }
+  if(target.href==='https://api.pinterest.com/v5/user_account'){
+    check('GET','pinterest','owner');
+    assert.equal(token,'Bearer recording-pinterest');
+    return Response.json({id:'508'});
+  }
+  if(target.href==='https://api.pinterest.com/v5/pins'){
+    check('POST','pinterest','publish');
+    assert.equal(token,'Bearer recording-pinterest');
+    assert.deepEqual(JSON.parse(options.body),{description:'Recording 508 اختبار',
+       board_id:'8008',alt_text:'One pixel صورة',media_source:{source_type:'image_url',url:image}});
+    return Response.json({id:'6008',board_id:'8008'},{status:201});
+  }
+  if(target.origin==='https://letters.example.invalid'){
+    assert.equal(token,'Basic '+Buffer.from('fixture:offline').toString('base64'));
+    if(target.pathname==='/api/campaigns'){
+      check('POST','listmonk','create');
+      const {body,...fields}=JSON.parse(options.body);
+      assert.deepEqual(fields,{name:'local-news',type:'regular',content_type:'html',subject:'Local news',lists:[8009]});
+      assert(body.includes('<p>Recording 509 اختبار</p>'));
+      assert(body.includes('<img src="'+image+'" alt="One pixel صورة">'));
+      return Response.json({data:{id:6009,uuid:'campaign-6009'}});
+    }
+    assert.equal(target.pathname,'/api/campaigns/6009/status');
+    check('PUT','listmonk','start');
+    assert.deepEqual(JSON.parse(options.body),{status:'running'});
+    return Response.json({data:{status:'running'}});
+  }
   assert.equal(options.method,'POST');
   if (target.href==='https://api.linkedin.com/rest/posts') {
     const page=token==='Bearer recording-linkedin-page';

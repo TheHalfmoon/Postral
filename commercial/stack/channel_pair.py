@@ -1,6 +1,7 @@
 """Check scheduled posts against the actual retained adapters with no external network."""
 from datetime import datetime, timedelta, timezone
 import time
+import subprocess
 
 import check as app
 from journey import api, request
@@ -10,6 +11,10 @@ from journey import api, request
 CHANNELS = {
     'linkedin': ('501','urn:li:share:6001','https://www.linkedin.com/feed/update/urn:li:share:6001'),
     'linkedin-page': ('502','urn:li:share:6002','https://www.linkedin.com/feed/update/urn:li:share:6002'),
+    'instagram': ('506','6006','https://www.instagram.com/p/6006/'),
+    'instagram-standalone': ('507','6007','https://www.instagram.com/p/6007/'),
+    'pinterest': ('508','6008','https://www.pinterest.com/pin/6008'),
+    'listmonk': ('509','campaign-6009','https://letters.example.invalid/api/campaigns/6009/preview'),
     'facebook': ('503','503_6003','https://www.facebook.com/503/posts/6003'),
     'mastodon': ('504','903','https://news.example.invalid/statuses/903'),
     'gmb': ('accounts/505/locations/705','accounts/505/locations/705/localPosts/6005',
@@ -18,8 +23,16 @@ CHANNELS = {
 
 
 def publish(a,b,await_workflow,capture,image):
-    # Start all five timers first. LinkedIn uses a durable wait between arming
+    # Start all timers first. LinkedIn uses a durable wait between arming
     # and confirming the creation. Check they share no grants or receipts.
+    # Use the built application's own instance settings format and transient
+    # secret. Neither a secret nor the sealed settings leave this namespace.
+    script="""const {AuthService}=require('./dist/libraries/helpers/src/auth/auth.service.js');
+      process.stdout.write(AuthService.fixedEncryption(JSON.stringify({
+        url:'https://letters.example.invalid',username:'fixture',password:'offline'})));"""
+    sealed=subprocess.check_output(['node','--experimental-require-module','-e',script],
+                                    cwd=app.ROOT/'apps/backend',text=True,timeout=10)
+    assert sealed
     pending={}
     results={}
     calls=app.LAB/'paired-channels'
@@ -34,8 +47,29 @@ def publish(a,b,await_workflow,capture,image):
                 org=a[1],channel=channel,internal=internal,provider=provider)
         due=(datetime.now(timezone.utc)+timedelta(seconds=12)).strftime('%Y-%m-%dT%H:%M:%S.000Z')
         text='Recording '+internal.split('/')[-1]+' اختبار'
-        media=[image] if provider=='gmb' else []
-        post={'integration':{'id':channel},'settings':{'__type':provider},'value':[{'content':text,'image':media}]}
+        media=[dict(image,alt='One pixel صورة')] if provider in (
+            'gmb','instagram','instagram-standalone','pinterest') else []
+        settings={'__type':provider}
+        if provider.startswith('instagram'):
+            settings['post_type']='post'
+        if provider=='pinterest':
+            settings['board']='8008'
+        if provider=='listmonk':
+            app.sql("""UPDATE "Integration" SET "customInstanceDetails"=:'sealed'
+                       WHERE id=:'channel' AND "organizationId"=:'org' """,
+                    sealed=sealed,channel=channel,org=a[1])
+            settings.update(subject='Local news',preview='Local',list='8009')
+            text='<p>'+text+'</p><img src="'+image['path']+'" alt="One pixel صورة">'
+        post={'integration':{'id':channel},'settings':settings,'value':[{'content':text,'image':media}]}
+        if provider=='gmb':
+            invalid=dict(post,value=[{'content':text,'image':media+media}])
+            before=app.sql("""SELECT count(*) FROM "Post" WHERE "integrationId"=:'channel' """,channel=channel)
+            issue,=api('/posts/valid',cookie=a[0],body={'posts':[invalid]},status=201)
+            assert issue['errors']=='Google My Business posts can only have one image'
+            refusal=api('/posts',cookie=a[0],body={'date':due,'type':'schedule','tags':[],'shortLink':False,
+                                                  'posts':[invalid]},status=400)
+            assert refusal['provider']==provider and refusal['message']==issue['errors']
+            assert app.sql("""SELECT count(*) FROM "Post" WHERE "integrationId"=:'channel' """,channel=channel)==before=='0'
         ticket,=api('/posts',cookie=a[0],body={'date':due,'type':'schedule','tags':[],'shortLink':False,
                                                 'posts':[post]},status=201)
         key=ticket['postId']
@@ -43,7 +77,7 @@ def publish(a,b,await_workflow,capture,image):
         queued,=api(path,cookie=a[0])['posts']
         assert queued['state']=='QUEUE' and not queued['releaseId'] and queued['publishDate']==due
         run=await_workflow(key,'waiting')
-        assert not calls.exists() or provider not in calls.read_text().splitlines()
+        assert not calls.exists() or not any(row.split(':')[0]==provider for row in calls.read_text().splitlines())
         request(path,cookie=b[0],status=404)
         pending[provider]=(key,run,text,due,channel,media)
     deadline=time.monotonic()+90
@@ -64,6 +98,8 @@ def publish(a,b,await_workflow,capture,image):
                        receipt=receipt,channel=channel,due=due,org=a[1])=='1'
         assert await_workflow(key,'completed')==run
         results[provider]=dict(receipt=receipt,url=link,media='png' if media else 'text')
+        if provider=='listmonk':
+            results[provider]['media']='inline'
         if provider=='mastodon':
             report='/analytics/'+channel+'/posts?date=7'
             assert api(report,cookie=b[0])==[]
@@ -77,6 +113,20 @@ def publish(a,b,await_workflow,capture,image):
         # Keep history intact, withdraw the seeded channel from later scenarios.
         app.sql("""UPDATE "Integration" SET "deletedAt"=now() WHERE id=:'channel'
                    AND "organizationId"=:'org' """,channel=channel,org=a[1])
-    assert sorted(calls.read_text().splitlines())==sorted(CHANNELS)
+    sequences={}
+    for provider in CHANNELS:
+        expected={
+            'instagram':['create','check','publish','link'],
+            'instagram-standalone':['create','check','publish','link'],
+            'pinterest':['owner','publish'],
+            'listmonk':['create','start'],
+        }.get(provider,['publish'])
+        events=[row.split(':')[-1] if ':' in row else 'publish' for row in calls.read_text().splitlines()
+                if row.split(':')[0]==provider]
+        assert events==expected
+        sequences[provider]=events
+    assert sum(map(len,sequences.values()))==len(calls.read_text().splitlines())
+    capture('PR-FUNC-1620',transport='offline',inline='listmonk',attached=['instagram','instagram-standalone','pinterest'],
+            alt='One pixel صورة',multiImage={'provider':'gmb','status':400,'writes':0})
     capture('controlledChannels',transport='offline',grants='synthetic',results=results,
-            workerRetries=0,foreign=404,requestsPerChannel=1)
+            workerRetries=0,foreign=404,requests=sequences)

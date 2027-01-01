@@ -989,6 +989,11 @@ def webhook(a):
     observed=[json.loads(line) for line in (app.LAB/'paired-hooks').read_text().splitlines()]
     redirects='default' if reference else 'error'
     assert observed==[[suffix,event,redirects] for suffix in ('accepted','unavailable','interrupted')]
+    redirected=api(path+'/send?'+urlencode({'url':base+'/redirect'}),cookie=a[0],body=event,status=201)
+    assert redirected['send'] is reference
+    received=(app.LAB/'paired-307').read_text().splitlines()
+    assert received==(['/first','/second'] if reference else ['/first'])
+    diagnostics['redirect307']=received
     change('DELETE',path+'/'+created['id'],a[0])
     assert api(path,cookie=a[0])==[]
     capture('SRC-467fddd76c',channel=channel,updated=True,remaining=0,send=responses,redirect=redirects)

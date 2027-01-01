@@ -17,6 +17,9 @@ def compare(directory, candidate):
             print('INTENTIONAL',side,'connection limit product name',brand)
         if 'PR-FUNC-1609' in result['observations']:
             assert result['diagnostics']['storedDirections']==[side=='candidate']*2
+        follow=result['diagnostics']['redirect307']
+        assert follow==(['/first','/second'] if side=='reference' else ['/first'])
+        print('REDIRECT 307',side,follow)
         late=result['diagnostics']['lateStart']
         expected={'state':'ERROR','error':'Already posted','unchanged':False} if side=='reference' else {
             'state':'DRAFT','error':None,'unchanged':True}
@@ -58,7 +61,7 @@ def compare(directory, candidate):
                 'PR-FUNC-1626','PR-FUNC-1624','PR-FUNC-1612','PR-FUNC-1611','PR-FUNC-1615','PR-FUNC-1623',
                 'SRC-f9c28788bf','SRC-81e1b460de','SRC-f556aad7b9',
                 'SRC-8b367d888b','SRC-e9bca5d376',
-                'SRC-467fddd76c','PR-FUNC-1627','PR-FUNC-1613','PR-FUNC-1609','controlledConnection','controlledContent','controlledDelivery','controlledChannels','controlledMedia','PR-FUNC-1619'}
+                'SRC-467fddd76c','PR-FUNC-1627','PR-FUNC-1613','PR-FUNC-1609','controlledConnection','controlledContent','controlledDelivery','PR-FUNC-1620','controlledChannels','controlledMedia','PR-FUNC-1619'}
     for key in sorted(required & left.keys() & right.keys()):
         if key=='PR-FUNC-1609':
             before,after=left[key].copy(),right[key].copy()
