@@ -351,8 +351,8 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
             gap='Confirm owner edits in both languages and persistence through restart. External mail transport and profile images remain separate.'
         if key=='CP-08-04':
             status='PARTIAL'
-            implementation='Local password recovery, English and Arabic, single-use mail link, concurrent submission, session revocation and sign-in with the new credential.'
-            gap='Verify the account audit, disabled membership and outsider outcomes. External mail delivery remains separate.'
+            implementation='Local password recovery, English and Arabic, single-use mail link, concurrent submission and sign-in with the new credential. The reset advances the session cutoff.'
+            gap='Verify explicit cookie replay, account audit, disabled membership and outsider outcomes. External mail delivery remains separate.'
             evidence=hosted+['apps/backend/src/services/auth/auth.service.ts','apps/backend/src/services/auth/auth.middleware.ts',
                 'libraries/nestjs-libraries/src/database/prisma/users/users.repository.ts',ui+'commercial/access.tsx','commercial/stack/browser.py','commercial/db/024.sql']
         if key in ('CP-08-15','CP-19-18'):
@@ -372,6 +372,16 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
         if key=='CP-15-X03':
             evidence+=['commercial/db/001.sql','commercial/db/008.sql','commercial/db/011.sql',
                 'commercial/db/delivery-test.cjs','commercial/db/worker-test.cjs']
+        if key=='CP-18-13':
+            status='VERIFIED'
+            implementation='A current platform operator records a previously inspected publication failure. Concurrent requests return one incident, with separate creation and read audits. Revocation denies access. The response contains only a reference and opening time.'
+            evidence=hosted+[routes+'commercial.routes.ts',ui+'commercial/console.tsx','commercial/db/027.sql','commercial/db/trace-test.cjs','docs/commercial/operations.md']
+            gap='Publication incident records only. Staffing, notifications, resolution and reconciliation remain separate.'
+        if key=='CP-16-12':
+            status='PARTIAL'
+            implementation='Server ranking across the full seven or thirty day workspace cohort before pagination, with ties by confirmation time and missing counts last. Only matching post revisions supply a text excerpt.'
+            evidence=hosted+[routes+'commercial.routes.ts',ui+'commercial/clients.tsx','commercial/db/worker-test.cjs','commercial/console/test.cjs']
+            gap='Public Mastodon counters only. A vendor period report and authorized live receipt remain outstanding.'
         if key=='CP-16-10':
             status='PARTIAL'
             implementation='Seven or thirty rolling 24-hour buckets for confirmed Mastodon posts, including inactive days and confirmations beyond the 100-row page. The client displays exact UTC intervals in both languages.'

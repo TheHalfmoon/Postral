@@ -33,6 +33,12 @@ Actual publication requires separate authorization. The [feature check](../../li
 
 The owner can give support a failed attempt reference from **Publishing history** in `/billing`. An authorized platform operator can inspect it in `/admin/operations`. The audit records the actor and reference. The response includes the failure state, times and a retry prohibition. Customer content, tokens and account identifiers are excluded. The operator cannot retry the post here. The operations page distinguishes records in the Post error state from the queue and archived delivery outcomes. Impersonation is refused on Cloud account, delivery, media, subscription and Studio routes.
 
+### Record a publication incident
+
+In `/admin/operations`, inspect the failed publication reference supplied through the approved support channel. Confirm the observed state, then choose **Record or retrieve incident**. Save the returned incident reference in the restricted case. An existing record returns its original reference. A revoked operator must stop and hand the publication reference to an authorized operator for fresh inspection.
+
+The record links a publication attempt, organization, operator, failure classification and opening time. It contains no message body or provider credentials. Reads and creation are audited. Creation does not notify the provider, contact the customer, settle an uncertain delivery, or authorize another attempt. Escalate a missing acknowledgement for receipt reconciliation. Follow the incident procedure below for containment and communications.
+
 ## AI and reporting
 
 `/studio` accepts an explicit selection from a workspace owner. Without a model it supports manual editing. For isolated inference tests, provision a dedicated Ollama daemon in the backend network namespace, with verified local model rights, outbound network denied, remote inference disabled and prompt logging off. The only endpoint used by the new route is `127.0.0.1:11434/api/chat`. The server requires both `POSTRAL_STUDIO_OFFLINE=1` and a pre-provisioned `POSTRAL_STUDIO_MODEL`. These settings alone cannot guarantee process isolation. Do not enable them on a shared or unreviewed inference host. There is no client-supplied URL, auto-install or agent tool execution.

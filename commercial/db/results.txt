@@ -41,4 +41,4 @@ PASS issuer document binding, duplicate import, changed bytes and amounts, owner
 PASS campaign proposals, rollback, competing single and batch saves, scoped and independent approvals, edit invalidation, no dispatch and closure
 PASS Cloud controller + Prisma · counts, redaction, operator grant, single audit record and revocation
 PASS restored job authority differs from source database
-PASS logical backup and clean database restore · 113 tables, rows, sequences, triggers, constraints, Cloud functions, role, audit and quota
+PASS logical backup and clean database restore · 114 tables, rows, sequences, triggers, constraints, Cloud functions, role, audit and quota

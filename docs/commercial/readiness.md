@@ -16,7 +16,7 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 15 | 0 | 4 | 13 |
 | Customer journeys | 25 | 18 | 0 | 6 | 1 |
-| Capabilities | 516 | 72 | 138 | 2 | 304 |
+| Capabilities | 516 | 73 | 139 | 2 | 302 |
 
 ## Preserved V1 records
 
@@ -97,10 +97,10 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | CW02 · Application integration | 15 | 6 | 2 | 0 | 7 |
 | CW03 · Organizations, workspaces and brands | 42 | 11 | 14 | 0 | 17 |
 | CW04 · Subscriptions and limits | 53 | 3 | 32 | 0 | 18 |
-| CW05 · Public pages, onboarding and consoles | 51 | 34 | 1 | 0 | 16 |
+| CW05 · Public pages, onboarding and consoles | 51 | 35 | 1 | 0 | 15 |
 | CW06 · Content, media and approvals | 66 | 14 | 2 | 0 | 50 |
 | CW07 · Channels and publishing | 66 | 0 | 28 | 0 | 38 |
-| CW08 · Analytics, AI and developer tools | 124 | 2 | 17 | 0 | 105 |
+| CW08 · Analytics, AI and developer tools | 124 | 2 | 18 | 0 | 104 |
 | CW09 · Community and native clients | 15 | 0 | 0 | 1 | 14 |
 | CW10 · Operations, costs and privacy | 77 | 2 | 37 | 1 | 37 |
 
@@ -152,7 +152,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-08-01 | Account registration | PARTIAL | Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison. |
 | CP-08-02 | Email verification | PARTIAL | Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison. |
 | CP-08-03 | Sign in | PARTIAL | Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison. |
-| CP-08-04 | Password recovery | PARTIAL | Verify the account audit, disabled membership and outsider outcomes. External mail delivery remains separate. |
+| CP-08-04 | Password recovery | PARTIAL | Verify explicit cookie replay, account audit, disabled membership and outsider outcomes. External mail delivery remains separate. |
 | CP-08-05 | Optional supported identity providers | OPEN | Complete end-to-end verification and close differences for Optional supported identity providers. |
 | CP-08-06 | Session management | PARTIAL | Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison. |
 | CP-08-07 | Multi-factor authentication | OPEN | Complete end-to-end verification and close differences for Multi-factor authentication. |
@@ -301,7 +301,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-18-10 | Publishing queue health | VERIFIED | Read-only operations and trial counts. No support ticket closure or automated retries. |
 | CP-18-11 | Failed job management | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
 | CP-18-12 | Customer support workflows | VERIFIED | Read-only operations and trial counts. No support ticket closure or automated retries. |
-| CP-18-13 | Incident records | OPEN | Complete end-to-end verification and close differences for Incident records. |
+| CP-18-13 | Incident records | VERIFIED | Publication incident records only. Staffing, notifications, resolution and reconciliation remain separate. |
 | CP-18-14 | Service configuration | OPEN | Complete end-to-end verification and close differences for Service configuration. |
 | CP-18-15 | Operational analytics | VERIFIED | Read-only operations and trial counts. No support ticket closure or automated retries. |
 | CP-18-16 | Feature configuration | OPEN | Complete end-to-end verification and close differences for Feature configuration. |
@@ -495,7 +495,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-16-09 | Historical trends | OPEN | Complete end-to-end verification and close differences for Historical trends. |
 | CP-16-10 | Publishing frequency | PARTIAL | Counts use local confirmation timestamps. Vendor period reconciliation and authorized account evidence remain open. |
 | CP-16-11 | Campaign analytics | OPEN | Complete end-to-end verification and close differences for Campaign analytics. |
-| CP-16-12 | Best-performing content | OPEN | Complete end-to-end verification and close differences for Best-performing content. |
+| CP-16-12 | Best-performing content | PARTIAL | Public Mastodon counters only. A vendor period report and authorized live receipt remain outstanding. |
 | CP-16-13 | Recommended publishing times | OPEN | Complete end-to-end verification and close differences for Recommended publishing times. |
 | CP-16-14 | CSV exports | PARTIAL | Complete end-to-end verification and close differences for CSV exports. |
 | CP-16-15 | PDF reports | PARTIAL | Complete end-to-end verification and close differences for PDF reports. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `5f03c977139a`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `db4503cc26fc`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

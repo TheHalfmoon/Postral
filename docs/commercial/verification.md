@@ -2,6 +2,14 @@
 
 **No customer launch.** This extends [the founder-reviewed revision](https://github.com/TheHalfmoon/Postral/commit/beec674fb570e776c8bb8cabf77940fa49f012f2). The [current register and decision](readiness.md) and [searchable bilingual dashboard](dashboard.html) are generated from the same data. Open the HTML from a source checkout. Neither a local proof nor the existence of a feature grants commercial acceptance.
 
+## Comparing confirmed posts
+
+[Ranking changes](https://github.com/TheHalfmoon/Postral/commit/93a3592ad8c67d120d48e8c4bf66c05855a73aa1) passed [mounted screen and PostgreSQL checks](https://github.com/TheHalfmoon/Postral/actions/runs/53081792033). An older post outside the first page led the thirty-day reply ranking. The seven-day query excluded it, and both windows excluded a higher count at 31 days. The tests withheld a mismatched text revision, sorted a known zero above unavailable observations and preserved totals across ordering changes. These synthetic measurements cannot establish provider reporting periods or close CJ13.
+
+## Publication incidents
+
+[Incident implementation](https://github.com/TheHalfmoon/Postral/commit/c4d28552be5a12d913fd7d8f159e635e6837acbf) passed the [full engineering checks](https://github.com/TheHalfmoon/Postral/actions/runs/53081318105). The retained controller refused an ordinary account, an operator without a matching inspection, a mismatched status, an extra tenant parameter and a revoked operator. Competing requests returned one incident ID and timestamp. The audit recorded one creation and one read. Customer history remained unchanged. The schema restore included 114 tables. Windows, macOS and Linux engineering rehearsals passed. No incident was sent to an external system.
+
 ## Personal profile and communication settings
 
 [Profile changes](https://github.com/TheHalfmoon/Postral/commit/1dd86a1661d19521d4f6e17dd23df2ea75ed8339) update the retained account name, short bio and four email preferences. A current direct session determines the actor. The same revision cannot overwrite a competing edit. An account audit stores the action and actor, with no copied name, bio, address or preference values.
@@ -16,7 +24,7 @@
 
 ## Password recovery and runtime connections
 
-[Local recovery](https://github.com/TheHalfmoon/Postral/commit/1a4796209574db37ef2cfb1962af24091eb677f8) passed [retained application checks](https://github.com/TheHalfmoon/Postral/actions/runs/53077145061) and [four Chromium profiles](https://github.com/TheHalfmoon/Postral/actions/runs/53077141567). Each profile submitted two different passwords against one emailed link. Exactly one succeeded. The earlier session received 401, the previous password failed, and the replacement recovered the same organization. This uses loopback mail. External mail delivery remains unqualified.
+[Local recovery](https://github.com/TheHalfmoon/Postral/commit/1a4796209574db37ef2cfb1962af24091eb677f8) passed [retained application checks](https://github.com/TheHalfmoon/Postral/actions/runs/53077145061) and [four Chromium profiles](https://github.com/TheHalfmoon/Postral/actions/runs/53077141567). Each profile submitted two different passwords against one emailed link. Exactly one succeeded. The previous password failed and the replacement recovered the same organization. The request client returned 401, but can omit Secure cookies on HTTP loopback. That response alone does not prove revocation. [The revised test](https://github.com/TheHalfmoon/Postral/commit/2d77eb26ec9c39608427e92a1ab121761dd7174e) captures an HTTP-only browser cookie in memory, verifies access to the expected organization, then replays the identical cookie after reset. The membership test also requires access to return after reactivation. This uses loopback mail. External mail delivery remains unqualified.
 
 [The origin probe](https://github.com/TheHalfmoon/Postral/commit/174ec3d59539c0651b0a327a262e598d059703cb) recorded only local Node connections but [failed the browser assertion](https://github.com/TheHalfmoon/Postral/actions/runs/53077418338). The profile check compares all routed requests with the isolated marketing, Next and Nest origins. Native transports outside the Node probe require separate evidence. The [full engineering rehearsal](https://github.com/TheHalfmoon/Postral/actions/runs/53077883772) passed on Ubuntu, Windows and Apple Silicon. These unsigned kits do not qualify customer installation.
 

@@ -1061,8 +1061,8 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "Local password recovery, English and Arabic, single-use mail link, concurrent submission, session revocation and sign-in with the new credential.",
-      "gap": "Verify the account audit, disabled membership and outsider outcomes. External mail delivery remains separate.",
+      "implementation": "Local password recovery, English and Arabic, single-use mail link, concurrent submission and sign-in with the new credential. The reset advances the session cutoff.",
+      "gap": "Verify explicit cookie replay, account audit, disabled membership and outsider outcomes. External mail delivery remains separate.",
       "dependencies": [
         "CW02"
       ],
@@ -5254,16 +5254,25 @@
         "apps/frontend/src/components/analytics",
         "apps/backend/src/api/routes/analytics.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Best-performing content.",
+      "implementation": "Server ranking across the full seven or thirty day workspace cohort before pagination, with ties by confirmation time and missing counts last. Only matching post revisions supply a text excerpt.",
+      "gap": "Public Mastodon counters only. A vendor period report and authorized live receipt remain outstanding.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "Best-performing content — Compare totals for a fixed period with provider records, true zero, missing metrics and expired access.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/clients.tsx",
+        "commercial/db/worker-test.cjs",
+        "commercial/console/test.cjs"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-16-13",
@@ -6140,8 +6149,8 @@
         "apps/backend/src/api/routes/admin.controller.ts",
         "apps/frontend/src/components/admin"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Incident records.",
+      "implementation": "A current platform operator records a previously inspected publication failure. Concurrent requests return one incident, with separate creation and read audits. Revocation denies access. The response contains only a reference and opening time.",
+      "gap": "Publication incident records only. Staffing, notifications, resolution and reconciliation remain separate.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -6149,8 +6158,18 @@
       ],
       "order": "CW05",
       "acceptance": "Incident records — Deny ordinary users. Verify a scoped operator action leaves a durable record without disclosing customer content.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/api/routes/commercial.routes.ts",
+        "apps/frontend/src/components/commercial/console.tsx",
+        "commercial/db/027.sql",
+        "commercial/db/trace-test.cjs",
+        "docs/commercial/operations.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-18-14",

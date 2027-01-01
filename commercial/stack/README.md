@@ -18,6 +18,8 @@ The isolated test uses a loopback mailbox. Never copy a recovery URL into report
 
 ## Client reports and export
 
+Choose **Order confirmed posts by** to compare favorites, boosts, replies or quotes. The report sorts all matching confirmations before displaying the first 100. Recent confirmations win ties. Posts without a measurement appear last. Counts show the most recent public reading. Older posts may have had more time to collect reactions. A missing text excerpt means the current content could not be matched to the original delivery.
+
 On `/billing`, open Client reports and select the workspace. Choose seven or thirty days. The period applies to confirmations. Counts show the latest available measurement for each confirmed post. Coverage gives the number measured, including zero. The display shows at most 30 drafts and 100 confirmed posts. The archive covers the selected workspace independently of this period and these display limits. Keep the downloaded archive private. It contains customer text and media.
 
 The publication chart includes days with zero confirmations. Each interval is 24 hours ending at the next boundary shown in UTC. The last interval ends when the report runs. These are counts of posts confirmed by Postral. The visible engagement counters are latest observations for that set of posts. They do not measure how much engagement occurred during each day.
