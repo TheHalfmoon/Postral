@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Postral • Founder actions</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;background:#f4f6fa;color:#172644;font:16px/1.55 system-ui,sans-serif;padding:clamp(12px,3vw,36px)}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #c4cee2;padding-bottom:16px}strong{font-size:23px;letter-spacing:-.5px}
+h1{font-size:clamp(28px,5vw,46px);letter-spacing:-.025em;line-height:1.25;margin-bottom:10px}
+[dir=rtl] h1{letter-spacing:normal}p{margin:5px 0 16px}button,input,select{border:1px solid #8192ae;background:white;padding:10px;border-radius:9px;font:inherit;color:inherit;max-width:100%;min-height:46px}
+button,select{cursor:pointer}a{color:#2449ad;text-underline-offset:4px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-block:18px}
+article,aside{padding:20px;background:white;border-radius:15px;border:1px solid #d6deec;overflow-wrap:anywhere}
+h2{margin:0 0 10px;font-size:21px}small{color:#685116;background:#fff2c3;display:inline-block;border-radius:6px;padding:3px 9px;margin-bottom:10px}
+b{color:#235950}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:#14233d;color:#e6f5fc;border-radius:10px}
+aside{margin-block:20px;border-top:4px solid #2858c7}label{display:block;margin-block:10px}select{margin-inline-start:8px}*:focus-visible{outline:3px solid #2864f4;outline-offset:3px}
+</style>
+<header><strong>Postral</strong><button id="locale"></button></header>
+<main><h1></h1><p id="hint"></p><nav><input type="search" id="find"><output id="count"></output><a href="#setup" id="jump"></a></nav>
+<section></section><aside id="setup"><h2></h2><p id="warn"></p><label><span></span><select></select></label><p id="status"></p><pre dir="ltr"></pre><a id="portal" rel="noreferrer"></a></aside></main>
+<script>
+'use strict';
+const [actions,channels]=/*DATA*/;
+const q=s=>document.querySelector(s);
+let ar=Number(location.hash==='#ar');
+const t=(en,arabic)=>ar?arabic:en;
+const element=(tag,text,parent)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
+function cards(){
+ const list=q('section');list.replaceChildren();
+ for(const row of actions){
+  if(!row.join(' ').toLowerCase().includes(q('#find').value.toLowerCase().trim()))continue;
+  const card=element('article','',list);
+  element('small',t('Required for ','مطلوب من أجل ')+row[2+ar],card);
+  element('h2',row[ar],card);
+  for(const [i,name] of [[4,t('Founder','المؤسس')],[6,t('Engineering','الهندسة')],[8,t('Cost','التكلفة')]]){
+   element('b',name,card);element('p',row[i+ar],card)
+  }
+  element('a',t('Reference ↗','المرجع ↗'),card).href=row[10]
+ }
+ q('#count').textContent=list.childElementCount+' / '+actions.length;
+}
+const select=q('select');
+channels.forEach(([key])=>element('option',key,select));
+function provider(){
+ const [,url,path,keys,active,grant,method]=channels[select.selectedIndex];
+ q('#status').textContent=active?t('Registered adapter · live access unverified','موصل مسجل · الوصول الفعلي غير مؤكد'):t('Unregistered · keep disabled','غير مسجل · اتركه معطلا');
+ q('pre').textContent=['# '+(grant||method),path?'# https://app.example.invalid'+path:'# '+t('Confirm account setup','تحقق من إعداد الحساب'),...keys.map(k=>k+'=')].join('\n');
+ q('#portal').textContent=t('Developer reference ↗','مرجع المطور ↗');q('#portal').href=url
+}
+function render(){
+ document.documentElement.lang=t('en','ar');document.documentElement.dir=t('ltr','rtl');
+ q('#locale').textContent=t('العربية','English');q('h1').textContent=t('Founder decisions','قرارات المؤسس');
+ document.title='Postral • '+q('h1').textContent;
+ q('#hint').textContent=t('Release is on hold. Each decision applies only to its stated scope. Keep private evidence in restricted storage.','الإطلاق معلق. ينطبق كل قرار على نطاقه المحدد فقط. احتفظ بالأدلة الخاصة في مساحة محمية.');
+ q('#find').placeholder=t('Filter actions','تصفية الإجراءات');q('#find').setAttribute('aria-label',q('#find').placeholder);
+ q('#jump').textContent=q('aside h2').textContent=t('Channel setup','إعداد القنوات');
+ q('span').textContent=t('Platform','المنصة');
+ q('#warn').textContent=t('Public configuration template only. Confirm permissions and callbacks. Keep keys in a secret manager. Never enter secrets here.','قالب إعداد عام فقط. تحقق من الأذونات وعناوين العودة واحفظ المفاتيح في مدير أسرار. لا تدخل أسرارا هنا.');
+ cards();provider()
+}
+q('#locale').onclick=()=>{ar=1-ar;render()};q('#find').oninput=cards;select.onchange=provider;render()
+</script></html>

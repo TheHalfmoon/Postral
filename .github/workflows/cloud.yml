@@ -23,6 +23,7 @@ jobs:
         run: |
           python3 -B commercial/economics/test_model.py
           python3 -B commercial/stack/health_test.py -v
+          python3 -B commercial/founder.py --check
           python3 -B commercial/matrix.py --check
           python3 -B commercial/report.py --check
           python3 -B tools/github-report.py --check

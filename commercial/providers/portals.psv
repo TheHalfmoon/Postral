@@ -1,0 +1,36 @@
+bluesky|https://docs.bsky.app/|PDS account and app password|Confirm PDS moderation policy
+devto|https://developers.forem.com/api/|Author API key|Validate organization publishing role
+discord|https://discord.com/developers/applications|Guild bot application|Check bot verification and privileged intents
+dribbble|https://developer.dribbble.com/|Designer OAuth application|Confirm upload access
+facebook|https://developers.facebook.com/docs/pages-api/|Page manager via Meta app|Check advanced access and business verification
+gmb|https://developers.google.com/my-business/content/prereqs|Business Profile project|Request API access and verify business location
+hashnode|https://apidocs.hashnode.com/|Publication author token|Confirm publication membership
+instagram|https://developers.facebook.com/docs/instagram-platform/|Professional account linked to Page|Review publishing scopes and business verification
+instagram-standalone|https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/|Professional account via Instagram Login|Review advanced access and business verification
+kick|https://dev.kick.com/|Channel OAuth application|Confirm chat permission and channel policy
+lemmy|https://join-lemmy.org/docs/|Instance user|Check community posting permissions
+linkedin|https://www.linkedin.com/developers/apps|Member OAuth application|Enable Sign In and Share products
+linkedin-page|https://www.linkedin.com/developers/apps|Company administrator OAuth application|Request Community Management access and organization verification
+listmonk|https://listmonk.app/docs/apis/apis/|Instance API user|Check campaign rights and consent
+mastodon|https://docs.joinmastodon.org/methods/apps/|Instance application|Confirm instance rules and allowed redirect
+mastodon-custom|https://docs.joinmastodon.org/methods/apps/|Custom instance application|Resolve disabled registration before onboarding
+medium|https://github.com/Medium/medium-api-docs|Existing author integration|Confirm legacy access before offering connection
+mewe|https://mewe.com/|Partner application|Obtain current partner API terms
+moltbook|https://www.moltbook.com/skill.md|Registered agent|Confirm owner verification and automated posting policy
+nostr|https://github.com/nostr-protocol/nips|Isolated signing identity|Check relay permissions and cost
+pinterest|https://developers.pinterest.com/apps/|Business application|Review trial and standard access
+reddit|https://developers.reddit.com/|Web OAuth application|Obtain explicit commercial data access terms
+skool|https://www.skool.com/|Community administrator|Confirm supported posting API and agreement
+slack|https://api.slack.com/apps|Workspace application|Check admin installation and distribution review
+telegram|https://core.telegram.org/bots/api|Bot and channel administrator|Authorize posting to isolated channel
+threads|https://developers.facebook.com/docs/threads/|Threads use case in Meta app|Confirm app review and business verification
+tiktok|https://developers.tiktok.com/doc/content-posting-api-get-started/|Creator posting application|Request Direct Post audit and review consent UX
+tiktok-business|https://business-api.tiktok.com/portal|Business API application|Confirm organic publishing approval and business identity
+tumblr|https://www.tumblr.com/oauth/apps|Blog OAuth client|Confirm target blog rights
+twitch|https://dev.twitch.tv/console/apps|Chat OAuth application|Confirm channel moderation and bot limits
+vk|https://dev.vk.com/|VK ID application|Confirm wall posting rights and app moderation
+whop|https://dev.whop.com/|Whop application|Review company permissions and distribution terms
+wordpress|https://developer.wordpress.org/rest-api/|Site author application password|Confirm HTTPS and media capability
+wrapcast|https://docs.neynar.com/|Farcaster signer|Verify signer custody and service pricing
+x|https://docs.x.com/x-api/getting-started/pricing|Developer project with user access|Metered credits. Check write and media prices before use
+youtube|https://developers.google.com/youtube/v3/docs/videos/insert|YouTube Data API project|Verify OAuth and upload audit for public visibility
