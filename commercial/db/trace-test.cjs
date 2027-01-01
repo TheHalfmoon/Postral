@@ -33,7 +33,7 @@ module.exports = async function traceChecks(db,routes,org,owner) {
   assert.equal(await count(),0);
   const incident=()=>routes.incident(owner,'incident',{reference:failure.id,status:'rejected'});
   await denied(404,incident);
-  let seen=0,reference;
+  let seen=0,reference,openedAt;
   const transition=(to,id=reference)=>routes.incident(owner,'incident',{
     reference:failure.id,status:'rejected',transition:{id,to}
   });
@@ -63,6 +63,7 @@ module.exports = async function traceChecks(db,routes,org,owner) {
       AND actor=${owner.id} AND target=${a.id}::text ORDER BY action`,
       [{action:'incident-opened'},{action:'incident-read'}]);
     reference=a.id;
+    openedAt=a.openedAt;
     assert.equal(a.phase,'open');
     await denied(409,()=>transition('closed'));
     await denied(409,()=>transition('reviewing',randomUUID()));
@@ -86,7 +87,25 @@ module.exports = async function traceChecks(db,routes,org,owner) {
   assert.equal(await count(),seen);
   await denied(404,incident);
   await denied(404,()=>transition('closed'));
+  // Read committed decisions through a new connection after operator access is gone.
+  await db.$disconnect();
+  await db.$connect();
+  const [record]=await db.$queryRaw`SELECT * FROM postral.publication_incident WHERE job=${failure.id}::uuid`;
+  assert.deepEqual(Object.keys(record).sort(),['actor','id','job','observed','opened_at','org','phase']);
+  assert.deepEqual(record,{
+    id:reference,job:failure.id,org:org.id,actor:owner.id,observed:'rejected',
+    opened_at:openedAt,phase:'closed',
+  });
+  assert(Number.isFinite(record.opened_at.getTime()));
+  assert.deepEqual(await db.$queryRaw`SELECT action FROM postral.audit
+    WHERE org=${org.id} AND actor=${owner.id} AND target=${reference}
+    AND action<>'incident-read' ORDER BY id`,[
+      {action:'incident-opened'},{action:'incident-reviewing'},{action:'incident-closed'},
+    ]);
+  await denied(404,incident);
+  assert.deepEqual((await routes.history({id:'console-other'},owner)).items,[]);
   assert.deepEqual((await history()).items,items.map(r=>r.id===failure.id?{...r,support:'closed'}:r));
+  console.log('PASS CP-18-11 scoped closed incident and operator audit survive reconnect without exposing content');
   console.log('PASS publication incident, concurrent open, inspection requirement, redacted audit and revocation');
   console.log('PASS scoped history, redacted per-reference diagnosis, grant revocation and audit with no job changes');
 };

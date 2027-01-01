@@ -107,6 +107,13 @@ sql <<'SQL'
 INSERT INTO "User"(id,email,"providerName",timezone,"updatedAt")
  VALUES('waiting','waiting@example.invalid','LOCAL',0,now());
 UPDATE postral.contract SET plan='professional' WHERE org='a';
+DO $$
+BEGIN
+ IF postral.capacity('a','channels') IS DISTINCT FROM 15 THEN RAISE EXCEPTION 'upgrade lost'; END IF;
+ UPDATE "Integration" SET disabled=false WHERE id='disconnected' AND disabled;
+ IF NOT FOUND THEN RAISE EXCEPTION 'sixth channel not admitted on upgrade'; END IF;
+ UPDATE "Integration" SET disabled=true WHERE id='disconnected';
+END $$;
 SQL
 last_slot member \
   "SELECT postral.team_change('a','owner','invite',(SELECT id FROM postral.space WHERE org='a'),(SELECT address FROM postral.team_address WHERE actor='other'),'Guest')" \
@@ -117,6 +124,17 @@ sql -c "UPDATE postral.contract SET plan='creator' WHERE org='a'"
 pg_ctl -D "$lab/db" -m fast -w stop >/dev/null
 start
 sql <<'SQL'
+DO $$
+BEGIN
+ IF postral.capacity('a','channels') IS DISTINCT FROM 5
+    OR (SELECT count(*) FROM "Integration" WHERE "organizationId"='a' AND NOT disabled AND "deletedAt" IS NULL)<>5
+ THEN RAISE EXCEPTION 'downgraded channel allowance or enabled set lost'; END IF;
+ BEGIN
+   UPDATE "Integration" SET disabled=false WHERE id='disconnected';
+   RAISE EXCEPTION 'sixth channel admitted after downgrade';
+ EXCEPTION WHEN check_violation THEN IF SQLERRM<>'channel limit reached' THEN RAISE; END IF; END;
+END $$;
+SELECT 'PASS CP-10-X01 sixth channel admitted on upgrade and denied after downgrade and PostgreSQL restart';
 DO $$
 BEGIN
  IF postral.seats('a')<>3 OR postral.capacity('a','members')<>1 OR EXISTS(SELECT FROM postral.visible_invite WHERE org='a') THEN

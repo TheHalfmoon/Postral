@@ -799,9 +799,9 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
   ): Promise<AnalyticsData[]> {
     // offset moves the window back, its length stays `date` days
     // an earlier window ends the day before the current one starts
-    const end = dayjs().subtract(offset ? offset + 1 : 0, 'day');
+    const end = dayjs().subtract(offset, 'day');
     const until = end.endOf('day').unix();
-    const since = end.subtract(date, 'day').unix();
+    const since = end.subtract(date - 1, 'day').startOf('day').unix();
 
     const { data, ...all } = await (
       await fetch(

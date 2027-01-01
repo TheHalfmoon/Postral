@@ -1,0 +1,22 @@
+{
+  "apps/frontend/src/components/platform-analytics/platform.analytics.tsx": [
+    {
+      "old": "              <div\n                key={integration.id}\n                onClick={() => {\n                  if (integration.refreshNeeded) {\n",
+      "new": "              <div\n                key={integration.id}\n                data-testid={`analytics-channel-${integration.id}`}\n                onClick={() => {\n                  if (integration.refreshNeeded) {\n"
+    },
+    {
+      "old": "                  {currentIntegration?.name}\n                </div>\n                <div className=\"text-[13px] text-textItemBlur\">\n                  {dayjs().subtract(keys, 'day').format('MMM D')} -{' '}\n                  {dayjs().format('MMM D, YYYY')}\n                </div>\n              </div>\n              <div className=\"flex p-[4px] border border-newTableBorder rounded-[8px] text-[14px] font-[500]\">\n",
+      "new": "                  {currentIntegration?.name}\n                </div>\n                {!['threads', 'gmb'].includes(currentIntegration.identifier) && (\n                  <div className=\"text-[13px] text-textItemBlur\">\n                    {dayjs().subtract(keys, 'day').format('MMM D')} -{' '}\n                    {dayjs().format('MMM D, YYYY')}\n                  </div>\n                )}\n              </div>\n              <div className=\"flex p-[4px] border border-newTableBorder rounded-[8px] text-[14px] font-[500]\">\n"
+    },
+    {
+      "old": "                    type=\"button\"\n                    key={option.key}\n                    onClick={() => setKey(option.key)}\n                    className={clsx(\n",
+      "new": "                    type=\"button\"\n                    key={option.key}\n                    aria-pressed={keys === option.key}\n                    data-testid={`analytics-days-${option.key}`}\n                    onClick={() => setKey(option.key)}\n                    className={clsx(\n"
+    }
+  ],
+  "apps/sdk/src/index.ts": [
+    {
+      "old": "  }\n}\n",
+      "new": "  }\n}\n\n/** For migrated clients, require an explicit deployment URL. There is no\n * automatic fallback to localhost or another operator's hosted service. */\nexport const createConfiguredClient = (\n  apiKey: string,\n  base = process.env.POSTRAL_API_ORIGIN\n): Postral => {\n  const invalid = () => new Error('Set POSTRAL_API_ORIGIN or supply a trusted API base URL');\n  if (!base || !/^https?:\\/\\/[^/]/i.test(base) || /[\\s\\\\?#]/.test(base)) {\n    throw invalid();\n  }\n  let url: URL;\n  try {\n    url = new URL(base);\n  } catch {\n    throw invalid();\n  }\n  const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);\n  if (url.username || url.password || (url.protocol !== 'https:' && !local)) {\n    throw invalid();\n  }\n  return new Postral(apiKey, url.href.replace(/\\/+$/, ''));\n};\n"
+    }
+  ]
+}

@@ -37,7 +37,7 @@
     },
     {
       "path": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts",
-      "sha256LF": "2db093bee49289ed8e70ddff588182a9ca0ced81b9aa83f74fe6ad8da522f597"
+      "sha256LF": "95ebf4cb3776f81ac7220dcde23fe38d81db563417ac91176178a1633898990a"
     },
     {
       "path": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts",

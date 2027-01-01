@@ -284,7 +284,7 @@ async function threads() {
     async (p,calls)=>{
       const rows=await p.analytics('104',fake,7);
       route(calls[0],'GET',base+'104/threads_insights',{...token,metric:info,period:'day',
-        since:String(Date.parse('2030-04-11T12:00:00Z')/1000),until:String(Date.parse('2030-04-18T23:59:59Z')/1000)});
+        since:String(Date.parse('2030-04-12T00:00:00Z')/1000),until:String(Date.parse('2030-04-18T23:59:59Z')/1000)});
       eq(metrics(rows),{Likes:0,Views:8});
       assert.ok(rows.every(r=>r.aggregation==='sum' && !('percentageChange' in r)));
     });

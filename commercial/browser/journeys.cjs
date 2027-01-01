@@ -1379,6 +1379,64 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   }
   await size(page);
   report('documents',lang,width);
+  mark('analytics-open');
+  assert.equal(await control('analytics-fixture',tag),true);
+  await page.goto(web+'/analytics');
+  const google='google-'+tag, threads='threads-'+tag;
+  const readings=(id,days)=>test('daily-'+id+'-'+days);
+  const calendarDay=offset=>new Date(Date.now()-offset*86400000).toISOString().slice(0,10);
+  const amount=n=>new Intl.NumberFormat(settings.locale).format(n);
+  await click('analytics-channel-'+google);
+  await readings(google,7).waitFor();
+  assert.equal(await test('analytics-channel-foreign-'+tag).count(),0);
+  mark('analytics-month');
+  await click('analytics-days-30');
+  const month=readings(google,30);
+  await month.locator('summary').click();
+  assert.equal(await month.locator('strong').innerText(),amount(28));
+  const absent=lang==='ar'?'غير متاح':'Unavailable';
+  const next=month.getByRole('button',{name:lang==='ar'?'التالي':'Next',exact:true});
+  for(let p=0;p<3;p++) {
+    if(p) await next.click();
+    const rows=await month.locator('tbody tr').evaluateAll(list=>list.map(row=>
+      [...row.cells].map(cell=>cell.textContent)));
+    assert.deepEqual(rows,Array.from({length:10},(_,i)=>{
+      const index=p*10+i;
+      return [calendarDay(29-index),index===1?absent:amount(index===0?0:1)];
+    }));
+  }
+  assert(await next.isDisabled());
+  mark('analytics-csv');
+  const analyticsDownload=page.waitForEvent('download');
+  await page.getByRole('button',{name:lang==='ar'?'تنزيل CSV':'Download CSV',exact:true}).click();
+  const csv=await analyticsDownload;
+  const chunks=[];
+  for await(const part of await csv.createReadStream()) chunks.push(part);
+  await csv.delete();
+  const lines=Buffer.concat(chunks).toString('utf8').trim().split('\r\n');
+  assert.equal(lines.length,32);
+  assert(lines[1].startsWith('"North",30,"Website Clicks",'));
+  assert(lines[1].includes(',28,') && lines[1].endsWith(lang==='ar'?'"جزئي"':'"Partial"'));
+  for(let i=0;i<30;i++) {
+    const row=lines[i+2];
+    assert(row.startsWith('"North",30,"Website Clicks",'));
+    assert(row.includes(`,"${calendarDay(29-i)}","",${i===1?'""':i===0?0:1},`));
+    assert.equal(row.endsWith('"'+absent+'"'),i===1);
+  }
+  mark('analytics-history');
+  await click('analytics-channel-'+threads);
+  const history=readings(threads,30);
+  await history.locator('summary').click();
+  assert.deepEqual(await history.locator('strong').allTextContents(),[amount(150),amount(90)]);
+  assert((await history.innerText()).includes(calendarDay(59)+' – '+calendarDay(30)));
+  mark('analytics-freshness');
+  assert.equal(await control('analytics-reconnect',tag),true);
+  await page.reload();
+  await click('analytics-channel-'+google);
+  await click('analytics-days-30');
+  await month.locator('summary').click();
+  assert.equal(await month.locator('strong').innerText(),amount(56));
+  report('analytics',lang,width);
   mark('recovery-baseline');
   const originalCookie=await snapshotCookies(ctx);
   const checkPrior=()=>ctx.request.get(api+'/commercial/overview',{

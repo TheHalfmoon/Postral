@@ -22,7 +22,10 @@ import { startMcp } from '@postral/nestjs-libraries/chat/start.mcp';
 import { trustedOrigins } from '@postral/backend/services/auth/auth.middleware';
 import { hasMoreArrayItemsThan } from '@postral/helpers/utils/array.items.limit';
 
+import { validateMobileCallback } from './mobile-callback';
+
 async function start() {
+  validateMobileCallback(process.env.MOBILE_APP_SCHEME);
   const app = await NestFactory.create(AppModule, {
     rawBody: true,
     // by request: the origins that may call depend on the path

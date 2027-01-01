@@ -26,6 +26,7 @@ PROGRESS = {
     'campaign': 'three reviewed proposals saved together, approval isolation, edit invalidation and zero dispatch',
     'returning': 'returning login and trial expiry',
     'documents': 'issuer PDF invoice and receipt checks, amount, currency, ownership and digest',
+    'analytics': 'Google Business and Threads account reads, daily pagination, history, CSV, reconnection and tenant scoping',
     'recovery': 'local mail recovery, concurrent reset, prior session and password invalidation',
     'origins': 'browser HTTP origins restricted to loopback site, web and API',
 }
@@ -399,6 +400,21 @@ def control(op, tag, messages, other, sql, restart, personal):
           WHERE d.org=:'org' AND r.campaign_id IS NOT NULL AND NOT EXISTS (
             SELECT FROM postral.dispatch q WHERE (q.org,q.post)=(d.org,d.post)
           );""",org=org)=='3'
+        return True
+    if op == 'analytics-fixture':
+        index = TAGS.index(tag)
+        sql("""INSERT INTO "Integration"(id,"internalId","organizationId",name,
+          "providerIdentifier",type,token,disabled,"refreshNeeded","inBetweenSteps",scopes)
+          VALUES (:'google',:'location',:'org','North','gmb','social','analytics-fixture',false,false,false,'[]'),
+                 (:'threads',:'account',:'org','South','threads','social','analytics-fixture',false,false,false,'[]'),
+                 (:'foreign',:'outside',:'other','Foreign','gmb','social','',false,false,false,'[]');""",
+            google='google-'+tag,threads='threads-'+tag,foreign='foreign-'+tag,org=org,other=other[1],
+            location=f'accounts/99/locations/991{index}1',account=f'992{index}',outside=f'accounts/99/locations/993{index}')
+        return True
+    if op == 'analytics-reconnect':
+        assert sql("""UPDATE "Integration" SET "internalId"=:'location',"updatedAt"=clock_timestamp()
+          WHERE id=:'id' AND "organizationId"=:'org' RETURNING id;""",
+          location=f'accounts/99/locations/991{TAGS.index(tag)}2',id='google-'+tag,org=org)=='google-'+tag
         return True
     if op == 'issuer-fixture':
         # Applied fixture events alone do not imply a payment or issue a file.

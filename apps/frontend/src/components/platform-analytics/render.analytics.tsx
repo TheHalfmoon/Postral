@@ -22,6 +22,8 @@ import { AnalyticsChart } from '@postral/frontend/components/platform-analytics/
 import { BreakdownPanels } from '@postral/frontend/components/platform-analytics/analytics.breakdowns';
 import { TopPosts } from '@postral/frontend/components/platform-analytics/analytics.top.posts';
 
+import { DailyReadings } from './daily.readings';
+
 // Headline numbers on top (fewer on phones), the rest in the "More metrics" list
 const MAX_TILES = 5;
 const MAX_MOBILE_TILES = 4;
@@ -188,6 +190,14 @@ export const RenderAnalytics: FC<{
         </button>
         {printBlocked && <p role="alert" className="w-full">{labels.blocked}</p>}
       </section>
+      {chartMetric && (
+        <DailyReadings
+          key={JSON.stringify([integration.id, date, chartMetric.label])}
+          metric={chartMetric}
+          locale={locale}
+          channel={integration.id}
+        />
+      )}
       <div
         className={clsx(
           'grid gap-[1px] rounded-[12px] overflow-hidden border border-newTableBorder bg-newTableBorder mobile:grid-cols-2',

@@ -183,6 +183,7 @@ export const PlatformAnalytics = () => {
             {sortedIntegrations.map((integration, index) => (
               <div
                 key={integration.id}
+                data-testid={`analytics-channel-${integration.id}`}
                 onClick={() => {
                   if (integration.refreshNeeded) {
                     toaster.show(
@@ -298,16 +299,20 @@ export const PlatformAnalytics = () => {
                 <div className="text-[18px] font-[600] truncate">
                   {currentIntegration?.name}
                 </div>
-                <div className="text-[13px] text-textItemBlur">
-                  {dayjs().subtract(keys, 'day').format('MMM D')} -{' '}
-                  {dayjs().format('MMM D, YYYY')}
-                </div>
+                {!['threads', 'gmb'].includes(currentIntegration.identifier) && (
+                  <div className="text-[13px] text-textItemBlur">
+                    {dayjs().subtract(keys, 'day').format('MMM D')} -{' '}
+                    {dayjs().format('MMM D, YYYY')}
+                  </div>
+                )}
               </div>
               <div className="flex p-[4px] border border-newTableBorder rounded-[8px] text-[14px] font-[500]">
                 {options.map((option) => (
                   <button
                     type="button"
                     key={option.key}
+                    aria-pressed={keys === option.key}
+                    data-testid={`analytics-days-${option.key}`}
                     onClick={() => setKey(option.key)}
                     className={clsx(
                       'pt-[6px] pb-[5px] px-[12px] min-w-[80px] text-center rounded-[6px] mobile:flex-1 mobile:min-w-0',

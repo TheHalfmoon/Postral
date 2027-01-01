@@ -101,6 +101,10 @@
     {
       "old": "          result.push({\n            label,\n            percentageChange: 0,\n            data: [{ total: String(value), date: today }],\n          });\n",
       "new": "          result.push({\n            label,\n            data: [{ total: String(value), date: today }],\n          });\n"
+    },
+    {
+      "old": "    // offset moves the window back, its length stays `date` days\n    // an earlier window ends the day before the current one starts\n    const end = dayjs().subtract(offset ? offset + 1 : 0, 'day');\n    const until = end.endOf('day').unix();\n    const since = end.subtract(date, 'day').unix();\n\n    const { data, ...all } = await (\n",
+      "new": "    // offset moves the window back, its length stays `date` days\n    // an earlier window ends the day before the current one starts\n    const end = dayjs().subtract(offset, 'day');\n    const until = end.endOf('day').unix();\n    const since = end.subtract(date - 1, 'day').startOf('day').unix();\n\n    const { data, ...all } = await (\n"
     }
   ],
   "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts": [

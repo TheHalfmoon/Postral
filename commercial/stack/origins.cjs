@@ -16,6 +16,49 @@ function destination(host, port) {
   return known.has(String(port)) ? String(port) : 'other-loopback';
 }
 
+// Only enabled on the namespace-isolated backend. Match the exact synthetic
+// account, request method and credential. Never forward fixture requests.
+function analyticsBoundary(fetch) {
+  return async function (input, options) {
+    if (typeof input !== 'string' || (options?.method ?? 'GET') !== 'GET')
+      return fetch(input, options);
+    const google = /^https:\/\/businessprofileperformance\.googleapis\.com\/v1\/locations\/991[0-3]([12]):fetchMultiDailyMetricsTimeSeries\?/.exec(input);
+    const threads = /^https:\/\/graph\.threads\.net\/v1\.0\/992[0-3]\/threads_insights\?/.test(input);
+    if (!google && !threads) return fetch(input, options);
+    const query = new URL(input).searchParams;
+    const day = 86400000;
+    const today = Math.floor(Date.now()/day)*day;
+    const range = edge => {
+      const field = key => Number(query.get('dailyRange.' + edge + 'Date.' + key));
+      return Date.UTC(field('year'), field('month') - 1, field('day'));
+    };
+    const start = google ? range('start') : Number(query.get('since'))*1000;
+    const end = google ? range('end') : (Number(query.get('until'))+1)*1000-day;
+    const count = 1 + (end - start)/day;
+    assert([7,30,90].includes(count));
+    assert(end === today || (!google && end === today-count*day));
+    const dates = Array.from({length:count}, (_,i)=>new Date(start+i*day));
+    if (google) {
+      assert.equal(options.headers.Authorization,'Bearer analytics-fixture');
+      assert(query.getAll('dailyMetrics').includes('WEBSITE_CLICKS'));
+      const datedValues = dates.flatMap((d,i)=>{
+        if(i === 1) return []; // unreported day
+        const date = {year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()};
+        return [i ? {date,value:google[1]} : {date}]; // omitted value is measured zero
+      });
+      return Response.json({multiDailyMetricTimeSeries:[{dailyMetricTimeSeries:[
+        {dailyMetric:'WEBSITE_CLICKS',timeSeries:{datedValues}},
+      ]}]});
+    }
+    assert.equal(query.get('access_token'),'analytics-fixture');
+    assert.equal(query.get('period'),'day');
+    assert(query.get('metric').split(',').includes('views'));
+    return Response.json({data:[{name:'views',values:dates.map(d=>({
+      end_time:d.toISOString(),value:end === today ? 5 : 3,
+    }))}]});
+  };
+}
+
 function install(role) {
   assert(['backend','orchestrator','frontend'].includes(role));
   assert.equal(process.getuid()===0,false);
@@ -28,6 +71,7 @@ function install(role) {
     appendFileSync(file,label+'\n',{mode:0o600});
   };
   record('started');
+  if (role === 'backend') globalThis.fetch = analyticsBoundary(globalThis.fetch);
   const connect=Socket.prototype.connect;
   Socket.prototype.connect=function (...args) {
     const input=Array.isArray(args[0])?args[0]:args;

@@ -59,6 +59,14 @@
     {
       "old": "    <div className=\"flex flex-col gap-[16px] min-w-0\">",
       "new": "    <div className=\"flex flex-col gap-[16px] min-w-0\">\n      <section className=\"flex flex-wrap items-center gap-[12px]\" aria-label={labels.title}>\n        <p className=\"flex-1 min-w-[180px] text-[13px] text-textItemBlur\">{labels.hint}</p>\n        <button\n          type=\"button\"\n          className=\"px-[14px] py-[8px] text-[14px] font-medium rounded-[8px] text-white bg-[#612bd3] hover:bg-[#5023b8]\"\n          onClick={() => saveCsv(report())}\n        >\n          {labels.csv}\n        </button>\n        <button\n          type=\"button\"\n          className=\"px-[14px] py-[8px] text-[14px] font-medium rounded-[8px] border border-newTableBorder hover:bg-boxHover\"\n          onClick={() => setPrintBlocked(!printReport(report()))}\n        >\n          {labels.print}\n        </button>\n        {printBlocked && <p role=\"alert\" className=\"w-full\">{labels.blocked}</p>}\n      </section>"
+    },
+    {
+      "old": "import { BreakdownPanels } from '@postral/frontend/components/platform-analytics/analytics.breakdowns';\nimport { TopPosts } from '@postral/frontend/components/platform-analytics/analytics.top.posts';\n\n// Headline numbers on top (fewer on phones), the rest in the \"More metrics\" list\n",
+      "new": "import { BreakdownPanels } from '@postral/frontend/components/platform-analytics/analytics.breakdowns';\nimport { TopPosts } from '@postral/frontend/components/platform-analytics/analytics.top.posts';\n\nimport { DailyReadings } from './daily.readings';\n\n// Headline numbers on top (fewer on phones), the rest in the \"More metrics\" list\n"
+    },
+    {
+      "old": "        {printBlocked && <p role=\"alert\" className=\"w-full\">{labels.blocked}</p>}\n      </section>\n      <div\n        className={clsx(\n",
+      "new": "        {printBlocked && <p role=\"alert\" className=\"w-full\">{labels.blocked}</p>}\n      </section>\n      {chartMetric && (\n        <DailyReadings\n          key={JSON.stringify([integration.id, date, chartMetric.label])}\n          metric={chartMetric}\n          locale={locale}\n          channel={integration.id}\n        />\n      )}\n      <div\n        className={clsx(\n"
     }
   ],
   "apps/frontend/src/components/platform-analytics/analytics.top.posts.tsx": [

@@ -7,7 +7,7 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "744662b42f3342cfd87d05a591df3531cddb50e78f7dd7039b457b7dccb397b0",
+  "inventorySha256": "2eccfb49a4914317b2ff00f0c989a7cb7419cc25304b31f2fc7e630b52f86891",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
@@ -9860,7 +9860,7 @@
     "apps/sdk/src/index.ts": {
       "result": "changed",
       "reference": "2aa5a1692727e179879310a03ad4bc053ad9bb53c146bdcd947feb681b67e73e",
-      "current": "fd0a545758eabfcd1b60a1599b96868161dc226eaff0234a0129dbc8d4d85eb7"
+      "current": "db50b69717d0cca5ae0b45de5528795374e63b1ff0d4cb547f88f09b757af301"
     },
     "apps/sdk/tsconfig.json": {
       "result": "same",
@@ -10151,7 +10151,7 @@
     "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts": {
       "result": "changed",
       "reference": "8d5704478c5ff1fa87d8a5343206756e9df42b5e6c797f293799c3aab4a0a216",
-      "current": "2db093bee49289ed8e70ddff588182a9ca0ced81b9aa83f74fe6ad8da522f597"
+      "current": "95ebf4cb3776f81ac7220dcde23fe38d81db563417ac91176178a1633898990a"
     },
     "libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts": {
       "result": "changed",

@@ -93,3 +93,26 @@ export default class Postral {
     });
   }
 }
+
+/** For migrated clients, require an explicit deployment URL. There is no
+ * automatic fallback to localhost or another operator's hosted service. */
+export const createConfiguredClient = (
+  apiKey: string,
+  base = process.env.POSTRAL_API_ORIGIN
+): Postral => {
+  const invalid = () => new Error('Set POSTRAL_API_ORIGIN or supply a trusted API base URL');
+  if (!base || !/^https?:\/\/[^/]/i.test(base) || /[\s\\?#]/.test(base)) {
+    throw invalid();
+  }
+  let url: URL;
+  try {
+    url = new URL(base);
+  } catch {
+    throw invalid();
+  }
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+  if (url.username || url.password || (url.protocol !== 'https:' && !local)) {
+    throw invalid();
+  }
+  return new Postral(apiKey, url.href.replace(/\/+$/, ''));
+};

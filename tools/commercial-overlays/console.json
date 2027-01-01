@@ -9,6 +9,10 @@
     {
       "old": "        allowedHeaders: [\n          'Content-Type',",
       "new": "        allowedHeaders: [\n          'Content-Type',\n          'x-postral-action',"
+    },
+    {
+      "old": "import { hasMoreArrayItemsThan } from '@postral/helpers/utils/array.items.limit';\n\nasync function start() {\n  const app = await NestFactory.create(AppModule, {\n    rawBody: true,\n",
+      "new": "import { hasMoreArrayItemsThan } from '@postral/helpers/utils/array.items.limit';\n\nimport { validateMobileCallback } from './mobile-callback';\n\nasync function start() {\n  validateMobileCallback(process.env.MOBILE_APP_SCHEME);\n  const app = await NestFactory.create(AppModule, {\n    rawBody: true,\n"
     }
   ],
   "apps/frontend/src/app/(app)/(site)/billing/page.tsx": [

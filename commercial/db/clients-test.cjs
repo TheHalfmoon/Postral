@@ -100,6 +100,19 @@ module.exports = async function clients(db,api,images,owner) {
     assert.deepEqual(exported.contributions.map(r=>r.text),[c.name]);
     assert.deepEqual(exported.invitations.map(r=>r.label),[c.name]);
     assert.equal(exported.contributions[0].decision,c===north?null:true);
+    // Check the customer-visible chronology, independently of the raw audit rows.
+    const [invite]=exported.invitations;
+    const [work]=exported.contributions;
+    assert.equal(invite.id,c.id);
+    assert.equal(work.invite,c.id);
+    assert.equal(work.id,c.reference.briefId);
+    assert.equal(invite.revoked===null,c===south);
+    assert.equal(work.decidedAt===null,c===north);
+    const times=[invite.accepted,work.assignedAt,work.submittedAt,
+      c===north?invite.revoked:work.decidedAt].map(value=>Date.parse(value));
+    assert(times.every(Number.isFinite));
+    assert.deepEqual(times,[...times].sort((a,b)=>a-b));
+    for(const foreign of [other.id,other.reference.briefId]) assert(!JSON.stringify(exported).includes(foreign));
     for(const marker of [other.name,other.reference.digest,other.spaceId,other.file.id,c.guest.id,'@example.invalid']){
       assert(!JSON.stringify(exported).includes(marker));
     }
@@ -116,6 +129,7 @@ module.exports = async function clients(db,api,images,owner) {
     assert.deepEqual(events,[{actor:owner.id}]);
   }
   console.log('PASS workspace export · private digest, editorial content, scoped audit and foreign data denial');
+  console.log('PASS CP-17-10 isolated activity histories from invitation to revocation or approval in owner exports');
   assert.equal(await db.post.count({where:{organizationId:org.id}}),0);
   console.log('PASS two clients in one organization · separate brands, workspaces, media, submissions, audit and approval after independent revocation');
   // Two legitimate destinations belonging to the same owner. Only one

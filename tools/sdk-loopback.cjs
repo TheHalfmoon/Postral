@@ -12,7 +12,7 @@ const ts = require('typescript');
 const sdk = 'apps/sdk/src/index.ts';
 const tree = '6f77abbb596cc4581063bd4926987b94f358d8b0';
 
-async function exercise(source, transport) {
+async function exercise(source, transport, configured = false) {
   const calls = [], posts = [], uploads = [];
   const key = 'synthetic-local-fixture';
   const denied = {error:'access revoked'};
@@ -54,14 +54,29 @@ async function exercise(source, transport) {
     const compiled = ts.transpileModule(source,{compilerOptions:{
       target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true
     }}).outputText;
-    runInNewContext(compiled,{Blob,URLSearchParams,exports,require(name){
+    const env = {};
+    runInNewContext(compiled,{Blob,URL,URLSearchParams,process:{env},exports,require(name){
       assert.equal(name,'node-fetch');
       return {__esModule:true,FormData:transport.FormData,default:(url,init)=>{
         assert.equal(new URL(url).origin,origin);
         return transport.default(url,{...init,redirect:'error'});
       }};
     }},{timeout:2000});
-    const api = new exports.default(key,origin);
+    let api;
+    if (configured) {
+      for (const endpoint of [undefined,'','relative','https:///invalid','http://example.invalid',
+        origin+'/path?query',origin+'#fragment','https://user:secret@example.invalid','https://example.invalid\\path']) {
+        assert.throws(()=>exports.createConfiguredClient(key,endpoint),/^Error: Set POSTRAL_API_ORIGIN/);
+      }
+      env.POSTRAL_API_ORIGIN='not configured';
+      assert.throws(()=>exports.createConfiguredClient(key),/POSTRAL_API_ORIGIN/);
+      assert.equal(exports.createConfiguredClient(key,'https://example.invalid/api/')._path,'https://example.invalid/api');
+      assert.equal(calls.length,0);
+      env.POSTRAL_API_ORIGIN=origin+'/';
+      api=exports.createConfiguredClient(key);
+    } else {
+      api = new exports.default(key,origin);
+    }
     assert.deepEqual(Object.getOwnPropertyNames(exports.default.prototype).sort(),
       ['constructor','deletePost','integrations','post','postList','upload']);
     assert.deepEqual(await api.integrations(),channels);
@@ -108,5 +123,8 @@ async function exercise(source, transport) {
   const reference=await exercise(before,transport);
   const current=await exercise(readFileSync(sdk,'utf8'),transport);
   assert.deepEqual(current,reference);
+  const configured=await exercise(readFileSync(sdk,'utf8'),transport,true);
+  assert.deepEqual(configured,reference);
+  console.log('PASS migrated SDK configured base, explicit override, invalid settings and 16 loopback requests');
   console.log('PASS paired SDK loopback • five methods, 16 requests per version, multipart bytes, deletion, revoked access');
 })().catch(error=>{console.error(error);process.exitCode=1;});
