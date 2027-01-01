@@ -31,6 +31,14 @@ permissions:
   contents: read
 
 jobs:
+  conflicting-selections:
+    if: (inputs.application_only && (inputs.windows_only || inputs.macos_only)) || (inputs.windows_only && inputs.macos_only)
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo "::error::Choose only one restricted run mode."
+          exit 1
+
   drafts:
     if: inputs.macos_only != true && inputs.windows_only != true && github.repository == 'TheHalfmoon/Postral' && github.ref == 'refs/heads/main' && !github.event.repository.private
     runs-on: ubuntu-24.04
@@ -183,6 +191,7 @@ jobs:
           POSTRAL_RUNNER_TYPE: ${{ runner.environment }}
         run: |
           file target/debug/postral-desktop
+          lipo target/debug/postral-desktop -verify_arch ${{ matrix.os == 'macos-15-intel' && 'x86_64' || 'arm64' }}
           python3 -I -B tools/macos-lifecycle.py
       - name: Check the package file list and exercise recovery
         run: python -B tools/ci-kit.py

@@ -4,6 +4,8 @@ This private engineering build runs offline with SQLite. Its only delivery resul
 
 ## Owner CLI
 
+On macOS, Studio and the CLI default to the same Application Support database. An existing database at the former CLI default is opened in place. That location is the Postral directory under LOCALAPPDATA, XDG_DATA_HOME or the user's .local/share in that order. If both locations contain a database, select one explicitly with POSTRAL_DB or the CLI's --db option. No files are merged or moved.
+
 Run `postral --db FILE json` with one UTF-8 JSON object on stdin, then close stdin. Input is limited to 1 MiB. Success returns one JSON value on stdout. Failure exits nonzero and writes a short error to stderr. An absent file may initialize an empty profile. Use an explicit, absolute file path for scripts. Keep post text out of logs.
 
 A trusted operator can initialize a synthetic workspace in PowerShell.

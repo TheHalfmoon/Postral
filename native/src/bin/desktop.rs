@@ -21,25 +21,10 @@ use tauri::{
 type Database = Arc<Mutex<Connection>>;
 const TIP: &str = "Postral · Local rehearsal";
 
-#[cfg(target_os = "macos")]
-fn workspace_root() -> io::Result<PathBuf> {
-    let home = env::var_os("HOME").ok_or_else(|| io::Error::other("Missing HOME"))?;
-    Ok(PathBuf::from(home)
-        .join("Library")
-        .join("Application Support"))
-}
-
-#[cfg(not(target_os = "macos"))]
-fn workspace_root() -> io::Result<PathBuf> {
-    env::var_os("LOCALAPPDATA")
-        .map(PathBuf::from)
-        .ok_or_else(|| io::Error::other("Missing LOCALAPPDATA"))
-}
-
 fn database_path() -> Result<PathBuf, io::Error> {
     let db = match env::var_os("POSTRAL_DB") {
         Some(file) => PathBuf::from(file),
-        None => workspace_root()?.join("Postral").join("postral.db"),
+        None => postral::workspace::default_database()?,
     };
     if !db.is_absolute() || db.file_name().is_none() {
         return Err(io::Error::other("Expected an absolute database path"));
@@ -73,6 +58,7 @@ fn dispatch(
     {
         return Err("Unsupported studio command".into());
     }
+    diagnostic("dispatch");
     let mut db = db.lock().map_err(|_| "Workspace unavailable")?;
     #[cfg(all(target_os = "macos", debug_assertions))]
     let verify = request["op"] == "snapshot" && env::args_os().any(|a| a == "--verify-studio");
@@ -84,7 +70,8 @@ fn dispatch(
     if verify {
         if let Some(brands) = result["brands"].as_array() {
             eprintln!("POSTRAL_STUDIO_SNAPSHOT {}", brands.len());
-            window.app_handle().exit(0);
+            let app = window.app_handle().clone();
+            thread::spawn(move || app.exit(0));
         }
     }
     Ok(result)
@@ -123,7 +110,16 @@ fn scheduler(app: AppHandle, db: Database, stop: mpsc::Receiver<()>) {
     }
 }
 
+fn diagnostic(stage: &str) {
+    if cfg!(all(target_os = "macos", debug_assertions))
+        && env::args_os().any(|a| a == "--verify-studio")
+    {
+        eprintln!("STUDIO_STAGE {stage}");
+    }
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    diagnostic("startup");
     let path = database_path()?;
     let dir = path
         .parent()
@@ -139,6 +135,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .manage(db.clone())
         .invoke_handler(tauri::generate_handler![dispatch])
         .setup(move |app| {
+            diagnostic("setup");
             let open = MenuItem::with_id(app, "show", "Show Postral", true, None::<&str>)?;
             let keep = CheckMenuItem::with_id(
                 app,
@@ -175,10 +172,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 })
                 .build(app)?;
 
+            diagnostic("tray_ready");
             let builder =
                 WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()));
             #[cfg(not(target_os = "macos"))]
             let builder = builder.data_directory(profile);
+            #[cfg(all(target_os = "macos", debug_assertions))]
+            let builder = if env::args_os().any(|a| a == "--verify-studio") {
+                builder.initialization_script(r#"
+                    addEventListener('error', () => document.title = 'JS_ERROR');
+                    addEventListener('unhandledrejection', () => document.title = 'JS_REJECTION');
+                    addEventListener('securitypolicyviolation', e =>
+                        document.title = e.effectiveDirective.startsWith('script') ? 'CSP_SCRIPT' : 'CSP_OTHER');
+                    addEventListener('DOMContentLoaded', () => {
+                        document.title = window.__TAURI__?.core ? 'BRIDGE_PRESENT' : 'BRIDGE_MISSING';
+                    });
+                "#).on_document_title_changed(|_, title| {
+                    match title.as_str() {
+                        "JS_ERROR" | "JS_REJECTION" | "CSP_SCRIPT" | "CSP_OTHER"
+                        | "BRIDGE_PRESENT" | "BRIDGE_MISSING" => diagnostic(&title),
+                        _ => diagnostic("document_title"),
+                    }
+                }).on_page_load(|_, _| diagnostic("page_load"))
+            } else { builder };
             let window = builder
                 .title(TIP)
                 .inner_size(1180., 800.)
@@ -191,6 +207,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .on_new_window(|_, _| NewWindowResponse::Deny)
                 .build()?;
             let handle = app.handle().clone();
+            diagnostic("webview_created");
             window.on_window_event(move |event| {
                 if let WindowEvent::CloseRequested { api, .. } = event
                     && keep.is_checked().unwrap_or(false)
@@ -211,6 +228,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .name("postral-scheduler".into())
             .spawn(move || scheduler(handle, db, shutdown))?,
     );
+    diagnostic("event_loop");
     app.run(move |_, event| {
         if let RunEvent::Exit = event {
             let _ = stop.send(());

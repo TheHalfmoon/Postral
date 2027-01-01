@@ -48,23 +48,31 @@ def rehearse(target, work):
     installed = apps / 'Postral.app'
     database = home / 'Library' / 'Application Support' / 'Postral' / 'postral.db'
     env = {**os.environ, 'HOME': str(home)}
-    for name in ['LOCALAPPDATA', 'POSTRAL_DB']:
+    for name in ['LOCALAPPDATA', 'POSTRAL_DB', 'XDG_DATA_HOME']:
         env.pop(name, None)
 
     def install():
         run('ditto', '-x', '-k', archive, apps)
         run('codesign', '--verify', '--strict', installed)
 
-    def launch(expected):
-        process = run(installed / 'Contents' / 'MacOS' / executable, '--verify-studio',
-                      env=env, cwd=home, stderr=subprocess.PIPE, text=True)
-        if f'POSTRAL_STUDIO_SNAPSHOT {expected}' not in process.stderr.splitlines():
+    def launch(expected, expected_file=database):
+        with tempfile.TemporaryFile(mode='w+', encoding='utf-8', errors='replace') as log:
+            try:
+                run(installed / 'Contents' / 'MacOS' / executable, '--verify-studio',
+                    env=env, cwd=home, stderr=log)
+            finally:
+                log.seek(0)
+                lines = log.read().splitlines()
+                for line in lines:
+                    if line.startswith(('STUDIO_STAGE ', 'POSTRAL_STUDIO_SNAPSHOT ')):
+                        print(line, flush=True)
+        if f'POSTRAL_STUDIO_SNAPSHOT {expected}' not in lines:
             raise RuntimeError('Missing webview snapshot')
-        if not database.is_file():
+        if not expected_file.is_file():
             raise RuntimeError('Missing default database')
 
     def cli(command, payload=None):
-        result = run(target / 'debug' / 'postral', '--db', database, command,
+        result = run(target / 'debug' / 'postral', command, env=env,
                      input=json.dumps(payload), stdout=subprocess.PIPE, text=True, cwd=home)
         return json.loads(result.stdout)
 
@@ -76,6 +84,22 @@ def rehearse(target, work):
     installed.rename(work / 'Prior.app')
     install()
     launch(1)
+    # Check the default paths independently, including a prior CLI workspace.
+    legacy_home = work / 'Legacy Home'
+    legacy = legacy_home / '.local/share/Postral/postral.db'
+    legacy.parent.mkdir(parents=True)
+    run(target / 'debug' / 'postral', 'backup', legacy, env=env, cwd=home,
+        stdout=subprocess.PIPE)
+    env['HOME'] = str(legacy_home)
+    launch(1, legacy)
+    if (legacy_home / 'Library/Application Support/Postral/postral.db').exists():
+        raise RuntimeError('Unexpected empty database beside a legacy workspace')
+    env['HOME'] = str(home)
+    conflict = subprocess.run([target / 'debug' / 'postral', 'snapshot'],
+                              env={**env, 'XDG_DATA_HOME': str(legacy.parent.parent)},
+                              cwd=home, capture_output=True, timeout=30)
+    if conflict.returncode == 0 or b'Two workspaces found' not in conflict.stderr:
+        raise RuntimeError('Conflicting defaults were not rejected')
     shutil.rmtree(installed)
     if installed.exists() or cli('verify')['brands'] != 1 or cli('snapshot')['brands'][0]['id'] != brand['id']:
         raise RuntimeError('Unexpected workspace after removal')

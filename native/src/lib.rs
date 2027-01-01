@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 pub mod agents;
 pub mod media;
+pub mod workspace;
 use chrono::{LocalResult, Offset, TimeZone, Utc};
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Row, TransactionBehavior, params};
 use serde::{Deserialize, Serialize};

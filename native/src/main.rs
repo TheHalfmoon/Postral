@@ -36,14 +36,10 @@ fn run() -> Result<(), String> {
             let path = if let Some(p) = file {
                 p
             } else {
-                let root = env::var_os("LOCALAPPDATA")
-                    .or_else(|| env::var_os("XDG_DATA_HOME"))
-                    .map(PathBuf::from)
-                    .or_else(|| env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))
-                    .ok_or("use --db FILE")?
-                    .join("Postral");
-                std::fs::create_dir_all(&root).map_err(|_| "cannot create profile")?;
-                root.join("postral.db")
+                let db = postral::workspace::default_database().map_err(|e| e.to_string())?;
+                std::fs::create_dir_all(db.parent().ok_or("missing profile directory")?)
+                    .map_err(|_| "cannot create profile")?;
+                db
             };
             if matches!(cmd, "backup" | "verify" | "mcp" | "worker") && !path.is_file() {
                 return Err("profile does not exist".into());

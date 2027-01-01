@@ -28,7 +28,7 @@ tauri = {version="2.12",features=["tray-icon"],optional=true}
 tauri-build = {version="2",optional=true}
 
 [features]
-desktop = ["tauri","tauri-build"]
+desktop = ["tauri","tauri-build","tauri/custom-protocol"]
 
 [[bin]]
 name = "postral-desktop"
