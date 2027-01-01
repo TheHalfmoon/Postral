@@ -110,6 +110,15 @@ def mcp(token,org):
     fixture.write_bytes(base64.b64decode(PNG))
     uploaded=cli(token,'upload',str(fixture))
     assert uploaded['status']=='ready'
+    assert cli(token,'connected')=={'connected':True}
+    profile=cli(token,'me')
+    assert profile['organization']['id']==org and profile['user']['id']
+    assert cli(token,'groups')==[]
+    library=cli(token,'media','1')
+    entry,=[r for r in library['results'] if r['id']==uploaded['id']]
+    assert entry['path']==uploaded['path']
+    state=cli(token,'media-status',uploaded['id'])
+    assert state=={k:uploaded[k] for k in ('id','status','path')}
     created,=cli(token,'draft','cli-linked','threads','2030-03-15T12:00:00Z',stdin='Scoped draft')
     read=('posts','2030-03-15T00:00:00Z','2030-03-16T00:00:00Z')
     row,=cli(token,*read)['posts']
@@ -175,12 +184,15 @@ def mcp(token,org):
         cli(token,'upload',str(fixture),expected=3)
         cli(token,'draft','cli-linked','threads','2030-03-15T12:00:00Z',stdin='Denied',expected=3)
         cli(token,*read,expected=3)
+        for args in [('me',),('connected',),('groups',),('media','1'),('media-status',uploaded['id'])]:
+            cli(token,*args,expected=3)
         cli(token,'clips','1',expected=3)
         cli(token,'clip','cli-clip',expected=3)
         assert app.sql("""SELECT status FROM "Clipping" WHERE id='cli-clip' AND "organizationId"=:'org' """,org=org)=='analysing'
         app.sql("""DELETE FROM "Clipping" WHERE id='cli-clip' AND "organizationId"=:'org' """,org=org)
         capture('scopedClips',listCount=1,detail='analysing',changed=False,revoked=401)
         assert effects()==saved
+        capture('scopedLibrary',workspace=True,user=True,connected=True,groups=[],media='ready',samePath=True,revoked=401)
         print('PASS scoped client grant, channel, media, draft and revocation with unchanged tenant counts')
         app.sql("""UPDATE "Post" SET "deletedAt"=now() WHERE id=:'post' AND "organizationId"=:'org';
                    UPDATE "Integration" SET "deletedAt"=now() WHERE id='cli-linked' AND "organizationId"=:'org' """,

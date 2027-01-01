@@ -4,7 +4,7 @@
 const {readFileSync} = require('node:fs');
 const [op,...params]=process.argv.slice(2);
 function usage(){
-  console.log('postral channels | clips PAGE | clip ID | analytics CHANNEL_ID DAYS | posts FROM_ISO TO_ISO | draft CHANNEL_ID PROVIDER DATE_ISO | upload FILE.png');
+  console.log('postral me | connected | groups | media PAGE | media-status ID | channels | clips PAGE | clip ID | analytics CHANNEL_ID DAYS | posts FROM_ISO TO_ISO | draft CHANNEL_ID PROVIDER DATE_ISO | upload FILE.png');
   console.log('Set POSTRAL_API_ORIGIN and POSTRAL_ACCESS_TOKEN privately. Pipe draft text on stdin.');
 }
 function time(s){
@@ -24,7 +24,12 @@ async function main(){
   const headers={Authorization:token,Accept:'application/json'};
   let path,body;
   if(op==='channels'&&!params.length)path='integrations';
-  else if(op==='clips'&&params.length===1&&/^[1-9][0-9]{0,5}$/.test(params[0])){
+  else if(['me','connected','groups'].includes(op)&&!params.length)path=op==='connected'?'is-connected':op;
+  else if(op==='media'&&params.length===1&&/^[1-9][0-9]{0,5}$/.test(params[0])){
+    path='media?page='+params[0];
+  }else if(op==='media-status'&&params.length===1&&/^[a-zA-Z0-9_-]{1,128}$/.test(params[0])){
+    path='media/'+params[0]+'/status';
+  }else if(op==='clips'&&params.length===1&&/^[1-9][0-9]{0,5}$/.test(params[0])){
     path='clipping?page='+params[0];
   }else if(op==='clip'&&params.length===1&&/^[a-zA-Z0-9_-]{1,128}$/.test(params[0])){
     path='clipping/'+params[0];

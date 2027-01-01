@@ -203,10 +203,12 @@ def writing(a,b,service,capture):
         assert credits()==initial and api(route,cookie=a[0])['posts']==[post]
         outcome=agent_history(a,b,model)
         assert credits()==initial
+    app.stop('orchestrator')
+    service('orchestrator')
     assert api(route,cookie=a[0])['posts']==[post] and credits()==initial
     capture('PR-FUNC-1622',completed=result,draft='DRAFT',timeoutAfterFirstDelta=True,
             unchangedAfterCancel=True,mediaCreditsUnchanged=True,foreign=404,failureWithoutAppliedText=True,
-            unchangedAfterRestart=True,usage=USAGE)
+            unchangedAfterRestart=True,restarted=["backend","orchestrator"],usage=USAGE)
     assert history(a[0],outcome[0])==outcome[1]
     capture('SRC-7ba2cfab1a',answer=''.join(ANSWER),mediaCreditsUnchanged=True,
             ledgerUnchanged=True,foreign=[],afterInterruption=outcome[1],retainedAfterRestart=True)
