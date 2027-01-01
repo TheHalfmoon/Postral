@@ -34,7 +34,11 @@ export function WritingStudio() {
 
   useEffect(() => {
     const html = document.documentElement;
-    setAr(html.dir === 'rtl' || html.lang.startsWith('ar'));
+    const sync = () => setAr(html.dir ? html.dir === 'rtl' : html.lang.startsWith('ar'));
+    sync();
+    const observer = new window.MutationObserver(sync);
+    observer.observe(html, { attributes: true, attributeFilter: ['dir'] });
+    return () => observer.disconnect();
   }, []);
   useEffect(() => {
     const controller = new AbortController();

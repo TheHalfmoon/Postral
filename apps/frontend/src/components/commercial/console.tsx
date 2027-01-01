@@ -44,8 +44,13 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
   const date = (iso: string) => new Date(iso).toLocaleDateString(ar ? 'ar' : 'en',{dateStyle:'medium', timeZone:'UTC'});
   const num = (n: number) => n.toLocaleString(ar ? 'ar' : 'en');
   useEffect(() => {
-    setAr(document.documentElement.dir === 'rtl' || document.documentElement.lang.startsWith('ar'));
-  },[]);
+    const html = document.documentElement;
+    const sync = () => setAr(html.dir ? html.dir === 'rtl' : html.lang.startsWith('ar'));
+    sync();
+    const observer = new window.MutationObserver(sync);
+    observer.observe(html, { attributes: true, attributeFilter: ['dir'] });
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     let active = true;
     // Refresh counts after a write without clearing the open editor.

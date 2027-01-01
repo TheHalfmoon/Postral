@@ -8,65 +8,18 @@ import {
 } from '@postral/react/translation/i18n.config';
 import i18next from 'i18next';
 import useCookie from 'react-use-cookie';
-import ReactCountryFlag from 'react-country-flag';
-import { List, Box, Group, Text } from '@mantine/core';
+import { Text } from '@mantine/core';
 import React, { useCallback } from 'react';
-import countries from 'i18n-iso-countries';
-
-// Register required locales
-import countriesEn from 'i18n-iso-countries/langs/en.json';
+import { useRouter } from 'next/navigation';
 import { useT } from '@postral/react/translation/get.transation.service.client';
-import { ModalWrapperComponent } from '../new-launch/modal.wrapper.component';
-
 import clsx from 'clsx';
-countries.registerLocale(countriesEn);
-
-const getCountryCodeForFlag = (languageCode: string) => {
-  // For multi-region languages, here are some common defaults
-  if (languageCode === 'en') return 'GB';
-  if (languageCode === 'es') return 'ES';
-  if (languageCode === 'ar') return 'SA';
-  if (languageCode === 'zh') return 'CN';
-  if (languageCode === 'he') return 'IL';
-  if (languageCode === 'ja') return 'JP';
-  if (languageCode === 'ko') return 'KR';
-  if (languageCode === 'vi') return 'VN';
-
-  // Check if language code itself is a valid country code
-  try {
-    const countryName = countries.getName(languageCode.toUpperCase(), 'en');
-    if (countryName) {
-      return languageCode.toUpperCase();
-    }
-  } catch (e) {
-    // Not a valid country code, continue to next approach
-  }
-
-  // Try to extract region code if language code has a region component (e.g., en-US)
-  const parts = languageCode.split('-');
-  if (parts.length > 1) {
-    const regionCode = parts[1].toUpperCase();
-    try {
-      const countryName = countries.getName(regionCode, 'en');
-      if (countryName) {
-        return regionCode;
-      }
-    } catch (e) {
-      // Not a valid country code, continue to next approach
-    }
-  }
-
-  // For most language codes that match their primary country
-  // Examples: fr->FR, it->IT, de->DE, etc.
-  return languageCode.toUpperCase();
-};
 
 export const ChangeLanguageComponent = () => {
   const currentLanguage = i18next.resolvedLanguage || fallbackLng;
   const availableLanguages = languages;
   const [_, setCookie] = useCookie(cookieName, currentLanguage || fallbackLng);
   const modals = useModals();
-  const t = useT();
+  const router = useRouter();
 
   const handleLanguageChange = (language: string) => {
     setCookie(language);
@@ -75,6 +28,7 @@ export const ChangeLanguageComponent = () => {
     const rtlLanguages = ['he', 'ar'];
     const dir = rtlLanguages.includes(language) ? 'rtl' : 'ltr';
     document.documentElement.setAttribute('dir', dir);
+    router.refresh();
   };
 
   // Function to get language name in its native script
@@ -93,9 +47,12 @@ export const ChangeLanguageComponent = () => {
 
   return (
     <div className="relative">
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {availableLanguages.map((language) => (
-          <div
+          <button
+            type="button"
+            lang={language}
+            aria-pressed={language === currentLanguage}
             className={clsx(
               'flex items-center flex-col bg-newTableHeader hover:bg-newTableBorder p-[20px] cursor-pointer gap-2',
               language === currentLanguage ? 'border border-textColor' : ''
@@ -103,19 +60,13 @@ export const ChangeLanguageComponent = () => {
             key={language}
             onClick={() => handleLanguageChange(language)}
           >
-            <ReactCountryFlag
-              countryCode={getCountryCodeForFlag(language)}
-              svg
-              style={{
-                width: '1.5em',
-                height: '1.5em',
-              }}
-              title={language}
-            />
+            <span dir="ltr" aria-hidden="true" className="font-bold text-sm">
+              {language.toUpperCase()}
+            </span>
             <Text weight={language === currentLanguage ? 'bold' : 'normal'}>
               {getLanguageName(language)}
             </Text>
-          </div>
+          </button>
         ))}
       </div>
     </div>
@@ -133,24 +84,17 @@ export const LanguageComponent = () => {
     });
   };
   return (
-    <div
+    <button
+      type="button"
+      data-testid="language-menu"
       onClick={openModal}
-      className="rounded-full overflow-hidden h-[22px] w-[22px] relative cursor-pointer"
+      title={currentLanguage}
+      aria-label={t('change_language', 'Change Language')}
+      aria-haspopup="dialog"
+      dir="ltr"
+      className="rounded-full min-w-[32px] h-[32px] px-1 text-xs font-bold hover:bg-newTableBorder focus-visible:ring-2"
     >
-      <ReactCountryFlag
-        countryCode={getCountryCodeForFlag(currentLanguage)}
-        svg
-        style={{
-          width: '22px',
-          height: '22px',
-          position: 'absolute',
-          left: '50%',
-          top: '50%',
-          transform: 'translate(-50%, -50%)',
-          objectFit: 'cover',
-        }}
-        title={currentLanguage}
-      />
-    </div>
+      {currentLanguage.split('-')[0].toUpperCase()}
+    </button>
   );
 };

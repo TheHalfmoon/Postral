@@ -13,18 +13,20 @@ const hosted = process.argv[2] === '--isolated';
 const siteOnly = process.argv[2] === '--site';
 const loopback = '127.0.0.1';
 const sharp = require('sharp');
-const destinations=new Set();
+const destinations=new Set(), refusals=new Set();
 function routeTo(allowed){
   return route=>{
     const url=new URL(route.request().url());
     const ok=allowed.includes(url.origin);
     if(hosted) {
-      if (!ok && !destinations.has('blocked')) {
+      if (!ok) {
         const group=['127.0.0.1','localhost','[::1]'].includes(url.hostname)?'local':
           ['postiz','gitroom','googleapis','gstatic','stripe','sentry','github','gravatar','jsdelivr',
            'facebook','plausible','youtube','datafa','googletagmanager','intercom','cloudflare']
             .find(label=>url.hostname.split('.').includes(label)) || 'other';
-        report('denied',step,group,route.request().resourceType());
+        const category=group+'-'+route.request().resourceType();
+        if (!refusals.has(category)) report('denied',step,group,route.request().resourceType());
+        refusals.add(category);
       }
       destinations.add(ok?url.origin:'blocked');
     }
@@ -192,6 +194,15 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   await session();
   mark('onboarding');
   await click('continue');
+  await locale('trial-workspace');
+  mark('language-menu');
+  for (const choice of [lang==='ar'?'en':'ar',lang]) {
+    await test('language-menu').focus();
+    await page.keyboard.press('Enter');
+    const option=page.locator('button[lang="'+choice+'"][aria-pressed]');
+    await option.click();
+    await test('trial-workspace').locator('xpath=ancestor::main[1][@lang="'+choice+'"]').waitFor();
+  }
   await locale('trial-workspace');
   const before = await call('overview');
   assert.equal(before.contract,null);
