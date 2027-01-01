@@ -51,7 +51,7 @@ const common = declaration(abstract, 'stripQuery') + declaration(extension, 'has
 const sources = {};
 const constructorNames = {};
 function register(id, methods, parent = 'SocialAbstract') {
-  const filename = id.replace('-', '.');
+  const filename = id === 'devto' ? 'dev.to' : id.replace('-', '.');
   const file = read(base + 'social/' + filename + '.provider.ts');
   const providers = file.statements.filter(node =>
     ts.isClassDeclaration(node) && node.name?.text.endsWith('Provider'));
@@ -68,6 +68,8 @@ function register(id, methods, parent = 'SocialAbstract') {
   constructorNames[id] = name;
 }
 register('dribbble','scopes refreshToken exchangeAuthorization shotId post');
+register('slack','scopes checkValidity checkApiError post comment');
+register('devto','handleErrors post postAnalytics');
 register('facebook',
   'handleErrors checkValidity postPending postNonStory checkPostStatus finalizePost analytics postAnalytics videoPostAnalytics');
 register('threads',

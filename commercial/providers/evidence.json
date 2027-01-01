@@ -16,6 +16,14 @@
       "sha256LF": "49bff26872b7cb1b9179caf295c8b7a61922f78e826f30a55a4b5a7c238c2f67"
     },
     {
+      "path": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts",
+      "sha256LF": "925bb0095bfd690a85fee8834ca7a7c7a7299eba5edde08606f4596dfbfae11a"
+    },
+    {
+      "path": "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts",
+      "sha256LF": "2883d2869cef999272a60df6a098f3e4ac34c7bbfae4102360a9edaefad2fa5e"
+    },
+    {
       "path": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts",
       "sha256LF": "e318ca20f6f56bdd7051e3794f2767cd7ee0b8d062807e5c91f3c3895e34fa46"
     },
@@ -91,6 +99,20 @@
       "exchangeAuthorization",
       "shotId",
       "post"
+    ],
+    "SlackProvider": [
+      "identifier",
+      "scopes",
+      "checkValidity",
+      "checkApiError",
+      "post",
+      "comment"
+    ],
+    "DevToProvider": [
+      "identifier",
+      "handleErrors",
+      "post",
+      "postAnalytics"
     ],
     "FacebookProvider": [
       "identifier",
@@ -285,8 +307,8 @@
       "isTikTokVideo"
     ]
   },
-  "providerCount": 15,
-  "scenarioCount": 328,
+  "providerCount": 17,
+  "scenarioCount": 350,
   "providers": {
     "threads": {
       "scope": "isolated adapter methods",
@@ -1701,6 +1723,108 @@
         },
         {
           "scenario": "share URL must identify the same video as the receipt",
+          "inMemoryFetchCalls": 1
+        }
+      ]
+    },
+    "slack": {
+      "scope": "isolated adapter methods",
+      "sandboxVerified": false,
+      "liveVerified": false,
+      "checks": [
+        {
+          "scenario": "join channel then send ordered blocks and retrieve timestamp-bound link",
+          "inMemoryFetchCalls": 3
+        },
+        {
+          "scenario": "thread reply with root reference",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "thread reply with previous reply reference",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "HTTP success with invalid_auth requires renewed access",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "HTTP success with token_revoked requires renewed access",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "HTTP success with token_expired requires renewed access",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "HTTP success with account_inactive requires renewed access",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "thread rejection preserves provider error details and stops before permalink",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "rate refusal raised without repeating message creation",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "lost write acknowledgement propagates without a second mutation",
+          "inMemoryFetchCalls": 2
+        },
+        {
+          "scenario": "unavailable permalink keeps the message timestamp",
+          "inMemoryFetchCalls": 3
+        },
+        {
+          "scenario": "channel list scope excludes private groups",
+          "inMemoryFetchCalls": 0
+        },
+        {
+          "scenario": "video rejection considers later items in the batch",
+          "inMemoryFetchCalls": 0
+        }
+      ]
+    },
+    "devto": {
+      "scope": "isolated adapter methods",
+      "sandboxVerified": false,
+      "liveVerified": false,
+      "checks": [
+        {
+          "scenario": "article creation for organization with metadata",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "article creation for personal profile",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "duplicate canonical URL is a content rejection",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "lifetime totals - separate reactions from bookmarks",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "lifetime totals - preserve measured zeroes",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "lifetime totals - omit absent measures",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "lifetime totals - unavailable totals",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "lifetime totals - author-only totals refused",
+          "inMemoryFetchCalls": 1
+        },
+        {
+          "scenario": "lifetime totals - transport interrupted",
           "inMemoryFetchCalls": 1
         }
       ]

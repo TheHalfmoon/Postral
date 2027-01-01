@@ -3201,7 +3201,7 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/social/dev.to.provider.ts"
       ],
-      "implementation": "See the per-operation channel inventory. No provider is qualified.",
+      "implementation": "Selected offline provider methods and synthetic response checks. See channel inventory for the exact scope.",
       "gap": "Complete end-to-end verification and close differences for Dev.to.",
       "dependencies": [
         "CW03",
@@ -3211,9 +3211,10 @@
       "order": "CW07",
       "acceptance": "Dev.to — Confirm article visibility, tags, canonical link and the resulting article identifier. Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
       "evidence": [
-        "docs/commercial/channels.json"
+        "docs/commercial/channels.json",
+        "commercial/providers/evidence.json"
       ],
-      "readiness": "OPEN"
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-12-20",

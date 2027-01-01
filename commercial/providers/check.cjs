@@ -691,6 +691,7 @@ async function run() {
   await require('./discord.cjs')(shared);
   await require('./pinterest.cjs')(shared);
   await require('./tiktok.cjs')(shared);
+  await require('./slack-devto.cjs')(shared);
   pendingCase='evidence freshness';
   assert.equal(escaped,0);
   const document={

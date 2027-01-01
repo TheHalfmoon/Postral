@@ -16,7 +16,7 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 17 | 0 | 4 | 11 |
 | Customer journeys | 25 | 18 | 0 | 6 | 1 |
-| Capabilities | 516 | 76 | 136 | 2 | 302 |
+| Capabilities | 516 | 76 | 137 | 2 | 301 |
 
 ## Preserved V1 records
 
@@ -99,7 +99,7 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | CW04 · Subscriptions and limits | 53 | 3 | 32 | 0 | 18 |
 | CW05 · Public pages, onboarding and consoles | 51 | 35 | 1 | 0 | 15 |
 | CW06 · Content, media and approvals | 66 | 14 | 2 | 0 | 50 |
-| CW07 · Channels and publishing | 66 | 0 | 28 | 0 | 38 |
+| CW07 · Channels and publishing | 66 | 0 | 29 | 0 | 37 |
 | CW08 · Analytics, AI and developer tools | 124 | 2 | 18 | 0 | 104 |
 | CW09 · Community and native clients | 15 | 0 | 0 | 1 | 14 |
 | CW10 · Operations, costs and privacy | 77 | 2 | 37 | 1 | 37 |
@@ -411,7 +411,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-12-16 | WordPress | OPEN | Complete end-to-end verification and close differences for WordPress. |
 | CP-12-17 | Medium | OPEN | Complete end-to-end verification and close differences for Medium. |
 | CP-12-18 | Hashnode | OPEN | Complete end-to-end verification and close differences for Hashnode. |
-| CP-12-19 | Dev.to | OPEN | Complete end-to-end verification and close differences for Dev.to. |
+| CP-12-19 | Dev.to | PARTIAL | Complete end-to-end verification and close differences for Dev.to. |
 | CP-12-20 | Other discovered supported channels | OPEN | Complete end-to-end verification and close differences for Other discovered supported channels. |
 | CP-12-21 | Account connection | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
 | CP-12-22 | OAuth authorization | PARTIAL | Require approved accounts, revocation and live-service reconciliation before provider credit. Failure disposition and recovery require operator review. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `423858df79a2`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `946a6b75b839`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
