@@ -155,6 +155,14 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     assert.equal(status,expected);
     return result.body;
   };
+  // The request client omits Secure cookies on numeric HTTP loopback. Replay
+  // the very same browser session explicitly before and after every revocation.
+  const snapshotCookies=async context=>{
+    const cookies=await context.cookies();
+    assert(cookies.some(c=>c.name==='auth' && c.value && c.httpOnly));
+    assert(cookies.every(c=>c.domain===loopback));
+    return cookies.map(c=>c.name+'='+c.value).join('; ');
+  };
   const session = async () => {
     const cookies = (await ctx.cookies()).filter(c=>c.name==='auth');
     assert.equal(cookies.length,1);
@@ -691,15 +699,29 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     const probe=await prior.newPage();
     await probe.goto(web+'/billing');
     await probe.getByTestId('media-workspace').waitFor();
-    // A 401 in the mounted app can replace its document. Use a same-origin
-    // blank document to keep the suspended browser's actual cookies in play.
-    await probe.route(web+'/revocation-check',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>Check</title>'}));
-    await probe.goto(web+'/revocation-check');
-    assert.deepEqual(await call('preferences',200,undefined,undefined,probe),savedProfile);
+    const Cookie=await snapshotCookies(prior);
+    const read=()=>prior.request.get(api+'/commercial/preferences',{headers:{Cookie},maxRedirects:0});
+    mark('member-baseline');
+    const allowed=await read();
+    assert.equal(allowed.status(),200);
+    assert.deepEqual(await allowed.json(),savedProfile);
+    await probe.goto('about:blank');
     assert.equal(await control('suspend',tag),true);
-    await call('trial',401,'trial',{expectedOrg:org,name:workspace},probe);
-    await call('preferences',401,'preferences',{...savedProfile,name:'Disabled edit',expectedOrg:org},probe);
+    for(const [action,data] of [
+      ['trial',{expectedOrg:org,name:workspace}],
+      ['preferences',{...savedProfile,name:'Disabled edit',expectedOrg:org}],
+    ]){
+      mark('suspended-'+action);
+      const refused=await prior.request.post(api+'/commercial/'+action,{
+        headers:{Cookie,Origin:web,'x-postral-action':action},data,maxRedirects:0,
+      });
+      assert.equal(refused.status(),401);
+    }
     assert.equal(await control('reactivate',tag),true);
+    mark('member-restored');
+    const restoredProfile=await read();
+    assert.equal(restoredProfile.status(),200);
+    assert.deepEqual(await restoredProfile.json(),savedProfile);
   }finally{await prior.close();}
   report('membership',lang,width);
   // Create an independent personal account. Its cookie snapshot stays in
@@ -1305,6 +1327,14 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   }
   await size(page);
   report('documents',lang,width);
+  mark('recovery-baseline');
+  const originalCookie=await snapshotCookies(ctx);
+  const checkPrior=()=>ctx.request.get(api+'/commercial/overview',{
+    headers:{Cookie:originalCookie},maxRedirects:0,
+  });
+  const beforeReset=await checkPrior();
+  assert.equal(beforeReset.status(),200);
+  assert.equal((await beforeReset.json()).orgId,org);
   mark('recovery-mail');
   const recovery=await browser.newContext(settings);
   try {
@@ -1353,7 +1383,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     mark('recovery-session');
     assert.equal(await control('reset-audit',tag),true);
 
-    const priorSession=await ctx.request.get(api+'/commercial/overview',{maxRedirects:0});
+    const priorSession=await checkPrior();
     assert.equal(priorSession.status(),401);
     await winner.getByTestId('recovery-login').click();
     await winner.getByTestId('email').fill(email);
