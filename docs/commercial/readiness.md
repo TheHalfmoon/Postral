@@ -1,8 +1,8 @@
 # Postral · Commercial readiness
 
-**Release on hold.** 17 of 32 release gates still need verification. Live payments, social publication and production deployment require separate authorization.
+**Release on hold.** 15 of 32 release gates still need verification. Live payments, social publication and production deployment require separate authorization.
 
-**الجاهزية التجارية** · عدد شروط الإطلاق التي لا تزال بحاجة إلى التحقق هو 17 من أصل 32. يتطلب تفعيل الدفع والنشر الفعلي وإطلاق الخدمة موافقة مستقلة.
+**الجاهزية التجارية** · عدد شروط الإطلاق التي لا تزال بحاجة إلى التحقق هو 15 من أصل 32. يتطلب تفعيل الدفع والنشر الفعلي وإطلاق الخدمة موافقة مستقلة.
 
 [Master plan](Plan.md) · [Independent review](review.md) · [Commercial matrix](matrix.json) · [Bilingual dashboard](dashboard.html) · [Evidence and active blockers](verification.md) · [Operating procedure](operations.md)
 
@@ -14,9 +14,9 @@ Only verified entries count toward completion. Partial work and external depende
 
 | Group | Total | Verified | Partial | External blocker | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Release gates | 32 | 15 | 0 | 4 | 13 |
+| Release gates | 32 | 17 | 0 | 4 | 11 |
 | Customer journeys | 25 | 18 | 0 | 6 | 1 |
-| Capabilities | 516 | 73 | 139 | 2 | 302 |
+| Capabilities | 516 | 76 | 136 | 2 | 302 |
 
 ## Preserved V1 records
 
@@ -27,14 +27,14 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | ID | Check | Status | Evidence or acceptance condition |
 | --- | --- | --- | --- |
 | CG01 | Complete source acquisition | OPEN | Verify provenance and redistribution rights for every imported component |
-| CG02 | Product identity independence | OPEN | Capture browser, API and worker origins on clean profiles |
+| CG02 | Product identity independence | VERIFIED | Capture browser, API and worker origins on clean profiles · Four clean Cloud profiles traversed site, Next and API. No disallowed browser requests or external Node destinations were observed. Separate provider, mobile and desktop qualification remains open. See the linked run records in verification.md. |
 | CG03 | Complete web application | VERIFIED | Run the complete web stack on a fresh host · All three builds and services started on a clean hosted runner. See the linked run records in verification.md. |
 | CG04 | Customer registration | VERIFIED | Activate two distinct customers and reject replay · Two verified owners, single-use activation and duplicate registration denial. See the linked run records in verification.md. |
 | CG05 | Customer onboarding | VERIFIED | Resume onboarding without duplicate trials · Reload before enrollment, replay, returning login and one durable workspace. See the linked run records in verification.md. |
 | CG06 | Multi-tenant operation | VERIFIED | Isolate two brands and revoke a member · Two brands in separate workspaces of one organization. The first contributor lost access while the other submission and audit remained independent. See the linked run records in verification.md. |
 | CG07 | Subscription lifecycle | OPEN | Reconcile full event history against provider state |
 | CG08 | Billing sandbox | BLOCKED_EXTERNAL | Use approved sandbox accounts with no real charges |
-| CG09 | Entitlement enforcement | OPEN | Deny over-quota writes across UI, API and workers |
+| CG09 | Entitlement enforcement | VERIFIED | Deny over-quota writes across UI, API and workers · Browser and API rejected a full queue without losing the approval. Worker checks blocked claims over either channel or scheduled capacity. Applies to enforced Cloud resources only. See the linked run records in verification.md. |
 | CG10 | Social account connection | OPEN | Revoke and reconnect every supported provider |
 | CG11 | Content composition | VERIFIED | Persist multilingual content and per-channel overrides · Edited the Threads copy while preserving the Mastodon text and reviewed each revision separately. See the linked run records in verification.md. |
 | CG12 | Media processing | VERIFIED | Verify media, ownership, failure and quotas · PNG, JPEG and WebP input checks, image ownership, bad input, quota denial and recovery. Still images only. See the linked run records in verification.md. |
@@ -95,7 +95,7 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CW01 · Discovery and provenance | 7 | 0 | 5 | 0 | 2 |
 | CW02 · Application integration | 15 | 6 | 2 | 0 | 7 |
-| CW03 · Organizations, workspaces and brands | 42 | 11 | 14 | 0 | 17 |
+| CW03 · Organizations, workspaces and brands | 42 | 14 | 11 | 0 | 17 |
 | CW04 · Subscriptions and limits | 53 | 3 | 32 | 0 | 18 |
 | CW05 · Public pages, onboarding and consoles | 51 | 35 | 1 | 0 | 15 |
 | CW06 · Content, media and approvals | 66 | 14 | 2 | 0 | 50 |
@@ -152,12 +152,12 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-08-01 | Account registration | PARTIAL | Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison. |
 | CP-08-02 | Email verification | PARTIAL | Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison. |
 | CP-08-03 | Sign in | PARTIAL | Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison. |
-| CP-08-04 | Password recovery | PARTIAL | Verify explicit cookie replay, account audit, disabled membership and outsider outcomes. External mail delivery remains separate. |
+| CP-08-04 | Password recovery | VERIFIED | One committed reset and audit per profile. Reset preserved suspended membership and an unknown mailbox received the same public response. External mail delivery remains separate. |
 | CP-08-05 | Optional supported identity providers | OPEN | Complete end-to-end verification and close differences for Optional supported identity providers. |
 | CP-08-06 | Session management | PARTIAL | Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison. |
 | CP-08-07 | Multi-factor authentication | OPEN | Complete end-to-end verification and close differences for Multi-factor authentication. |
-| CP-08-08 | Account settings | PARTIAL | Confirm owner edits in both languages and persistence through restart. External mail transport and profile images remain separate. |
-| CP-08-09 | Profile management | PARTIAL | Confirm owner edits in both languages and persistence through restart. External mail transport and profile images remain separate. |
+| CP-08-08 | Account settings | VERIFIED | The owner edits survived restart with one audit. An outsider and a disabled membership could not apply the revision. External mail transport and profile images remain separate. |
+| CP-08-09 | Profile management | VERIFIED | The owner edits survived restart with one audit. An outsider and a disabled membership could not apply the revision. External mail transport and profile images remain separate. |
 | CP-08-10 | Organization creation | PARTIAL | Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison. |
 | CP-08-11 | Workspace creation | VERIFIED | Verified for initial enrollment only. Additional clients and delegated workspace management remain separate. |
 | CP-08-12 | Invitations | VERIFIED | In-app workspace roles for existing accounts. No mail delivery or organization-level role grant. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `db4503cc26fc`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `6a7a39438e87`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

@@ -1062,7 +1062,7 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
       "implementation": "Local password recovery, English and Arabic, single-use mail link, concurrent submission and sign-in with the new credential. The reset advances the session cutoff.",
-      "gap": "Verify explicit cookie replay, account audit, disabled membership and outsider outcomes. External mail delivery remains separate.",
+      "gap": "One committed reset and audit per profile. Reset preserved suspended membership and an unknown mailbox received the same public response. External mail delivery remains separate.",
       "dependencies": [
         "CW02"
       ],
@@ -1080,7 +1080,7 @@
         "commercial/stack/browser.py",
         "commercial/db/024.sql"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-08-05",
@@ -1155,7 +1155,7 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
       "implementation": "Four account email preferences on the retained user record.",
-      "gap": "Confirm owner edits in both languages and persistence through restart. External mail transport and profile images remain separate.",
+      "gap": "The owner edits survived restart with one audit. An outsider and a disabled membership could not apply the revision. External mail transport and profile images remain separate.",
       "dependencies": [
         "CW02"
       ],
@@ -1173,7 +1173,7 @@
         "commercial/db/results.txt",
         "commercial/stack/browser.py"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-08-09",
@@ -1185,7 +1185,7 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
       "implementation": "Account display name and short bio. Current membership, revision, independent account and redacted audit checks.",
-      "gap": "Confirm owner edits in both languages and persistence through restart. External mail transport and profile images remain separate.",
+      "gap": "The owner edits survived restart with one audit. An outsider and a disabled membership could not apply the revision. External mail transport and profile images remain separate.",
       "dependencies": [
         "CW02"
       ],
@@ -1203,7 +1203,7 @@
         "commercial/db/results.txt",
         "commercial/stack/browser.py"
       ],
-      "readiness": "PARTIAL"
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-08-10",
@@ -11025,8 +11025,12 @@
     {
       "id": "CG02",
       "name": "Product identity independence",
-      "status": "OPEN",
-      "proof": "Capture browser, API and worker origins on clean profiles"
+      "status": "VERIFIED",
+      "proof": "Capture browser, API and worker origins on clean profiles · Four clean Cloud profiles traversed site, Next and API. No disallowed browser requests or external Node destinations were observed. Separate provider, mobile and desktop qualification remains open. See the linked run records in verification.md.",
+      "acceptance": "Capture browser, API and worker origins on clean profiles",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CG03",
@@ -11083,8 +11087,12 @@
     {
       "id": "CG09",
       "name": "Entitlement enforcement",
-      "status": "OPEN",
-      "proof": "Deny over-quota writes across UI, API and workers"
+      "status": "VERIFIED",
+      "proof": "Deny over-quota writes across UI, API and workers · Browser and API rejected a full queue without losing the approval. Worker checks blocked claims over either channel or scheduled capacity. Applies to enforced Cloud resources only. See the linked run records in verification.md.",
+      "acceptance": "Deny over-quota writes across UI, API and workers",
+      "evidence": [
+        "docs/commercial/verification.md"
+      ]
     },
     {
       "id": "CG10",

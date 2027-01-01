@@ -343,16 +343,16 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
             evidence=['tools/ci-kit.py','.github/workflows/engineering.yml','commercial/db/worker-test.cjs',proof]
             gap='One-day expiration recorded in the GitHub API. No signed install, physical clone test, or claim of observed deletion.'
         if key in ('CP-08-08','CP-08-09'):
-            status='PARTIAL'
+            status='VERIFIED'
             implementation=('Four account email preferences on the retained user record.' if key=='CP-08-08' else
                 'Account display name and short bio. Current membership, revision, independent account and redacted audit checks.')
             evidence=hosted+[routes+'commercial.routes.ts',ui+'commercial/console.tsx','commercial/db/026.sql',
                 'commercial/db/console-test.cjs','commercial/db/results.txt','commercial/stack/browser.py']
-            gap='Confirm owner edits in both languages and persistence through restart. External mail transport and profile images remain separate.'
+            gap='The owner edits survived restart with one audit. An outsider and a disabled membership could not apply the revision. External mail transport and profile images remain separate.'
         if key=='CP-08-04':
-            status='PARTIAL'
+            status='VERIFIED'
             implementation='Local password recovery, English and Arabic, single-use mail link, concurrent submission and sign-in with the new credential. The reset advances the session cutoff.'
-            gap='Verify explicit cookie replay, account audit, disabled membership and outsider outcomes. External mail delivery remains separate.'
+            gap='One committed reset and audit per profile. Reset preserved suspended membership and an unknown mailbox received the same public response. External mail delivery remains separate.'
             evidence=hosted+['apps/backend/src/services/auth/auth.service.ts','apps/backend/src/services/auth/auth.middleware.ts',
                 'libraries/nestjs-libraries/src/database/prisma/users/users.repository.ts',ui+'commercial/access.tsx','commercial/stack/browser.py','commercial/db/024.sql']
         if key in ('CP-08-15','CP-19-18'):
@@ -445,6 +445,8 @@ accepted={
  'CJ23':'Switched between two clients in one organization, including separate drafts and measured, missing and zero counts.',
  'CG17':'Local model protocol, per-request consent and metering, atomic campaign transfer and per-revision approval. No inference quality claim.',
  'CG16':'Reconciled the confirmed-post cohort with seeded receipts and isolated worker observations. No vendor period attestation.',
+ 'CG02':'Four clean Cloud profiles traversed site, Next and API. No disallowed browser requests or external Node destinations were observed. Separate provider, mobile and desktop qualification remains open.',
+ 'CG09':'Browser and API rejected a full queue without losing the approval. Worker checks blocked claims over either channel or scheduled capacity. Applies to enforced Cloud resources only.',
  'CG03':'All three builds and services started on a clean hosted runner.',
  'CG04':'Two verified owners, single-use activation and duplicate registration denial.',
  'CG05':'Reload before enrollment, replay, returning login and one durable workspace.',

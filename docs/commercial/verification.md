@@ -2,9 +2,15 @@
 
 **No customer launch.** This extends [the founder-reviewed revision](https://github.com/TheHalfmoon/Postral/commit/beec674fb570e776c8bb8cabf77940fa49f012f2). The [current register and decision](readiness.md) and [searchable bilingual dashboard](dashboard.html) are generated from the same data. Open the HTML from a source checkout. Neither a local proof nor the existence of a feature grants commercial acceptance.
 
+## Reference and application checks
+
+[The extended comparison](https://github.com/TheHalfmoon/Postral/commit/7d2637a7b3915b2789ceef01b2fce8946455a0d1) exercised all six changed handler bodies. [The corrected workflow](https://github.com/TheHalfmoon/Postral/commit/dfc3a4efd5a4db7790d5cba30c443a83dbd1f8a5) runs this comparison even when the native kit rehearsal is skipped. [Application checks](https://github.com/TheHalfmoon/Postral/actions/runs/53082641669) passed with 46 of 275 handlers invoked on both sides, 150 paired cases, 138 matches and 12 reviewed differences. The earlier application-only dispatch was cancelled because it omitted the pinned comparison. See [the scope and differences](../parity.md).
+
 ## Comparing confirmed posts
 
 [Ranking changes](https://github.com/TheHalfmoon/Postral/commit/93a3592ad8c67d120d48e8c4bf66c05855a73aa1) passed [mounted screen and PostgreSQL checks](https://github.com/TheHalfmoon/Postral/actions/runs/53081792033). An older post outside the first page led the thirty-day reply ranking. The seven-day query excluded it, and both windows excluded a higher count at 31 days. The tests withheld a mismatched text revision, sorted a known zero above unavailable observations and preserved totals across ordering changes. These synthetic measurements cannot establish provider reporting periods or close CJ13.
+
+The [four-profile Cloud run](https://github.com/TheHalfmoon/Postral/actions/runs/53081994963) at [2d77eb26](https://github.com/TheHalfmoon/Postral/commit/2d77eb26ec9c39608427e92a1ab121761dd7174e) also selected the favorites ranking, checked excerpts and missing counters, switched languages using the keyboard menu, and confirmed preference persistence and incident creation. No live network was configured. These are browser, service and database checks on a synthetic deployment.
 
 ## Publication incidents
 
@@ -33,6 +39,12 @@
 [Request classification](https://github.com/TheHalfmoon/Postral/actions/runs/53078215805) identified a Google Fonts stylesheet during password sign-in. [Deferring Stripe](https://github.com/TheHalfmoon/Postral/commit/f9056b6554b37713887dbc4b71405f36b5d58eb7) kept payment code lazy but [the stylesheet still appeared](https://github.com/TheHalfmoon/Postral/actions/runs/53078402522). The wallet package imported DM Sans. [The local font rule](https://github.com/TheHalfmoon/Postral/commit/7b1d2ee48dc39e329a65542b774ebe41f4ddb541) removed the import from compiled CSS. [The next profile](https://github.com/TheHalfmoon/Postral/actions/runs/53079130193) exposed the language menu's external flag image during onboarding.
 
 [Keyboard language controls](https://github.com/TheHalfmoon/Postral/commit/f64ddc5c768080c62f94e5ddf6140217f8ceb7c0) use language codes and native names. [An Arabic contribution assertion](https://github.com/TheHalfmoon/Postral/actions/runs/53080043369) exposed a mismatch when the initial language was Arabic and document direction still read LTR. [The correction](https://github.com/TheHalfmoon/Postral/commit/7ae7609602da081eb7a96ade4daf75b4424ab639) restores initial language detection and observes direction changes while the page remains open.
+
+[Hosted Cloud rerun](https://github.com/TheHalfmoon/Postral/actions/runs/53081994963) covered English and Arabic at 1366 and 375 pixels. The browser used the marketing, frontend and API loopback origins. The server probe saw local mail, cache, workflow and model traffic, with no observed external destination. This records routed HTTP and instrumented Node traffic in the isolated preview. It does not guarantee that all native clients or optional third-party features work offline.
+
+An [earlier rerun](https://github.com/TheHalfmoon/Postral/actions/runs/53081078277) stopped during the suspension test. The successful run verified the same authenticated cookie before suspension, refused both trial and profile writes during suspension and restored access to the unchanged settings afterward. Separately, the prior session accessed the correct organization before password reset and received 401 after reset using the identical cookie. No cookie values were logged.
+
+Each profile also received HTTP 429 on a full queue. The approved draft remained available and scheduled when capacity returned. The local password recovery race created a single password-change audit, preserved disabled membership in both narrow profiles and revoked the prior session. An unknown address received the same acknowledgement. These checks do not test production email transport.
 
 ## Billing documents and reconciliation
 
