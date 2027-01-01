@@ -40,6 +40,14 @@ async function main() {
     assert.deepEqual(statuses,[200]);
     return;
   }
+  if(process.argv[2]==='--shared'){
+    phase='shared approval';
+    const value=await new Client(key,origin).postList(other);
+    assert.deepEqual(statuses,[png]);
+    if(png===401)assert.equal(value.msg,'Invalid OAuth token');
+    else process.stdout.write(JSON.stringify(value));
+    return;
+  }
   if(process.argv[2]==='--grant'){
     const channels=await new Client(key,origin).integrations();
     assert.deepEqual(statuses,[other]);

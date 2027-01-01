@@ -55,6 +55,8 @@ def commands(capture, diagnostics):
 def cli(token,*args,stdin='',expected=0):
     binary=Path(__file__).parent/'customer/node_modules/.bin/postral'
     status=401 if expected==3 else 201 if args[0] in ('draft','upload') else 200
+    if os.environ.get('POSTRAL_CLOUD_PREVIEW')=='1':
+        binary=Path.home()/'customer/node_modules/.bin/postral'
     process=subprocess.run([binary,*args],input=stdin,text=True,capture_output=True,
                            timeout=35,env={'PATH':os.environ['PATH'],'POSTRAL_ACCESS_TOKEN':token,
                                            'NODE_OPTIONS':'--require='+str(Path(__file__).with_name('cli-status.cjs')),
@@ -83,6 +85,46 @@ def authorized_clients(token,expected):
     if expected==200:
         assert observed==[]
     print('PASS OAuth API SDK and independent CLI',expected)
+
+
+def open_mcp(token):
+    headers={'Content-Type':'application/json','Accept':'application/json, text/event-stream',
+             'Authorization':'Bearer '+token}
+    def rpc(method,params,i,expected=200):
+        request={'jsonrpc':'2.0','method':method,'params':params}
+        if i is not None:
+            request['id']=i
+        conn=HTTPConnection('127.0.0.1',3000,timeout=20)
+        try:
+            conn.request('POST','/mcp',json.dumps(request),headers)
+            response=conn.getresponse()
+            print('MCP',method,response.status)
+            assert response.status==expected
+            if expected!=200:
+                return
+            session=response.getheader('Mcp-Session-Id')
+            if session:
+                headers['Mcp-Session-Id']=session
+            if 'text/event-stream' in response.getheader('Content-Type',''):
+                for line in response:
+                    if line.startswith(b'data:'):
+                        value=json.loads(line[5:])
+                        if value.get('id')==i:
+                            return value['result']
+                raise ValueError('MCP result missing')
+            value=json.loads(response.read())
+            assert value['id']==i
+            return value['result']
+        finally:
+            conn.close()
+    init=rpc('initialize',dict(protocolVersion='2025-03-26',capabilities={},
+                              clientInfo=dict(name='isolated',version='1.0')),1)
+    assert 'tools' in init['capabilities']
+    headers['MCP-Protocol-Version']=init['protocolVersion']
+    rpc('notifications/initialized',{},None,202)
+    tools=rpc('tools/list',{},2)['tools']
+    names=sorted(t['name'] for t in tools)
+    return rpc,init,names
 
 
 def mcp(token,org):
@@ -140,42 +182,7 @@ def mcp(token,org):
                org=org,media=uploaded['id'],path=uploaded['path'],post=row['id'])
     saved=effects()
     assert saved.endswith('|1|1')
-    headers={'Content-Type':'application/json','Accept':'application/json, text/event-stream',
-             'Authorization':'Bearer '+token}
-    def rpc(method,params,i,expected=200):
-        request={'jsonrpc':'2.0','method':method,'params':params}
-        if i is not None:
-            request['id']=i
-        conn=HTTPConnection('127.0.0.1',3000,timeout=20)
-        try:
-            conn.request('POST','/mcp',json.dumps(request),headers)
-            response=conn.getresponse()
-            print('MCP',method,response.status)
-            assert response.status==expected
-            if expected!=200:
-                return
-            session=response.getheader('Mcp-Session-Id')
-            if session:
-                headers['Mcp-Session-Id']=session
-            if 'text/event-stream' in response.getheader('Content-Type',''):
-                for line in response:
-                    if line.startswith(b'data:'):
-                        value=json.loads(line[5:])
-                        if value.get('id')==i:
-                            return value['result']
-                raise ValueError('MCP result missing')
-            value=json.loads(response.read())
-            assert value['id']==i
-            return value['result']
-        finally:
-            conn.close()
-    init=rpc('initialize',dict(protocolVersion='2025-03-26',capabilities={},
-                              clientInfo=dict(name='isolated',version='1.0')),1)
-    assert 'tools' in init['capabilities']
-    headers['MCP-Protocol-Version']=init['protocolVersion']
-    rpc('notifications/initialized',{},None,202)
-    tools=rpc('tools/list',{},2)['tools']
-    names=sorted(t['name'] for t in tools)
+    rpc,init,names=open_mcp(token)
     assert 'integrationList' in names
     args=dict(name='integrationList',arguments={})
     result=rpc('tools/call',args,3)

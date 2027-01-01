@@ -43,6 +43,10 @@ jobs:
         run: node commercial/browser/storage.cjs
       - name: Prepare isolated service binaries and an empty schema
         run: bash commercial/stack/prepare.sh
+      - name: Install the packed developer client in the disposable lab
+        run: |
+          npm pack ./commercial/cli --pack-destination "$POSTRAL_STACK_DIR" --ignore-scripts --offline
+          npm install --prefix "$POSTRAL_STACK_DIR/customer" --no-audit --no-fund --offline --ignore-scripts "$POSTRAL_STACK_DIR"/postral-cli-*.tgz
       - name: Check bilingual web routes, pricing, payments and retained stack on isolated loopback
         run: bash commercial/stack/run.sh
 

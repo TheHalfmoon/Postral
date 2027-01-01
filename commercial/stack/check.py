@@ -37,7 +37,7 @@ def stage(label, fn):
         where = [f"{Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(error.__traceback__)
                  if Path(f.filename).name in ("journey.py", "check.py", "browser.py", "paired.py", "post_metrics.py", "sdk_pair.py",
                                               "billing_pair.py", "boundaries.py", "developer_pair.py", "delivery_pair.py",
-                                              "content_limits.py", "channel_pair.py", "clip_pair.py", "ai_pair.py")]
+                                              "content_limits.py", "channel_pair.py", "clip_pair.py", "ai_pair.py", "shared_clients.py")]
         print(f"FAIL {label} | {type(error).__name__} | {' > '.join(where)}")
         return None
     print(f"PASS {label} | {time.monotonic() - before:.1f}s")
@@ -493,6 +493,9 @@ def main():
                 print("USAGE browser flow", json.dumps(dict(seconds=round(end_time-start_time, 2),
                       service_cpu_seconds=cpu, database_delta_bytes=db_end-db,
                       uploads_delta_bytes=media_end-media), sort_keys=True))
+            if a and b:
+                from shared_clients import exercise_grant
+                stage("CG22 shared approval, queue and revocation", lambda: exercise_grant(a,b,sql,restart))
         stage("Runtime destinations of frontend, backend and worker", locations)
         for name, process in PROCESSES.items():
             if process.poll() is not None:
