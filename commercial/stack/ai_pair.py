@@ -50,7 +50,12 @@ class Model(BaseHTTPRequestHandler):
             self.wfile.write(data)
             return
         if mode=='failed':
-            self.send_error(400)
+            data=b'{"error":{"type":"invalid_request_error","message":"Test refusal"}}'
+            self.send_response(400)
+            self.send_header('Content-Type','application/json')
+            self.send_header('Content-Length',str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
             return
         self.send_response(200)
         self.send_header('Content-Type','text/event-stream')
@@ -110,9 +115,12 @@ def backend(service):
 
 def answer(cookie,model,mode,agent='default',thread=None):
     model.mode=mode
+    if mode=='stall':
+        model.partial.clear()
+        model.release.clear()
     client=HTTPConnection(HOST,3000,timeout=20)
     body=dict(threadId=thread or str(uuid.uuid4()),runId=str(uuid.uuid4()),tools=[],state={},
-              context=[],forwardedProps={},messages=[dict(role='user',id=str(uuid.uuid4()),content='Rewrite this local fixture')])
+              context=[],forwardedProps={},messages=[dict(role='user',id=str(uuid.uuid4()),content='Rewrite this local fixture' if mode=='success' else 'Rephrase this local fixture')])
     packet=dict(method='agent/run',params={'agentId':agent},body=body)
     endpoint='/copilot/'+('chat' if agent=='default' else 'agent')
     events=[]
@@ -154,7 +162,10 @@ def answer(cookie,model,mode,agent='default',thread=None):
 def writing(a,b,service,capture):
     with backend(service) as model:
         def credits():
-            return [api('/copilot/credits?type='+k,cookie=a[0]) for k in ('ai_images','ai_videos','clipping_minutes')]
+            counters=[api('/copilot/credits?type='+k,cookie=a[0]) for k in ('ai_images','ai_videos','clipping_minutes')]
+            ledger=app.sql("""SELECT count(*),coalesce(sum(credits),0) FROM "Credits"
+                            WHERE "organizationId"=:'org' """,org=a[1])
+            return counters,ledger
         initial=credits()
         part={'content':'Original local text','image':[]}
         item={'integration':{'id':'cw02-disconnected'},'settings':{'__type':'threads'},'value':[part]}
@@ -180,6 +191,53 @@ def writing(a,b,service,capture):
             model.release.set()
         assert model.calls==['success','stall']
         assert credits()==initial and api(route,cookie=a[0])['posts']==[post]
+        answer(a[0],model,'failed')
+        assert model.calls==['success','stall','failed']
+        assert credits()==initial and api(route,cookie=a[0])['posts']==[post]
         capture('controlledWriting',completed=result,draft='DRAFT',timeoutAfterFirstDelta=True,
-                unchangedAfterCancel=True,mediaCreditsUnchanged=True,foreign=404)
+                unchangedAfterCancel=True,mediaCreditsUnchanged=True,foreign=404,failureWithoutAppliedText=True)
+        outcome=agent_history(a,b,model)
+        assert credits()==initial
     assert api(route,cookie=a[0])['posts']==[post] and credits()==initial
+    assert history(a[0],outcome[0])==outcome[1]
+    capture('SRC-7ba2cfab1a',answer=''.join(ANSWER),mediaCreditsUnchanged=True,
+            ledgerUnchanged=True,foreign=[],afterInterruption=outcome[1],retainedAfterRestart=True)
+
+
+def history(cookie,thread):
+    rows=api('/copilot/'+thread+'/list',cookie=cookie)['messages']
+    results=[]
+    for row in rows:
+        body=row['content']
+        text=body.get('content') or ''.join(part['text'] for part in body.get('parts',[]) if part['type']=='text')
+        assert text in ('Rewrite this local fixture','Rephrase this local fixture',ANSWER[0],''.join(ANSWER))
+        results.append([row['role'],text])
+    return results
+
+
+def agent_history(a,b,model):
+    thread=str(uuid.uuid4())
+    assert answer(a[0],model,'success','postiz',thread)==''.join(ANSWER)
+    expected=[['user','Rewrite this local fixture'],['assistant',''.join(ANSWER)]]
+    for _ in range(25):
+        saved=history(a[0],thread)
+        if saved==expected:
+            break
+        time.sleep(.2)
+    print('WRITING first history',len(saved))
+    assert saved==expected
+    assert thread in {item['id'] for item in api('/copilot/list',cookie=a[0])['threads']}
+    assert thread not in {item['id'] for item in api('/copilot/list',cookie=b[0])['threads']}
+    assert not history(b[0],thread)
+    try:
+        partial=answer(a[0],model,'stall','postiz',thread)
+        assert partial==ANSWER[0] and model.partial.is_set()
+    finally:
+        model.release.set()
+    time.sleep(2)
+    after=history(a[0],thread)
+    print('WRITING interrupted history',len(after))
+    assert after[:2]==expected and after[2:] in ([],[['user','Rephrase this local fixture']],
+            [['user','Rephrase this local fixture'],['assistant',ANSWER[0]]])
+    assert not history(b[0],thread)
+    return thread,after

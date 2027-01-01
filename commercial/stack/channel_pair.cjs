@@ -1,6 +1,7 @@
 'use strict';
 // This module never delegates to a network client. Each call must match one fixture.
 const assert=require('node:assert/strict');
+let redditRefusedAt;
 module.exports=(target,options,image,record)=>{
   const headers=new Headers(options.headers);
   const token=headers.get('Authorization');
@@ -36,6 +37,48 @@ module.exports=(target,options,image,record)=>{
         assert.deepEqual(query,{fields:'permalink',access_token:grant});
         return Response.json({permalink:'https://www.instagram.com/p/'+receipt+'/'});
     }
+  }
+  if(target.href==='https://oauth.reddit.com/api/submit'){
+    assert.equal(token,'Bearer recording-reddit');
+    assert.equal(headers.get('Content-Type'),'application/x-www-form-urlencoded');
+    assert.deepEqual(Object.fromEntries(options.body),{api_type:'json',title:'Local news',kind:'self',
+                                                       text:'Recording 510 اختبار',sr:'local'});
+    if(!redditRefusedAt){
+      check('POST','reddit','rate');
+      redditRefusedAt=performance.now();
+      return Response.json({json:{errors:[['RATELIMIT','try later','ratelimit']]}});
+    }
+    check('POST','reddit','publish');
+    // A failed write is eligible for another attempt only after an explicit
+    // rate refusal and a durable timer. An immediate duplicate is a failure.
+    assert(performance.now()-redditRefusedAt>=15000);
+    return Response.json({json:{errors:[],data:{id:'rc610',url:'https://www.reddit.com/r/local/comments/rc610/'}}});
+  }
+  if(target.origin==='https://slack.com'){
+    assert.equal(token,'Bearer recording-slack');
+    if(target.pathname==='/api/conversations.join'){
+      check('POST','slack','join');
+      assert.deepEqual(JSON.parse(options.body),{channel:'C811'});
+      return Response.json({ok:true});
+    }
+    if(target.pathname==='/api/chat.postMessage'){
+      check('POST','slack','publish');
+      const message=JSON.parse(options.body);
+      assert.equal(message.channel,'C811');
+      assert.equal(message.username,'recording-slack');
+      assert.deepEqual(message.blocks,[{type:'section',text:{type:'mrkdwn',text:'Recording 511 اختبار'}}]);
+      return Response.json({ok:true,ts:'1700000000.000611',channel:'C811'});
+    }
+    check('GET','slack','link');
+    assert.equal(target.pathname+target.search,'/api/chat.getPermalink?channel=C811&message_ts=1700000000.000611');
+    return Response.json({ok:true,permalink:'https://local.slack.com/archives/C811/p1700000000000611'});
+  }
+  if(target.href==='https://dev.to/api/articles'){
+    check('POST','devto','publish');
+    assert.equal(headers.get('api-key'),'recording-devto');
+    assert.deepEqual(JSON.parse(options.body),{article:{title:'Local news',tags:[],published:true,
+                                                       body_markdown:'Recording 512 اختبار'}});
+    return Response.json({id:6012,url:'https://dev.to/local/test-6012',user:{user_id:512}},{status:201});
   }
   if(target.href==='https://api.pinterest.com/v5/user_account'){
     check('GET','pinterest','owner');

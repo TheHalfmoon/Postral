@@ -15,6 +15,9 @@ CHANNELS = {
     'instagram-standalone': ('507','6007','https://www.instagram.com/p/6007/'),
     'pinterest': ('508','6008','https://www.pinterest.com/pin/6008'),
     'listmonk': ('509','campaign-6009','https://letters.example.invalid/api/campaigns/6009/preview'),
+    'reddit': ('510','rc610','https://www.reddit.com/r/local/comments/rc610/'),
+    'slack': ('511','1700000000.000611','https://local.slack.com/archives/C811/p1700000000000611'),
+    'devto': ('512','6012','https://dev.to/local/test-6012'),
     'facebook': ('503','503_6003','https://www.facebook.com/503/posts/6003'),
     'mastodon': ('504','903','https://news.example.invalid/statuses/903'),
     'gmb': ('accounts/505/locations/705','accounts/505/locations/705/localPosts/6005',
@@ -52,6 +55,13 @@ def publish(a,b,await_workflow,capture,image):
         settings={'__type':provider}
         if provider.startswith('instagram'):
             settings['post_type']='post'
+        if provider=='reddit':
+            settings.update(subreddit=[dict(value=dict(subreddit='local',title='Local news',
+                                                        type='self',is_flair_required=False))])
+        if provider=='devto':
+            settings.update(title='Local news',tags=[])
+        if provider=='slack':
+            settings.update(channel='C811')
         if provider=='pinterest':
             settings['board']='8008'
         if provider=='listmonk':
@@ -120,6 +130,8 @@ def publish(a,b,await_workflow,capture,image):
             'instagram-standalone':['create','check','publish','link'],
             'pinterest':['owner','publish'],
             'listmonk':['create','start'],
+            'reddit':['rate','publish'],
+            'slack':['join','publish','link'],
         }.get(provider,['publish'])
         events=[row.split(':')[-1] if ':' in row else 'publish' for row in calls.read_text().splitlines()
                 if row.split(':')[0]==provider]
