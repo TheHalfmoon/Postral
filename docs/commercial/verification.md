@@ -2,6 +2,12 @@
 
 **No customer launch.** This extends [the founder-reviewed revision](https://github.com/TheHalfmoon/Postral/commit/beec674fb570e776c8bb8cabf77940fa49f012f2). The [current register and decision](readiness.md) and [searchable bilingual dashboard](dashboard.html) are generated from the same data. Open the HTML from a source checkout. Neither a local proof nor the existence of a feature grants commercial acceptance.
 
+## Password recovery and runtime connections
+
+[Local recovery](https://github.com/TheHalfmoon/Postral/commit/1a4796209574db37ef2cfb1962af24091eb677f8) passed [retained application checks](https://github.com/TheHalfmoon/Postral/actions/runs/53077145061) and [four Chromium profiles](https://github.com/TheHalfmoon/Postral/actions/runs/53077141567). Each profile submitted two different passwords against one emailed link. Exactly one succeeded. The earlier session received 401, the previous password failed, and the replacement recovered the same organization. This uses loopback mail. External mail delivery remains unqualified.
+
+[The origin probe](https://github.com/TheHalfmoon/Postral/commit/174ec3d59539c0651b0a327a262e598d059703cb) recorded only local Node connections but [failed the browser assertion](https://github.com/TheHalfmoon/Postral/actions/runs/53077418338). The profile check compares all routed requests with the isolated marketing, Next and Nest origins. Native transports outside the Node probe require separate evidence. The [full engineering rehearsal](https://github.com/TheHalfmoon/Postral/actions/runs/53077883772) passed on Ubuntu, Windows and Apple Silicon. These unsigned kits do not qualify customer installation.
+
 ## Billing documents and reconciliation
 
 The [download path](https://github.com/TheHalfmoon/Postral/commit/f650e28ce3c03ea3c490bec417f8659ec2b95f2a) passed [hosted engineering](https://github.com/TheHalfmoon/Postral/actions/runs/53076187977) and [Chromium](https://github.com/TheHalfmoon/Postral/actions/runs/53076183368). At 375 and 1366 pixels in English and Arabic, the owner downloaded an invoice and a receipt. The browser compared each PDF with the isolated issuer fixture, verified the amount and currency and confirmed a second organization could not fetch it. The mounted UI also rejected changed bytes and an incomplete response.

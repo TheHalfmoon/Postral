@@ -335,6 +335,12 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
             implementation='Public runners checked the commit, recovered a fresh SQLite backup, verified archive member hashes and produced three expiring unsigned kits. Two separate PostgreSQL restores recovered private images and preserved receipt safety.'
             evidence=['tools/ci-kit.py','.github/workflows/engineering.yml','commercial/db/worker-test.cjs',proof]
             gap='One-day expiration recorded in the GitHub API. No signed install, physical clone test, or claim of observed deletion.'
+        if key=='CP-08-04':
+            status='PARTIAL'
+            implementation='Local password recovery, English and Arabic, single-use mail link, concurrent submission, session revocation and sign-in with the new credential.'
+            gap='Verify the account audit, disabled membership and outsider outcomes. External mail delivery remains separate.'
+            evidence=hosted+['apps/backend/src/services/auth/auth.service.ts','apps/backend/src/services/auth/auth.middleware.ts',
+                'libraries/nestjs-libraries/src/database/prisma/users/users.repository.ts',ui+'commercial/access.tsx','commercial/stack/browser.py','commercial/db/024.sql']
         if key in ('CP-08-15','CP-19-18'):
             status='VERIFIED' if key=='CP-08-15' else 'PARTIAL'
             implementation='Single-owner local trial closure under reauthentication. The transaction removes private media, drafts, membership and enrollment. A minimal audit and deleted identity records persist. Old sessions, restored credentials and queued writes are denied.'

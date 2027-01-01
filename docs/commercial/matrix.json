@@ -1061,15 +1061,26 @@
         "apps/backend/src/api/routes/users.controller.ts",
         "libraries/nestjs-libraries/src/database/prisma/organizations"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Password recovery.",
+      "implementation": "Local password recovery, English and Arabic, single-use mail link, concurrent submission, session revocation and sign-in with the new credential.",
+      "gap": "Verify the account audit, disabled membership and outsider outcomes. External mail delivery remains separate.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Password recovery — Repeat as owner, disabled member and outsider. Check persisted effects, audit and revocation.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "commercial/stack/journey.py",
+        "commercial/browser/journeys.cjs",
+        "docs/commercial/verification.md",
+        "apps/backend/src/services/auth/auth.service.ts",
+        "apps/backend/src/services/auth/auth.middleware.ts",
+        "libraries/nestjs-libraries/src/database/prisma/users/users.repository.ts",
+        "apps/frontend/src/components/commercial/access.tsx",
+        "commercial/stack/browser.py",
+        "commercial/db/024.sql"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-08-05",

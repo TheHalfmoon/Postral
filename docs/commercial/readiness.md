@@ -16,7 +16,7 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 15 | 0 | 4 | 13 |
 | Customer journeys | 25 | 18 | 0 | 6 | 1 |
-| Capabilities | 516 | 70 | 137 | 2 | 307 |
+| Capabilities | 516 | 70 | 138 | 2 | 306 |
 
 ## Preserved V1 records
 
@@ -95,7 +95,7 @@ The [original report](../progress.md#requirements) records 24 verified requireme
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CW01 · Discovery and provenance | 7 | 0 | 5 | 0 | 2 |
 | CW02 · Application integration | 15 | 6 | 2 | 0 | 7 |
-| CW03 · Organizations, workspaces and brands | 42 | 11 | 11 | 0 | 20 |
+| CW03 · Organizations, workspaces and brands | 42 | 11 | 12 | 0 | 19 |
 | CW04 · Subscriptions and limits | 53 | 1 | 34 | 0 | 18 |
 | CW05 · Public pages, onboarding and consoles | 51 | 34 | 1 | 0 | 16 |
 | CW06 · Content, media and approvals | 66 | 14 | 2 | 0 | 50 |
@@ -152,7 +152,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-08-01 | Account registration | PARTIAL | Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison. |
 | CP-08-02 | Email verification | PARTIAL | Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison. |
 | CP-08-03 | Sign in | PARTIAL | Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison. |
-| CP-08-04 | Password recovery | OPEN | Complete end-to-end verification and close differences for Password recovery. |
+| CP-08-04 | Password recovery | PARTIAL | Verify the account audit, disabled membership and outsider outcomes. External mail delivery remains separate. |
 | CP-08-05 | Optional supported identity providers | OPEN | Complete end-to-end verification and close differences for Optional supported identity providers. |
 | CP-08-06 | Session management | PARTIAL | Check disabled membership, outsider cases and revocation across all entry points. Original onboarding still needs its own comparison. |
 | CP-08-07 | Multi-factor authentication | OPEN | Complete end-to-end verification and close differences for Multi-factor authentication. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `550b0d6f18fa`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `997b4d441992`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

@@ -2,6 +2,12 @@
 
 Run [Postral Cloud application check](../../.github/workflows/cloud.yml) manually on the public `TheHalfmoon/Postral` main branch. The job is limited to GitHub-hosted Ubuntu 24.04. Use the run URL, checked-out SHA, individual PASS or FAIL lines and final conclusion as evidence. A queued run and the presence of this workflow provide no qualification.
 
+## Recover a local password
+
+From `/auth/login`, select the forgotten password link and enter the email for an active local account. Open the most recent email within 20 minutes. Use matching passwords of at least eight characters and at most 72 UTF-8 bytes. Once the reset succeeds, sign in again on each device. All prior links and sessions are invalid. Request a fresh link after upgrading from a release without the reset epoch. Identity provider accounts use their own recovery process.
+
+The isolated test uses a loopback mailbox. Never copy a recovery URL into reports, issue trackers or service logs.
+
 ## Client reports and export
 
 On `/billing`, open Client reports and select the workspace. Choose seven or thirty days. The period applies to confirmations. Counts show the latest available measurement for each confirmed post. Coverage gives the number measured, including zero. The display shows at most 30 drafts and 100 confirmed posts. The archive covers the selected workspace independently of this period and these display limits. Keep the downloaded archive private. It contains customer text and media.
