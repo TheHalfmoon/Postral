@@ -947,7 +947,7 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     assert.equal(response.status(),200);
     const reportBody=await response.json();
     assert.deepEqual(Object.keys(reportBody).sort(),
-      ['expiring','failed','grace','organizations','overdue','queue','recentFailures','subscriptions','trials']);
+      ['expiring','failed','grace','organizations','overdue','queue','recentFailures','subscriptions','trials','usage']);
     assert.deepEqual(Object.keys(reportBody.subscriptions).sort(),['active','cancelled','ending','expired','upcoming']);
     assert.deepEqual(Object.keys(reportBody.queue).sort(),['authorized','restored','sending','uncertain','waiting']);
     assert(reportBody.queue.waiting>=2);
@@ -955,6 +955,12 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     assert(reportBody.organizations>=3 && reportBody.trials>=1);
     await test('operations-report').locator('xpath=ancestor::main[1][@lang="'+lang+'" and @dir="'+(lang==='ar'?'rtl':'ltr')+'"]').waitFor();
     await visible('operations-queue');
+    await visible('operations-usage');
+    const usage=await control('operator-usage',tag);
+    assert.deepEqual(reportBody.usage,usage);
+    assert(usage.storage.bytes>0 && usage.storage.files>0 && usage.channels.enabled>0);
+    assert(usage.studio.attempts>=usage.studio.completed+usage.studio.failed);
+    if(tag==='ar-375') assert(usage.studio.completed>0);
     await test('diagnosis-reference').fill(ticket.reference);
     const lookup=page.waitForResponse(r=>r.url()===api+'/commercial/diagnosis' && r.request().method()==='POST');
     await click('diagnosis-submit');

@@ -300,6 +300,17 @@ async function run(db) {
     await tx.$executeRaw`UPDATE postral.contract SET state='active',ends=now()+interval '24 hours'
       WHERE org=${org.id}`;
     const active=await probe.operations(operator);
+    // Scope the counters to elapsed reservations, including failures and unfinished work.
+    await tx.$executeRaw`INSERT INTO postral.draft_attempt(org,actor,space,request_id,reserved_at,completed_at,failed_at)
+      SELECT ${org.id},${owner.id},gen_random_uuid(),gen_random_uuid(),now()-age,done,failed
+      FROM (VALUES (interval '25 hours',now(),NULL::timestamptz),
+        (interval '2 hours',now(),NULL),(interval '1 hour',NULL,now()),
+        (interval '2 minutes',NULL,NULL),(interval '-1 hour',NULL,NULL)) v(age,done,failed)`;
+    const measured=await probe.operations(operator);
+    assert.deepEqual(measured.usage.studio,{
+      attempts:active.usage.studio.attempts+3,completed:active.usage.studio.completed+1,
+      failed:active.usage.studio.failed+1,
+    });
     await tx.$executeRaw`UPDATE postral.contract SET state='cancelled' WHERE org=${org.id}`;
     const cancelled=await probe.operations(operator);
     assert.equal(active.expiring,cancelled.expiring+1);
@@ -325,7 +336,10 @@ async function run(db) {
   await rejected(403, () => routes.operations(operator));
   await db.user.update({ where: operator, data: { isSuperAdmin: false, activated: true } });
   await rejected(403, () => routes.operations(operator));
+  await db.$disconnect();
+  await db.$connect();
   assert.deepEqual(await inspections(), [{ org: 'platform', actor: operator.id, target: null }]);
+  console.log('PASS platform usage, Studio reservation window, revoked access and durable operator inspection');
   await require('./documents-test.cjs')(db,billing,org,owner,member,rejected);
   await require('./campaign-test.cjs')(db,routes,controllerClass,rejected);
   console.log('PASS Cloud controller + Prisma · counts, redaction, operator grant, single audit record and revocation');

@@ -97,6 +97,7 @@ const totals = {
   overdue: 4,
   subscriptions: {active:5,upcoming:0,ending:1,cancelled:2,expired:1},
   queue: {waiting:2,authorized:13,sending:1,uncertain:3,restored:4},
+  usage:{storage:{files:18,bytes:832},studio:{attempts:7,completed:4,failed:1},channels:{enabled:6,refresh:2}},
   recentFailures: [],
 };
 const getAccount = {
@@ -433,6 +434,13 @@ test('operator aggregates omit customer content and stay read-only across refres
       .textContent,
     '3'
   );
+  assert.equal(metric('Stored image bytes'),'832');
+  assert.equal(metric('Workspace images'),'18');
+  assert.equal(metric('Studio requests'),'7');
+  assert.equal(metric('Studio completed'),'4');
+  assert.equal(metric('Studio failed'),'1');
+  assert.equal(metric('Enabled channels'),'6');
+  assert.equal(metric('Require reconnection'),'2');
   assert.equal(metric('Cancelled'),'2');
   assert.equal(metric('Active subscriptions'),'5');
   assert.equal(metric('Missing receipt'),'3');
@@ -445,6 +453,8 @@ test('operator aggregates omit customer content and stay read-only across refres
   fireEvent.click(button('العربية'));
   assert.equal(screen.getByRole('main').dir, 'rtl');
   assert.equal(metric('المؤسسات'), totals.organizations.toLocaleString('ar'));
+  assert.equal(metric('حجم الصور بالبايت'), totals.usage.storage.bytes.toLocaleString('ar'));
+  assert.equal(metric('طلبات الاستوديو'), totals.usage.studio.attempts.toLocaleString('ar'));
   assert.equal(calls.length, 1);
   fireEvent.click(button('تحديث المؤشرات'));
   await screen.findByText('لم تسجل إخفاقات مؤخرًا.');

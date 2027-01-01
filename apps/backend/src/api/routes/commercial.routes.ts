@@ -1172,6 +1172,15 @@ export class CommercialRoutes {
         WHERE p.state='QUEUE' AND p."deletedAt" IS NULL AND p."parentPostId" IS NULL
       )
       SELECT jsonb_build_object(
+        'usage',jsonb_build_object(
+          'storage',(SELECT jsonb_build_object('files',count(*),'bytes',coalesce(sum(octet_length(payload)),0))
+                     FROM postral.workspace_media),
+          'studio',(SELECT jsonb_build_object('attempts',count(*),
+                     'completed',count(completed_at),'failed',count(failed_at))
+                     FROM postral.draft_attempt WHERE reserved_at>now()-interval '24 hours' AND reserved_at<=now()),
+          'channels',(SELECT jsonb_build_object('enabled',count(*),
+                      'refresh',count(*) FILTER (WHERE "refreshNeeded"))
+                      FROM "Integration" WHERE "deletedAt" IS NULL AND NOT disabled)),
         'organizations',(SELECT count(*) FROM "Organization" WHERE "deletedAt" IS NULL),
         'trials',(SELECT count(*) FROM contracts WHERE state='trial'),
         'expiring',(SELECT count(*) FROM contracts WHERE state IN ('trial','active','ending','grace')

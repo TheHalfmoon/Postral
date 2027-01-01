@@ -178,6 +178,19 @@ def control(op, tag, messages, other, sql, restart, personal):
             actor,actor,actor,'rejected',now(),now(),now(),now()
           FROM postral.dispatch WHERE org=:'org' AND channel=:'channel' RETURNING job;""",
           org=org,channel=channel)
+    if op == 'operator-usage':
+        counts=sql("""SELECT
+          (SELECT count(*) FROM postral.workspace_media),
+          (SELECT coalesce(sum(length(payload)),0) FROM postral.workspace_media),
+          (SELECT count(*) FROM "Integration" WHERE NOT disabled AND "deletedAt" IS NULL),
+          (SELECT count(*) FROM "Integration" WHERE NOT disabled AND "deletedAt" IS NULL AND "refreshNeeded"),
+          count(*),count(*) FILTER (WHERE completed_at IS NOT NULL),
+          count(*) FILTER (WHERE failed_at IS NOT NULL)
+          FROM postral.draft_attempt WHERE reserved_at>current_timestamp-interval '1 day'
+          AND reserved_at<=current_timestamp""")
+        files,size,enabled,refresh,attempts,completed,failed=map(int,counts.split('|'))
+        return dict(storage=dict(files=files,bytes=size),channels=dict(enabled=enabled,refresh=refresh),
+                    studio=dict(attempts=attempts,completed=completed,failed=failed))
     if op == 'operator-inbox':
         address = f'operator-{tag}@example.invalid'
         mail, = [m for m in messages if m['To'] == address and m['Subject'] == 'Activate your account']

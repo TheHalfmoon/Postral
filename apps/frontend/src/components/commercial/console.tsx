@@ -26,6 +26,11 @@ type Operations = {
   failed: number; overdue: number;
   subscriptions: Record<'active'|'upcoming'|'ending'|'cancelled'|'expired',number>;
   queue: Record<'waiting'|'authorized'|'sending'|'uncertain'|'restored',number>;
+  usage: {
+    storage: { files:number; bytes:number };
+    studio: { attempts:number; completed:number; failed:number };
+    channels: { enabled:number; refresh:number };
+  };
   recentFailures: { date: string; total: number }[];
 };
 
@@ -172,6 +177,18 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
         {metric(t('Ending at renewal','تنتهي عند التجديد'),data.subscriptions.ending)}
         {metric(t('Cancelled','ملغاة'),data.subscriptions.cancelled)}
         {metric(t('Expired','منتهية'),data.subscriptions.expired)}
+      </div>
+      <h2>{t('Platform usage','استخدام المنصة')}</h2>
+      <p>{t('Stored workspace images include retained files. Studio counts reservations in the last 24 hours, including unfinished requests.',
+            'تشمل صور مساحات العمل الملفات المحتفظ بها. يحسب الاستوديو الحجوزات خلال آخر ٢٤ ساعة، بما فيها الطلبات غير المكتملة.')}</p>
+      <div className={styles.grid} data-testid="operations-usage">
+        {metric(t('Workspace images','صور مساحات العمل'),data.usage.storage.files)}
+        {metric(t('Stored image bytes','حجم الصور بالبايت'),data.usage.storage.bytes)}
+        {metric(t('Studio requests','طلبات الاستوديو'),data.usage.studio.attempts)}
+        {metric(t('Studio completed','الطلبات المكتملة'),data.usage.studio.completed)}
+        {metric(t('Studio failed','الطلبات الفاشلة'),data.usage.studio.failed)}
+        {metric(t('Enabled channels','القنوات المفعّلة'),data.usage.channels.enabled)}
+        {metric(t('Require reconnection','تحتاج إلى إعادة ربط'),data.usage.channels.refresh)}
       </div>
       <h2>{t('Publication queue','قائمة انتظار النشر')}</h2>
       <div className={styles.grid} data-testid="operations-queue">
