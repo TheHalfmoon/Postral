@@ -12,7 +12,7 @@ Studio can save, approve and schedule synthetic text. The native queue records s
 
 [EGM continuation](master-plan-v1/implementation_readiness_report.md) · [Acceptance cases](master-plan-v1/continuation.md) · [Independent recheck](../evidence/P22/continuation-recheck.md) · [Test scope review](../evidence/P22/reliability-review.md)
 
-All 68 [comparisons](parity.md) have records. 68 include executable examples. 164 examples matched and 12 differed. Of 275 route declarations, 274 matched. `POST /billing/sync` adds an admin permission check. The independent stacks matched 10 registered runtime cases.
+All 68 [comparisons](parity.md) have records. 68 include executable examples. 164 examples matched and 12 differed. Of 275 route declarations, 274 matched. `POST /billing/sync` adds an admin permission check. The independent stacks matched 15 registered runtime cases.
 
 [Draft persistence](pg-roundtrip.md) · [Scheduling](scheduling.md) · [Load and recovery](reliability.md) · [Native media](native-media.md) · [Local SDK](sdk.md) · [Mastodon delivery and metrics](provider-delivery.md)
 
@@ -25,7 +25,7 @@ The Mastodon adapter requires explicit approval. Only isolated tests have run. T
 | A · Planning | PARTIAL | All 26 work orders have named files and success and failure cases. Independent acceptance of later implementations remains open. |
 | B · Primary source | PASS | All 1,115 files match v2.31.0. Original history was verified separately. Auxiliary access varies. |
 | C · Identity independence | PARTIAL | Seven static checks passed, local assets reviewed. Legacy surfaces, rendered app and runtime traffic still open. |
-| D · Functional parity | PARTIAL | 68 comparisons, 275 HTTP declarations and paired draft persistence. Full authenticated service flows remain open. |
+| D · Functional parity | PARTIAL | 15 registered runtime cases matched. Remaining workflows and all real provider approvals stay open. |
 | E · Native engineering | PARTIAL | 25 Windows Rust tests passed. The local scheduler uses simulated receipts. Server migration and delivery integration remain open. |
 | F · Desktop | PARTIAL | Independent Windows x64 install, restart and removal passed. Unsigned development binary. Prior release upgrade and interactive target OS checks remain open. |
 | G · Server | PARTIAL | One owner on loopback verified. Multi-user deployment and PostgreSQL service parity open. |

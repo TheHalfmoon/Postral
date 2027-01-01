@@ -116,7 +116,7 @@ q['gates']=[dict(id=k,name=name,status=status,reason=why) for k,name,status,why 
 ('A','Planning','PARTIAL','All 26 work orders have named files and success and failure cases. Independent acceptance of later implementations remains open.'),
 ('B','Primary source','PASS','All 1,115 files match v2.31.0. Original history was verified separately. Auxiliary access varies.'),
 ('C','Identity independence','PARTIAL','Seven static checks passed, local assets reviewed. Legacy surfaces, rendered app and runtime traffic still open.'),
-('D','Functional parity','PARTIAL','68 comparisons, 275 HTTP declarations and paired draft persistence. Full authenticated service flows remain open.'),
+('D','Functional parity','PARTIAL','15 registered runtime cases matched. Remaining workflows and all real provider approvals stay open.'),
 ('E','Native engineering','PARTIAL','25 Windows Rust tests passed. The local scheduler uses simulated receipts. Server migration and delivery integration remain open.'),
 ('F','Desktop','PARTIAL','Independent Windows x64 install, restart and removal passed. Unsigned development binary. Prior release upgrade and interactive target OS checks remain open.'),
 ('G','Server','PARTIAL','One owner on loopback verified. Multi-user deployment and PostgreSQL service parity open.'),

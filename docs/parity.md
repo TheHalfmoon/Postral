@@ -14,6 +14,12 @@ matched ten registered scenarios and a configured callback. The callback alone e
 Each hosted side starts from empty storage, builds Next, Nest and a Temporal worker, and uses
 a fresh Chromium profile. The driver compares HTTP and application state including errors, membership,
 notification reads, sets, signatures, draft settings, empty media and worker availability after restart.
+The [expanded comparison](https://github.com/TheHalfmoon/Postral/actions/runs/53165210361/job/164636029851)
+passed all fifteen registered scenarios at [b09bcc8a](https://github.com/TheHalfmoon/Postral/commit/b09bcc8a412b8af0d9a08860b450b9f25c738473).
+It also exercises public v1 and the SDK against real Nest endpoints, checks a stored PNG byte for byte,
+deletes a library entry, changes a Slack fixture's group, nickname and enabled state, and reads
+Mastodon status counts across 1, 7 and 30 days. The two independent environments receive the same
+synthetic statuses at the HTTP boundary. The adapter must omit credentials on public reads.
 These are scenario results. The broader product requirements still need complete workflow coverage. Keep the TypeScript implementation available.
 
 ## The twelve differences

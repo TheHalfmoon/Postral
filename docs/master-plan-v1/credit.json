@@ -376,8 +376,8 @@
     "scope": "Local client and restricted tool scope, selected test fixtures."
   },
   "PR-FUNC-1629": {
-    "evidence": "evidence/P17/release.txt",
-    "scope": "Local client and restricted tool scope, selected test fixtures."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Use an explicit local API base. Compare list, upload and deletion results with HTTP enabled locally. Broader workflow coverage remains open."
   },
   "PR-API-2801": {
     "evidence": "evidence/P17/release.txt",
@@ -432,8 +432,8 @@
     "scope": "One owner on loopback, no shared account or remote access."
   },
   "PR-FUNC-1628": {
-    "evidence": "evidence/P12/loopback.tap",
-    "scope": "One owner on loopback, no shared account or remote access."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Exercise v1 list, create and delete on fixtures. Compare status, pagination and errors. Broader workflow coverage remains open."
   },
   "PR-FUNC-1635": {
     "evidence": "evidence/P05/paired.json",

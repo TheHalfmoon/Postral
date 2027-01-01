@@ -1,11 +1,11 @@
 {
   "reference": "b951c4a4d88371733c160b680253590bb045d373",
-  "candidate": "8a05bdd115bd7694465272cf6e16381e82e862b4",
-  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53162226957",
+  "candidate": "b09bcc8a412b8af0d9a08860b450b9f25c738473",
+  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53165210361",
   "jobs": {
-    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53162226957/job/164625176793",
-    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53162226957/job/164625177011",
-    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53162226957/job/164626554459"
+    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53165210361/job/164634576237",
+    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53165210361/job/164634576528",
+    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53165210361/job/164636029851"
   },
   "supporting": {
     "configuredCallback": {
@@ -56,6 +56,73 @@
         "state": "DRAFT"
       }
     },
+    "PR-FUNC-1628": {
+      "contract": "Exercise v1 list, create and delete on fixtures. Compare status, pagination and errors.",
+      "observations": {
+        "after": {
+          "hasMore": false,
+          "posts": [],
+          "total": 0
+        },
+        "content": "SDK draft مرحبا",
+        "createdBy": "API",
+        "date": "2030-02-03T08:15:00.000Z",
+        "denied": {
+          "msg": "Invalid API key"
+        },
+        "first": {
+          "hasMore": false,
+          "limit": 100,
+          "page": 0,
+          "total": 1
+        },
+        "foreign": {
+          "hasMore": false,
+          "posts": [],
+          "total": 0
+        },
+        "invalid": [
+          "page must not be less than 0"
+        ],
+        "second": {
+          "hasMore": false,
+          "limit": 100,
+          "page": 1,
+          "posts": [],
+          "total": 1
+        },
+        "softDeleted": true,
+        "state": "DRAFT",
+        "statuses": [
+          401,
+          200,
+          400,
+          200,
+          201,
+          201,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    "PR-FUNC-1629": {
+      "contract": "Use an explicit local API base. Compare list, upload and deletion results with HTTP enabled locally.",
+      "observations": {
+        "after": {
+          "hasMore": false,
+          "posts": [],
+          "total": 0
+        },
+        "bytesVerified": 68,
+        "channel": "cw02-disconnected",
+        "deleted": 200,
+        "listed": 1,
+        "uploadStatus": "ready"
+      }
+    },
     "PR-FUNC-1635": {
       "contract": "Start isolated services from empty storage. Restart and compare retained drafts and worker health.",
       "observations": {
@@ -71,6 +138,25 @@
         "body": "App is running!",
         "contentType": "text/html",
         "status": 200
+      }
+    },
+    "SRC-221b3d514a": {
+      "contract": "Compare multipart upload results and missing media behavior after deletion.",
+      "observations": {
+        "missing": {
+          "message": "Media not found",
+          "statusCode": 404
+        },
+        "name": "sample.png",
+        "state": "ready",
+        "statuses": [
+          201,
+          200,
+          404,
+          200,
+          404
+        ],
+        "tenantIsolated": true
       }
     },
     "SRC-25ac2b8c44": {
@@ -107,6 +193,47 @@
         }
       }
     },
+    "SRC-aabefa2539": {
+      "contract": "Compare per-post results and date filtering against seeded data.",
+      "observations": {
+        "credentialSent": false,
+        "foreign": [],
+        "windows": {
+          "1": [],
+          "30": [
+            {
+              "id": "report-901",
+              "metrics": {
+                "Boosts": 3,
+                "Favorites": 0,
+                "Replies": 1
+              },
+              "url": "https://example.invalid/901"
+            },
+            {
+              "id": "report-902",
+              "metrics": {
+                "Boosts": 3,
+                "Favorites": 4,
+                "Replies": 1
+              },
+              "url": "https://example.invalid/902"
+            }
+          ],
+          "7": [
+            {
+              "id": "report-901",
+              "metrics": {
+                "Boosts": 3,
+                "Favorites": 0,
+                "Replies": 1
+              },
+              "url": "https://example.invalid/901"
+            }
+          ]
+        }
+      }
+    },
     "SRC-df133cdb7f": {
       "contract": "Create, update and delete a set. Compare list membership after each write.",
       "observations": {
@@ -133,6 +260,19 @@
         ],
         "foreignCount": 0,
         "reopened": true
+      }
+    },
+    "SRC-e62f5266cd": {
+      "contract": "Edit channel group, nickname and activation. Compare the reloaded list.",
+      "observations": {
+        "disabled": [
+          true,
+          false
+        ],
+        "foreign": [],
+        "group": "News",
+        "nickname": "Editorial",
+        "ungrouped": true
       }
     }
   }

@@ -97,3 +97,19 @@ Target 99.9% monthly availability of authenticated reads, measured by successful
 Before opening enrollment, establish encrypted off-host PostgreSQL base backups and continuous WAL archiving, versioned object storage and controlled deletion. Proposed recovery point is 15 minutes and service recovery target four hours. Rehearse on an empty isolated host monthly and before migrations. Restore to a chosen timestamp, compare inventory, verify media digests, replay deletion records, validate tenant access, then check Redis and Temporal state against the durable ledger. Keep provider egress off until unsettled jobs are reconciled. Do not roll an old binary onto incompatible triggers. Recover the last tested application and matching database together or deploy a verified forward correction. Test restoration after loss of the primary host and measure the outage before claiming the targets.
 
 For deletion or export requests verify identity, workspace scope, linked media, billing retention exceptions and outstanding jobs. Require a private, time-limited export and an access revocation record. Verify object deletion and backup expiry separately. Automated cross-store deletion, export and support staffing still require qualification.
+
+## Operator usage report
+
+A platform operator opens `/admin/operations`. Each successful report read records one platform inspection. Revoke the platform grant to deny the next read. Organization ownership alone grants no platform access.
+
+| Counter | What to investigate |
+| --- | --- |
+| Workspace images and bytes | Retained WebP payloads in the Cloud database. Compare growth with database size, available backup space and retention policy. Database indexes, shared media, WAL and replicas are outside this total. |
+| Studio requests | Reservations during the preceding 24 hours. Completed and failed counts describe that same cohort. A gap means work has no recorded outcome. Investigate stuck attempts before resubmitting. These counts do not measure tokens or cost. |
+| Enabled channels | Active integration rows across organizations, excluding deleted and disabled rows. A reconnect flag on an enabled row identifies an access problem. It does not prove a provider outage. |
+
+The report contains counts only. Do not attach customer text, keys or media to a support request. Use the [private incident procedure](support.md) for a specific failed attempt.
+
+### قراءة مؤشرات الاستخدام
+
+يفتح مشغّل المنصة صفحة `/admin/operations`. يسجّل النظام كل قراءة ناجحة، ويمنع الوصول بعد سحب الصلاحية. لا تمنح ملكية مساحة العمل صلاحية مراقبة المنصة. يعرض التقرير حجم صور مساحات العمل المحتفظ بها بالبايت، وطلبات الاستوديو خلال آخر ٢٤ ساعة، والقنوات المفعّلة التي تحتاج إلى إعادة الربط. لا تشمل الأرقام نفقات النماذج أو حجم النسخ الاحتياطية. راجع الطلبات غير المكتملة قبل إعادة إرسالها، ولا تشارك محتوى العميل أو مفاتيح الدخول.
