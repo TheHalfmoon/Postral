@@ -29,6 +29,9 @@ CHANNELS = {
     'vk': ('524','6024','https://vk.com/feed?w=wall524_6024'),
     'twitch': ('525','chat-6025','https://twitch.tv/fixture'),
     'skool': ('526','6026','https://www.skool.com/group-local/local-news'),
+    'telegram': ('fixturechat','6027','https://t.me/fixturechat/6027'),
+    'discord': ('528','6028','https://discord.com/channels/528/8028/6028'),
+    'moltbook': ('529','6029','https://www.moltbook.com/post/6029'),
     'x': ('513','6013','https://twitter.com/fixture/status/6013'),
     'bluesky': ('did:plc:abcdefghijklmnopqrstuvwx',
                 'at://did:plc:abcdefghijklmnopqrstuvwx/app.bsky.feed.post/3kftjoqu4hl2u',
@@ -119,6 +122,13 @@ def publish(a,b,await_workflow,capture,image,video):
                        AND "organizationId"=:'org' """,channel=channel,org=a[1])
         if provider=='skool':
             settings.update(group='group-local',title='Local news',label='local')
+        if provider=='telegram':
+            app.sql("""UPDATE "Integration" SET token='-1005027' WHERE id=:'channel'
+                       AND "organizationId"=:'org' """,channel=channel,org=a[1])
+        if provider=='discord':
+            settings.update(channel='8028')
+        if provider=='moltbook':
+            settings.update(submolt='localnews')
         if provider=='slack':
             settings.update(channel='C811')
         if provider=='pinterest':
@@ -204,6 +214,7 @@ def publish(a,b,await_workflow,capture,image,video):
             'listmonk':['create','start'],
             'wordpress':['types','publish'],
             'lemmy':['login','publish'],
+            'discord':['guild','publish'],
             'reddit':['rate','publish'],
             'youtube':['session','probe','probe','upload'],
             'tiktok':['init','upload','check'],

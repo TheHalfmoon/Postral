@@ -1,6 +1,72 @@
 'use strict';
 // This module never delegates to a network client. Each call must match one fixture.
 const assert=require('node:assert/strict');
+// Run only on the disposable orchestrator. Leave normal HTTP, the
+// application code, the SDK message builder and Axios serialization intact.
+if(process.env.POSTRAL_CHAT_FIXTURE==='1' && require('node:worker_threads').isMainThread){
+  const os=require('node:os');
+  const {appendFileSync}=require('node:fs');
+  const {join}=require('node:path');
+  const home=os.homedir();
+  assert.match(home,/^\/tmp\/postral-cloud\.[a-zA-Z0-9]{8}$/);
+  assert.deepEqual(Object.keys(os.networkInterfaces()),['lo']);
+  assert.notEqual(process.getuid(),0);
+  assert.equal(process.env.TEMPORAL_ADDRESS,'127.0.0.1:7233');
+  assert.equal(process.env.TELEGRAM_TOKEN,'offline-telegram');
+  const load=require('node:module').createRequire(join(process.cwd(),'dist/apps/orchestrator/src/main.js'));
+  const emit=name=>appendFileSync(join(home,'paired-channels'),name+':publish\n');
+  const verify=(name,fn)=>{
+    try{
+      const result=fn();
+      emit(name);
+      return result;
+    }catch(error){
+      appendFileSync(join(home,'paired-invalid'),name+'\n');
+      throw error;
+    }
+  };
+  load('reflect-metadata');
+  const Bot=load('node-telegram-bot-api');
+  Bot.prototype._request=async function(method,options){
+    return verify('telegram',()=>{
+      assert.equal(this.token,'offline-telegram');
+      assert.equal(method,'sendMessage');
+      assert.deepEqual(options.form,{chat_id:'-1005027',text:'Recording fixturechat اختبار',parse_mode:'HTML'});
+      return {message_id:6027};
+    });
+  };
+  const {getSsrfSafeAxios}=load(join(process.cwd(),'dist/libraries/nestjs-libraries/src/dtos/webhooks/ssrf.safe.dispatcher.js'));
+  const client=getSsrfSafeAxios();
+  client.defaults.adapter=async config=>{
+    const reply=data=>({data,status:200,statusText:'OK',headers:{},config});
+    if(config.url==='https://www.moltbook.com/api/v1/posts'){
+      return verify('moltbook',()=>{
+        assert.equal(config.method,'post');
+        assert.equal(config.headers.get('Authorization'),'Bearer recording-moltbook');
+        assert.deepEqual(JSON.parse(config.data),{submolt:'localnews',title:'Recording 529 اختبار',
+                                                  content:'Recording 529 اختبار'});
+        return reply({success:true,post:{id:6029}});
+      });
+    }
+    if(config.url==='https://discord.com/api/channels/8028/messages'){
+      return verify('discord',()=>{
+        assert.equal(config.method,'post');
+        assert.equal(config.headers.get('Authorization'),'Bot offline-chat');
+        const boundary=config.data.getBoundary();
+        assert.equal(config.headers.get('Content-Type'),'multipart/form-data; boundary='+boundary);
+        const parts=config.data.getBuffer().toString('utf8').split('--'+boundary);
+        assert.equal(parts.length,3);
+        const [field,value]=parts[1].trim().split('\r\n\r\n');
+        assert.equal(field,'Content-Disposition: form-data; name="payload_json"');
+        const payload=JSON.parse(value);
+        assert.equal(payload.content,'Recording 528 اختبار');
+        assert.deepEqual(payload.attachments??[],[]);
+        return reply({id:'6028',channel_id:'8028',guild_id:'528',attachments:[]});
+      });
+    }
+    return verify('unexpected-axios',()=>assert.fail('Unrecognized offline HTTP request'));
+  };
+}
 let redditRefusedAt;
 module.exports=(target,options,image,record)=>{
   const headers=new Headers(options.headers);
@@ -186,6 +252,11 @@ module.exports=(target,options,image,record)=>{
     assert.deepEqual(JSON.parse(options.body),{post_type:'generic',group_id:'group-local',metadata:{
       title:'Local news',content:'Recording 526 اختبار',attachments:'',labels:'local',action:0,video_ids:''}});
     return Response.json({id:'6026',name:'local-news'});
+  }
+  if(target.href==='https://discord.com/api/guilds/528/channels'){
+    check('GET','discord','guild');
+    assert.equal(token,'Bot offline-chat');
+    return Response.json([{id:'8028',guild_id:'528',name:'local-news',type:0}]);
   }
   if(target.href==='https://dev.to/api/articles'){
     check('POST','devto','publish');

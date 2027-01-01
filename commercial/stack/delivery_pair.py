@@ -75,7 +75,9 @@ def delivery(a,b,channel,service,await_workflow,capture,diagnostics):
     assert not log.exists() and not invalid.exists()
     driver=Path(__file__).resolve().with_suffix('.cjs')
     env=dict(os.environ,EXCLUDE_QUEUE=','.join(excluded),VK_ID='local-vk',TWITCH_CLIENT_ID='local-chat',
-             NODE_OPTIONS=os.environ['NODE_OPTIONS']+' --require='+str(driver))
+             DISCORD_BOT_TOKEN_ID='offline-chat',TELEGRAM_TOKEN='offline-telegram',POSTRAL_CHAT_FIXTURE='1',
+             NODE_OPTIONS=os.environ['NODE_OPTIONS']+' --require='+str(driver)
+                          +' --require='+str(driver.with_name('channel_pair.cjs')))
     def exercise(kind, reuse=None):
         media=[] if kind=='text' else [reuse or upload(a,b,kind)]
         target={'kind':kind,'url':media[0]['path'] if media else None}
