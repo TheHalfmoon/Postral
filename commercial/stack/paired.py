@@ -41,10 +41,12 @@ def change(method, path, cookie, body=None):
 
 
 def restart():
+    app.stop('orchestrator')
     app.stop('backend')
     app.run('postgres-restart', ['pg_ctl', '-D', app.LAB/'db', '-l', app.LAB/'postgres-server.log',
                                  '-m', 'fast', '-w', 'restart'])
     service('backend')
+    service('orchestrator')
 
 
 def records(a, b):
@@ -80,6 +82,33 @@ def signatures(a,b):
     change('DELETE','/signatures/'+key,cookie)
     assert api(default,cookie=cookie)=={}
     capture('SRC-a2eff5cb74', empty={}, assigned=True, updated=saved['content'], foreign={}, deleted=True)
+
+
+def notifications(a,b):
+    cookie,org=a
+    path='/notifications'
+    assert api(path,cookie=cookie)=={'total':0}
+    app.sql("""INSERT INTO "Notifications" (id,"organizationId",content,"updatedAt")
+               VALUES ('sample',:'org','Synthetic outcome',now())""",org=org)
+    assert api(path,cookie=cookie)=={'total':1}
+    assert api(path,cookie=b[0])=={'total':0}
+    openings=[]
+    for _ in range(2):
+        result=api(path+'/list',cookie=cookie)
+        item,=result['notifications']
+        assert item['content']=='Synthetic outcome'
+        openings.append((item['createdAt'],result['lastReadNotifications']))
+        assert api(path,cookie=cookie)=={'total':0}
+    assert openings[0][0]==openings[1][0] and openings[0][1]<openings[0][0]<=openings[1][1]
+    capture('SRC-e0b0b4253d',counts=[0,1,0,0],reopened=True,content=item['content'],foreignCount=0)
+
+
+def draft_values():
+    result=json.loads(app.sql("""SELECT json_build_object('settings',settings::json,'media',image::json,
+                            'content',content,'state',state) FROM "Post" WHERE id IS NOT NULL"""))
+    assert result['media']==[] and result['state']=='DRAFT'
+    assert result['settings'].get('__type')=='threads'
+    return result
 
 
 def browser():
@@ -123,9 +152,18 @@ def main():
         assert app.sql('SELECT count(*) FROM "Organization"')=='2'
         app.stage('set lifecycle',lambda:records(a,b))
         app.stage('signature lifecycle',lambda:signatures(a,b))
+        app.stage('notification read state',lambda:notifications(a,b))
         def drafts():
-            draft(a,b,app.sql,restart)
-            capture('draftRestart',state='DRAFT',persisted=1,foreignCount=0,receipt=None)
+            initial=[]
+            def reload_all():
+                initial.append(draft_values())
+                restart()
+            draft(a,b,app.sql,reload_all)
+            restored=draft_values()
+            assert initial==[restored]
+            capture('PR-FUNC-1610',**restored)
+            app.worker(messages,'-after')
+            capture('PR-FUNC-1635',persisted=1,foreignCount=0,receipt=None,workerMail=1)
         app.stage('draft persistence',drafts)
         for cookie, org in (a,b):
             assert api('/user/self',cookie=cookie)['orgId']==org
@@ -142,9 +180,9 @@ def main():
         app.stop('temporal')
         assert api('/health/status',port=3002,status=500)=={'status':'error'}
         capture('SRC-25ac2b8c44',available=[200,'ok'],disconnected=[500,'error'])
-        assert not app.FAILED
         (HERE/'result.json').write_text(json.dumps(dict(revision=(HERE/'revision').read_text().strip(),
                                                     observations=observations),sort_keys=True))
+        assert not app.FAILED
 
 
 if __name__=='__main__':

@@ -17,18 +17,26 @@ let step = 'launch';
     await page.locator('input[type=password]').first().waitFor();
     step='register';
     await page.goto(web+'/auth',{waitUntil:'domcontentloaded'});
+    await page.locator('input[name=company]').waitFor();
+    await page.waitForLoadState('networkidle');
     const password=randomBytes(20).toString('hex');
     async function register(email) {
+      step='email';
       await page.locator('input[type=email]').first().fill(email);
       await page.locator('input[type=password]').first().fill(password);
       await page.locator('input[name=company]').fill('Paired browser');
-      const result=page.waitForResponse(r=>r.url().endsWith('/auth/register')&&r.request().method()==='POST');
-      await page.locator('button[type=submit]').first().click();
-      return (await result).status();
+      step='submit';
+      const [result]=await Promise.all([
+        page.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/auth/register')&&r.request().method()==='POST'),
+        page.locator('form').filter({has:page.locator('input[name=company]')}).locator('button[type=submit]').last().click()
+      ]);
+      step='status';
+      return result.status();
     }
     step='duplicate';
     const duplicate=await register('cw02-a@example.invalid');
     assert.equal(duplicate,400);
+    step="message";
     await page.getByText(/email already exists/i).first().waitFor();
     step='new';
     const created=await register('paired@example.invalid');

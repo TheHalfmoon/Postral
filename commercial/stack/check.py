@@ -53,7 +53,7 @@ def diagnostics(name):
         r"TypeError|ReferenceError|SyntaxError|RangeError|PrismaClientInitializationError|"
         r"Cannot find module|Module not found|Failed to compile|JavaScript heap out of memory)\b", text))
     files = re.findall(r"(?:apps|libraries)/[A-Za-z0-9._/-]+\.tsx?:\d+:\d+", text)
-    for step in re.findall(r"^FAILED_BROWSER (launch|login|register|duplicate|new|activation) ", text, re.M):
+    for step in re.findall(r"^FAILED_BROWSER (launch|login|register|duplicate|new|activation|email|submit|status|message) ", text, re.M):
         print("FAILED_BROWSER",step)
     if categories or files:
         print(name, sorted(categories)[:10], files[:5])
