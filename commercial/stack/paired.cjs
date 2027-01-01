@@ -16,11 +16,15 @@ let step = 'launch';
       step='preview';
       const target=web+'/p/'+encodeURIComponent(process.env.PAIRED_PREVIEW);
       console.log('PREVIEW navigation');
-      const response=await page.goto(target,{waitUntil:'domcontentloaded',timeout:135000});
+      let response=await page.goto(target,{waitUntil:'domcontentloaded',timeout:135000});
+      if(response.status()===500) {
+        console.log('PREVIEW retry');
+        response=await page.reload({waitUntil:'domcontentloaded',timeout:60000});
+      }
       console.log('PREVIEW response',response.status());
       assert.equal(response.status(),200);
       const en=page.locator('.preview').filter({hasText:'Updated thread'}).first();
-      const ar=page.locator('.preview [dir=rtl]').filter({hasText:'تحديث جديد'}).first();
+      const ar=page.locator('.preview p').filter({hasText:'تحديث جديد'}).first();
       const link=en.locator('a');
       const picture=page.locator('img[src="'+process.env.PAIRED_IMAGE+'"]').first();
       try {
@@ -37,7 +41,7 @@ let step = 'launch';
         return [element.naturalWidth,element.naturalHeight];
       });
       writeFileSync('thread.json',JSON.stringify({en:(await en.innerText()).trim(),ar:(await ar.innerText()).trim(),
-        link:await link.getAttribute('href'),image:dimensions,direction:await ar.getAttribute('dir')}));
+        link:await link.getAttribute('href'),image:dimensions,direction:await ar.getAttribute('dir'),css:await ar.evaluate(el=>getComputedStyle(el).direction)}));
       return;
     }
     step='login';

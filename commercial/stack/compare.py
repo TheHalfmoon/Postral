@@ -15,6 +15,10 @@ def compare(directory, candidate):
             brand=result['diagnostics']['limitBrand']
             assert brand==('Postiz' if side=='reference' else 'Postral')
             print('INTENTIONAL',side,'connection limit product name',brand)
+        if 'PR-FUNC-1609' in result['observations']:
+            direction=result['diagnostics']['previewDirection']
+            assert direction==([None,'ltr'] if side=='reference' else ['rtl','rtl']),direction
+            print('INTENTIONAL',side,'PR-FUNC-1609 Arabic reply direction and computed style',direction)
         late=result['diagnostics']['lateStart']
         expected={'state':'ERROR','error':'Already posted','unchanged':False} if side=='reference' else {
             'state':'DRAFT','error':None,'unchanged':True}

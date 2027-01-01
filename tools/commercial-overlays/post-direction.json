@@ -1,0 +1,12 @@
+{
+  "libraries/helpers/src/utils/sanitize.post.content.ts": [
+    {
+      "old": "export const sanitizePostContent = (value: unknown): string => {",
+      "new": "// Direction is a text enum. Restrict its values before exempting the\n// attribute from the URL check that would otherwise remove rtl and ltr.\nDOMPurify.addHook('uponSanitizeAttribute', (_node, data) => {\n  if (data.attrName === 'dir' && !/^(rtl|ltr|auto)$/i.test(data.attrValue)) {\n    data.keepAttr = false;\n  }\n});\n\nexport const sanitizePostContent = (value: unknown): string => {"
+    },
+    {
+      "old": "ADD_URI_SAFE_ATTR: ['data-mention-id', 'data-mention-label']",
+      "new": "ADD_URI_SAFE_ATTR: ['data-mention-id', 'data-mention-label', 'dir']"
+    }
+  ]
+}

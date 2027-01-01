@@ -1,0 +1,8 @@
+{
+  "libraries/nestjs-libraries/src/database/prisma/autopost/autopost.repository.ts": [
+    {
+      "old": "        lastUrl: body.lastUrl,\n      },\n      update: {",
+      "new": "        lastUrl: body.lastUrl ?? '',\n      },\n      update: {"
+    }
+  ]
+}

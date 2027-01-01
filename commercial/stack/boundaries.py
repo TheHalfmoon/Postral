@@ -6,8 +6,21 @@ from journey import api, request
 
 def feed(a, b, change, capture):
     path='/autopost'
-    form=dict(title='RSS',url='https://192.0.2.42/feed',onSlot=False,syncLast=False,
+    form=dict(title='RSS',lastUrl='',url='https://192.0.2.42/feed',onSlot=False,syncLast=False,
               active=True,addPicture=False,generateContent=False,integrations=[])
+    from pathlib import Path
+    if (Path(__file__).parent/'revision').read_text().strip()!='b951c4a4d88371733c160b680253590bb045d373':
+        fresh={k:v for k,v in form.items() if k!='lastUrl'}
+        fresh['active']=False
+        feed_id=api(path,cookie=a[0],body=fresh,status=201)['id']
+        saved,=api(path,cookie=a[0])
+        assert saved['id']==feed_id and saved['lastUrl']==''
+        change('PUT',path+'/'+feed_id,a[0],dict(fresh,lastUrl='https://example.invalid/known'))
+        change('PUT',path+'/'+feed_id,a[0],dict(fresh,title='Renamed'))
+        saved,=api(path,cookie=a[0])
+        assert saved['lastUrl']=='https://example.invalid/known'
+        change('DELETE',path+'/'+feed_id,a[0])
+        print('PASS optional feed cursor defaults on create and survives unrelated edits')
     created=api(path,cookie=a[0],body=form,status=201)
     key=created['id']
     assert created['active'] and api(path,cookie=b[0])==[]

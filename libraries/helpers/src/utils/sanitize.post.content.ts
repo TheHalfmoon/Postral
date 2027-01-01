@@ -39,6 +39,14 @@ DOMPurify.addHook('uponSanitizeElement', (node, data) => {
   }
 });
 
+// Direction is a text enum. Restrict its values before exempting the
+// attribute from the URL check that would otherwise remove rtl and ltr.
+DOMPurify.addHook('uponSanitizeAttribute', (_node, data) => {
+  if (data.attrName === 'dir' && !/^(rtl|ltr|auto)$/i.test(data.attrValue)) {
+    data.keepAttr = false;
+  }
+});
+
 export const sanitizePostContent = (value: unknown): string => {
   if (typeof value !== 'string' || !value) {
     return '';
@@ -55,7 +63,7 @@ export const sanitizePostContent = (value: unknown): string => {
     ALLOWED_TAGS,
     ALLOWED_ATTR,
     ALLOW_DATA_ATTR: false,
-    ADD_URI_SAFE_ATTR: ['data-mention-id', 'data-mention-label'],
+    ADD_URI_SAFE_ATTR: ['data-mention-id', 'data-mention-label', 'dir'],
     ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|\/|#)/i,
   });
 };

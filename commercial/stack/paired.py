@@ -302,7 +302,7 @@ def consent(a,b,client):
         finally:
             conn.close()
     import developer_pair
-    check_revocation=developer_pair.mcp(token['access_token'])
+    check_revocation=developer_pair.mcp(token['access_token'],b[1])
     active=profile(200)
     assert active['email']=='cw02-b@example.invalid' and active['email_verified'] is True
     assert active['sub']==app.sql("""SELECT id FROM "User" WHERE email='cw02-b@example.invalid'""")
@@ -386,10 +386,18 @@ def membership(a,b,messages):
     capture('SRC-01ec385214',role=role(),preference=['ASK','YES'],other='ASK',writes=[402,201])
     app.stage('Temporal scheduling and member read state',lambda:schedules(a[0],visitor,home))
     app.stage('team editing and approvals',lambda:collaborate(a[0],visitor))
+    kept=api(route,cookie=a[0])['posts']
+    assert kept and api(route,cookie=visitor)['posts']==kept
     change('DELETE',target,a[0])
     assert role() is None and orgs(home)=={b[1]}
     _,headers=request('/user/self',cookie=visitor,status=403)
     assert headers['reload']=='true'
+    request(route,cookie=visitor,status=403)
+    assert api(route,cookie=a[0])['posts']==kept
+    assert api('/user/self',cookie=home)['orgId']==b[1]
+    assert api(preference,cookie=home)=={'shortlink':'ASK'}
+    assert api(preference,cookie=a[0])=={'shortlink':'YES'}
+    print('PASS membership removal denies stale draft read and preserves both owners and preferences')
     capture('PR-FUNC-1606',joined=True,roles=['USER','ADMIN',None],organizationCounts=[1,2,1],
             invitation='link',staleSelection=403)
     reset_profile(home,email,b[1],messages)
@@ -1038,8 +1046,11 @@ def thread_preview(a):
         for diagnostic in re.findall(r'^PREVIEW [a-z]+[ 0-9]*$',log,re.M):
             print(diagnostic)
     result=json.loads((app.LAB/'thread.json').read_text())
+    direction=[result.pop('direction'),result.pop('css')]
+    assert direction in ([None,'ltr'],['rtl','rtl'])
+    diagnostics['previewDirection']=direction
     assert result=={'en':'Updated thread Read story','ar':'تحديث جديد','link':'https://example.invalid/story',
-                    'image':[1,1],'direction':'rtl'}
+                    'image':[1,1]}
     capture('PR-FUNC-1609',**result,linkedReply=True,sameRoot=True)
 
 

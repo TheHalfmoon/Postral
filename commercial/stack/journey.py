@@ -152,7 +152,7 @@ def page(path, titles, cookie=""):
     assert "/_next/static/" in html and 'id="__next_error__"' not in html
 
 
-def owner(tag, messages, *, cloud=True):
+def owner(tag, messages, *, cloud=True, legacy_billing=False):
     email = f"cw02-{tag}@example.invalid"
     company = f"Postral test {tag}"
     account = {"provider": "LOCAL", "email": email, "password": secrets.token_urlsafe(24)}
@@ -177,7 +177,9 @@ def owner(tag, messages, *, cloud=True):
     # Both are organization owners. Neither is granted a platform operator role.
     expected = ("FREE", 0) if cloud else ("ULTIMATE", 10000)
     assert (profile["tier"], profile["totalChannels"]) == expected
-    assert not profile["isTrailing"] and profile["allowTrial"]
+    # Non-Cloud, key-configured billing exposes the original organization
+    # trial flag on /user/self. Cloud requires explicit trial enrollment.
+    assert profile["isTrailing"] is legacy_billing and profile["allowTrial"]
     assert profile["role"] == "SUPERADMIN" and profile["admin"] is False
     print(f"PASS owner {tag} registration, blocked pre-activation login, SMTP verification, replay denial and session")
     return cookie, profile["orgId"]

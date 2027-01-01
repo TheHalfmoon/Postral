@@ -82,8 +82,33 @@ def authorized_clients(token,expected):
     print('PASS OAuth API SDK and independent CLI',expected)
 
 
-def mcp(token):
+def mcp(token,org):
+    import base64
+    from sdk_pair import PNG
     authorized_clients(token,200)
+    app.sql("""INSERT INTO "Integration"
+        (id,name,"organizationId","internalId","providerIdentifier",type,token,disabled)
+        VALUES ('cli-linked','Fixture',:'org','cli-test','threads','social','',true)""",org=org)
+    channels=cli(token,'channels')
+    assert channels==[dict(id='cli-linked',identifier='threads',name='Fixture',disabled=True)]
+    fixture=app.LAB/'scoped.png'
+    fixture.write_bytes(base64.b64decode(PNG))
+    uploaded=cli(token,'upload',str(fixture))
+    assert uploaded['status']=='ready'
+    created,=cli(token,'draft','cli-linked','threads','2030-03-15T12:00:00Z',stdin='Scoped draft')
+    read=('posts','2030-03-15T00:00:00Z','2030-03-16T00:00:00Z')
+    row,=cli(token,*read)['posts']
+    assert row['state']=='DRAFT' and row['id']==created['postId'] and row['content']=='Scoped draft'
+    def effects():
+        return app.sql("""SELECT
+               (SELECT count(*) FROM "Media" WHERE "organizationId"=:'org'),
+               (SELECT count(*) FROM "Post" WHERE "organizationId"=:'org'),
+               (SELECT count(*) FROM "Media" WHERE "organizationId"=:'org' AND id=:'media' AND path=:'path'),
+               (SELECT count(*) FROM "Post" WHERE "organizationId"=:'org' AND id=:'post'
+                  AND "integrationId"='cli-linked' AND "releaseId" IS NULL AND state='DRAFT')""",
+               org=org,media=uploaded['id'],path=uploaded['path'],post=row['id'])
+    saved=effects()
+    assert saved.endswith('|1|1')
     headers={'Content-Type':'application/json','Accept':'application/json, text/event-stream',
              'Authorization':'Bearer '+token}
     def rpc(method,params,i,expected=200):
@@ -125,10 +150,19 @@ def mcp(token):
     result=rpc('tools/call',args,3)
     assert not result.get('isError')
     body=result.get('structuredContent') or json.loads(result['content'][0]['text'])
-    assert body['output']==[]
+    item,=body['output']
+    assert item['id']=='cli-linked' and item['platform']=='threads' and item['disabled']
     def revoked(capture):
         rpc('tools/call',args,4,401)
         authorized_clients(token,401)
+        cli(token,'upload',str(fixture),expected=3)
+        cli(token,'draft','cli-linked','threads','2030-03-15T12:00:00Z',stdin='Denied',expected=3)
+        cli(token,*read,expected=3)
+        assert effects()==saved
+        print('PASS scoped client grant, channel, media, draft and revocation with unchanged tenant counts')
+        app.sql("""UPDATE "Post" SET "deletedAt"=now() WHERE id=:'post' AND "organizationId"=:'org';
+                   UPDATE "Integration" SET "deletedAt"=now() WHERE id='cli-linked' AND "organizationId"=:'org' """,
+                post=row['id'],org=org)
         capture('PR-FUNC-1631',protocol=init['protocolVersion'],tools=names,
-                scopedChannels=body['output'],revoked=401)
+                scopedChannels=[item['id']],revoked=401)
     return revoked

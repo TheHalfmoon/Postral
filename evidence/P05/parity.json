@@ -7,7 +7,7 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "7c10b0600506edf9ed281b135cf863fd25aa29a8bf831eb3c9cfc5bbdb6ce654",
+  "inventorySha256": "f3d56697c16ac7e5823e30b2389c1f9b56b7ec6e085851302ac424a6a7dddcb4",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
@@ -19,8 +19,8 @@
       "CONTRACT_DIFFERENCE": 1
     },
     "sources": {
-      "namespaceOnly": 185,
-      "changed": 70,
+      "namespaceOnly": 184,
+      "changed": 71,
       "same": 55,
       "missing": 21
     },
@@ -764,8 +764,8 @@
       ],
       "supplemental": [],
       "counts": {
-        "namespaceOnly": 6,
-        "changed": 1
+        "namespaceOnly": 5,
+        "changed": 2
       },
       "scope": [
         "source",
@@ -9975,9 +9975,9 @@
       "current": "daa4b27f3bde5b63a059346e7aae2deb96728f8ebcea6d7de542ca76923475d4"
     },
     "libraries/nestjs-libraries/src/database/prisma/autopost/autopost.repository.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "6998b2201c3e12707395d8d5f6b180abfbd694fe101d98af10424f389bdb111a",
-      "current": "b63f4108fe7c076c56f797a2eed738287c6d8fe4d169e35c4e6c0621b2062d18"
+      "current": "4cf36a3a0988dd4fcefaaca0a2258f215a5e0e5bf55e0a21cbd7f8545a2f175f"
     },
     "libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.ts": {
       "result": "changed",

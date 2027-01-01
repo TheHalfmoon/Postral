@@ -41,7 +41,9 @@ def billing_pair(other, messages, diagnostics, service):
     with patch.dict(os.environ, STRIPE_SIGNING_KEY=signing, REVENUECAT_WEBHOOK_SECRET=mobile,
                     REVENUECAT_SECRET_KEY=secrets.token_hex(32), STRIPE_PUBLISHABLE_KEY='local-entitlement-fixture'):
         service('backend')
-    cookie, org = owner('billing', messages, cloud=True)
+    cookie, org = owner('billing', messages, legacy_billing=True)
+    assert app.sql("""SELECT "isTrailing","allowTrial" FROM "Organization"
+                      WHERE id=:'org'""",org=org)=='t|t'
     assert org != other[1]
     result = diagnostics['billing'] = {}
     def stored(tenant):

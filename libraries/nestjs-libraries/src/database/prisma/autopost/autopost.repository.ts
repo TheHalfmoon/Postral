@@ -86,7 +86,7 @@ export class AutopostRepository {
         addPicture: body.addPicture,
         syncLast: body.syncLast,
         onSlot: body.onSlot,
-        lastUrl: body.lastUrl,
+        lastUrl: body.lastUrl ?? '',
       },
       update: {
         url: body.url,
