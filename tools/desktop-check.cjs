@@ -67,27 +67,76 @@ function waitForWebViewExit() {
   })
 }
 
+// Avoid depending on DevToolsActivePort placement within the profile.
+// Request a fresh port and check the actual listener before attaching.
+async function choosePort() {
+  const server = require('node:net').createServer()
+  return new Promise((resolve, reject) => {
+    server.once('error', reject)
+    server.listen(0, '127.0.0.1', () => {
+      const port = server.address().port
+      server.close(error => error ? reject(error) : resolve(port))
+    })
+  })
+}
+
+function verifyBrowser(port, pid) {
+  const script = [
+    '$ErrorActionPreference = "Stop"',
+    '$listeners = @(Get-NetTCPConnection -State Listen -LocalPort ([int]$env:QA_PORT))',
+    'if ($listeners.Count -ne 1 -or $listeners[0].LocalAddress -ne "127.0.0.1") { throw "Unexpected CDP listener" }',
+    '$owner = $listeners[0].OwningProcess',
+    '$proc = Get-CimInstance Win32_Process -Filter "ProcessId=$owner"',
+    'if ($proc.Name -ne "msedgewebview2.exe" -or $proc.ParentProcessId -ne [int]$env:QA_PID -or',
+    '    !$proc.CommandLine -or !$proc.CommandLine.Contains($env:QA_DIR)) { throw "Unexpected browser owner or profile" }'
+  ].join('\n')
+  cp.execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
+    windowsHide: true, timeout: 30000, env: { ...process.env, QA_PORT: String(port), QA_PID: String(pid), QA_DIR: dir }
+  })
+}
+
+function startupFacts(child) {
+  const exists = name => fs.existsSync(path.join(dir, name))
+  const script = [
+    '$all = @(Get-CimInstance Win32_Process -Filter "Name=\'msedgewebview2.exe\'")',
+    '$direct = @($all | Where-Object { $_.ParentProcessId -eq [int]$env:QA_PID })',
+    '$ours = @($all | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($env:QA_DIR) })',
+    '$debug = @($ours | Where-Object { $_.CommandLine.Contains("--remote-debugging-port=") })',
+    'Write-Output "webview children=$($direct.Count) profile processes=$($ours.Count) debug flags=$($debug.Count)"'
+  ].join('\n')
+  console.error('Startup facts', { sqlite: exists('test.db'), profile: exists('WebView2'),
+    browser: exists('WebView2/EBWebView'), exitCode: child.exitCode, signal: child.signalCode })
+  cp.spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
+    windowsHide: true, timeout: 15000, stdio: 'inherit', env: { ...process.env, QA_PID: String(child.pid), QA_DIR: dir }
+  })
+}
+
 async function launch(first) {
+  const port = await choosePort()
   const start = Date.now()
   const child = cp.spawn(exe, first ? ['--background'] : ['--background', '--exit-on-close'], {
     windowsHide: true, cwd: dir,
     env: { ...process.env, POSTRAL_DB: path.join(dir, 'test.db'),
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=0 --remote-debugging-address=127.0.0.1' }
+      WEBVIEW2_USER_DATA_FOLDER: path.join(dir, 'WebView2'),
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--disable-gpu --remote-debugging-port=' + port + ' --remote-debugging-address=127.0.0.1' }
   })
   child.stderr.on('data', data => process.stderr.write(data))
   let browser
   try {
-    const portFile = path.join(dir, 'WebView2/EBWebView/DevToolsActivePort')
-    const endpoint = await until(() => {
+    const endpoint = 'http://127.0.0.1:' + port
+    await until(async () => {
       assert.equal(child.exitCode, null, 'Desktop stopped during startup')
-      if (fs.existsSync(portFile)) {
-        const [port, uri] = fs.readFileSync(portFile, 'utf8').trim().split(/\r?\n/)
-        if (/^\d+$/.test(port) && /^\/devtools\/browser\/[\w-]+$/.test(uri))
-          return 'ws://127.0.0.1:' + port + uri
-      }
-    }, 'No WebView2 debugging endpoint in the isolated profile', 60000)
+      return new Promise(resolve => {
+        const socket = require('node:net').connect(port, '127.0.0.1')
+        const finish = ok => { socket.destroy(); resolve(ok) }
+        socket.once('connect', () => finish(true))
+        socket.once('error', () => finish(false))
+        socket.setTimeout(500, () => finish(false))
+      })
+    }, 'No WebView2 loopback debugging listener', 60000)
+    verifyBrowser(port, child.pid)
     const elapsedToDebugEndpointMs = Date.now() - start
-    browser = await chromium.connectOverCDP(endpoint)
+    browser = await chromium.connectOverCDP(endpoint, { timeout: 30000 })
     const page = await until(() => browser.contexts().flatMap(c => c.pages())
       .find(p => /^http:\/\/tauri\.localhost\/(index.html)?$/.test(p.url())), 'Studio URL missing', 45000)
     page.setDefaultTimeout(30000)
@@ -170,12 +219,13 @@ async function launch(first) {
       run.checks.push('window close exits cleanly')
     }
     report.runs.push(run)
+  } catch (error) {
+    startupFacts(child)
+    throw error
   } finally {
     if (browser) await browser.close().catch(() => {})
     if (child.exitCode === null && !child.signalCode) child.kill()
     waitForWebViewExit()
-    const stalePort = path.join(dir, 'WebView2/EBWebView/DevToolsActivePort')
-    if (fs.existsSync(stalePort)) fs.unlinkSync(stalePort)
   }
 }
 

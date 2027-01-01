@@ -59,6 +59,8 @@ $harness = Join-Path $env:RUNNER_TEMP 'postral-desktop-harness'
 if ($LASTEXITCODE) { throw 'Unable to prepare the installed application check' }
 $env:POSTRAL_PLAYWRIGHT = Join-Path $harness 'node_modules/playwright-core'
 $env:POSTRAL_QA_REPORT = 'continuation'
+# Run the browser profile under per-user app data, outside the source tree.
+$env:POSTRAL_PACKAGE_DIR = Join-Path $profileRoot 'qa-profiles'
 & node tools/desktop-check.cjs $installed
 if ($LASTEXITCODE) { throw 'Installed WebView2 application failed restart qualification' }
 Write-Output 'PASS installed Studio onboarding, RTL, approval, simulated scheduler, close, recovery and restart'
