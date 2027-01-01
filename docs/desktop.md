@@ -6,6 +6,14 @@ The hosted build includes a nested `Postral.app.zip` with a local ad hoc signatu
 
 The [hosted rehearsal](../tools/macos-lifecycle.py) uses a temporary home, installs the archive into its Applications folder and starts the bundled executable. The debug-only `--verify-studio` switch exits after the embedded page requests the workspace snapshot. It checks an empty workspace, a CLI-created brand, a restart, replacement by the same revision and database integrity after removing the installed app. This does not exercise Finder, Gatekeeper, a prior release upgrade, an interactive publishing action or a production certificate.
 
+### Independent installation evidence
+
+The [retained build](https://github.com/TheHalfmoon/Postral/commit/62f2a83585e42bb00da4331bf72149e9fafe90f0) passed the [Apple Silicon build](https://github.com/TheHalfmoon/Postral/actions/runs/53153374491) and [Intel, Windows and Linux workflow](https://github.com/TheHalfmoon/Postral/actions/runs/53153441440). The [artifact and job record](../evidence/P11/desktop-hosts.json) lists revision, digests, tested hosts and remaining limits. GitHub retains test binaries for one day.
+
+While a kit is available, dispatch [Postral clean macOS installation](../.github/workflows/macos-clean.yml) on main with the successful engineering run number and matching platform. The [driver](../tools/macos-clean.py) has no source build. It checks every kit hash, installs the app in a fresh home, verifies the signature and CPU architecture, opens a new profile, writes a bilingual brand with the packaged CLI, restarts and removes the app. A final read compares the entire workspace and verifies SQLite integrity. The debug app exits on the native snapshot request. This confirms IPC. Rendered appearance needs separate review.
+
+The [Intel clean installation](https://github.com/TheHalfmoon/Postral/actions/runs/53154569679) and [fresh Windows install](https://github.com/TheHalfmoon/Postral/actions/runs/53153441440/job/164600423833) support the scoped P11 credits. Review found that the earlier CLI default could create an independent database. Both executables now share profile selection, reuse an existing CLI workspace and reject conflicting defaults. Set POSTRAL_DB explicitly to select a profile.
+
 ## Windows
 
 **P11 · Engineering build · Local simulation only**

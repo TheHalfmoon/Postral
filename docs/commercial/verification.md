@@ -2,9 +2,17 @@
 
 **No customer launch.** This extends [the founder-reviewed revision](https://github.com/TheHalfmoon/Postral/commit/beec674fb570e776c8bb8cabf77940fa49f012f2). The [current register and decision](readiness.md) and [searchable bilingual dashboard](dashboard.html) are generated from the same data. Open the HTML from a source checkout. Neither a local proof nor the existence of a feature grants commercial acceptance.
 
+## Dependency monitoring
+
+The [monitoring implementation](https://github.com/TheHalfmoon/Postral/commit/5573745148bc275f0a2b8e0a1a4de3c67a620509) passed the [isolated hosted drill](https://github.com/TheHalfmoon/Postral/actions/runs/53153854802). All five local probes were healthy, only the orchestrator check failed after a deliberate stop, and all five recovered. A fresh test message reached the local sink and both customer sessions survived. The worker was stopped between jobs on one host. No in-flight or cross-host recovery, alert routing or long-term logging was established. CP-19-09 through CP-19-11 remain partial.
+
 ## Native application continuation
 
 The [initial macOS bundle](https://github.com/TheHalfmoon/Postral/commit/f9990be2b39d55a37c00ce6e24e48ea15dad6a66) used Application Support for the desktop. The [first Arm run](https://github.com/TheHalfmoon/Postral/actions/runs/53151643882) passed Rust tests, the server loopback checks, compilation and package signature checks. It timed out during the first launch. PR-UX-2102 is partial. The [shared profile resolver](https://github.com/TheHalfmoon/Postral/commit/4b9ea221d998c6ea5aaa1ed42e0fb02771f6cfe7) addresses an independent review finding that the CLI could open a different database by default. The unit test covers new, inherited and conflicting profiles without changing the contents. See [desktop procedures](../desktop.md) and [CLI defaults](../local-api.md).
+
+The [diagnostic Arm run](https://github.com/TheHalfmoon/Postral/actions/runs/53152189173) and [Intel run](https://github.com/TheHalfmoon/Postral/actions/runs/53152372121) both stopped after webview creation. Tauri can open the local root with an empty path. The [allowlist correction](https://github.com/TheHalfmoon/Postral/commit/62f2a83585e42bb00da4331bf72149e9fafe90f0) accepts that exact root and still denies unrelated hosts, ports, paths and query strings. Both architectures reached the snapshot handler with zero brands on first launch and one on restart, replacement and legacy access. See [independent installation evidence](../desktop.md#independent-installation-evidence). CG23 remains open for prior-version upgrade qualification.
+
+The [Studio shortcuts](https://github.com/TheHalfmoon/Postral/commit/b0a8f823177052ce5f869a5a76e3722ed91dddce) passed [browser checks](https://github.com/TheHalfmoon/Postral/actions/runs/53152895860). Independent review identified a repeat-key hazard. The [correction](https://github.com/TheHalfmoon/Postral/commit/c189e4aa8ebe6f343f78413ebad9c95c9b3d96a6) and [full engineering run](https://github.com/TheHalfmoon/Postral/actions/runs/53153441440) covered modifier release over focused approval, schedule and cancel actions. Plain Enter or Space remained available. Eight browser views reported no page errors or automated accessibility violations. This does not establish operating-system shortcut support.
 
 ## Follow-up safety and account reports
 

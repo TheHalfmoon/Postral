@@ -1,0 +1,55 @@
+{
+  "source": "https://github.com/TheHalfmoon/Postral/commit/62f2a83585e42bb00da4331bf72149e9fafe90f0",
+  "retention": "One day. Hashes identify these engineering artifacts only.",
+  "kits": {
+    "Postral-ubuntu-24.04": {
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53153441440",
+      "artifact": 18407516403,
+      "digest": "sha256:9acfb0efeb32247e44ecf22d9c7c9f5c5e77026003ccf9d0326a2ce99032aae2"
+    },
+    "Postral-macos-15-intel": {
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53153441440",
+      "artifact": 18407302734,
+      "digest": "sha256:e3acb141c8763e98028efe17d41dc1da9b46d95686c3b9fcbff53213322a7006"
+    },
+    "Postral-windows-2025": {
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53153441440",
+      "artifact": 18406972633,
+      "digest": "sha256:193b9e85b0fde882235bacdcc21ad22255ea9751fdfaa59c7767ee0b55c798c7"
+    },
+    "Postral-macos-15": {
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53153374491",
+      "artifact": 18407318197,
+      "digest": "sha256:a1d4d99be12510396cd7f60c6814721323d9ec4fc00dd56aecb54dc57305ec61"
+    }
+  },
+  "independentHosts": {
+    "windows": {
+      "job": "https://github.com/TheHalfmoon/Postral/actions/runs/53153441440/job/164600423833",
+      "driverRevision": "62f2a83585e42bb00da4331bf72149e9fafe90f0",
+      "completed": "2027-01-01T14:51:49Z",
+      "observations": [
+        "pinned revision, exact kit inventory and all member hashes 62f2a83585e42bb00da4331bf72149e9fafe90f0 installer SHA256 01267ec07306402dab0f29697e69b42aec6e70563a15f3f2839e3fa5c0005b6b",
+        "fresh per-user installation, registration and installed hashes",
+        "two clean native closes, restart, retained Arabic text and scheduled simulation with empty search path and disconnected Docker endpoint",
+        "clean uninstall with intact database and exact retained snapshot"
+      ]
+    },
+    "intel": {
+      "job": "https://github.com/TheHalfmoon/Postral/actions/runs/53154569679/job/164601172338",
+      "driverRevision": "c30005c6417dc55d63efe99787c5347b75a9e34b",
+      "completed": "2027-01-01T14:52:28Z",
+      "observations": [
+        "kit inventory, revision and hashes 62f2a83585e42bb00da4331bf72149e9fafe90f0 x86_64",
+        "installed native webview read an empty workspace and restarted with one brand",
+        "removal, exact bilingual snapshot retention and SQLite verification"
+      ]
+    }
+  },
+  "limitations": [
+    "No Developer ID, notarization, Finder interaction or upgrade from a released build.",
+    "Mac debug builds exit on a snapshot request from the bundled page. No visual assertion or manual close on Mac.",
+    "Windows Server 2025 does not qualify Windows 11. Linux has no desktop result.",
+    "The local scheduling path uses simulations. No live publishing or subscription."
+  ]
+}

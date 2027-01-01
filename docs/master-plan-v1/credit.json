@@ -40,8 +40,8 @@
     "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
   },
   "PR-UX-2107": {
-    "evidence": "evidence/P11/webview.json",
-    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+    "evidence": "evidence/P11/desktop-hosts.json",
+    "scope": "Fresh default local database created by Studio. Packaged CLI added a bilingual brand. The restarted webview requested the same workspace. Removal preserved the exact snapshot and SQLite integrity."
   },
   "PR-UX-2108": {
     "evidence": "evidence/P11/webview.json",
@@ -52,8 +52,8 @@
     "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
   },
   "PR-UX-2116": {
-    "evidence": "evidence/P11/webview.json",
-    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+    "evidence": "evidence/P11/desktop-hosts.json",
+    "scope": "Fresh default local database created by Studio. Packaged CLI added a bilingual brand. The restarted webview requested the same workspace. Removal preserved the exact snapshot and SQLite integrity."
   },
   "PR-UX-2121": {
     "evidence": "evidence/P11/webview.json",
@@ -72,8 +72,8 @@
     "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
   },
   "PR-UX-2126": {
-    "evidence": "evidence/P11/webview.json",
-    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+    "evidence": "evidence/P11/desktop-hosts.json",
+    "scope": "Installed local Studio started, exited and reopened the workspace without Postral login or AI subscription. Limited to the local edition and its synthetic workload."
   },
   "PR-UX-2127": {
     "evidence": "evidence/P11/webview.json",
@@ -84,8 +84,8 @@
     "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
   },
   "PR-UX-2129": {
-    "evidence": "evidence/P11/webview.json",
-    "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification."
+    "evidence": "evidence/P11/desktop-hosts.json",
+    "scope": "Installed local Studio started, exited and reopened the workspace without Postral login or AI subscription. Limited to the local edition and its synthetic workload."
   },
   "PR-UX-3000": {
     "evidence": "evidence/P11/webview.json",
@@ -1111,9 +1111,17 @@
     "evidence": "prototype/journey.cjs",
     "scope": "English and Arabic Studio browser checks exercise keyboard composition and saving, rejected writes and focused approval. OS-level shortcut qualification remains open."
   },
+  "PR-UX-2100": {
+    "evidence": "evidence/P11/desktop-hosts.json",
+    "scope": "Clean Windows and Intel Mac hosts installed the Rust application with embedded Studio UI using the system webview. Start, exit, restart and removal passed. No embedded browser runtime distribution."
+  },
   "PR-UX-2103": {
-    "evidence": "docs/commercial/verification.md",
-    "scope": "Hosted Intel and Apple Silicon macOS and Linux CLI and server checks. Both Mac desktop architectures compiled. No Linux GUI, interactive Mac acceptance or installation qualification."
+    "evidence": "evidence/P11/desktop-hosts.json",
+    "scope": "Fresh Intel Mac installed the ad hoc bundle. Two snapshot-triggered exits, restart, removal and exact SQLite retention passed. No Finder or signed release acceptance."
+  },
+  "PR-UX-2120": {
+    "evidence": "tools/macos-lifecycle.py",
+    "scope": "Debug-only Mac diagnostics report launch stage and snapshot count. No customer-facing diagnostic collection or support export."
   },
   "PR-UX-2104": {
     "evidence": "docs/commercial/verification.md",

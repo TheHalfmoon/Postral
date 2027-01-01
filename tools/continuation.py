@@ -140,5 +140,25 @@ def assess(read, mark):
          'Separate operation-level evidence and unavailable sandbox results for all 36 inventoried providers. Nothing authorized for launch.')
     mark('2115', 'PARTIAL', 'prototype/journey.cjs',
          'English and Arabic Studio browser checks exercise keyboard composition and saving, rejected writes and focused approval. OS-level shortcut qualification remains open.')
-    mark('2103 2104', 'PARTIAL', 'docs/commercial/verification.md',
+    desktop='evidence/P11/desktop-hosts.json'
+    clean=read(desktop)['independentHosts']
+    assert {'intel','windows'} <= set(clean)
+    for platform,host in clean.items():
+        assert host['job'].startswith('https://github.com/TheHalfmoon/Postral/actions/runs/')
+        assert '62f2a83585e42bb00da4331bf72149e9fafe90f0' in host['observations'][0]
+        assert 'retention' in host['observations'][-1] or 'intact database' in host['observations'][-1]
+    mark('2100', 'VERIFIED', desktop,
+         'Clean Windows and Intel Mac hosts installed the Rust application with embedded Studio UI using the system webview. Start, exit, restart and removal passed. No embedded browser runtime distribution.')
+    mark('2103', 'VERIFIED', desktop,
+         'Fresh Intel Mac installed the ad hoc bundle. Two snapshot-triggered exits, restart, removal and exact SQLite retention passed. No Finder or signed release acceptance.')
+    if 'silicon' in clean:
+        mark('2102', 'VERIFIED', desktop,
+             'Fresh Apple Silicon Mac installed the ad hoc bundle. Two snapshot-triggered exits, restart, removal and exact SQLite retention passed. No Finder or signed release acceptance.')
+    mark('2107 2116', 'VERIFIED', desktop,
+         'Fresh default local database created by Studio. Packaged CLI added a bilingual brand. The restarted webview requested the same workspace. Removal preserved the exact snapshot and SQLite integrity.')
+    mark('2126 2129', 'VERIFIED', desktop,
+         'Installed local Studio started, exited and reopened the workspace without Postral login or AI subscription. Limited to the local edition and its synthetic workload.')
+    mark('2120', 'PARTIAL', 'tools/macos-lifecycle.py',
+         'Debug-only Mac diagnostics report launch stage and snapshot count. No customer-facing diagnostic collection or support export.')
+    mark('2104', 'PARTIAL', 'docs/commercial/verification.md',
          'Hosted Intel and Apple Silicon macOS and Linux CLI and server checks. Both Mac desktop architectures compiled. No Linux GUI, interactive Mac acceptance or installation qualification.')

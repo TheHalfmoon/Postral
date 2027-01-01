@@ -6902,7 +6902,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "evidence/P11/desktop-hosts.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -6914,7 +6914,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED",
+      "status": "VERIFIED",
+      "scope": "Clean Windows and Intel Mac hosts installed the Rust application with embedded Studio UI using the system webview. Start, exit, restart and removal passed. No embedded browser runtime distribution.",
       "scenario": "P11"
     },
     {
@@ -6976,7 +6977,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "docs/commercial/verification.md",
+      "evidence": "evidence/P11/desktop-hosts.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -6988,8 +6989,8 @@
         "P07",
         "P13"
       ],
-      "status": "PARTIAL",
-      "scope": "Hosted Intel and Apple Silicon macOS and Linux CLI and server checks. Both Mac desktop architectures compiled. No Linux GUI, interactive Mac acceptance or installation qualification.",
+      "status": "VERIFIED",
+      "scope": "Fresh Intel Mac installed the ad hoc bundle. Two snapshot-triggered exits, restart, removal and exact SQLite retention passed. No Finder or signed release acceptance.",
       "scenario": "P11"
     },
     {
@@ -7076,7 +7077,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11/webview.json",
+      "evidence": "evidence/P11/desktop-hosts.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -7088,8 +7089,8 @@
         "P07",
         "P13"
       ],
-      "status": "PARTIAL",
-      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification.",
+      "status": "VERIFIED",
+      "scope": "Fresh default local database created by Studio. Packaged CLI added a bilingual brand. The restarted webview requested the same workspace. Removal preserved the exact snapshot and SQLite integrity.",
       "scenario": "P11"
     },
     {
@@ -7296,7 +7297,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11/webview.json",
+      "evidence": "evidence/P11/desktop-hosts.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -7308,8 +7309,8 @@
         "P07",
         "P13"
       ],
-      "status": "PARTIAL",
-      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification.",
+      "status": "VERIFIED",
+      "scope": "Fresh default local database created by Studio. Packaged CLI added a bilingual brand. The restarted webview requested the same workspace. Removal preserved the exact snapshot and SQLite integrity.",
       "scenario": "P11"
     },
     {
@@ -7395,7 +7396,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "tools/macos-lifecycle.py",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -7407,7 +7408,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Debug-only Mac diagnostics report launch stage and snapshot count. No customer-facing diagnostic collection or support export.",
       "scenario": "P11"
     },
     {
@@ -7544,7 +7546,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11/webview.json",
+      "evidence": "evidence/P11/desktop-hosts.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -7556,8 +7558,8 @@
         "P07",
         "P13"
       ],
-      "status": "PARTIAL",
-      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification.",
+      "status": "VERIFIED",
+      "scope": "Installed local Studio started, exited and reopened the workspace without Postral login or AI subscription. Limited to the local edition and its synthetic workload.",
       "scenario": "P11"
     },
     {
@@ -7619,7 +7621,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11/webview.json",
+      "evidence": "evidence/P11/desktop-hosts.json",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -7631,8 +7633,8 @@
         "P07",
         "P13"
       ],
-      "status": "PARTIAL",
-      "scope": "Windows rehearsal, real RTL workflow. No live provider or clean VM verification.",
+      "status": "VERIFIED",
+      "scope": "Installed local Studio started, exited and reopened the workspace without Postral login or AI subscription. Limited to the local edition and its synthetic workload.",
       "scenario": "P11"
     },
     {
