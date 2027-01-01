@@ -412,7 +412,7 @@ def membership(a,b,messages):
     print('PASS membership removal denies stale draft read and preserves both owners and preferences')
     capture('PR-FUNC-1606',joined=True,roles=['USER','ADMIN',None],organizationCounts=[1,2,1],
             invitation='link',staleSelection=403)
-    reset_profile(home,email,b[1],messages)
+    return reset_profile(home,email,b[1],messages)
 
 
 def reset_profile(cookie,email,org,messages):
@@ -453,10 +453,11 @@ def reset_profile(cookie,email,org,messages):
     for field in ('auth','showorg'):
         assert cleared[field].value=='' and int(cleared[field]['max-age'])<=0
     request('/user/self',status=401)
-    login()
+    active=login()
     capture('SRC-5567af1f12',timezone=zone,returnedToOwnOrganization=True,
             logoutClears=['auth','showorg'],anonymous=401,relogin=True)
     capture('passwordReset',accepted=[True,False],oldSession=401,login=200,logout=200)
+    return active
 
 
 def public_api(a,path,body=None):
@@ -570,6 +571,7 @@ def multi_schedule(a,b):
     """Persist both sides of a two-channel edit and inspect the same timers after restart."""
     assert 'threads' in os.environ['EXCLUDE_QUEUE'].split(',')
     cookie=a[0]
+    assert api('/user/self',cookie=b[0])['orgId']==b[1]!=a[1]
     start='2032-02-11T14:00:00.000Z'
     end='2032-02-11T17:00:00.000Z'
     channels=['cw02-disconnected','report-channel']
@@ -586,7 +588,7 @@ def multi_schedule(a,b):
         assert row['state']=='QUEUE' and not row['releaseId']
         return row
     initial=[read(i) for i in range(2)]
-    runs=[await_workflow(row['id'],'waiting') for row in initial]
+    runs=[await_workflow(row['id'],'waiting',deadline=start) for row in initial]
     assert all(row['publishDate']==start for row in initial)
     assert initial[0]['group']!=initial[1]['group']
     for i,row in enumerate(initial):
@@ -596,7 +598,7 @@ def multi_schedule(a,b):
     payload['date']=end
     again=api('/posts',cookie=cookie,body=payload,status=201)
     assert {r['integration']:r['postId'] for r in again}==ids
-    timers=[await_workflow(row['id'],'waiting',runs[i]) for i,row in enumerate(initial)]
+    timers=[await_workflow(row['id'],'waiting',runs[i],end) for i,row in enumerate(initial)]
     def snapshot():
         rows=[read(i) for i in range(2)]
         assert [row['content'] for row in rows]==['Edited revision 0','Edited revision 1']
@@ -610,10 +612,10 @@ def multi_schedule(a,b):
     service('orchestrator')
     assert snapshot()==before
     for i,row in enumerate(before):
-        assert await_workflow(row['id'],'waiting')==timers[i]
+        assert await_workflow(row['id'],'waiting',deadline=end)==timers[i]
         assert change('DELETE','/posts/'+row['group'],cookie)=={'id':row['id']}
         await_workflow(row['id'],'paused')
-    capture('multiSchedule',channels=channels,original=start,edited=end,retained=2,replacedTimers=2,
+    capture('multiSchedule',channels=channels,original=start,edited=end,retained=2,replacedTimers=2,terminatedRuns=2,deadlineToleranceSeconds=5,
             foreign=404,afterWorkerRestart=True,cancelled=2)
 
 
@@ -700,7 +702,7 @@ def submit(cookie,content,date,*,mode='draft',previous=None):
     return saved
 
 
-def await_workflow(key,phase,exclude_run=""):
+def await_workflow(key,phase,exclude_run="",deadline=''):
     # A scheduling response precedes workflow startup. Wait for a durable timer
     # before editing, and a confirmed termination before scheduling again.
     import subprocess
@@ -726,6 +728,19 @@ def await_workflow(key,phase,exclude_run=""):
             if(process.argv[2]==='waiting' && info.status.name==='RUNNING'){
               const history=await handle.fetchHistory();
               if(history.events.some(event=>event.timerStartedEventAttributes)){
+                if(process.argv[4]){
+                  const timers=history.events.filter(event=>event.timerStartedEventAttributes);
+                  if(timers.length!==1) throw Error('Unexpected timer count');
+                  const timer=timers[0];
+                  const duration=timer.timerStartedEventAttributes.startToFireTimeout;
+                  const ms=t=>Number(t.seconds)*1000+Number(t.nanos||0)/1e6;
+                  const target=ms(timer.eventTime)+ms(duration);
+                  if(!(Math.abs(target-Date.parse(process.argv[4]))<5000)) throw Error('Deadline mismatch');
+                  if(process.argv[3]){
+                    const prior=client.workflow.getHandle(info.workflowId,process.argv[3]);
+                    if((await prior.describe()).status.name!=='TERMINATED') throw Error('Old timer live');
+                  }
+                }
                 process.stdout.write(info.runId);
                 return;
               }
@@ -736,7 +751,7 @@ def await_workflow(key,phase,exclude_run=""):
         throw new Error('Workflow did not reach the expected phase');
       } finally { await connection.close(); }
     })().catch(()=>process.exit(1));"""
-    run=subprocess.check_output(['node','-e',script,key,phase,exclude_run],cwd=app.ROOT,
+    run=subprocess.check_output(['node','-e',script,key,phase,exclude_run,deadline],cwd=app.ROOT,
                                 stderr=subprocess.DEVNULL,timeout=25,text=True).strip()
     assert phase=='paused' or len(run)==36
     return run
@@ -1320,9 +1335,9 @@ def main():
         import calendar_pair,clip_pair
         app.stage('calendar drag across zones',lambda:calendar_pair.drag(a,b,change,capture))
         app.stage('controlled clipping',lambda:clip_pair.clip(a,b,service,capture))
-        app.stage('membership and password recovery',lambda:membership(a,b,messages))
+        renewed=app.stage('membership and password recovery',lambda:membership(a,b,messages))
         app.stage('dated channel totals and public v1',lambda:aggregates(a))
-        app.stage('edited two-channel schedule',lambda:multi_schedule(a,b))
+        app.stage('edited two-channel schedule',lambda:multi_schedule(a,(renewed,b[1])))
         app.stage('rendered bilingual thread',lambda:thread_preview(a))
         app.stage('draft export and media reuse',lambda:linked_drafts(a))
         app.stage('widget sessions',lambda:widgets(a))
