@@ -1087,6 +1087,35 @@ export class CommercialRoutes {
     return row.result;
   }
 
+  @Post('/incident-agreement')
+  @Header('Cache-Control', 'private, no-store')
+  async incidentAgreement(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,
+                          @Headers('x-postral-action') action: string, @Body() input: unknown) {
+    this.enabled();
+    if (action !== 'incident-agreement') throw new ForbiddenException();
+    const parsed=z.object({
+      reference:z.string().uuid(),status:z.enum(['blocked','rejected']),
+      agreement:z.literal('hold-and-check-provider'),retryAuthorized:z.literal(false),
+    }).strict().safeParse(input);
+    if (!parsed.success) throw new BadRequestException('Check the agreement');
+    const {reference,status}=parsed.data;
+    return this.db.$transaction(async tx=>{
+      // Serialize repeated replies and closure on the same case. No free text or provider payload.
+      const [record]=await tx.$queryRaw<{id:string,phase:string}[]>`
+        SELECT i.id,i.phase FROM postral.publication_incident i
+        JOIN postral.delivery_archive d ON (d.org,d.job,d.status)=(i.org,i.job,i.observed)
+        WHERE i.org=${org.id} AND i.job=${reference}::uuid AND i.observed=${status}
+          AND postral.owner_at(i.org,${user.id},d.space) FOR UPDATE OF i`;
+      if (!record) throw new NotFoundException();
+      if (record.phase!=='reviewing') throw new ConflictException('Refresh the incident');
+      await tx.$executeRaw`INSERT INTO postral.audit(org,actor,action,target)
+        SELECT ${org.id},${user.id},'owner-hold-agreed',${record.id}::text
+        WHERE NOT EXISTS (SELECT FROM postral.audit WHERE org=${org.id} AND actor=${user.id}
+          AND action='owner-hold-agreed' AND target=${record.id}::text)`;
+      return {...parsed.data,support:'reviewing'};
+    });
+  }
+
   @Post('/incident')
   @Header('Cache-Control', 'private, no-store')
   async incident(@GetUserFromRequest() user: Principal,
@@ -1095,7 +1124,8 @@ export class CommercialRoutes {
     if (action !== 'incident') throw new ForbiddenException();
     const parsed=z.object({
       reference:z.string().uuid(),status:z.enum(['blocked','rejected','uncertain','restore_review']),
-      transition:z.object({id:z.string().uuid(),to:z.enum(['reviewing','closed'])}).strict().optional(),
+      transition:z.object({id:z.string().uuid(),to:z.enum(['reviewing','closed']),
+        requireAgreement:z.literal(true).optional()}).strict().optional(),
     }).strict().safeParse(input);
     if (!parsed.success) throw new BadRequestException('Check the failure reference');
     const {reference,status}=parsed.data;
@@ -1124,10 +1154,14 @@ export class CommercialRoutes {
         // Support cannot mark those cases closed, even after escalation.
         if (transition.to==='closed' && status!=='blocked' && status!=='rejected')
           throw new ConflictException('Reconciliation required');
+        if (transition.requireAgreement && transition.to!=='closed') throw new BadRequestException();
         const [updated]=await tx.$queryRaw<{id:string,openedAt:Date,phase:string}[]>`
           UPDATE postral.publication_incident SET phase=${transition.to}
           WHERE job=${reference}::uuid AND id=${transition.id}::uuid AND org=${tenant}
             AND observed=${status} AND phase=${transition.to==='reviewing'?'open':'reviewing'}
+            AND (NOT ${!!transition.requireAgreement}::boolean OR EXISTS (
+              SELECT FROM postral.audit a WHERE a.org=${tenant} AND a.target=${transition.id}::uuid::text
+                AND a.action='owner-hold-agreed' AND a.actor<>${user.id}))
           RETURNING id,opened_at AS "openedAt",phase`;
         if (!updated) throw new ConflictException('Refresh the incident');
         await tx.$executeRaw`INSERT INTO postral.audit(org,actor,action,target)
@@ -1142,6 +1176,12 @@ export class CommercialRoutes {
       if (!record) throw new ConflictException('Inspect the current status');
       await tx.$executeRaw`INSERT INTO postral.audit(org,actor,action,target)
         VALUES(${tenant},${user.id},${inserted?'incident-opened':'incident-read'},${record.id}::text)`;
+      if (record.phase==='reviewing') {
+        const [reply]=await tx.$queryRaw<object[]>`SELECT 1 FROM postral.audit
+          WHERE org=${tenant} AND target=${record.id}::text AND actor<>${user.id}
+            AND action='owner-hold-agreed' LIMIT 1`;
+        if (reply) return {...record,agreed:true};
+      }
       return record;
     });
   }

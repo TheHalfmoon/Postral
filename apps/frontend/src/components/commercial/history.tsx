@@ -208,19 +208,7 @@ export function PublishingHistory({ orgId, ar, activity }: Props) {
                     {t('Download support report','تنزيل تقرير الدعم')}
                   </a>
                   {row.support === 'reviewing' && ['blocked', 'rejected'].includes(row.status) && (
-                    <div>
-                      <p>{t(
-                        'If you agree to keep this attempt on hold and check the provider account before posting again, download your reply and send it privately to support. Downloading sends nothing.',
-                        'إذا وافقت على إبقاء المحاولة معلّقة والتحقق من حساب المزوّد قبل النشر مجددًا، نزّل ردّك وأرسله إلى الدعم عبر القناة الخاصة. التنزيل وحده لا يرسل شيئًا.'
-                      )}</p>
-                      <a data-testid="support-agreement" download="postral-reply.json"
-                        href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({
-                          reference: row.id, status: row.status, support: row.support,
-                          agreement: 'hold-and-check-provider', retryAuthorized: false,
-                        }))}>
-                        {t('I agree · Download reply', 'أوافق · تنزيل الرد')}
-                      </a>
-                    </div>
+                    <OwnerReply key={orgId} row={row} ar={ar} />
                   )}
                 </details>
               )}
@@ -315,4 +303,46 @@ export function PublishingHistory({ orgId, ar, activity }: Props) {
       )}
     </section>
   );
+}
+
+
+function OwnerReply({row, ar}: {row: Entry; ar: boolean}) {
+  const request = useFetch();
+  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const t = (en: string, arabic: string) => ar ? arabic : en;
+  const agreement = {
+    reference: row.id, status: row.status,
+    agreement: 'hold-and-check-provider', retryAuthorized: false,
+  };
+  async function save() {
+    setState('saving');
+    try {
+      const response = await request('/commercial/incident-agreement', {
+        method: 'POST', cache: 'no-store',
+        headers: {'x-postral-action':'incident-agreement', 'Content-Type':'application/json'},
+        body: JSON.stringify(agreement),
+      });
+      if (response.status !== 201) throw Error();
+      const result = await response.json();
+      if (result?.reference !== row.id || result.status !== row.status ||
+          result.agreement !== agreement.agreement || result.retryAuthorized !== false ||
+          result.support !== 'reviewing') throw Error();
+      setState('saved');
+    } catch { setState('error'); }
+  }
+  return <div>
+    <p>{t('I will keep this attempt on hold and check the provider account before posting again. Support can see my agreement. This does not authorize a retry.',
+      'سأبقي المحاولة معلّقة وأتحقق من حساب المزوّد قبل النشر مجددًا. سيرى الدعم موافقتي. هذا لا يسمح بإعادة المحاولة.')}</p>
+    {state === 'saved' ? <>
+      <p role="status">{t('Agreement recorded. Delivery unchanged.', 'سُجّلت الموافقة دون تغيير حالة النشر.')}</p>
+      <a data-testid="support-reply" download="postral-reply.json"
+        href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({...agreement,support:'reviewing'}))}>
+        {t('Download my reply', 'تنزيل ردّي')}
+      </a>
+    </> : <button type="button" data-testid="support-agreement" disabled={state === 'saving'} onClick={save}>
+      {t('Record my agreement', 'تسجيل موافقتي')}
+    </button>}
+    {state === 'error' && <p role="alert">{t('Could not confirm your agreement. Refresh history to check the case.',
+      'تعذّر تأكيد موافقتك. حدّث السجل للتحقق من الحالة.')}</p>}
+  </div>;
 }

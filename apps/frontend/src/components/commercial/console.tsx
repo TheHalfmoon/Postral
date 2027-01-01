@@ -327,6 +327,7 @@ function Diagnosis({ar}:{ar:boolean}) {
   };
   const valid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(reference.trim());
   const [incident,setIncident]=useState<string>();
+  const [agreed,setAgreed]=useState(false);
   const [phase,setPhase]=useState<'open'|'reviewing'|'closed'>('open');
   async function recordIncident(to?:'reviewing'|'closed'){
     if(!result||busy||!valid) return;
@@ -335,7 +336,7 @@ function Diagnosis({ar}:{ar:boolean}) {
       const response=await request('/commercial/incident',{
         method:'POST',cache:'no-store',headers:{'x-postral-action':'incident','Content-Type':'application/json'},
         body:JSON.stringify({reference:reference.trim().toLowerCase(),status:result.status,
-          transition:to?{id:incident,to}:undefined}),
+          transition:to?{id:incident,to,requireAgreement:to==='closed' && agreed ? true : undefined}:undefined}),
       });
       if(response.status!==201) throw Error();
       const row=await response.json();
@@ -344,6 +345,7 @@ function Diagnosis({ar}:{ar:boolean}) {
       if(!['open','reviewing','closed'].includes(row.phase) ||
         (to && (row.phase!==to || row.id!==incident))) throw Error();
       setPhase(row.phase);
+      setAgreed(row.phase==='reviewing' && row.agreed===true);
       setIncident(row.id);
     } catch {setIncident('error');}
     finally {setBusy(false);}
@@ -398,8 +400,19 @@ function Diagnosis({ar}:{ar:boolean}) {
         {phase==='open' && <button type="button" disabled={busy} data-testid="incident-review"
           onClick={()=>recordIncident('reviewing')}>{t('Start review','بدء المراجعة')}</button>}
         {phase==='reviewing' && ['blocked','rejected'].includes(result.status) &&
+          <>
+          <p role="status" data-testid="incident-agreement" data-agreed={agreed}>
+            {agreed ? t('Owner agreed to hold and check the provider account. No retry authorized.',
+              'وافق المالك على تعليق المحاولة والتحقق من حساب المزوّد. لا يُسمح بإعادة المحاولة.') :
+              t('No owner agreement confirmed. Ask the owner to respond in publishing history, then check again.',
+              'لم تتأكد موافقة المالك. اطلب منه الرد في سجل النشر ثم تحقّق مجددًا.')}
+          </p>
+          {!agreed && <button type="button" disabled={busy} data-testid="incident-refresh"
+            onClick={()=>recordIncident()}>{t('Check for reply','التحقّق من الرد')}</button>}
           <button type="button" disabled={busy} data-testid="incident-close"
-            onClick={()=>recordIncident('closed')}>{t('Close support case','إغلاق حالة الدعم')}</button>}
+            onClick={()=>recordIncident('closed')}>{agreed ? t('Close support case','إغلاق حالة الدعم') :
+              t('Close without confirmed agreement','إغلاق دون موافقة مؤكدة')}</button>
+          </>}
         <p>{t('The workspace owner sees the case status in publishing history.',
           'تظهر حالة الدعم لمالك مساحة العمل في سجل النشر.')}</p>
         </> :

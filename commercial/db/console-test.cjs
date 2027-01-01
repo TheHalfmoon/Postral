@@ -231,6 +231,29 @@ async function run(db) {
   await rejected(403,()=>billing.planQuote(org,owner,'unrelated',requestQuote));
   await rejected(400,()=>quote(owner,{...requestQuote,amountCents:1}));
   await rejected(409,()=>quote(owner,{...requestQuote,version:'stale-catalog'}));
+  const promo={...requestQuote,offerCode:'PREVIEW-33'};
+  const offer={version:promo.version,cycle:promo.cycle,plan:promo.plan,percent:33,code:promo.offerCode,
+    starts:'2020-01-01T00:00:00Z',ends:'2099-01-01T00:00:00Z'};
+  const previous=process.env.POSTRAL_PREVIEW_OFFER;
+  try{
+    delete process.env.POSTRAL_PREVIEW_OFFER;
+    await rejected(400,()=>quote(owner,promo));
+    for(const bad of [{version:'stale'},{plan:'agency'},{percent:100},{percent:0.5},{code:'UNKNOWN'},
+      {starts:'2098-01-01T00:00:00Z'},{ends:'2021-01-01T00:00:00Z'},{extra:true}]){
+      process.env.POSTRAL_PREVIEW_OFFER=JSON.stringify({...offer,...bad});
+      await rejected(400,()=>quote(owner,promo));
+    }
+    process.env.POSTRAL_PREVIEW_OFFER=JSON.stringify(offer);
+    await rejected(403,()=>quote(member,promo));
+    await rejected(400,()=>quote(owner,{...promo,discountCents:1}));
+    const result=await quote(owner,promo);
+    assert.equal(result.discountCents,Math.floor(catalog.plans.professional.monthlyCents*33/100));
+    assert.equal(result.firstPeriodCents,result.amountCents-result.discountCents);
+    assert.equal(result.checkoutEnabled,false);
+  } finally {
+    if(previous===undefined)delete process.env.POSTRAL_PREVIEW_OFFER;
+    else process.env.POSTRAL_PREVIEW_OFFER=previous;
+  }
   for(const plan of ['creator','professional','business','agency']){
     const proposal=await quote(owner,{...requestQuote,plan});
     const tier=catalog.plans[plan];

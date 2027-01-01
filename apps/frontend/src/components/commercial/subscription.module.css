@@ -87,7 +87,7 @@
   gap: 10px;
   flex-wrap: wrap;
 }
-.compare select {
+.compare input, .compare select {
   min-height: 44px;
   background: white;
   padding-inline: 12px;

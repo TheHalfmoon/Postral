@@ -45,6 +45,7 @@ export class CommercialBillingRoutes {
       version: z.string().min(1).max(128),
       plan: z.enum(['creator','professional','business','agency']),
       cycle: z.enum(['monthly','annual']),
+      offerCode: z.string().regex(/^[A-Z0-9-]{3,32}$/).optional(),
     }).strict().safeParse(input);
     if (!parsed.success) throw new BadRequestException();
     const { expectedOrg, version, plan, cycle } = parsed.data;
@@ -84,7 +85,31 @@ export class CommercialBillingRoutes {
     if (Object.values(resources).some(({used,limit}) =>
       !Number.isSafeInteger(used) || used < 0 || !Number.isSafeInteger(limit) || limit < 0))
       throw new ConflictException();
+    // A preview can price the first period only. Never supply a merchant
+    // discount or mutate subscription entitlements from an unsigned quote.
+    let discountCents = 0;
+    if (parsed.data.offerCode) {
+      let config: unknown;
+      try {
+        config = JSON.parse(process.env.POSTRAL_PREVIEW_OFFER || 'null');
+      } catch {
+        throw new BadRequestException();
+      }
+      const offer = z.object({
+        version: z.literal(version), plan: z.literal(plan), cycle: z.literal(cycle),
+        code: z.literal(parsed.data.offerCode), percent: z.number().int().min(1).max(99),
+        starts: z.string().datetime(), ends: z.string().datetime(),
+      }).strict().safeParse(config);
+      const now = Date.now();
+      if (!offer.success || !(Date.parse(offer.data.starts) <= now && now < Date.parse(offer.data.ends)))
+        throw new BadRequestException();
+      const product = amountCents * offer.data.percent;
+      if (!Number.isSafeInteger(product)) throw new ConflictException();
+      discountCents = Math.floor(product / 100);
+      if (!discountCents) throw new BadRequestException();
+    }
     return { orgId:org.id, version, plan, cycle, amountCents, currency:catalog.currency,
+      discountCents, firstPeriodCents: amountCents - discountCents,
       resources, checkoutEnabled:false };
   }
 

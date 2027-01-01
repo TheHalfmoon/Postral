@@ -68,7 +68,24 @@ module.exports = async function traceChecks(db,routes,org,owner) {
     await denied(409,()=>transition('closed'));
     await denied(409,()=>transition('reviewing',randomUUID()));
     await denied(400,()=>transition('reopened'));
+    const payload={reference:failure.id,status:'rejected',agreement:'hold-and-check-provider',retryAuthorized:false};
+    const agree=()=>routes.incidentAgreement(org,owner,'incident-agreement',payload);
+    await denied(409,agree);
+    await denied(403,()=>routes.incidentAgreement(org,owner,'incident',payload));
+    await denied(400,()=>routes.incidentAgreement(org,owner,'incident-agreement',{...payload,retryAuthorized:true}));
+    await denied(400,()=>routes.incidentAgreement(org,owner,'incident-agreement',{...payload,notes:'private'}));
+    await denied(400,()=>routes.incidentAgreement(org,owner,'incident-agreement',{...payload,status:'uncertain'}));
+    await denied(404,()=>routes.incidentAgreement(org,{id:'console-member'},'incident-agreement',payload));
+    await denied(404,()=>routes.incidentAgreement({id:'console-other'},owner,'incident-agreement',payload));
     for(const phase of ['reviewing','closed']){
+      if(phase==='closed'){
+        const result={...payload,support:'reviewing'};
+        assert.deepEqual(await Promise.all([agree(),agree()]),[result,result]);
+        // The fixture combines owner and operator roles. Self-confirmation cannot
+        // be reported as a second person's agreement. Ordinary closure remains available.
+        await denied(409,()=>routes.incident(owner,'incident',{reference:failure.id,status:'rejected',
+          transition:{to:phase,id:a.id,requireAgreement:true}}));
+      }
       const attempts=await Promise.allSettled([transition(phase),transition(phase)]);
       assert.equal(attempts.filter(r=>r.status==='fulfilled').length,1);
       assert.equal(attempts.find(r=>r.status==='rejected').reason.getStatus(),409);
@@ -80,6 +97,7 @@ module.exports = async function traceChecks(db,routes,org,owner) {
         [{action:'incident-'+phase}]);
     }
     await denied(409,()=>transition('reviewing'));
+    await denied(409,agree);
   } finally {
     await db.user.update({where:owner,data:{isSuperAdmin:false}});
   }
@@ -100,7 +118,7 @@ module.exports = async function traceChecks(db,routes,org,owner) {
   assert.deepEqual(await db.$queryRaw`SELECT action FROM postral.audit
     WHERE org=${org.id} AND actor=${owner.id} AND target=${reference}
     AND action<>'incident-read' ORDER BY id`,[
-      {action:'incident-opened'},{action:'incident-reviewing'},{action:'incident-closed'},
+      {action:'incident-opened'},{action:'incident-reviewing'},{action:'owner-hold-agreed'},{action:'incident-closed'},
     ]);
   await denied(404,incident);
   assert.deepEqual((await routes.history({id:'console-other'},owner)).items,[]);

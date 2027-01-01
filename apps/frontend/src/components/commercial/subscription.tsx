@@ -318,6 +318,7 @@ function Documents({ data, ar }: { data: Snapshot; ar: boolean }) {
 const quoted = ['members', ...resources] as const;
 const plans = ['creator','professional','business','agency'] as const;
 type Quote = {
+  discountCents: number; firstPeriodCents: number;
   orgId: string; version: string; plan: string; cycle: string;
   amountCents: number; currency: string; checkoutEnabled: boolean;
   resources: Record<(typeof quoted)[number], {used:number; limit:number}>;
@@ -352,6 +353,7 @@ function PlanQuote({ orgId, ar, labels }: {
   const t = (en:string, arabic:string) => ar ? arabic : en;
   const locale = ar ? 'ar' : 'en';
   const [choice, setChoice] = useState<(typeof plans)[number]>('professional');
+  const [offer, setOffer] = useState('');
   const [quote, setQuote] = useState<Quote | null>();
   const [busy, setBusy] = useState(false);
   const active = React.useRef<AbortController | null>(null);
@@ -366,13 +368,17 @@ function PlanQuote({ orgId, ar, labels }: {
       const res = await request('/commercial/plan-quote', {
         method:'POST', cache:'no-store', signal:operation.signal,
         headers:{'Content-Type':'application/json','x-postral-action':'plan-quote'},
-        body: JSON.stringify({expectedOrg:orgId, version:catalog.version, plan:choice, cycle:'monthly'}),
+        body: JSON.stringify({expectedOrg:orgId, version:catalog.version, plan:choice, cycle:'monthly',
+          offerCode:offer.trim().toUpperCase() || undefined}),
       });
       if (res.status !== 201) throw Error();
       const result: Quote = await res.json();
       if (result?.orgId !== orgId || result.version !== catalog.version ||
           result.checkoutEnabled !== false || result.plan !== choice || result.cycle !== 'monthly' ||
           result.currency !== 'USD' || result.amountCents !== catalog.plans[choice].monthlyCents ||
+          !count(result.discountCents) || !count(result.firstPeriodCents) ||
+          result.firstPeriodCents < 1 || result.firstPeriodCents + result.discountCents !== result.amountCents ||
+          Boolean(offer.trim()) !== (result.discountCents > 0) ||
           !quoted.every(key => count(result.resources[key].used) && count(result.resources[key].limit)))
         throw Error();
       if (!operation.signal.aborted) setQuote(result);
@@ -396,17 +402,29 @@ function PlanQuote({ orgId, ar, labels }: {
             {plans.map(plan=><option key={plan} value={plan}>{planName(plan, ar)}</option>)}
           </select>
         </label>
+        <label>
+          {t('Offer code (optional)','رمز العرض (اختياري)')}{' '}
+          <input dir="ltr" maxLength={32} disabled={busy} data-testid="quote-code" value={offer}
+            onChange={event=>{setOffer(event.target.value);setQuote(undefined);}} />
+        </label>
         <button type="button" disabled={busy} data-testid="quote-preview" onClick={preview}>
           {busy ? t('Checking…','جارٍ التحقق…') : t('Compare with my usage','مقارنة باستهلاكي')}
         </button>
       </div>
-      {quote === null && <p role="alert">
+      {quote === null && <p role="alert" data-testid="quote-failed">
+        {offer.trim() && t('Check the code, dates and plan. ','تحقق من الرمز والفترة والخطة. ')}
         {t('Could not compare plans. Refresh your subscription and try again.',
           'تعذّرت مقارنة الخطط. حدّث بيانات الاشتراك وحاول مجددًا.')}
       </p>}
       <div aria-live="polite">
         {quote && <div data-testid="quote-result">
           <p className={styles.note}>
+            {quote.discountCents > 0 && <>
+              {t('First month estimate','تقدير الشهر الأول')}{' '}
+              <bdi data-testid="quote-first">
+                {new Intl.NumberFormat(locale,{style:'currency',currency:'USD',currencyDisplay:'code'}).format(quote.firstPeriodCents/100)}
+              </bdi>{' '}{t('then','ثم')}{' '}
+            </>}
             <bdi>{planName(quote.plan, ar)}</bdi> · <bdi data-testid="quote-price">
               {new Intl.NumberFormat(locale,{style:'currency',currency:'USD',currencyDisplay:'code'}).format(quote.amountCents/100)}
             </bdi>{' '}{t('per month. Your subscription stays unchanged.','شهريًا. لن يتغير اشتراكك.')}

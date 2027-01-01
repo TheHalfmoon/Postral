@@ -259,10 +259,16 @@ def control(op, tag, messages, other, sql, restart, personal, statements):
           ON a.org=i.org AND a.actor=i.actor AND a.target=i.id::text
           WHERE i.actor=:'actor' AND i.org=:'org' AND i.observed='rejected'
             AND i.phase='closed' AND a.action='incident-opened'
+            AND (SELECT array_agg(t.action ORDER BY t.id) FROM postral.audit t WHERE t.org=i.org
+              AND t.target=i.id::text AND t.action<>'incident-read')=
+                ARRAY['incident-opened','incident-reviewing','owner-hold-agreed','incident-closed']
+            AND EXISTS (SELECT FROM postral.audit t JOIN "User" u ON u.id=t.actor
+              WHERE t.org=i.org AND t.target=i.id::text AND t.action='owner-hold-agreed'
+                AND t.actor<>i.actor AND u.email=:'email')
             AND (SELECT count(*) FROM postral.audit t WHERE t.org=i.org AND t.actor=i.actor
               AND t.target=i.id::text AND t.action='incident-reviewing')=1
             AND (SELECT count(*) FROM postral.audit t WHERE t.org=i.org AND t.actor=i.actor
-              AND t.target=i.id::text AND t.action='incident-closed')=1;""",actor=actor,org=org)==expected
+              AND t.target=i.id::text AND t.action='incident-closed')=1;""",actor=actor,org=org,email=email)==expected
         assert sql("""SELECT count(*) FROM postral.audit a JOIN postral.delivery_archive h
           ON h.org=a.org AND h.job::text=a.target WHERE a.org=:'org' AND a.actor=:'actor'
           AND a.action='inspect-publication' AND h.status='rejected';""",actor=actor,org=org) == expected

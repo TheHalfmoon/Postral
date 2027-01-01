@@ -301,7 +301,19 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     {lang,cents:catalog.plans.business.monthlyCents}));
   assert((await test('quote-members').textContent()).includes(lang==='ar'?'ضمن الحد':'Within limit'));
   await size(page);
+  await test('quote-code').fill('lab-15');
+  assert.equal(await test('quote-result').count(),0);
+  await click('quote-preview');
+  await visible('quote-first');
+  const monthly=catalog.plans.business.monthlyCents;
+  assert.equal(await test('quote-first').textContent(),await page.evaluate(
+    ({lang,cents})=>new Intl.NumberFormat(lang,{style:'currency',currency:'USD',currencyDisplay:'code'}).format(cents/100),
+    {lang,cents:monthly-Math.floor(monthly*15/100)}));
+  await size(page);
   await test('quote-plan').selectOption('agency');
+  await click('quote-preview');
+  await visible('quote-failed');
+  await test('quote-code').fill('');
   assert.equal(await test('quote-result').count(),0);
   await click('quote-preview');
   await visible('quote-result');
@@ -1000,8 +1012,12 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
       (lang==='ar'?'بيانات الدخول':'share credentials')));
     const reply=phase==='reviewing';
     assert.equal(await attempt.getByTestId('support-agreement').count(),reply?1:0);
+    if(reply) {
+      await attempt.getByTestId('support-agreement').click();
+      await attempt.getByTestId('support-reply').waitFor();
+    }
     const pending=page.waitForEvent('download');
-    await attempt.getByTestId(reply?'support-agreement':'support-report').click();
+    await attempt.getByTestId(reply?'support-reply':'support-report').click();
     const file=await pending;
     assert.equal(file.suggestedFilename(),reply?'postral-reply.json':'postral-attempt.json');
     const chunks=[];
@@ -1015,6 +1031,8 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     return report;
   }
   const ticket=await supportReport(null);
+  const agreement={reference:failure,status:'rejected',agreement:'hold-and-check-provider',retryAuthorized:false};
+  const agree=expected=>call('incident-agreement',expected,'incident-agreement',agreement);
   const ownerHistory=()=>call('history');
   const ownerReply=async()=>{
     await call('operations',403);
@@ -1099,15 +1117,26 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
     assert.equal(recordedIncident.id,await test('incident-id').innerText());
     assert(Number.isFinite(Date.parse(recordedIncident.openedAt)));
     assert.equal(recordedIncident.phase,'open');
+    await agree(409);
     await click('incident-review');
     await visible('incident-close');
+    assert.equal(await test('incident-agreement').getAttribute('data-agreed'),'false');
+    await call('incident-agreement',404,'incident-agreement',agreement);
+    await call('incident',409,'incident',{...incidentPayload,
+      transition:{id:recordedIncident.id,to:'closed',requireAgreement:true}});
     assert.equal((await ownerHistory()).items[0].support,'reviewing');
     // The harness carries the private reply between browser contexts in memory.
     const reply=await ownerReply();
     assert.deepEqual(reply,{reference:result.reference,status:result.status,support:'reviewing',
       agreement:'hold-and-check-provider',retryAuthorized:false});
+    assert.deepEqual(await agree(201),reply);
+    await click('incident-refresh');
+    await page.locator('[data-testid="incident-agreement"][data-agreed="true"]').waitFor();
+    const closing=page.waitForRequest(r=>r.url()===api+'/commercial/incident' && r.method()==='POST');
     await click('incident-close');
+    assert.equal((await closing).postDataJSON().transition.requireAgreement,true);
     await page.locator('[data-testid="incident-phase"][data-phase="closed"]').waitFor();
+    await agree(409);
     await size(page);
     assert.equal(await control('revoke',tag),true);
     await call('incident',404,'incident',incidentPayload);

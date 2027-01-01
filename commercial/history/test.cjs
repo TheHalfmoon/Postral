@@ -58,6 +58,29 @@ const reply = (items, orgId = 'A') => ({
   ok: true,
   json: async () => ({ orgId, items, reviews: [] }),
 });
+test('owner agreement requires a matching receipt before a redacted reply can be downloaded', async () => {
+  const row = {...entry, status:'blocked', support:'reviewing'};
+  const payload = {reference:row.id, status:row.status, agreement:'hold-and-check-provider', retryAuthorized:false};
+  const receipt = {...payload, support:'reviewing'};
+  const { calls } = mount([reply([row]),
+    {status:201, json:async()=>({...receipt,reference:'other'})},
+    {status:201, json:async()=>({...receipt,private:'never export'})},
+  ],true);
+  const button = await screen.findByTestId('support-agreement');
+  fireEvent.click(button);
+  await screen.findByText(/تعذّر تأكيد موافقتك/);
+  assert.equal(screen.queryByTestId('support-reply'),null);
+  fireEvent.click(button);
+  const link = await screen.findByTestId('support-reply');
+  assert.deepEqual(JSON.parse(decodeURIComponent(link.href.split(',')[1])),receipt);
+  assert.equal(calls.length,3);
+  for(const {url,options} of calls.slice(1)) {
+    assert.equal(url,'/commercial/incident-agreement');
+    assert.equal(options.method,'POST');
+    assert.equal(options.headers['x-postral-action'],'incident-agreement');
+    assert.deepEqual(JSON.parse(options.body),payload);
+  }
+});
 function mount(steps, ar = false) {
   const calls = [];
   const request = async (url, options) => {

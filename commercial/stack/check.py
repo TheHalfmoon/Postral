@@ -140,6 +140,10 @@ def configure():
         TEMPORAL_NAMESPACE="default", STORAGE_PROVIDER="local", UPLOAD_DIRECTORY=str(LAB / "uploads"),
         NEXT_PUBLIC_UPLOAD_STATIC_DIRECTORY="/uploads",
         # All social queues stay off. The retained worker runs main and the email queues.
+        POSTRAL_PREVIEW_OFFER=json.dumps(dict(
+            version=json.loads((ROOT/'libraries/helpers/src/commercial/catalog.json').read_bytes())['version'],
+            plan='business',cycle='monthly',code='LAB-15',percent=15,
+            starts='2020-01-01T00:00:00Z',ends='2099-01-01T00:00:00Z')),
         EXCLUDE_QUEUE=",".join(sorted({p.split("-")[0] for file in
             (ROOT / "libraries/nestjs-libraries/src/integrations/social").glob("*.provider.ts")
             for p in re.findall(r"^\s*(?:override )?identifier = '([^']+)'", file.read_text(), re.M)})),
