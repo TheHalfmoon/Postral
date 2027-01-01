@@ -1021,6 +1021,48 @@ export class CommercialRoutes {
     return row.result;
   }
 
+  @Post('/incident')
+  @Header('Cache-Control', 'private, no-store')
+  async incident(@GetUserFromRequest() user: Principal,
+                 @Headers('x-postral-action') action: string, @Body() input: unknown) {
+    this.enabled();
+    if (action !== 'incident') throw new ForbiddenException();
+    const parsed=z.object({
+      reference:z.string().uuid(),status:z.enum(['blocked','rejected','uncertain','restore_review']),
+    }).strict().safeParse(input);
+    if (!parsed.success) throw new BadRequestException('Check the failure reference');
+    const {reference,status}=parsed.data;
+    return this.db.$transaction(async tx=>{
+      // Lock the role through commit. Clients supply neither tenant nor actor.
+      const [operator]=await tx.$queryRaw<object[]>`
+        SELECT id FROM "User" WHERE id=${user.id} AND activated AND "isSuperAdmin"
+          AND "deletedAt" IS NULL FOR SHARE`;
+      if (!operator) throw new NotFoundException();
+      const matches=await tx.$queryRaw<{org:string}[]>`
+        SELECT f.org FROM (
+          SELECT org,job,CASE WHEN status='consented' THEN 'restore_review' ELSE status END AS state
+          FROM postral.delivery WHERE job=${reference}::uuid AND (status IN ('uncertain','restore_review')
+            OR (status='consented' AND instance IS DISTINCT FROM postral.instance_id()))
+          UNION ALL
+          SELECT org,job,status FROM postral.delivery_archive WHERE job=${reference}::uuid
+            AND status IN ('blocked','rejected')
+        ) f WHERE f.state=${status} AND EXISTS (
+          SELECT FROM postral.audit a WHERE a.action='inspect-publication' AND a.actor=${user.id}
+            AND a.org=f.org AND a.target=f.job::text)`;
+      if (matches.length!==1) throw new NotFoundException();
+      const tenant=matches[0].org;
+      const inserted=await tx.$executeRaw`INSERT INTO postral.publication_incident(job,org,actor,observed)
+        VALUES(${reference}::uuid,${tenant},${user.id},${status}) ON CONFLICT(job) DO NOTHING`;
+      const [record]=await tx.$queryRaw<{id:string,openedAt:Date}[]>`
+        SELECT id,opened_at AS "openedAt" FROM postral.publication_incident
+        WHERE job=${reference}::uuid AND org=${tenant} AND observed=${status}`;
+      if (!record) throw new ConflictException('Inspect the current status');
+      await tx.$executeRaw`INSERT INTO postral.audit(org,actor,action,target)
+        VALUES(${tenant},${user.id},${inserted?'incident-opened':'incident-read'},${record.id}::text)`;
+      return record;
+    });
+  }
+
   @Get('/operations')
   @Header('Cache-Control', 'no-store')
   async operations(@GetUserFromRequest() user: Principal) {

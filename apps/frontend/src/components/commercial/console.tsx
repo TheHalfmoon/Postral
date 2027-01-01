@@ -287,10 +287,27 @@ function Diagnosis({ar}:{ar:boolean}) {
       'استُعيدت قاعدة البيانات. طابق إيصال النشر الأصلي لدى المزوّد قبل المتابعة.'),
   };
   const valid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(reference.trim());
+  const [incident,setIncident]=useState<string>();
+  async function recordIncident(){
+    if(!result||busy||!valid) return;
+    setBusy(true);
+    try {
+      const response=await request('/commercial/incident',{
+        method:'POST',cache:'no-store',headers:{'x-postral-action':'incident','Content-Type':'application/json'},
+        body:JSON.stringify({reference:reference.trim().toLowerCase(),status:result.status}),
+      });
+      if(response.status!==201) throw Error();
+      const row=await response.json();
+      if(typeof row?.id!=='string'||!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(row.id)||
+        typeof row.openedAt!=='string'||!Number.isFinite(Date.parse(row.openedAt))) throw Error();
+      setIncident(row.id);
+    } catch {setIncident('error');}
+    finally {setBusy(false);}
+  }
   async function inspect(event: React.FormEvent) {
     event.preventDefault();
     if(!valid || busy) return;
-    setBusy(true); setFailed(false); setResult(undefined);
+    setBusy(true); setFailed(false); setResult(undefined); setIncident(undefined);
     const id=reference.trim().toLowerCase();
     try {
       const response=await request('/commercial/diagnosis',{
@@ -326,6 +343,17 @@ function Diagnosis({ar}:{ar:boolean}) {
     {result && <p role="status" data-testid="diagnosis-result" data-status={result.status}>
       {guidance[result.status]} <time dateTime={result.date} dir="ltr">{result.date.slice(0,16).replace('T',' ')} UTC</time>
     </p>}
+    {result && <div>
+      {incident && incident!=='error' ?
+        <p role="status">{t('Incident reference','مرجع الحادثة')} <bdi data-testid="incident-id">{incident}</bdi></p> :
+        <button type="button" disabled={busy} data-testid="incident-record" onClick={recordIncident}>
+          {t('Record or retrieve incident','تسجيل الحادثة أو استرجاعها')}
+        </button>}
+      {incident==='error' && <p role="alert">{t('Unable to confirm the record. Check access and retry.',
+        'تعذّر تأكيد السجل. تحقق من الصلاحية وحاول مجددًا.')}</p>}
+      <p>{t('One record per attempt. This does not contact the provider or retry delivery.',
+        'سجل واحد لكل محاولة. لا يجري اتصال بالمنصة أو إعادة محاولة النشر.')}</p>
+    </div>}
   </section>;
 }
 

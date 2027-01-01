@@ -19,7 +19,7 @@ PROGRESS = {
     'closure': 'personal trial deletion, content removal, shared account refusal and stale session denied after restart',
     'preferences': 'personal name, bio and email settings, stale and revoked edits refused, one audit after restart',
     'persistence': 'two separate approvals, queue limit denial and retry, UTC holds, media digest, cookies and restart',
-    'operator': 'persisted history, redacted diagnosis, single audit, revoked access and no retry',
+    'operator': 'persisted history, redacted diagnosis, durable incident, revoked access and no retry',
     'clients': 'two workspace switches, scoped drafts, 7 and 30 day reports from isolated Mastodon reads, zero and missing counts',
     'export': 'two downloaded workspace archives, scoped drafts and synthetic metrics, image digest and foreign data exclusion',
     'studio': 'loopback campaign response, explicit consent, workspace checks and edited draft without scheduling',
@@ -185,6 +185,10 @@ def control(op, tag, messages, other, sql, restart, personal):
         expected = '0' if op == 'grant' else '1'
         assert sql("""SELECT count(*) FROM postral.audit WHERE org='platform'
           AND actor=:'actor' AND action='inspect-operations' AND target IS NULL;""",actor=actor) == expected
+        assert sql("""SELECT count(*) FROM postral.publication_incident i JOIN postral.audit a
+          ON a.org=i.org AND a.actor=i.actor AND a.target=i.id::text
+          WHERE i.actor=:'actor' AND i.org=:'org' AND i.observed='rejected'
+            AND a.action='incident-opened';""",actor=actor,org=org)==expected
         assert sql("""SELECT count(*) FROM postral.audit a JOIN postral.delivery_archive h
           ON h.org=a.org AND h.job::text=a.target WHERE a.org=:'org' AND a.actor=:'actor'
           AND a.action='inspect-publication' AND h.status='rejected';""",actor=actor,org=org) == expected

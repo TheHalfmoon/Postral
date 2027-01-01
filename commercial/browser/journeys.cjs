@@ -877,8 +877,17 @@ async function customer(browser,ctx,page,site,settings,lang,width) {
   assert.equal(result.retryAllowed,false);
   await visible('diagnosis-result');
   assert.equal(await test('diagnosis-result').getAttribute('data-status'),'rejected');
+  mark('incident');
+  await click('incident-record');
+  await visible('incident-id');
+  const incidentPayload={reference:failure,status:'rejected'};
+  const recordedIncident=await call('incident',201,'incident',incidentPayload);
+  assert.deepEqual(Object.keys(recordedIncident).sort(),['id','openedAt']);
+  assert.equal(recordedIncident.id,await test('incident-id').innerText());
+  assert(Number.isFinite(Date.parse(recordedIncident.openedAt)));
   await size(page);
   assert.equal(await control('revoke',tag),true);
+  await call('incident',404,'incident',incidentPayload);
   await call('operations',403);
   await call('diagnosis',404,'diagnosis',{reference:failure});
   await page.goto(web+'/billing');
