@@ -3251,7 +3251,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05/parity.json",
+      "evidence": "evidence/P05/paired.json",
       "source": [
         "apps/frontend/src/components/launches/comments/comment.component.tsx",
         "apps/frontend/src/components/new-launch/providers/post-comment.enum.ts",
@@ -3268,7 +3268,7 @@
         "P04"
       ],
       "status": "PARTIAL",
-      "scope": "Isolated TypeScript fixtures only. Post and resolve a preview comment. Compare author, thread and resolved status.",
+      "scope": "Paired application case passed. Post and resolve a preview comment. Compare author, thread and resolved status. Broader workflow coverage remains open.",
       "scenario": "P05"
     },
     {
@@ -3479,7 +3479,7 @@
       "need": "Retain existing workflows",
       "implementation": "apps",
       "verification": "Match every in-scope response and user journey",
-      "evidence": "evidence/P05/parity.json",
+      "evidence": "evidence/P05/paired.json",
       "source": [
         "apps/backend/src/api/routes/admin.controller.ts"
       ],
@@ -3492,7 +3492,7 @@
         "P04"
       ],
       "status": "PARTIAL",
-      "scope": "Isolated TypeScript fixtures only. Compare error filters and statistics with a synthetic admin and ordinary user.",
+      "scope": "Paired application case passed. Compare error filters and statistics with a synthetic admin and ordinary user. Broader workflow coverage remains open.",
       "scenario": "P05"
     },
     {
@@ -14259,7 +14259,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at b09bcc8a412b8af0d9a08860b450b9f25c738473",
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Register a new and duplicate address. Compare activation state and errors.",
@@ -14393,7 +14393,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at b09bcc8a412b8af0d9a08860b450b9f25c738473",
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Create two organizations and compare memberships after reloading.",
@@ -14673,7 +14673,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at b09bcc8a412b8af0d9a08860b450b9f25c738473",
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Save a draft with incomplete channel settings. Reload and compare text, settings and media.",
@@ -15145,18 +15145,39 @@
         "libraries/nestjs-libraries/src/dtos/comments/add.comment.dto.ts"
       ],
       "reference": "candidate",
-      "status": "PARTIAL",
-      "evidence": "evidence/P05/parity.json",
-      "scope": "Isolated TypeScript fixtures only. Post and resolve a preview comment. Compare author, thread and resolved status.",
+      "status": "VERIFIED",
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Post and resolve a preview comment. Compare author, thread and resolved status.",
       "comparison": {
         "result": "SOURCE_DIFFERENCE",
         "fixtureGroups": {
           "public": 1
         },
-        "pendingRuntime": "Post and resolve a preview comment. Compare author, thread and resolved status.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "The preview now builds a per-preview locale catalog and the comment button label changed.",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Post and resolve a preview comment. Compare author, thread and resolved status.",
+          "observations": {
+            "authors": [
+              [
+                "Visitor",
+                "Ready?"
+              ],
+              [
+                "Editor",
+                "Yes"
+              ]
+            ],
+            "linkedReply": true,
+            "resolution": [
+              true,
+              false,
+              true
+            ]
+          }
+        }
       }
     },
     {
@@ -15227,7 +15248,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at b09bcc8a412b8af0d9a08860b450b9f25c738473",
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Exercise v1 list, create and delete on fixtures. Compare status, pagination and errors.",
@@ -15306,7 +15327,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at b09bcc8a412b8af0d9a08860b450b9f25c738473",
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Use an explicit local API base. Compare list, upload and deletion results with HTTP enabled locally.",
@@ -15404,18 +15425,48 @@
         "apps/backend/src/api/routes/admin.controller.ts"
       ],
       "reference": "candidate",
-      "status": "PARTIAL",
-      "evidence": "evidence/P05/parity.json",
-      "scope": "Isolated TypeScript fixtures only. Compare error filters and statistics with a synthetic admin and ordinary user.",
+      "status": "VERIFIED",
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Compare error filters and statistics with a synthetic admin and ordinary user.",
       "comparison": {
         "result": "NAMESPACE_ONLY",
         "fixtureGroups": {
           "admin": 2
         },
-        "pendingRuntime": "Compare error filters and statistics with a synthetic admin and ordinary user.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Compare error filters and statistics with a synthetic admin and ordinary user.",
+          "observations": {
+            "demoted": 400,
+            "filters": {
+              "email=CW02-A": [
+                "newer",
+                "older"
+              ],
+              "email=cw02-b": [],
+              "platform=threads": [
+                "older"
+              ],
+              "unknownFirst=true": [
+                "older",
+                "newer"
+              ]
+            },
+            "oneDay": {
+              "perSocial": [
+                {
+                  "count": 1,
+                  "provider": "threads"
+                }
+              ],
+              "total": 1
+            },
+            "readerDenied": true
+          }
+        }
       }
     },
     {
@@ -15458,7 +15509,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at b09bcc8a412b8af0d9a08860b450b9f25c738473",
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Start isolated services from empty storage. Restart and compare retained drafts and worker health.",
@@ -15478,20 +15529,48 @@
         "apps/backend/src/api/routes/admin.controller.ts"
       ],
       "reference": "tracked controller",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
         "fixtureGroups": {
           "admin": 2
         },
-        "pendingRuntime": "Compare paginated errors and statistics for two roles.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Compare paginated errors and statistics for two roles.",
+          "observations": {
+            "emptyEnd": true,
+            "pages": [
+              "newer",
+              "older"
+            ],
+            "reader": [
+              400,
+              400,
+              400
+            ],
+            "totals": {
+              "perSocial": [
+                {
+                  "count": 1,
+                  "provider": "mastodon"
+                },
+                {
+                  "count": 1,
+                  "provider": "threads"
+                }
+              ],
+              "total": 2
+            }
+          }
+        }
       },
-      "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures, isolated fixtures"
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Compare paginated errors and statistics for two roles."
     },
     {
       "id": "SRC-aabefa2539",
@@ -15509,7 +15588,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at b09bcc8a412b8af0d9a08860b450b9f25c738473",
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare per-post results and date filtering against seeded data.",
@@ -15563,20 +15642,36 @@
         "apps/backend/src/api/routes/announcements.controller.ts"
       ],
       "reference": "tracked controller",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
         "fixtureGroups": {
           "announcements": 1
         },
-        "pendingRuntime": "Create, list and delete one announcement. Check audience visibility.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Create, list and delete one announcement. Check audience visibility.",
+          "observations": {
+            "nonAdminWrite": 400,
+            "notice": {
+              "color": "WARNING",
+              "description": "Brief outage",
+              "title": "Maintenance"
+            },
+            "visible": [
+              0,
+              1,
+              0
+            ]
+          }
+        }
       },
-      "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures, isolated fixtures"
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Create, list and delete one announcement. Check audience visibility."
     },
     {
       "id": "SRC-4632256eae",
@@ -15585,20 +15680,32 @@
         "apps/backend/src/api/routes/approved-apps.controller.ts"
       ],
       "reference": "tracked controller",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
         "fixtureGroups": {
           "approved-apps": 1
         },
-        "pendingRuntime": "List and revoke a fixture grant. Check the refreshed list.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "List and revoke a fixture grant. Check the refreshed list.",
+          "observations": {
+            "foreignCount": 0,
+            "grantCounts": [
+              0,
+              1,
+              0
+            ],
+            "name": "Review client"
+          }
+        }
       },
-      "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures, isolated fixtures"
+      "evidence": "evidence/P05/paired.json",
+      "scope": "List and revoke a fixture grant. Check the refreshed list."
     },
     {
       "id": "SRC-3f601d3fb9",
@@ -15607,20 +15714,43 @@
         "apps/backend/src/api/routes/auth.controller.ts"
       ],
       "reference": "tracked controller",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "order": "P05",
       "comparison": {
         "result": "FIXTURE_DIFFERENCE",
         "fixtureGroups": {
           "auth": 2
         },
-        "pendingRuntime": "Compare registration, activation, login and the mobile callback with a local identity double.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Default mobile return scheme changed. Explicit scheme and query encoding matched.",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Compare registration, activation, login and the mobile callback with a local identity double.",
+          "observations": {
+            "activation": [
+              true,
+              false
+            ],
+            "authCookie": [
+              "Secure",
+              "HttpOnly"
+            ],
+            "callback": {
+              "location": "fixture://return?code=sample+%2B&state=state%261",
+              "status": 302
+            },
+            "duplicate": 400,
+            "provider": "LOCAL",
+            "signIn": [
+              400,
+              200
+            ]
+          }
+        }
       },
-      "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures, isolated fixtures"
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Compare registration, activation, login and the mobile callback with a local identity double."
     },
     {
       "id": "SRC-f9c28788bf",
@@ -15792,7 +15922,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at b09bcc8a412b8af0d9a08860b450b9f25c738473",
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Edit channel group, nickname and activation. Compare the reloaded list.",
@@ -15827,7 +15957,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at b09bcc8a412b8af0d9a08860b450b9f25c738473",
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare multipart upload results and missing media behavior after deletion.",
@@ -15890,7 +16020,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at b09bcc8a412b8af0d9a08860b450b9f25c738473",
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare the queue status response and check actual worker state independently.",
@@ -15945,7 +16075,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at b09bcc8a412b8af0d9a08860b450b9f25c738473",
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare unread count and list after opening the same notification twice.",
@@ -15972,20 +16102,31 @@
         "apps/backend/src/api/routes/oauth-app.controller.ts"
       ],
       "reference": "tracked controller",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
         "fixtureGroups": {
           "oauth-app": 1
         },
-        "pendingRuntime": "Create, edit and remove a local test application. Compare lifecycle responses.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Create, edit and remove a local test application. Compare lifecycle responses.",
+          "observations": {
+            "afterRestart": "Review client",
+            "duplicate": 400,
+            "foreign": false,
+            "name": "Local reader",
+            "redirect": "http://127.0.0.1:4200/return",
+            "removed": true
+          }
+        }
       },
-      "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures, isolated fixtures"
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Create, edit and remove a local test application. Compare lifecycle responses."
     },
     {
       "id": "SRC-5b16120d95",
@@ -15994,20 +16135,35 @@
         "apps/backend/src/api/routes/oauth.controller.ts"
       ],
       "reference": "tracked controller",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
         "fixtureGroups": {
           "oauth": 1
         },
-        "pendingRuntime": "Complete a consent round trip with a local client. Compare profile responses.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Complete a consent round trip with a local client. Compare profile responses.",
+          "observations": {
+            "deny": [
+              "access_denied"
+            ],
+            "profileStatuses": [
+              200,
+              401
+            ],
+            "state": "review + answer",
+            "subjectMatched": true,
+            "verified": true
+          }
+        }
       },
-      "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures, isolated fixtures"
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Complete a consent round trip with a local client. Compare profile responses."
     },
     {
       "id": "SRC-b810080db8",
@@ -16060,20 +16216,37 @@
         "apps/backend/src/api/routes/public.controller.ts"
       ],
       "reference": "tracked controller",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "order": "P05",
       "comparison": {
         "result": "NAMESPACE_ONLY",
         "fixtureGroups": {
           "public": 1
         },
-        "pendingRuntime": "Open a shared preview and submit a comment. Compare the returned thread.",
+        "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "",
-        "evidence": "evidence/P05/parity.json"
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
+        "evidence": "evidence/P05/paired.json",
+        "runtime": {
+          "contract": "Open a shared preview and submit a comment. Compare the returned thread.",
+          "observations": {
+            "missingAuthor": 400,
+            "preview": "Postral • مسودة 🗓️",
+            "thread": [
+              [
+                "Visitor",
+                "Ready?"
+              ],
+              [
+                "Editor",
+                "Yes"
+              ]
+            ]
+          }
+        }
       },
-      "evidence": "evidence/P05/parity.json",
-      "scope": "source, route signatures, isolated fixtures"
+      "evidence": "evidence/P05/paired.json",
+      "scope": "Open a shared preview and submit a comment. Compare the returned thread."
     },
     {
       "id": "SRC-0ffb565ae7",
@@ -16091,7 +16264,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at b09bcc8a412b8af0d9a08860b450b9f25c738473",
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare status, content type and body on a fresh server.",
@@ -16121,7 +16294,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at b09bcc8a412b8af0d9a08860b450b9f25c738473",
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Create, update and delete a set. Compare list membership after each write.",
@@ -16179,7 +16352,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at b09bcc8a412b8af0d9a08860b450b9f25c738473",
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare a missing default, assign one and verify it after editing.",
@@ -16321,7 +16494,7 @@
         },
         "pendingRuntime": "",
         "acceptance": "Match observable results, errors and state for this case on both versions. Review intentional differences separately.",
-        "observation": "Paired runtime matched at b09bcc8a412b8af0d9a08860b450b9f25c738473",
+        "observation": "Paired runtime matched at 9451a3706daa937c301369002bbcb7c5a4a17098",
         "evidence": "evidence/P05/paired.json",
         "runtime": {
           "contract": "Compare health status and body with an available and disconnected Temporal fixture.",

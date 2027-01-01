@@ -494,6 +494,12 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
         evidence=['commercial/stack/origins.cjs','commercial/stack/browser.py','commercial/browser/journeys.cjs',
                   'commercial/analytics/report.test.mjs','apps/frontend/src/components/platform-analytics/daily.readings.tsx',
                   'docs/commercial/verification.md']
+    if key in ('CP-09-23','CP-09-24','CP-09-26'):
+        status='PARTIAL'
+        gateway={'CP-09-23':'Stripe','CP-09-24':'Paddle','CP-09-26':'Moyasar'}[key]
+        implementation=f'{gateway} test request preparation checks catalog and observed price, currency, interval and environment before serialization. No network transport.'
+        gap='Confirm merchant and product eligibility. Authenticate the sandbox, verify signed events and reconcile duplicate and out-of-order outcomes with a provider statement.'
+        evidence=['commercial/payment/prepare.cjs','commercial/payment/prepare-test.cjs','commercial/payment/eligibility.md']
     if key=='CP-19-13':
         status='PARTIAL'
         implementation='A two-tenant profile read exercise measures latency and resident memory at concurrency one and four. Sizing scenarios include workers and database tiers.'

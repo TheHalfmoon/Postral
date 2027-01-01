@@ -1999,15 +1999,19 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Stripe.",
+      "implementation": "Stripe test request preparation checks catalog and observed price, currency, interval and environment before serialization. No network transport.",
+      "gap": "Confirm merchant and product eligibility. Authenticate the sandbox, verify signed events and reconcile duplicate and out-of-order outcomes with a provider statement.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Stripe — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/payment/prepare.cjs",
+        "commercial/payment/prepare-test.cjs",
+        "commercial/payment/eligibility.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-09-24",
@@ -2018,15 +2022,19 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Paddle.",
+      "implementation": "Paddle test request preparation checks catalog and observed price, currency, interval and environment before serialization. No network transport.",
+      "gap": "Confirm merchant and product eligibility. Authenticate the sandbox, verify signed events and reconcile duplicate and out-of-order outcomes with a provider statement.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Paddle — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/payment/prepare.cjs",
+        "commercial/payment/prepare-test.cjs",
+        "commercial/payment/eligibility.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-09-25",
@@ -2056,15 +2064,19 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Other appropriate providers.",
+      "implementation": "Moyasar test request preparation checks catalog and observed price, currency, interval and environment before serialization. No network transport.",
+      "gap": "Confirm merchant and product eligibility. Authenticate the sandbox, verify signed events and reconcile duplicate and out-of-order outcomes with a provider statement.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Other appropriate providers — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/payment/prepare.cjs",
+        "commercial/payment/prepare-test.cjs",
+        "commercial/payment/eligibility.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-10-01",

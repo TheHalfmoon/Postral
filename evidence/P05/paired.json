@@ -1,11 +1,11 @@
 {
   "reference": "b951c4a4d88371733c160b680253590bb045d373",
-  "candidate": "b09bcc8a412b8af0d9a08860b450b9f25c738473",
-  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53165210361",
+  "candidate": "9451a3706daa937c301369002bbcb7c5a4a17098",
+  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53168721504",
   "jobs": {
-    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53165210361/job/164634576237",
-    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53165210361/job/164634576528",
-    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53165210361/job/164636029851"
+    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53168721504/job/164645652400",
+    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53168721504/job/164645652734",
+    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53168721504/job/164647145899"
   },
   "supporting": {
     "configuredCallback": {
@@ -54,6 +54,27 @@
           "__type": "threads"
         },
         "state": "DRAFT"
+      }
+    },
+    "PR-FUNC-1625": {
+      "contract": "Post and resolve a preview comment. Compare author, thread and resolved status.",
+      "observations": {
+        "authors": [
+          [
+            "Visitor",
+            "Ready?"
+          ],
+          [
+            "Editor",
+            "Yes"
+          ]
+        ],
+        "linkedReply": true,
+        "resolution": [
+          true,
+          false,
+          true
+        ]
       }
     },
     "PR-FUNC-1628": {
@@ -123,6 +144,36 @@
         "uploadStatus": "ready"
       }
     },
+    "PR-FUNC-1633": {
+      "contract": "Compare error filters and statistics with a synthetic admin and ordinary user.",
+      "observations": {
+        "demoted": 400,
+        "filters": {
+          "email=CW02-A": [
+            "newer",
+            "older"
+          ],
+          "email=cw02-b": [],
+          "platform=threads": [
+            "older"
+          ],
+          "unknownFirst=true": [
+            "older",
+            "newer"
+          ]
+        },
+        "oneDay": {
+          "perSocial": [
+            {
+              "count": 1,
+              "provider": "threads"
+            }
+          ],
+          "total": 1
+        },
+        "readerDenied": true
+      }
+    },
     "PR-FUNC-1635": {
       "contract": "Start isolated services from empty storage. Restart and compare retained drafts and worker health.",
       "observations": {
@@ -170,6 +221,67 @@
           500,
           "error"
         ]
+      }
+    },
+    "SRC-3f601d3fb9": {
+      "contract": "Compare registration, activation, login and the mobile callback with a local identity double.",
+      "observations": {
+        "activation": [
+          true,
+          false
+        ],
+        "authCookie": [
+          "Secure",
+          "HttpOnly"
+        ],
+        "callback": {
+          "location": "fixture://return?code=sample+%2B&state=state%261",
+          "status": 302
+        },
+        "duplicate": 400,
+        "provider": "LOCAL",
+        "signIn": [
+          400,
+          200
+        ]
+      }
+    },
+    "SRC-4632256eae": {
+      "contract": "List and revoke a fixture grant. Check the refreshed list.",
+      "observations": {
+        "foreignCount": 0,
+        "grantCounts": [
+          0,
+          1,
+          0
+        ],
+        "name": "Review client"
+      }
+    },
+    "SRC-5b16120d95": {
+      "contract": "Complete a consent round trip with a local client. Compare profile responses.",
+      "observations": {
+        "deny": [
+          "access_denied"
+        ],
+        "profileStatuses": [
+          200,
+          401
+        ],
+        "state": "review + answer",
+        "subjectMatched": true,
+        "verified": true
+      }
+    },
+    "SRC-7f8335d868": {
+      "contract": "Create, edit and remove a local test application. Compare lifecycle responses.",
+      "observations": {
+        "afterRestart": "Review client",
+        "duplicate": 400,
+        "foreign": false,
+        "name": "Local reader",
+        "redirect": "http://127.0.0.1:4200/return",
+        "removed": true
       }
     },
     "SRC-a2eff5cb74": {
@@ -234,6 +346,39 @@
         }
       }
     },
+    "SRC-cca7d48191": {
+      "contract": "Create, list and delete one announcement. Check audience visibility.",
+      "observations": {
+        "nonAdminWrite": 400,
+        "notice": {
+          "color": "WARNING",
+          "description": "Brief outage",
+          "title": "Maintenance"
+        },
+        "visible": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "SRC-dd774eac4b": {
+      "contract": "Open a shared preview and submit a comment. Compare the returned thread.",
+      "observations": {
+        "missingAuthor": 400,
+        "preview": "Postral • مسودة 🗓️",
+        "thread": [
+          [
+            "Visitor",
+            "Ready?"
+          ],
+          [
+            "Editor",
+            "Yes"
+          ]
+        ]
+      }
+    },
     "SRC-df133cdb7f": {
       "contract": "Create, update and delete a set. Compare list membership after each write.",
       "observations": {
@@ -273,6 +418,34 @@
         "group": "News",
         "nickname": "Editorial",
         "ungrouped": true
+      }
+    },
+    "SRC-e8b5b4e309": {
+      "contract": "Compare paginated errors and statistics for two roles.",
+      "observations": {
+        "emptyEnd": true,
+        "pages": [
+          "newer",
+          "older"
+        ],
+        "reader": [
+          400,
+          400,
+          400
+        ],
+        "totals": {
+          "perSocial": [
+            {
+              "count": 1,
+              "provider": "mastodon"
+            },
+            {
+              "count": 1,
+              "provider": "threads"
+            }
+          ],
+          "total": 2
+        }
       }
     }
   }

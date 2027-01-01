@@ -16,11 +16,11 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 18 | 0 | 4 | 10 |
 | Customer journeys | 25 | 19 | 0 | 6 | 0 |
-| Capabilities | 516 | 84 | 156 | 2 | 274 |
+| Capabilities | 516 | 84 | 159 | 2 | 271 |
 
 ## Preserved V1 records
 
-The [original report](../progress.md#requirements) records 39 verified requirements out of 455. The [comparison register](../parity.md) has 15 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
+The [original report](../progress.md#requirements) records 39 verified requirements out of 455. The [comparison register](../parity.md) has 24 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
 
 ## Release gates
 
@@ -96,7 +96,7 @@ The [original report](../progress.md#requirements) records 39 verified requireme
 | CW01 · Discovery and provenance | 7 | 0 | 5 | 0 | 2 |
 | CW02 · Application integration | 15 | 6 | 2 | 0 | 7 |
 | CW03 · Organizations, workspaces and brands | 42 | 15 | 10 | 0 | 17 |
-| CW04 · Subscriptions and limits | 53 | 4 | 31 | 0 | 18 |
+| CW04 · Subscriptions and limits | 53 | 4 | 34 | 0 | 15 |
 | CW05 · Public pages, onboarding and consoles | 51 | 39 | 0 | 0 | 12 |
 | CW06 · Content, media and approvals | 66 | 14 | 5 | 0 | 47 |
 | CW07 · Channels and publishing | 66 | 0 | 31 | 0 | 35 |
@@ -221,10 +221,10 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-09-20 | Usage-based limits | PARTIAL | Compare real sandbox statements and authorized lifecycle changes. Payments are disabled. |
 | CP-09-21 | Billing reconciliation | PARTIAL | No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled. |
 | CP-09-22 | Subscription history | PARTIAL | No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled. |
-| CP-09-23 | Stripe | OPEN | Complete end-to-end verification and close differences for Stripe. |
-| CP-09-24 | Paddle | OPEN | Complete end-to-end verification and close differences for Paddle. |
+| CP-09-23 | Stripe | PARTIAL | Confirm merchant and product eligibility. Authenticate the sandbox, verify signed events and reconcile duplicate and out-of-order outcomes with a provider statement. |
+| CP-09-24 | Paddle | PARTIAL | Confirm merchant and product eligibility. Authenticate the sandbox, verify signed events and reconcile duplicate and out-of-order outcomes with a provider statement. |
 | CP-09-25 | Lemon Squeezy | OPEN | Complete end-to-end verification and close differences for Lemon Squeezy. |
-| CP-09-26 | Other appropriate providers | OPEN | Complete end-to-end verification and close differences for Other appropriate providers. |
+| CP-09-26 | Other appropriate providers | PARTIAL | Confirm merchant and product eligibility. Authenticate the sandbox, verify signed events and reconcile duplicate and out-of-order outcomes with a provider statement. |
 | CP-10-01 | Social channels | VERIFIED | Cloud admission and reviewed Mastodon worker limits only. Live account qualification and unrelated metering remain separate. |
 | CP-10-02 | Team members | VERIFIED | Admission for enrolled tenants at the application default isolation. Existing memberships at enrollment or plan downgrade are preserved. |
 | CP-10-03 | AI generation | PARTIAL | Complete end-to-end verification and close differences for AI generation. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `bf7ac18d91ac`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `33adb534d5a7`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

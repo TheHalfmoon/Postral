@@ -700,8 +700,8 @@
     "scope": "Isolated TypeScript fixtures only. Trigger a synthetic job result. Compare user-specific list, count and read state."
   },
   "PR-FUNC-1625": {
-    "evidence": "evidence/P05/parity.json",
-    "scope": "Isolated TypeScript fixtures only. Post and resolve a preview comment. Compare author, thread and resolved status."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Post and resolve a preview comment. Compare author, thread and resolved status. Broader workflow coverage remains open."
   },
   "PR-FUNC-1626": {
     "evidence": "evidence/P05/parity.json",
@@ -712,8 +712,8 @@
     "scope": "Isolated TypeScript fixtures only. Send a synthetic event to a recording sink. Compare payload and failed-delivery behavior."
   },
   "PR-FUNC-1633": {
-    "evidence": "evidence/P05/parity.json",
-    "scope": "Isolated TypeScript fixtures only. Compare error filters and statistics with a synthetic admin and ordinary user."
+    "evidence": "evidence/P05/paired.json",
+    "scope": "Paired application case passed. Compare error filters and statistics with a synthetic admin and ordinary user. Broader workflow coverage remains open."
   },
   "PR-API-2806": {
     "evidence": "evidence/P05/parity.json",
