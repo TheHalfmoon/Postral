@@ -51,19 +51,11 @@ Invoke-StudioSetup $current
 Assert-StudioVersion $version
 if ((Get-FileHash -LiteralPath $db).Hash -ne $before) { throw 'Upgrade changed the profile' }
 Write-Output 'PASS per-user install and version upgrade, registration, shortcut and file hashes'
-# Drive the installed binary in a separate synthetic profile. The existing
-# runner binds CDP to loopback and follows both WebView2 instances to exit.
-# Keep the default profile untouched for the byte-for-byte uninstall check.
-$harness = Join-Path $env:RUNNER_TEMP 'postral-desktop-harness'
-& npm.cmd install --prefix $harness --ignore-scripts --no-fund --no-audit playwright-core@1.58.2
-if ($LASTEXITCODE) { throw 'Unable to prepare the installed application check' }
-$env:POSTRAL_PLAYWRIGHT = Join-Path $harness 'node_modules/playwright-core'
-$env:POSTRAL_QA_REPORT = 'continuation'
-# Run the browser profile under per-user app data, outside the source tree.
+# The hosted browser starts without a debugging listener. Check the installed
+# process, native scheduler and SQLite directly. UI checks remain separate.
 $env:POSTRAL_PACKAGE_DIR = Join-Path $profileRoot 'qa-profiles'
-& node tools/desktop-check.cjs $installed
-if ($LASTEXITCODE) { throw 'Installed WebView2 application failed restart qualification' }
-Write-Output 'PASS installed Studio onboarding, RTL, approval, simulated scheduler, close, recovery and restart'
+& node tools/desktop-check.cjs $installed --native-lifecycle
+if ($LASTEXITCODE) { throw 'Installed native application failed restart qualification' }
 Invoke-StudioSetup $remove
 # NSIS may relaunch removal from a temp directory.
 $deadline = [DateTime]::UtcNow.AddSeconds(60)

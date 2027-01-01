@@ -7,7 +7,7 @@ const { createHash } = require('node:crypto')
 const assert = require('node:assert/strict')
 const root = path.join(__dirname, '..')
 const work = path.resolve(process.env.POSTRAL_PACKAGE_DIR || path.join(process.env.POSTRAL_WORK || path.join(root,'.postral-work'), 'desktop'))
-const { chromium } = require(process.env.POSTRAL_PLAYWRIGHT || 'playwright')
+const nativeOnly = process.argv.includes('--native-lifecycle')
 const exe = path.resolve(process.argv[2] || path.join(process.env.CARGO_TARGET_DIR || path.join(process.env.POSTRAL_WORK || path.join(root,'.postral-work'), 'target'), 'debug', 'postral-desktop.exe'))
 fs.mkdirSync(work, { recursive: true })
 const dir = fs.mkdtempSync(path.join(work, 'qa-'))
@@ -112,6 +112,7 @@ function startupFacts(child) {
 }
 
 async function launch(first) {
+  const { chromium } = require(process.env.POSTRAL_PLAYWRIGHT || 'playwright')
   const port = await choosePort()
   const start = Date.now()
   const child = cp.spawn(exe, first ? ['--background'] : ['--background', '--exit-on-close'], {
@@ -229,7 +230,68 @@ async function launch(first) {
   }
 }
 
+// Exercise the installed native application without requiring a browser
+// debugging port. This mode cannot assert the contents of the rendered page.
+async function nativeLifecycle() {
+  const db = path.join(dir,'test.db')
+  const cli = path.resolve(process.env.CARGO_TARGET_DIR,'debug','postral.exe')
+  const invoke = (payload) => JSON.parse(cp.execFileSync(cli,
+    ['--db',db,payload ? 'json':'snapshot'], {
+      windowsHide:true,encoding:'utf8',input:payload ? JSON.stringify(payload):''
+    }))
+  const workspace = invoke({op:'brand',name:brand})
+  assert.ok(workspace.id)
+  const identity = {brand:workspace.id,id:'installed-restart'}
+  const draft = invoke({...identity,op:'draft',account:'x',body})
+  const approved = invoke({...identity,op:'approve',rev:draft.rev})
+  assert.equal(approved.state,'approved')
+  const snapshot = () => invoke().posts.find(p=>p.id===identity.id)
+  let persisted
+  for (const first of [true,false]) {
+    const child = cp.spawn(exe,first?['--background']:['--background','--exit-on-close'],{
+      cwd:dir, windowsHide:true, env:{...process.env,POSTRAL_DB:db,
+        WEBVIEW2_USER_DATA_FOLDER:path.join(dir,'WebView2')}
+    })
+    const exited = () => child.exitCode !== null || child.signalCode !== null
+    try {
+      await until(()=>{
+        assert(!exited(),'Desktop exited before WebView2 initialization')
+        const probe = cp.execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',
+          'Get-CimInstance Win32_Process -Filter "ParentProcessId=$env:QA_PID" | ' +
+          'Where-Object { $_.Name -eq "msedgewebview2.exe" -and $_.CommandLine.Contains($env:QA_DIR) } | ' +
+          'ForEach-Object { "ready" }'],{windowsHide:true, encoding:'utf8',
+          env:{...process.env,QA_PID:String(child.pid),QA_DIR:dir}})
+        return probe.trim()==='ready'
+      },'No WebView2 child in disposable profile',60000)
+      if (first) {
+        closeWindow(child)
+        await wait(1200)
+        assert(!exited(),'Close must keep background processing active')
+        const job=invoke({...identity,op:'schedule',rev:approved.rev,at:Math.floor(Date.now()/1000)+5})
+        assert.equal(job.state,'scheduled')
+        await until(()=>snapshot().state==='simulated','Installed worker missed test schedule',30000)
+        persisted=snapshot()
+        assert.equal(persisted.body,body)
+        assert(!exited())
+        assert(child.kill())
+      } else {
+        await wait(4000)
+        assert.deepEqual(snapshot(),persisted)
+        closeWindow(child)
+      }
+      await until(exited,'Desktop did not stop',30000)
+      if(!first) assert.equal(child.exitCode,0)
+    } finally {
+      if(!exited()) child.kill()
+      waitForWebViewExit()
+    }
+  }
+  assert.deepEqual(snapshot(),persisted)
+  console.log('PASS installed WebView2 host, close-to-tray scheduling, restart, retained Arabic draft and normal exit')
+}
+
 ;(async () => {
+  if (nativeOnly) return nativeLifecycle()
   await launch(true)
   // Add two controlled recovery fixtures to this test's private database only.
   cp.execFileSync('python.exe',['-c',[
