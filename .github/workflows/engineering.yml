@@ -179,7 +179,9 @@ jobs:
         run: node --test server/tests/loopback.cjs
       - name: Compile the desktop application
         if: runner.os != 'Linux'
-        run: cargo build --locked --manifest-path native/Cargo.toml --features desktop --bin postral-desktop
+        run: |
+          cargo test --locked --manifest-path native/Cargo.toml --features desktop --bin postral-desktop
+          cargo build --locked --manifest-path native/Cargo.toml --features desktop --bin postral-desktop
       - name: Validate Windows GUI properties and build the engineering installer
         if: runner.os == 'Windows'
         run: node tools/desktop-package.cjs target/debug/postral-desktop.exe

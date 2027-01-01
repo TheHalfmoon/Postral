@@ -33,13 +33,21 @@ fn database_path() -> Result<PathBuf, io::Error> {
 }
 
 fn local_document(url: &tauri::Url) -> bool {
-    matches!(
+    let allowed = matches!(
         url.as_str(),
         "http://tauri.localhost/"
             | "http://tauri.localhost/index.html"
+            // Tauri drops index.html. A custom scheme can have an empty path.
+            | "tauri://localhost"
             | "tauri://localhost/"
             | "tauri://localhost/index.html"
-    )
+    );
+    diagnostic(if allowed {
+        "navigation_local"
+    } else {
+        "navigation_denied"
+    });
+    allowed
 }
 
 // Expose only the studio contract. Backup paths, scheduler controls and shell access
@@ -238,4 +246,31 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     });
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_bundled_studio_documents_can_navigate() {
+        for base in ["tauri://localhost", "http://tauri.localhost"] {
+            for path in ["", "/", "/index.html"] {
+                assert!(local_document(
+                    &tauri::Url::parse(&format!("{base}{path}")).unwrap()
+                ));
+            }
+            for suffix in [
+                ".invalid/",
+                ":8080/",
+                "/other.html",
+                "/?external=1",
+                "/index.html#other",
+            ] {
+                assert!(!local_document(
+                    &tauri::Url::parse(&format!("{base}{suffix}")).unwrap()
+                ));
+            }
+        }
+    }
 }
