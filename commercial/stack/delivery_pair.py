@@ -74,7 +74,8 @@ def delivery(a,b,channel,service,await_workflow,capture,diagnostics):
     invalid=app.LAB/'paired-invalid'
     assert not log.exists() and not invalid.exists()
     driver=Path(__file__).resolve().with_suffix('.cjs')
-    env=dict(os.environ,EXCLUDE_QUEUE=','.join(excluded),NODE_OPTIONS=os.environ['NODE_OPTIONS']+' --require='+str(driver))
+    env=dict(os.environ,EXCLUDE_QUEUE=','.join(excluded),VK_ID='local-vk',TWITCH_CLIENT_ID='local-chat',
+             NODE_OPTIONS=os.environ['NODE_OPTIONS']+' --require='+str(driver))
     def exercise(kind, reuse=None):
         media=[] if kind=='text' else [reuse or upload(a,b,kind)]
         target={'kind':kind,'url':media[0]['path'] if media else None}

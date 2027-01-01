@@ -26,6 +26,9 @@ CHANNELS = {
     'whop': ('521','post_local','https://whop.com/experiences/exp_local/post_local'),
     'tumblr': ('fixtureblog','9007199254741022','https://www.tumblr.com/fixtureblog/9007199254741022'),
     'lemmy': ('523','6023','https://community.example.invalid/post/6023'),
+    'vk': ('524','6024','https://vk.com/feed?w=wall524_6024'),
+    'twitch': ('525','chat-6025','https://twitch.tv/fixture'),
+    'skool': ('526','6026','https://www.skool.com/group-local/local-news'),
     'x': ('513','6013','https://twitter.com/fixture/status/6013'),
     'bluesky': ('did:plc:abcdefghijklmnopqrstuvwx',
                 'at://did:plc:abcdefghijklmnopqrstuvwx/app.bsky.feed.post/3kftjoqu4hl2u',
@@ -48,6 +51,7 @@ def publish(a,b,await_workflow,capture,image,video):
     script="""const {AuthService}=require('./dist/libraries/helpers/src/auth/auth.service.js');
       const fixtures={
         lemmy:{service:'https://community.example.invalid',identifier:'local-author',password:'offline'},
+        skool:{client_id:'fixture-only',auth_token:'offline-only'},
         listmonk:{url:'https://letters.example.invalid',username:'fixture',password:'offline'},
         bluesky:{service:'https://social.example.invalid',identifier:'local.example.invalid',password:'offline'}
       };
@@ -56,7 +60,7 @@ def publish(a,b,await_workflow,capture,image,video):
     sealed=subprocess.check_output(['node','--experimental-require-module','-e',script],
                                     cwd=app.ROOT/'apps/backend',text=True,timeout=10)
     sealed=json.loads(sealed)
-    assert set(sealed)=={'listmonk','bluesky','lemmy'}
+    assert set(sealed)=={'listmonk','bluesky','lemmy','skool'}
     pending={}
     results={}
     calls=app.LAB/'paired-channels'
@@ -110,6 +114,11 @@ def publish(a,b,await_workflow,capture,image,video):
             settings.update(title='Local news',tags='local,news')
         if provider=='lemmy':
             settings.update(subreddit=[dict(value=dict(subreddit='local',title='Local news',id='8023'))])
+        if provider=='twitch':
+            app.sql("""UPDATE "Integration" SET profile='fixture' WHERE id=:'channel'
+                       AND "organizationId"=:'org' """,channel=channel,org=a[1])
+        if provider=='skool':
+            settings.update(group='group-local',title='Local news',label='local')
         if provider=='slack':
             settings.update(channel='C811')
         if provider=='pinterest':

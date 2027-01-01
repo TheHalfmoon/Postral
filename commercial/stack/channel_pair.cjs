@@ -166,6 +166,27 @@ module.exports=(target,options,image,record)=>{
                                                body:'Recording 523 اختبار',nsfw:false});
     return Response.json({post_view:{post:{id:6023}}});
   }
+  if(target.href==='https://api.vk.ru/method/wall.post?v=5.251&access_token=recording-vk&client_id=local-vk'){
+    check('POST','vk','publish');
+    assert.deepEqual([...options.body],[['message','Recording 524 اختبار']]);
+    return Response.json({response:{post_id:6024}});
+  }
+  if(target.href==='https://api.twitch.tv/helix/chat/messages'){
+    check('POST','twitch','publish');
+    assert.equal(headers.get('Client-Id'),'local-chat');
+    assert.equal(token,'Bearer recording-twitch');
+    assert.deepEqual(JSON.parse(options.body),{broadcaster_id:'525',sender_id:'525',
+                                              message:'Recording 525 اختبار'});
+    return Response.json({data:[{message_id:'chat-6025',is_sent:true}]});
+  }
+  if(target.href==='https://api2.skool.com/posts?follow=true'){
+    check('POST','skool','publish');
+    // Only synthetic fields from the temporary worker fixture, no browser profile.
+    assert.equal(headers.get('Cookie'),'auth_token=offline-only; client_id=fixture-only');
+    assert.deepEqual(JSON.parse(options.body),{post_type:'generic',group_id:'group-local',metadata:{
+      title:'Local news',content:'Recording 526 اختبار',attachments:'',labels:'local',action:0,video_ids:''}});
+    return Response.json({id:'6026',name:'local-news'});
+  }
   if(target.href==='https://dev.to/api/articles'){
     check('POST','devto','publish');
     assert.equal(headers.get('api-key'),'recording-devto');
