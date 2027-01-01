@@ -80,7 +80,7 @@ mark('1634 2005 2006 2007 2118 3406','PARTIAL','evidence/P08/migration.json','Mi
 mark('1630 1631 1629 2801 2802 2804 2807 2808 2810 2812 3418 3420 3421 3422','PARTIAL','evidence/P17/release.txt','Local client and restricted tool scope, selected test fixtures.')
 mark('1632','PARTIAL','evidence/P17-extension/qualification.md','Offline handoff only. No connection to browser accounts.')
 mark('1602 1628 1635 2803 3419','PARTIAL','evidence/P12/loopback.tap','One owner on loopback, no shared account or remote access.')
-mark('2105 3410','PARTIAL','evidence/P11/package.json','NSIS engineering build and extraction only.')
+mark('2105 2123 3410 3411 3412 3413','PARTIAL','docs/desktop.md','Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open.')
 mark('3403','PARTIAL','evidence/P05/reference.txt','Source counter and link parsing only.')
 mark('3404','PARTIAL','evidence/providers/contracts.json','Selected static and synthetic contracts only.')
 mark('3408 3423','PARTIAL','evidence/P18/browser.json','Browser and automated accessibility subset.')
@@ -220,7 +220,7 @@ for key,name in [('draft','Private API draft'),('snapshot','Private API snapshot
 test('Personal server and calendar p95 under 100 ms','PASS' if max(http[k]['p95'] for k in ['draft','snapshot','month'])<=100 else 'FAIL','evidence/P20/loopback.json')
 test('Desktop private bytes at most 200 MB','PASS' if ui['idle']['medianPrivateBytes']<=200000000 else 'FAIL','evidence/P20/ui.json')
 measure('Duplicate receipts',soak['duplicate_receipts'],'events',str(soak['scheduled'])+' local simulations')
-q['platforms']=[dict(name=n,status=s,reason=why) for n,s,why in [('Windows 11 x64','PARTIAL','Development package and real WebView2'),('Ubuntu WSL2','PARTIAL','CLI, single-owner server and PostgreSQL 18.7. No GUI.'),('macOS Intel','PARTIAL','Hosted Rust, server and unsigned x86_64 desktop build. No interactive install. Apple Silicon runner capacity remains open.'),('Android / iOS','BLOCKED','No native mobile build')]]
+q['platforms']=[dict(name=n,status=s,reason=why) for n,s,why in [('Windows 11 x64','PARTIAL','Development package and real WebView2'),('Ubuntu WSL2','PARTIAL','CLI, single-owner server and PostgreSQL 18.7. No GUI.'),('macOS Intel and Apple Silicon','PARTIAL','Hosted Rust, server and unsigned x86_64 and arm64 desktop builds. No interactive install.'),('Android / iOS','BLOCKED','No native mobile build')]]
 q['decisions']=['Source changes go to TheHalfmoon/Postral. No social posts, purchases or public deployment.','Retain TypeScript and server services until parity. Zero social adapters retired.','Treat local approvals as revision-specific, simulations as local events.']
 q['risks']=['Uncertain delivery must be reconciled. No automatic replay.','Local profiles and backups are unencrypted. Use synthetic data.','Operator independence needs runtime capture on the full reference.','Licensing and hosted media entitlements are unresolved.']
 q['next']=['Complete the reference build and isolated service roundtrip.','Capture per-provider request/response fixtures and approved sandbox behavior.','Validate clean installation on each OS, localization and full performance targets.']

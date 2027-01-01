@@ -131,4 +131,4 @@ def assess(read, mark):
     mark('2329', 'PARTIAL', 'docs/commercial/channels.json',
          'Separate operation-level evidence and unavailable sandbox results for all 36 inventoried providers. Nothing authorized for launch.')
     mark('2103 2104', 'PARTIAL', 'docs/commercial/verification.md',
-         'Hosted Intel macOS and Linux CLI and server checks. Intel desktop binary compiled. No Linux GUI, interactive Mac acceptance or installation qualification.')
+         'Hosted Intel and Apple Silicon macOS and Linux CLI and server checks. Both Mac desktop architectures compiled. No Linux GUI, interactive Mac acceptance or installation qualification.')

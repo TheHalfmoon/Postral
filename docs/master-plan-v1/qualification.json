@@ -582,9 +582,9 @@
       "reason": "CLI, single-owner server and PostgreSQL 18.7. No GUI."
     },
     {
-      "name": "macOS Intel",
+      "name": "macOS Intel and Apple Silicon",
       "status": "PARTIAL",
-      "reason": "Hosted Rust, server and unsigned x86_64 desktop build. No interactive install. Apple Silicon runner capacity remains open."
+      "reason": "Hosted Rust, server and unsigned x86_64 and arm64 desktop builds. No interactive install."
     },
     {
       "name": "Android / iOS",

@@ -6987,7 +6987,7 @@
         "P13"
       ],
       "status": "PARTIAL",
-      "scope": "Hosted Intel macOS and Linux CLI and server checks. Intel desktop binary compiled. No Linux GUI, interactive Mac acceptance or installation qualification.",
+      "scope": "Hosted Intel and Apple Silicon macOS and Linux CLI and server checks. Both Mac desktop architectures compiled. No Linux GUI, interactive Mac acceptance or installation qualification.",
       "scenario": "P11"
     },
     {
@@ -7012,7 +7012,7 @@
         "P13"
       ],
       "status": "PARTIAL",
-      "scope": "Hosted Intel macOS and Linux CLI and server checks. Intel desktop binary compiled. No Linux GUI, interactive Mac acceptance or installation qualification.",
+      "scope": "Hosted Intel and Apple Silicon macOS and Linux CLI and server checks. Both Mac desktop architectures compiled. No Linux GUI, interactive Mac acceptance or installation qualification.",
       "scenario": "P11"
     },
     {
@@ -7024,7 +7024,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11/package.json",
+      "evidence": "docs/desktop.md",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -7037,7 +7037,7 @@
         "P13"
       ],
       "status": "PARTIAL",
-      "scope": "NSIS engineering build and extraction only.",
+      "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open.",
       "scenario": "P11"
     },
     {
@@ -7466,7 +7466,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "docs/desktop.md",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -7478,7 +7478,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open.",
       "scenario": "P11"
     },
     {
@@ -13504,7 +13505,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P11/package.json",
+      "evidence": "docs/desktop.md",
       "source": [
         "jest.config.ts"
       ],
@@ -13518,7 +13519,7 @@
         "P18"
       ],
       "status": "PARTIAL",
-      "scope": "NSIS engineering build and extraction only.",
+      "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open.",
       "scenario": "P21"
     },
     {
@@ -13530,7 +13531,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "docs/desktop.md",
       "source": [
         "jest.config.ts"
       ],
@@ -13543,7 +13544,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open.",
       "scenario": "P21"
     },
     {
@@ -13555,7 +13557,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "docs/desktop.md",
       "source": [
         "jest.config.ts"
       ],
@@ -13568,7 +13570,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open.",
       "scenario": "P21"
     },
     {
@@ -13580,7 +13583,7 @@
       "need": "Install across target systems",
       "implementation": "evidence",
       "verification": "Pass package, upgrade, restore and removal per architecture",
-      "evidence": "evidence/P21",
+      "evidence": "docs/desktop.md",
       "source": [
         "jest.config.ts"
       ],
@@ -13593,7 +13596,8 @@
         "P12",
         "P18"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open.",
       "scenario": "P21"
     },
     {

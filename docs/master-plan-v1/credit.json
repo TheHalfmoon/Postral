@@ -448,12 +448,28 @@
     "scope": "One owner on loopback, no shared account or remote access."
   },
   "PR-UX-2105": {
-    "evidence": "evidence/P11/package.json",
-    "scope": "NSIS engineering build and extraction only."
+    "evidence": "docs/desktop.md",
+    "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open."
+  },
+  "PR-UX-2123": {
+    "evidence": "docs/desktop.md",
+    "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open."
   },
   "PR-REL-3410": {
-    "evidence": "evidence/P11/package.json",
-    "scope": "NSIS engineering build and extraction only."
+    "evidence": "docs/desktop.md",
+    "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open."
+  },
+  "PR-REL-3411": {
+    "evidence": "docs/desktop.md",
+    "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open."
+  },
+  "PR-REL-3412": {
+    "evidence": "docs/desktop.md",
+    "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open."
+  },
+  "PR-REL-3413": {
+    "evidence": "docs/desktop.md",
+    "scope": "Windows x64 per-user install, same-binary version upgrade and removal preserved SQLite. Interactive restart, prior release upgrade and other architectures remain open."
   },
   "PR-REL-3403": {
     "evidence": "evidence/P05/reference.txt",
@@ -1081,10 +1097,10 @@
   },
   "PR-UX-2103": {
     "evidence": "docs/commercial/verification.md",
-    "scope": "Hosted Intel macOS and Linux CLI and server checks. Intel desktop binary compiled. No Linux GUI, interactive Mac acceptance or installation qualification."
+    "scope": "Hosted Intel and Apple Silicon macOS and Linux CLI and server checks. Both Mac desktop architectures compiled. No Linux GUI, interactive Mac acceptance or installation qualification."
   },
   "PR-UX-2104": {
     "evidence": "docs/commercial/verification.md",
-    "scope": "Hosted Intel macOS and Linux CLI and server checks. Intel desktop binary compiled. No Linux GUI, interactive Mac acceptance or installation qualification."
+    "scope": "Hosted Intel and Apple Silicon macOS and Linux CLI and server checks. Both Mac desktop architectures compiled. No Linux GUI, interactive Mac acceptance or installation qualification."
   }
 }
