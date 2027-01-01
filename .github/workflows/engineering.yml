@@ -88,7 +88,11 @@ jobs:
         if: success() || failure()
         run: |
           npm install --prefix "$RUNNER_TEMP/web" --ignore-scripts --no-fund --no-audit playwright-core@1.58.2
-          POSTRAL_PLAYWRIGHT="$RUNNER_TEMP/web/node_modules/playwright-core" node --test marketing/test.mjs
+          export POSTRAL_PLAYWRIGHT="$RUNNER_TEMP/web/node_modules/playwright-core"
+          node --test marketing/test.mjs
+          npm ci --prefix prototype --ignore-scripts --no-fund --no-audit
+          node prototype/verify.cjs
+          POSTRAL_BROWSER=chrome POSTRAL_SCREEN_DIR="$RUNNER_TEMP/studio" node prototype/journey.cjs
       - name: Verify scoped image uploads and scheduled drafts across PostgreSQL restarts
         if: success() || failure()
         run: node commercial/browser/storage.cjs

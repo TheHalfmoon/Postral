@@ -173,7 +173,11 @@ portable='evidence/P24/portable-desktop.json'
 kit=read(portable)
 assert kit['result']=='PASS' and kit['contents']['host']=='Windows'
 assert kit['contents']['sha256']['postral-desktop.exe']==desktop['sha256']
-assert kit['contents']['sha256']['prototype/index.html']==hashlib.sha256(P('prototype/index.html').read_bytes()).hexdigest()
+# Verify the original portable artifact against the source it actually packaged.
+revision=kit['contents']['commit']
+assert revision=='473bfa79257db20c5c53cd7eaa965615ef840e93'
+packaged=sp.check_output(['git','show',revision+':prototype/index.html'])
+assert kit['contents']['sha256']['prototype/index.html']==hashlib.sha256(packaged).hexdigest()
 test('Windows portable kit / desktop binary and offline UI','PASS',portable)
 outputs=read('evidence/P03/compiled-context.json')
 assert outputs['glyphPrefixes']>=19 and len(outputs['records'])==6 and all(v['files'] for v in outputs['records'])

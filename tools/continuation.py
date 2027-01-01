@@ -138,5 +138,7 @@ def assess(read, mark):
          'Apple Silicon CLI, Rust queue and loopback tests passed. The application compiled and the ad hoc bundle passed signature checks. Interactive acceptance and distribution remain open.')
     mark('2329', 'PARTIAL', 'docs/commercial/channels.json',
          'Separate operation-level evidence and unavailable sandbox results for all 36 inventoried providers. Nothing authorized for launch.')
+    mark('2115', 'PARTIAL', 'prototype/journey.cjs',
+         'English and Arabic Studio browser checks exercise keyboard composition and saving, rejected writes and focused approval. OS-level shortcut qualification remains open.')
     mark('2103 2104', 'PARTIAL', 'docs/commercial/verification.md',
          'Hosted Intel and Apple Silicon macOS and Linux CLI and server checks. Both Mac desktop architectures compiled. No Linux GUI, interactive Mac acceptance or installation qualification.')

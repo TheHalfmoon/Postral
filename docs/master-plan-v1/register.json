@@ -7271,7 +7271,7 @@
       "need": "Use a standalone app",
       "implementation": "native",
       "verification": "Install, launch, close, restart, uninstall on clean host",
-      "evidence": "evidence/P11",
+      "evidence": "prototype/journey.cjs",
       "source": [
         "apps/frontend/package.json"
       ],
@@ -7283,7 +7283,8 @@
         "P07",
         "P13"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "English and Arabic Studio browser checks exercise keyboard composition and saving, rejected writes and focused approval. OS-level shortcut qualification remains open.",
       "scenario": "P11"
     },
     {

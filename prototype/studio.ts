@@ -67,7 +67,10 @@ const states=['draft','approved','scheduled','claimed','uncertain','simulated','
 const status=(p:Post)=>`<span class="status ${states.includes(p.state)?p.state:''}">${stateLabel(p.state)}</span>`
 const title=(id:string)=>id==='queue'?t('Post queue','قائمة المنشورات'):id==='calendar'?t('Calendar','التقويم'):t('All brands','كل العلامات')
 const empty=(label:string,desc:string,action:string)=>`<div class="empty"><div class="paper">${icon(screen)}</div><h2>${label}</h2><p>${desc}</p>${action}</div>`
-const compose=()=>btn('compose',t('New post','منشور جديد'),'add','primary')
+const compose=()=>{
+  const label=t('New post','منشور جديد')
+  return `<button type="button" class="primary" data-do="compose" aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter" title="${label} · Ctrl/⌘ + Shift + Enter">${icon('add')}${label}</button>`
+}
 function queue(){
   const list=posts()
   if(!list.length) return empty(t('Your first post starts here','ابدأ بمنشورك الأول'),t('Save a draft, check the preview and approve it before scheduling.','احفظ مسودة وراجع المعاينة ثم اعتمد المنشور قبل جدولته.'),compose())
@@ -136,7 +139,7 @@ function editor(p?:Post,duplicate=false){
   <select id="account" ${active?'disabled':''}><option value="x">X</option><option value="threads" ${account==='threads'?'selected':''}>Threads</option></select>
   <label for="body">${t('Post text','نص المنشور')}</label><textarea required dir="auto" id="body" autofocus rows="5">${esc(p?.body||'')}</textarea>
   <div class="toolbar"><small>${t('Preview','معاينة')}</small><output id="count" dir="ltr" for="body"></output></div><div class="preview" dir="auto" id="preview"></div>
-  ${alertBox}<button class="primary wide" id="save">${active?t('Save changes','حفظ التغييرات'):t('Save draft','حفظ المسودة')}</button></form>`)
+  ${alertBox}<button class="primary wide" id="save" aria-keyshortcuts="Control+Enter Meta+Enter" title="Ctrl/⌘ + Enter">${active?t('Save changes','حفظ التغييرات'):t('Save draft','حفظ المسودة')}</button></form>`)
   update()
 }
 function update(){
@@ -218,6 +221,20 @@ async function mutate(q:Request){
     get('.error').textContent=q.op==='brand'?t('Check the name and try again. Each brand needs a unique name.','تحقق من الاسم وحاول مجددًا. اختر اسمًا فريدًا لكل علامة.'):t('Could not confirm the change. Copy your text, close this panel and reload the workspace.','تعذّر تأكيد التغيير. انسخ النص وأغلق هذه النافذة ثم حدّث مساحة العمل.')
   } finally{pending=false;modal.removeAttribute('aria-busy')}
 }
+// Never use keyboard shortcuts for approval, scheduling or cancellation.
+document.addEventListener('keydown', e=>{
+  if(e.defaultPrevented||e.isComposing||e.altKey||e.key!=='Enter'||e.ctrlKey===e.metaKey)return
+  // Suppress native Enter activation on a focused review or schedule button.
+  e.preventDefault()
+  if(e.repeat||pending||error)return
+  if(modal.open){
+    if(e.shiftKey||!(e.target instanceof Element)||!e.target.closest('#editor'))return
+    const save=get<HTMLButtonElement>('#save')
+    if(!save.disabled)save.click()
+  }else if(e.shiftKey&&app.querySelector('[data-do="compose"]')){
+    editor()
+  }
+})
 document.addEventListener('submit',e=>{
   e.preventDefault()
   const form=(e.target as HTMLElement).id

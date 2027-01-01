@@ -1,5 +1,7 @@
 # Postral Studio prototype
 
+In a workspace, press Ctrl+Shift+Enter or Command+Shift+Enter to compose when New post is available. Inside the editor, Ctrl+Enter or Command+Enter saves a valid draft or edit. Escape closes the dialog. Approval and scheduling remain separate explicit actions.
+
 Open `index.html` in a recent desktop Edge browser. Its scripts, favicon, illustration, styles, and counter are embedded. No network, installation, credentials or real posting are required. Keep the page open to simulate due runs. The browser evaluates due posts on snapshots, normally every five seconds when due while the workspace is open. A delay over 900 seconds is marked missed. A sleeping or powered-off computer cannot publish. Use synthetic content only. File URL storage depends on browser policy, may change if the file moves, and is unencrypted.
 
 Create a brand and open **New post**. Choose X or Threads, check the character allowance and save. Open the draft to edit or approve, then choose a future time in Riyadh or UTC. Calendar entries open the reviewed version and its target. Cancel scheduled runs there. Use **Add brand** to start a separate queue, then **All brands** to compare them. Duplicate a post to start a new draft. Switch language or theme from the header. Save drafts explicitly before closing the editor.

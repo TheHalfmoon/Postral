@@ -1107,6 +1107,10 @@
     "evidence": "docs/commercial/channels.json",
     "scope": "Separate operation-level evidence and unavailable sandbox results for all 36 inventoried providers. Nothing authorized for launch."
   },
+  "PR-UX-2115": {
+    "evidence": "prototype/journey.cjs",
+    "scope": "English and Arabic Studio browser checks exercise keyboard composition and saving, rejected writes and focused approval. OS-level shortcut qualification remains open."
+  },
   "PR-UX-2103": {
     "evidence": "docs/commercial/verification.md",
     "scope": "Hosted Intel and Apple Silicon macOS and Linux CLI and server checks. Both Mac desktop architectures compiled. No Linux GUI, interactive Mac acceptance or installation qualification."
