@@ -24,7 +24,28 @@ export async function deliverNext(
     if (token && createHash('sha256').update(token).digest('hex') === claim.token_digest && !/[\s\x00-\x1f]/.test(token) && mastodonEnabled()) {
       result = 'uncertain';
       try {
-        const attempt = await client.publish(token, content, job);
+        const attempt = await client.publish(token, content, job, async () => {
+          // The claim committed before the account GET. During that wait a
+          // grant, owner, binding, plan or credential may have changed. Reuse
+          // the same authorization checks without holding locks over HTTP.
+          const [current] = await db.$queryRaw<{ allowed: boolean | null }[]>`
+            SELECT e.external_account=d.account AND d.account=${account}
+              AND e.token_digest=${claim.token_digest} AND e.instant=d.publish_at
+              AND e.rev=d.revision AND d.publish_at<=clock_timestamp()
+              AND d.publish_at>=clock_timestamp()-interval '15 minutes'
+              AND d.body_hash=sha256(convert_to(e.message,'UTF8'))
+              AND d.body_hash=${createHash('sha256').update(content).digest()}::bytea AS allowed
+            FROM postral.delivery d JOIN public."Post" p ON p.id=d.post
+            LEFT JOIN LATERAL postral.checked_text(d.org,d.actor,d.post,
+              to_char(d.revision,'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')) e ON true
+            WHERE d.job=${job}::uuid AND d.status='sending' AND d.instance=postral.instance_id()
+              AND d.sending_at>=clock_timestamp()-interval '10 minutes'
+            FOR SHARE OF p,d`;
+          // Lost or restored claims remain uncertain. Only a known-unsent
+          // attempt on this database is eligible to return to draft.
+          if (!current) throw new Error('Lost publication claim');
+          return current.allowed === true && mastodonEnabled();
+        });
         if (attempt.status === 'completed') {
           result = 'confirmed';
           remote = attempt.postId;

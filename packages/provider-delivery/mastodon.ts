@@ -91,7 +91,9 @@ export function mastodonApi(mode: keyof typeof origins, account: string, send: T
   }
 
   return {
-    async publish(token: string, message: string, job: string): Promise<Outcome> {
+    async publish(
+      token: string, message: string, job: string, beforePost?: () => Promise<boolean>
+    ): Promise<Outcome> {
       const headers = { Authorization: 'Bearer ' + token };
       // Verify the token belongs to this remote account before disclosing the draft.
       const profile = await exchange('accounts/verify_credentials', { headers })
@@ -100,6 +102,9 @@ export function mastodonApi(mode: keyof typeof origins, account: string, send: T
       if (profile.status !== 'ok') return profile;
       if (profile.data.id !== account) return { status: 'reconnect' };
 
+      // A successful account lookup does not establish continued local consent.
+      // Run the Cloud check after that network round trip and before sending text.
+      if (beforePost && !await beforePost()) return { status: 'unavailable' };
       const form = new FormData();
       form.append('status', message);
       form.append('visibility', 'public');

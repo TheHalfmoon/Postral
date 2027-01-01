@@ -45,6 +45,42 @@ module.exports = ({ controller, verifyMedia, CloudDelivery, db, routes, org, own
       delete process.env.EXCLUDE_QUEUE;
       assert.deepEqual(requests,[]);
       assert(mastodonEnabled());
+      if (!lost) {
+        const {integrationId}=await db.post.findUniqueOrThrow({where:{id:postId}});
+        // Each change happens after take_text and before the successful
+        // credentials response. Roll back to exercise the same job normally.
+        for (const [change, mutate] of [
+          ['scopes',tx=>tx.$executeRaw`UPDATE "Integration" SET scopes=NULL WHERE id=${integrationId}`],
+          ['token',tx=>tx.$executeRaw`UPDATE postral.mastodon_grant SET token_hash=sha256('replacement'::bytea)
+             WHERE channel=${integrationId}`],
+          ['plan',tx=>tx.$executeRaw`UPDATE postral.contract SET ends=starts WHERE org=${org.id}`],
+          ['instance',tx=>tx.$executeRaw`UPDATE postral.delivery SET instance='restored' WHERE job=${job}::uuid`],
+        ]) {
+          const rollback=new Error('discard '+change);
+          await assert.rejects(db.$transaction(async tx=>{
+            const observed=[];
+            let changed=0;
+            const local=async req=>{
+              observed.push(req.method+' '+new URL(req.url).pathname);
+              if (req.method!=='GET') throw new Error('Unexpected delivery');
+              changed=await mutate(tx);
+              return Response.json({id:account});
+            };
+            assert.equal(await deliverNext(tx,unlock,local),true);
+            assert.equal(changed,1);
+            assert.equal(await deliverNext(tx,unlock,local),false);
+            assert.deepEqual(observed,['GET /api/v1/accounts/verify_credentials'],change);
+            const result=await tx.post.findUniqueOrThrow({where:{id:postId}});
+            assert.equal(result.releaseId,null);
+            assert.equal(result.state,change==='instance'?'QUEUE':'DRAFT');
+            const states=await tx.$queryRaw`SELECT status FROM postral.delivery WHERE job=${job}::uuid
+              UNION ALL SELECT status FROM postral.delivery_archive WHERE job=${job}::uuid`;
+            assert.deepEqual(states,[{status:change==='instance'?'uncertain':'rejected'}]);
+            throw rollback;
+          }),error=>error===rollback);
+        }
+        console.log('PASS authorization changes during account GET: scopes, token, plan and restore fenced before POST');
+      }
       if (lost) {
         // No browser or calling client remains. Bootstrap the actual timer
         // after restart, with every Request contained in this process.
