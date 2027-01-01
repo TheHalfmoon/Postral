@@ -156,6 +156,10 @@ jobs:
         run: cargo test --locked --manifest-path native/Cargo.toml
       - name: Build the CLI
         run: cargo build --locked --manifest-path native/Cargo.toml --bin postral
+      - name: Check atomic multilingual CSV import in a disposable native profile
+        env:
+          POSTRAL_EXE: ${{ github.workspace }}/target/debug/postral${{ runner.os == 'Windows' && '.exe' || '' }}
+        run: python -B -X utf8 tools/import_drafts_test.py -v
       - name: Check paired TypeScript behavior, SDK and isolated Mastodon transport
         if: runner.os == 'Linux'
         env:
