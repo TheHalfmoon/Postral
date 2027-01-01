@@ -4,6 +4,18 @@ The [source recovery workflow](../.github/workflows/source-recovery.yml) uses tw
 
 Use this for public source recovery. The archive excludes user workspaces, unpublished branches, account grants, databases, installed dependencies and release binaries. Follow the [Cloud recovery procedure](commercial/operations.md) for private service data. See [the desktop kit record](../evidence/P11/desktop-hosts.json) for the individual binary digests.
 
+## Recorded rehearsal
+
+The [first restore](https://github.com/TheHalfmoon/Postral/actions/runs/53155065477) verified the source and tests, then detected a tracked change. The register generator inherited the host line separator. The [fix](https://github.com/TheHalfmoon/Postral/commit/e33092dde75ae6e34cb03605f419237ef89ec44a) preserves the committed CRLF format. The [second restore](https://github.com/TheHalfmoon/Postral/actions/runs/53155290154/job/164603485524) rejected the truncated archive, checked the full object graph, regenerated milestones and the register, passed acceptance checks and confirmed that no tracked bytes changed.
+
+| Item | Recorded value |
+| --- | --- |
+| Source commit | `e33092dde75ae6e34cb03605f419237ef89ec44a` |
+| Git tree | `7725f989bc26cb546c005f9fa4b10e085a5b6c21` |
+| Bundle SHA-256 | `4e539653b9b482659d0c8e1ab459d9cb63ae81e141e606a0d1b567d6aba1c2d5` |
+
+The digest identifies the specific bundle used in that run. Git can repack identical objects into a different byte stream. For a fresh clone of the recorded commit, compare the commit and tree IDs.
+
 ## Repeat on free hosted runners
 
 From the official public repository, open Actions, choose Postral source recovery and run it on main. Alternatively run this command from an authenticated terminal.

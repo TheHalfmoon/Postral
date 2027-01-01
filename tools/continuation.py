@@ -160,5 +160,9 @@ def assess(read, mark):
          'Installed local Studio started, exited and reopened the workspace without Postral login or AI subscription. Limited to the local edition and its synthetic workload.')
     mark('2120', 'PARTIAL', 'tools/macos-lifecycle.py',
          'Debug-only Mac diagnostics report launch stage and snapshot count. No customer-facing diagnostic collection or support export.')
+    mark('4100', 'PARTIAL', 'docs/source-recovery.md',
+         'An independent runner restored a published Git bundle and checked its digest, revision, source tree and history. Complete release package and distribution rights remain open.')
+    mark('4200', 'PARTIAL', 'docs/source-recovery.md',
+         'Recovery commands replayed the register, identity, reference and Rust checks from restored source. Truncation was rejected. Full release acceptance remains open.')
     mark('2104', 'PARTIAL', 'docs/commercial/verification.md',
-         'Hosted Intel and Apple Silicon macOS and Linux CLI and server checks. Both Mac desktop architectures compiled. No Linux GUI, interactive Mac acceptance or installation qualification.')
+         'Linux CLI, Rust queue, image conversion, interruption and loopback checks passed. No Linux GUI or installer qualification.')

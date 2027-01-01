@@ -1123,8 +1123,16 @@
     "evidence": "tools/macos-lifecycle.py",
     "scope": "Debug-only Mac diagnostics report launch stage and snapshot count. No customer-facing diagnostic collection or support export."
   },
+  "PR-REL-4100": {
+    "evidence": "docs/source-recovery.md",
+    "scope": "An independent runner restored a published Git bundle and checked its digest, revision, source tree and history. Complete release package and distribution rights remain open."
+  },
+  "PR-REL-4200": {
+    "evidence": "docs/source-recovery.md",
+    "scope": "Recovery commands replayed the register, identity, reference and Rust checks from restored source. Truncation was rejected. Full release acceptance remains open."
+  },
   "PR-UX-2104": {
     "evidence": "docs/commercial/verification.md",
-    "scope": "Hosted Intel and Apple Silicon macOS and Linux CLI and server checks. Both Mac desktop architectures compiled. No Linux GUI, interactive Mac acceptance or installation qualification."
+    "scope": "Linux CLI, Rust queue, image conversion, interruption and loopback checks passed. No Linux GUI or installer qualification."
   }
 }

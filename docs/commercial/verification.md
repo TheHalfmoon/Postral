@@ -2,6 +2,10 @@
 
 **No customer launch.** This extends [the founder-reviewed revision](https://github.com/TheHalfmoon/Postral/commit/beec674fb570e776c8bb8cabf77940fa49f012f2). The [current register and decision](readiness.md) and [searchable bilingual dashboard](dashboard.html) are generated from the same data. Open the HTML from a source checkout. Neither a local proof nor the existence of a feature grants commercial acceptance.
 
+## Source recovery
+
+[Independent public source restoration](../source-recovery.md) verified commit and tree identity, tested truncation, regenerated the original register and reran acceptance with no tracked changes. The two P25 rows remain separate and partial. No private branch, customer profile, signing identity or production secret was included.
+
 ## Dependency monitoring
 
 The [monitoring implementation](https://github.com/TheHalfmoon/Postral/commit/5573745148bc275f0a2b8e0a1a4de3c67a620509) passed the [isolated hosted drill](https://github.com/TheHalfmoon/Postral/actions/runs/53153854802). All five local probes were healthy, only the orchestrator check failed after a deliberate stop, and all five recovered. A fresh test message reached the local sink and both customer sessions survived. The worker was stopped between jobs on one host. No in-flight or cross-host recovery, alert routing or long-term logging was established. CP-19-09 through CP-19-11 remain partial.
