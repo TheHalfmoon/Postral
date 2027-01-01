@@ -138,6 +138,12 @@ mark('2817 2821','PARTIAL',paired,
      'Public API paginated failed and published rows across restart. Full client, authorization and audit cases remain open.')
 mark('2719','PARTIAL',paired,
      'Controlled OpenAI-compatible writing and interrupted draft retention. Native consent and fallback remain open.')
+screens=read('commercial/screen-review.json')
+for key,item in screens.items():
+ assert key.startswith('PR-UX-24') and P(item['file']).is_file() and P(item['test']).is_file()
+ assert p.get(key) not in ('VERIFIED','BLOCKED_EXTERNAL')
+ mark(key[-4:],'PARTIAL','docs/commercial/rc4-evidence.md',
+      item['observed']+' Cross-surface keyboard, theme and accessibility acceptance remains open.')
 mark('2512','PARTIAL','docs/commercial/rc4-evidence.md',
      'Cloud media library and scoped archive isolation. Seven-brand mixed-failure work remains.')
 mark('2514 2623 2819','PARTIAL','docs/commercial/rc4-evidence.md',

@@ -9,9 +9,11 @@ from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
 import re
+import json
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = '3046cc3fae269cc3089ee6aa9562052589b76ee2'
+SCREENS = json.loads((ROOT/'commercial/screen-review.json').read_bytes())
 # Frozen baseline decisions in sorted ID order. The digest binds every ID and
 # decision. A new checkout needs neither Git history nor prior generated files.
 STATES = dict(V='VERIFIED', B='BLOCKED_EXTERNAL', P='PARTIAL', O='OPEN', N='NOT_STARTED')
@@ -276,6 +278,12 @@ def review(rows, original, commercial, paired):
             'providers': ['commercial/providers/adapters.cjs'],
         }
         source = anchor([*paths,*supplements.get(lane,[]),entry],title)
+        if key in SCREENS:
+            screen=SCREENS[key]
+            if any(inspect(screen[k])[0]!='source' for k in ('file','test')):
+                raise ValueError('Stale screen review '+key)
+            source=dict(file=screen['file'],confidence='manual source review',matched=[])
+            harness=screen['test']
         audit[source['confidence']]+=1
         audit['checked']+=1
         audit['emptyFontReferences']+=stats['empty']
@@ -298,6 +306,8 @@ def review(rows, original, commercial, paired):
             hint = 'No admitted implementation description'
         if lane=='mobile' and not (ROOT/'apps/mobile').is_dir():
             hint = 'No apps/mobile directory. Check the retained callback and device pairing separately.'
+        if key in SCREENS:
+            hint=SCREENS[key]['observed']
         if source['confidence']=='area fallback':
             hint+=' (manual source mapping required)'
         result.append(dict(

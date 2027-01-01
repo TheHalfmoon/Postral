@@ -50,3 +50,9 @@ The [recorded observations](../../evidence/P05/paired.json) include two channel 
 [Paired run 53198240869](https://github.com/TheHalfmoon/Postral/actions/runs/53198240869) reproduced the preceding comparisons and added scoped draft deletion (200, matching ID, soft deletion) and channel link creation (201, scoped Redis record with expiration). Both calls returned 401 after grant removal. A second draft remained intact. The test discarded the unredeemed link.
 
 [Cloud restore 53197999643](https://github.com/TheHalfmoon/Postral/actions/runs/53197999643) stopped the backend and orchestrator, restored a 605,742-byte dump into a fresh template0 database and restarted both services in 11.77 seconds. Authority changed with the database. The two organization calendars and revision remained isolated. Four clients still returned 401 and no schedule mutation succeeded. This used the same cluster. A second host and a conflicting revision on an eligible unscheduled item remain separate checks.
+
+## Customer experience review
+
+The [screen review](../../commercial/screen-review.json) maps each inspected P13 record to the actual component, test entry and observed boundary. [Four Cloud profiles](https://github.com/TheHalfmoon/Postral/actions/runs/53197292734) exercised locale selection, seven keyboard destinations, trial, images, approvals, copy, history, team, studio and account changes. Screen captures above are from the earlier conflict and quote run. PR-UX-2405 and 2417 use inspected menu wiring and paired service checks SRC-e62f5266cd and SRC-f9c28788bf. They lack full interaction proof.
+
+These partials do not establish a complete accessible theme system, keyboard-only journey or native mobile parity. The operator still needs a compact way to review all connected accounts. The publishing timeline still needs the full calendar interaction model. Registered navigation, styling and failure states remain separate obligations.

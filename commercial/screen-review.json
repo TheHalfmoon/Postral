@@ -1,0 +1,162 @@
+{
+  "PR-UX-2401": {
+    "file": "marketing/site.mjs",
+    "test": "marketing/test.mjs",
+    "observed": "Home and localized registration handoff."
+  },
+  "PR-UX-2402": {
+    "file": "apps/frontend/src/components/commercial/console.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Trial enrollment and first workspace after activation."
+  },
+  "PR-UX-2403": {
+    "file": "apps/frontend/src/components/commercial/console.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Organization metrics, keyboard shortcuts and subscription reload."
+  },
+  "PR-UX-2404": {
+    "file": "apps/frontend/src/components/commercial/clients.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Client switching and scoped drafts. Global brand switching remains open."
+  },
+  "PR-UX-2405": {
+    "file": "apps/frontend/src/components/launches/menu/menu.tsx",
+    "test": "commercial/stack/paired.py",
+    "observed": "Wired channel menu and paired nickname, group, disable and enable routes only. Rendered management remains open."
+  },
+  "PR-UX-2406": {
+    "file": "apps/frontend/src/components/commercial/planner.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Compose, recover and explicitly save a bilingual draft."
+  },
+  "PR-UX-2407": {
+    "file": "apps/frontend/src/components/commercial/planner.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Held timeline, reschedule and cancel. Full calendar grid remains open."
+  },
+  "PR-UX-2408": {
+    "file": "apps/frontend/src/components/commercial/media.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Upload, tenant denial and private media digest."
+  },
+  "PR-UX-2409": {
+    "file": "apps/frontend/src/components/commercial/reviews.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Saved draft selection and copying a queued post. Searchable library remains open."
+  },
+  "PR-UX-2410": {
+    "file": "apps/frontend/src/components/commercial/studio.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Three campaign drafts and per-post review."
+  },
+  "PR-UX-2414": {
+    "file": "apps/frontend/src/components/commercial/team.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Team invitation inbox and mail preferences. Unified notifications remain open."
+  },
+  "PR-UX-2416": {
+    "file": "apps/frontend/src/components/commercial/studio.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Local model protocol, per-attempt consent and draft transfer. No model quality claim."
+  },
+  "PR-UX-2417": {
+    "file": "apps/frontend/src/components/automations/automations.tsx",
+    "test": "commercial/stack/paired.py",
+    "observed": "Wired automation controls and paired rule lifecycle only. Rendered automation remains open."
+  },
+  "PR-UX-2418": {
+    "file": "apps/frontend/src/components/commercial/console.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Preference conflict and post-restart persistence."
+  },
+  "PR-UX-2419": {
+    "file": "apps/frontend/src/components/commercial/planner.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Offline popup handoff to a selected destination. Full integrations catalog remains open."
+  },
+  "PR-UX-2424": {
+    "file": "apps/frontend/src/components/commercial/reviews.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Keyboard conflict recovery and focus transfer."
+  },
+  "PR-UX-2425": {
+    "file": "apps/frontend/src/components/commercial/console.module.css",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Shared panel and button styles across the owner tools."
+  },
+  "PR-UX-2426": {
+    "file": "apps/frontend/src/components/commercial/planner.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Phone and desktop width checks in two languages."
+  },
+  "PR-UX-2427": {
+    "file": "apps/frontend/src/components/commercial/console.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Enter moved focus to each of seven tools."
+  },
+  "PR-UX-2428": {
+    "file": "apps/frontend/src/components/commercial/clients.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Ranked clients, unavailable values and scoped daily totals."
+  },
+  "PR-UX-2429": {
+    "file": "apps/frontend/src/components/commercial/console.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Seven owner destinations without a page change."
+  },
+  "PR-UX-2430": {
+    "file": "marketing/site.mjs",
+    "test": "marketing/test.mjs",
+    "observed": "Original Postral symbol on the public site with tested asset references."
+  },
+  "PR-UX-2431": {
+    "file": "marketing/site.mjs",
+    "test": "marketing/test.mjs",
+    "observed": "Wordmark in the public header and localized entry paths."
+  },
+  "PR-UX-2433": {
+    "file": "marketing/site.mjs",
+    "test": "marketing/test.mjs",
+    "observed": "Public icon declaration and tested asset resolution."
+  },
+  "PR-UX-2434": {
+    "file": "marketing/style.css",
+    "test": "marketing/test.mjs",
+    "observed": "Two language typesetting at desktop and mobile widths."
+  },
+  "PR-UX-2435": {
+    "file": "apps/frontend/src/components/commercial/console.module.css",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Ink, paper and accent roles in actual owner screens."
+  },
+  "PR-UX-2437": {
+    "file": "apps/frontend/src/components/commercial/console.module.css",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Local CSS variables. Consolidated cross-product tokens remain open."
+  },
+  "PR-UX-2438": {
+    "file": "marketing/style.css",
+    "test": "marketing/test.mjs",
+    "observed": "Public light scheme. User preference and full theme coverage remain open."
+  },
+  "PR-UX-2440": {
+    "file": "apps/frontend/src/components/commercial/console.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Trial loading indicator and pending submission guard."
+  },
+  "PR-UX-2441": {
+    "file": "apps/frontend/src/components/commercial/reviews.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Stale draft error with recoverable edits and keyboard resume."
+  },
+  "PR-UX-2442": {
+    "file": "apps/frontend/src/components/commercial/team.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Empty invitation inbox through acceptance and removal."
+  },
+  "PR-UX-2443": {
+    "file": "apps/frontend/src/components/commercial/planner.tsx",
+    "test": "commercial/browser/journeys.cjs",
+    "observed": "Four rendered profiles checked for horizontal overflow."
+  }
+}

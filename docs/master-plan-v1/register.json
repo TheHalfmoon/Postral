@@ -8294,7 +8294,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8306,7 +8306,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Home and localized registration handoff. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8318,7 +8319,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8330,7 +8331,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Trial enrollment and first workspace after activation. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8342,7 +8344,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8354,7 +8356,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Organization metrics, keyboard shortcuts and subscription reload. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8366,7 +8369,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8378,7 +8381,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Client switching and scoped drafts. Global brand switching remains open. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8390,7 +8394,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8402,7 +8406,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Wired channel menu and paired nickname, group, disable and enable routes only. Rendered management remains open. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8414,7 +8419,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8426,7 +8431,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Compose, recover and explicitly save a bilingual draft. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8438,7 +8444,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8450,7 +8456,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Held timeline, reschedule and cancel. Full calendar grid remains open. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8462,7 +8469,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8474,7 +8481,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Upload, tenant denial and private media digest. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8486,7 +8494,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8498,7 +8506,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Saved draft selection and copying a queued post. Searchable library remains open. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8510,7 +8519,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8522,7 +8531,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Three campaign drafts and per-post review. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8609,7 +8619,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8621,7 +8631,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Team invitation inbox and mail preferences. Unified notifications remain open. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8658,7 +8669,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8670,7 +8681,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Local model protocol, per-attempt consent and draft transfer. No model quality claim. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8682,7 +8694,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8694,7 +8706,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Wired automation controls and paired rule lifecycle only. Rendered automation remains open. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8706,7 +8719,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8718,7 +8731,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Preference conflict and post-restart persistence. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8730,7 +8744,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8742,7 +8756,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Offline popup handoff to a selected destination. Full integrations catalog remains open. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8850,7 +8865,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8862,7 +8877,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Keyboard conflict recovery and focus transfer. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8874,7 +8890,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8886,7 +8902,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Shared panel and button styles across the owner tools. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8898,7 +8915,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8910,7 +8927,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Phone and desktop width checks in two languages. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8922,7 +8940,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8934,7 +8952,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Enter moved focus to each of seven tools. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8946,7 +8965,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8958,7 +8977,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Ranked clients, unavailable values and scoped daily totals. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8970,7 +8990,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -8982,7 +9002,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Seven owner destinations without a page change. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -8994,7 +9015,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -9006,7 +9027,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Original Postral symbol on the public site with tested asset references. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -9018,7 +9040,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -9030,7 +9052,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Wordmark in the public header and localized entry paths. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -9066,7 +9089,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -9078,7 +9101,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Public icon declaration and tested asset resolution. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -9090,7 +9114,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -9102,7 +9126,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Two language typesetting at desktop and mobile widths. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -9114,7 +9139,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -9126,7 +9151,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Ink, paper and accent roles in actual owner screens. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -9162,7 +9188,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -9174,7 +9200,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Local CSS variables. Consolidated cross-product tokens remain open. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -9186,7 +9213,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -9198,7 +9225,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Public light scheme. User preference and full theme coverage remain open. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -9234,7 +9262,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -9246,7 +9274,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Trial loading indicator and pending submission guard. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -9258,7 +9287,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -9270,7 +9299,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Stale draft error with recoverable edits and keyboard resume. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -9282,7 +9312,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -9294,7 +9324,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Empty invitation inbox through acceptance and removal. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {
@@ -9306,7 +9337,7 @@
       "need": "Navigate without friction",
       "implementation": "prototype",
       "verification": "Keyboard and mobile width journeys, contrast and system theme",
-      "evidence": "evidence/P13",
+      "evidence": "docs/commercial/rc4-evidence.md",
       "source": [
         "apps/frontend/src/components/new-layout/logo.tsx"
       ],
@@ -9318,7 +9349,8 @@
         "P00",
         "P02"
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "scope": "Four rendered profiles checked for horizontal overflow. Cross-surface keyboard, theme and accessibility acceptance remains open.",
       "scenario": "P13"
     },
     {

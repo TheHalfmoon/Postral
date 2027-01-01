@@ -1235,6 +1235,134 @@
     "evidence": "evidence/P05/paired.json",
     "scope": "Controlled OpenAI-compatible writing and interrupted draft retention. Native consent and fallback remain open."
   },
+  "PR-UX-2401": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Home and localized registration handoff. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2402": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Trial enrollment and first workspace after activation. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2403": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Organization metrics, keyboard shortcuts and subscription reload. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2404": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Client switching and scoped drafts. Global brand switching remains open. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2405": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Wired channel menu and paired nickname, group, disable and enable routes only. Rendered management remains open. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2406": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Compose, recover and explicitly save a bilingual draft. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2407": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Held timeline, reschedule and cancel. Full calendar grid remains open. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2408": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Upload, tenant denial and private media digest. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2409": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Saved draft selection and copying a queued post. Searchable library remains open. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2410": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Three campaign drafts and per-post review. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2414": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Team invitation inbox and mail preferences. Unified notifications remain open. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2416": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Local model protocol, per-attempt consent and draft transfer. No model quality claim. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2417": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Wired automation controls and paired rule lifecycle only. Rendered automation remains open. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2418": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Preference conflict and post-restart persistence. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2419": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Offline popup handoff to a selected destination. Full integrations catalog remains open. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2424": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Keyboard conflict recovery and focus transfer. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2425": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Shared panel and button styles across the owner tools. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2426": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Phone and desktop width checks in two languages. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2427": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Enter moved focus to each of seven tools. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2428": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Ranked clients, unavailable values and scoped daily totals. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2429": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Seven owner destinations without a page change. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2430": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Original Postral symbol on the public site with tested asset references. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2431": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Wordmark in the public header and localized entry paths. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2433": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Public icon declaration and tested asset resolution. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2434": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Two language typesetting at desktop and mobile widths. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2435": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Ink, paper and accent roles in actual owner screens. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2437": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Local CSS variables. Consolidated cross-product tokens remain open. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2438": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Public light scheme. User preference and full theme coverage remain open. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2440": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Trial loading indicator and pending submission guard. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2441": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Stale draft error with recoverable edits and keyboard resume. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2442": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Empty invitation inbox through acceptance and removal. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
+  "PR-UX-2443": {
+    "evidence": "docs/commercial/rc4-evidence.md",
+    "scope": "Four rendered profiles checked for horizontal overflow. Cross-surface keyboard, theme and accessibility acceptance remains open."
+  },
   "PR-DATA-2512": {
     "evidence": "docs/commercial/rc4-evidence.md",
     "scope": "Cloud media library and scoped archive isolation. Seven-brand mixed-failure work remains."
