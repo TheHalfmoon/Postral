@@ -161,6 +161,12 @@ jobs:
       - name: Validate Windows GUI properties and build the engineering installer
         if: runner.os == 'Windows'
         run: node tools/desktop-package.cjs target/debug/postral-desktop.exe
+      - name: Rehearse per-user installation, upgrade and removal with SQLite retention
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          POSTRAL_RUNNER_TYPE: ${{ runner.environment }}
+        run: ./tools/windows-lifecycle.ps1
       - name: Report macOS binary architecture
         if: runner.os == 'macOS'
         run: file target/debug/postral-desktop
