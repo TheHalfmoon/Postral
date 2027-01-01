@@ -140,10 +140,6 @@ def configure():
         TEMPORAL_NAMESPACE="default", STORAGE_PROVIDER="local", UPLOAD_DIRECTORY=str(LAB / "uploads"),
         NEXT_PUBLIC_UPLOAD_STATIC_DIRECTORY="/uploads",
         # All social queues stay off. The retained worker runs main and the email queues.
-        POSTRAL_PREVIEW_OFFER=json.dumps(dict(
-            version=json.loads((ROOT/'libraries/helpers/src/commercial/catalog.json').read_bytes())['version'],
-            plan='business',cycle='monthly',code='LAB-15',percent=15,
-            starts='2020-01-01T00:00:00Z',ends='2099-01-01T00:00:00Z')),
         EXCLUDE_QUEUE=",".join(sorted({p.split("-")[0] for file in
             (ROOT / "libraries/nestjs-libraries/src/integrations/social").glob("*.provider.ts")
             for p in re.findall(r"^\s*(?:override )?identifier = '([^']+)'", file.read_text(), re.M)})),
@@ -442,6 +438,10 @@ def check_dependencies(*expected_down):
 def main():
     if not stage("isolated namespace and free ports", configure):
         return
+    os.environ['POSTRAL_PREVIEW_OFFER']=json.dumps(dict(
+            version=json.loads((ROOT/'libraries/helpers/src/commercial/catalog.json').read_bytes())['version'],
+            plan='business',cycle='monthly',code='LAB-15',percent=15,
+            starts='2020-01-01T00:00:00Z',ends='2099-01-01T00:00:00Z'))
     # Keep these independent checks off the application configuration.
     test_env = {key: os.environ[key] for key in ("PATH", "LANG", "HOME", "TMPDIR", "TZ")}
     test_env["NODE_ENV"] = "test"
