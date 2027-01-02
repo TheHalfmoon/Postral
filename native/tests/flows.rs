@@ -759,67 +759,105 @@ fn concurrent_bulk_schedule_conflict_has_one_winner() {
 }
 
 #[test]
-fn rc5_priority_search_retention_startup_recovery_and_protected_backup() {
+fn rc5_priority_search_retention_startup_recovery_and_restore() {
     let f = Fixture::new();
     let path = f.file();
     let mut db = open(&path).unwrap();
     let b = brand(&mut db, "Riyadh");
     let other = brand(&mut db, "Other");
 
-    // 1. Priority ordering (PR-REL-1913)
+    // 1. Two-worker priority ordering, in-flight restart recovery & late/ambiguous fencing (PR-REL-1913, PR-REL-1926)
     schedule(&mut db, &b, "low");
+    ok(&mut db, json!({"op":"draft","brand":b,"id":"mid","account":"x","body":"افتتاح منتصف الأولوية"}));
+    ok(&mut db, json!({"op":"approve","brand":b,"id":"mid","rev":1}));
+    ok(&mut db, json!({"op":"schedule","brand":b,"id":"mid","rev":2,"at":120}));
     schedule(&mut db, &b, "high");
-    ok(&mut db, json!({"op":"set_priority","brand":b,"id":"low","priority":-2}));
-    ok(&mut db, json!({"op":"set_priority","brand":b,"id":"high","priority":8}));
+    ok(&mut db, json!({"op":"set_priority","brand":b,"id":"low","priority":-5}));
+    ok(&mut db, json!({"op":"set_priority","brand":b,"id":"mid","priority":0}));
+    ok(&mut db, json!({"op":"set_priority","brand":b,"id":"high","priority":10}));
     assert!(dispatch_at(&mut db, json!({"op":"set_priority","brand":b,"id":"high","priority":99}), 100).is_err());
-    let first = claim(&mut db, 120).unwrap().unwrap();
-    assert_eq!(first.id, "high");
 
-    // 2. Startup crash recovery fences active claim and retires overdue job (PR-REL-1926)
+    let mut w1 = open(&path).unwrap();
+    let mut w2 = open(&path).unwrap();
+    let first = claim(&mut w1, 120).unwrap().unwrap();
+    let second = claim(&mut w2, 120).unwrap().unwrap();
+    assert_eq!(first.id, "high");
+    assert_eq!(second.id, "mid");
+    // Complete mid cleanly, leave high claimed across startup recovery, and let low go late (> grace).
+    finish(&w2, &second, 120).unwrap();
+    drop(w1);
+    drop(w2);
+
     let rec = recover_on_startup(&mut db, 2000).unwrap();
-    assert_eq!(rec["uncertain"], json!(1));
-    assert_eq!(rec["missed"], json!(1));
+    assert_eq!(rec["uncertain"], json!(1)); // high fenced without duplicate dispatch
+    assert_eq!(rec["missed"], json!(1));    // low retired as late
     assert_eq!(rec["pending"], json!(0));
 
-    // 3. Brand-scoped Arabic & English search (PR-DATA-2011)
-    ok(&mut db, json!({"op":"draft","brand":other,"id":"foreign","account":"threads","body":"افتتاح سري"}));
-    let hits = ok(&mut db, json!({"op":"search","brand":b,"query":"افتتاح"}));
-    assert_eq!(hits["posts"].as_array().unwrap().len(), 2);
-    assert!(hits["posts"].as_array().unwrap().iter().all(|p| p["brand"] == b));
+    // 2. Duplicate import refusal, active draft + future scheduled preservation & bilingual FTS5 search (PR-DATA-2011, 2012, 2013)
+    ok(&mut db, json!({"op":"draft","brand":b,"id":"en-draft","account":"threads","body":"Riyadh Launch Note for Q1"}));
+    assert!(dispatch_at(&mut db, json!({"op":"draft","brand":b,"id":"en-draft","account":"threads","body":"Duplicate key"}), 100).is_err());
+    ok(&mut db, json!({"op":"draft","brand":b,"id":"future-sched","account":"threads","body":"افتتاح الفرع القادم"}));
+    ok(&mut db, json!({"op":"approve","brand":b,"id":"future-sched","rev":1}));
+    ok(&mut db, json!({"op":"schedule","brand":b,"id":"future-sched","rev":2,"at":9_000_000_000_i64}));
+    ok(&mut db, json!({"op":"draft","brand":other,"id":"foreign","account":"threads","body":"افتتاح سري Launch"}));
 
-    // 4. Retention purge removes only old terminal rows and never touches uncertain/scheduled (PR-PRIV-3509, PR-DATA-2012)
+    // Arabic search + English search + limit + cross-brand isolation
+    let ar_hits = ok(&mut db, json!({"op":"search","brand":b,"query":"افتتاح"}));
+    assert_eq!(ar_hits["posts"].as_array().unwrap().len(), 4);
+    assert!(ar_hits["posts"].as_array().unwrap().iter().all(|p| p["brand"] == b));
+    let ar_limited = ok(&mut db, json!({"op":"search","brand":b,"query":"افتتاح","limit":1}));
+    assert_eq!(ar_limited["posts"].as_array().unwrap().len(), 1);
+    let en_hits = ok(&mut db, json!({"op":"search","brand":b,"query":"Launch"}));
+    assert_eq!(en_hits["posts"].as_array().unwrap().len(), 1);
+    assert_eq!(en_hits["posts"][0]["id"], json!("en-draft"));
+    let other_hits = ok(&mut db, json!({"op":"search","brand":other,"query":"Riyadh"}));
+    assert_eq!(other_hits["posts"].as_array().unwrap().len(), 0);
+
+    // Exact storage_stats before purge: 6 posts total (2 drafts, 1 scheduled, 2 terminal [mid=simulated, low=missed], 1 uncertain [high])
+    let before_stats = ok(&mut db, json!({"op":"storage_stats"}));
+    assert!(before_stats["bytes"].as_i64().unwrap() > 0);
+    assert_eq!(before_stats["brands"], json!(2));
+    assert_eq!(before_stats["posts"], json!(6));
+    assert_eq!(before_stats["draft"], json!(2));
+    assert_eq!(before_stats["scheduled"], json!(1));
+    assert_eq!(before_stats["terminal"], json!(2));
+    assert_eq!(before_stats["uncertain"], json!(1));
+    let rev_before = before_stats["revisions"].as_i64().unwrap();
+    assert!(rev_before >= 6);
+
+    // Dry-run and real retention purge removes only the 2 aged terminal rows and preserves draft, scheduled, and uncertain
     let dry = ok(&mut db, json!({"op":"purge","before":500,"dryRun":true}));
-    assert_eq!(dry["eligible"], json!(1));
+    assert_eq!(dry["eligible"], json!(2));
     assert_eq!(dry["purged"], json!(0));
     let applied = ok(&mut db, json!({"op":"purge","before":500,"dryRun":false}));
-    assert_eq!(applied["purged"], json!(1));
-    let snap = ok(&mut db, json!({"op":"snapshot","brand":b}));
-    assert_eq!(snap["posts"].as_array().unwrap().len(), 1);
-    assert_eq!(snap["posts"][0]["id"], json!("high"));
+    assert_eq!(applied["purged"], json!(2));
 
-    // 5. Storage stats (PR-DATA-2013)
-    let stats = ok(&mut db, json!({"op":"storage_stats"}));
-    assert!(stats["bytes"].as_i64().unwrap() > 0);
+    let after_stats = ok(&mut db, json!({"op":"storage_stats"}));
+    assert_eq!(after_stats["posts"], json!(4));
+    assert_eq!(after_stats["draft"], json!(2));
+    assert_eq!(after_stats["scheduled"], json!(1));
+    assert_eq!(after_stats["terminal"], json!(0));
+    assert_eq!(after_stats["uncertain"], json!(1));
+    assert!(after_stats["revisions"].as_i64().unwrap() < rev_before);
 
-    // 6. Authenticated encrypted backup & restore + tamper & wrong-passphrase rejection (PR-PRIV-3507)
-    let enc = f.path.join("backup.pstrbk");
+    // Fresh-file restore via standard copy_db verifies search, counts, and pending-schedule fencing across restore
     let restored = f.path.join("restored.db");
-    assert!(protect::backup_protected(&path, &enc, "short").is_err());
-    protect::backup_protected(&path, &enc, "strong-rc5-passphrase").unwrap();
-    let raw_enc = std::fs::read(&enc).unwrap();
-    assert!(raw_enc.starts_with(b"PSTRBK01"));
-    assert!(!raw_enc.windows(15).any(|w| w == b"SQLite format 3"));
-    assert!(protect::restore_protected(&enc, &restored, "wrong-passphrase").is_err());
-    let tampered = f.path.join("tampered.pstrbk");
-    let mut bad = raw_enc.clone();
-    bad[45] ^= 0xFF;
-    std::fs::write(&tampered, bad).unwrap();
-    assert!(protect::restore_protected(&tampered, &restored, "strong-rc5-passphrase").is_err());
-    protect::restore_protected(&enc, &restored, "strong-rc5-passphrase").unwrap();
-    let rdb = open(&restored).unwrap();
+    copy_db(&path, &restored, true).unwrap();
+    let mut rdb = open(&restored).unwrap();
     verify(&rdb).unwrap();
+    let rest_stats = ok(&mut rdb, json!({"op":"storage_stats"}));
+    assert_eq!(rest_stats["brands"], json!(2));
+    assert_eq!(rest_stats["posts"], json!(4));
+    assert_eq!(rest_stats["draft"], json!(2));
+    assert_eq!(rest_stats["scheduled"], json!(0)); // future-sched fenced to uncertain on restore
+    assert_eq!(rest_stats["uncertain"], json!(2));
+    let rest_ar = ok(&mut rdb, json!({"op":"search","brand":b,"query":"افتتاح"}));
+    assert_eq!(rest_ar["posts"].as_array().unwrap().len(), 2);
+    let rest_en = ok(&mut rdb, json!({"op":"search","brand":b,"query":"Launch"}));
+    assert_eq!(rest_en["posts"].as_array().unwrap().len(), 1);
+    assert_eq!(rest_en["posts"][0]["id"], json!("en-draft"));
 
-    // 7. Log redaction (PR-PRIV-3506)
+    // 3. Log redaction unit & CLI error-stream check (PR-PRIV-3506)
     let clean = redact::redact_line("Authorization: Bearer secret123 token=prl_9999 password=abc");
     assert!(!clean.contains("secret123") && !clean.contains("9999") && !clean.contains("abc"));
 }

@@ -99,6 +99,10 @@ BEGIN
   INSERT INTO postral.media_folder_item(org,space,media,folder) VALUES('a',sid1,mid,folder_id);
   INSERT INTO postral.media_derivative(org,space,media,preset,status,mime,width,height)
     VALUES('a',sid1,mid,'square_1x1','ready','image/webp',100,100);
+  BEGIN
+    PERFORM postral.purge_media('a','other',sid1,mid);
+    RAISE EXCEPTION 'non-owner purged media';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   IF NOT postral.purge_media('a','owner',sid1,mid) THEN RAISE EXCEPTION 'purge_media returned false'; END IF;
   IF EXISTS(SELECT FROM public."Media" WHERE id=mid)
      OR EXISTS(SELECT FROM postral.workspace_media WHERE media=mid)
@@ -113,6 +117,10 @@ BEGIN
     VALUES('a','ENT-2027-001',250,40,500,'annual_invoice','rc5-op',now(),now()+interval '365 days');
   INSERT INTO postral.tax_profile(org,country_code,tax_scheme,rate_bps,tax_inclusive)
     VALUES('a','SA','zatca',1500,false);
+  BEGIN
+    PERFORM postral.grant_subscription('a','owner','agency',now()+interval '90 days','Unauthorized grant');
+    RAISE EXCEPTION 'non-operator granted subscription';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   gid := postral.grant_subscription('a','rc5-op','agency',now()+interval '90 days','Engineering evaluation grant');
   IF gid IS NULL THEN RAISE EXCEPTION 'grant_subscription failed'; END IF;
   INSERT INTO postral.cancellation_feedback(org,actor,reason,detail,retention_offer_shown,retention_offer_accepted)
@@ -133,8 +141,12 @@ BEGIN
   -- 6. Retention policy, support tickets and single local scheduler authority (035.sql)
   INSERT INTO postral.retention_policy(org,draft_days,media_days,analytics_days) VALUES('a',30,30,90);
   UPDATE postral.draft_revision SET created_at = now() - interval '45 days' WHERE post=post_id AND autosave=true;
+  UPDATE postral.attribution_event SET occurred_at = now() - interval '120 days' WHERE org='a' AND campaign=utm_id AND kind='click';
   pruned := postral.apply_retention('a','owner');
-  IF pruned <> 1 THEN RAISE EXCEPTION 'expected 1 pruned autosave revision, got %', pruned; END IF;
+  IF pruned <> 2 THEN RAISE EXCEPTION 'expected 2 pruned records (1 autosave + 1 aged attribution), got %', pruned; END IF;
+  IF (SELECT count(*) FROM postral.attribution_event WHERE org='a' AND campaign=utm_id) <> 1 THEN
+    RAISE EXCEPTION 'recent attribution event was unexpectedly pruned';
+  END IF;
   INSERT INTO postral.support_ticket(org,requester,category,subject,redacted_ref)
     VALUES('a','owner','publishing','Delivery receipt confirmation','job-ref-001');
   INSERT INTO postral.client_pairing(org,actor,device_label,platform,token_digest,scheduler_authority)

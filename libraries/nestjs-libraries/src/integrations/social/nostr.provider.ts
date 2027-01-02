@@ -139,7 +139,7 @@ export class NostrProvider extends SocialAbstract implements SocialProvider {
 
         await relayInstance.publish(event);
         const all = await value;
-        if (all?.id === event.id || event?.id) {
+        if (all?.id === event.id) {
           confirmed = String(event.id);
         }
       } catch {

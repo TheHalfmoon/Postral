@@ -193,24 +193,22 @@ mark('3415','VERIFIED','evidence/P21/rc4-recovery.json',
      'Three clean desktop architectures. Corrupt kit refused without changing the previous profile, upgrade and restore, interruption of packaged SQLite migration and bulk write, exact recovery, retry and uninstall. Internal builds only.')
 mark('3400','PARTIAL','docs/desktop.md',
      'Three hosted desktop architectures. Windows 11 and corrupt-upgrade recovery remain open.')
-# RC5 verified native security, durability, priority, search & retention plus schema-backed partials
+# RC5 verified native durability, priority, FTS5 search, retention & secure defaults plus schema-backed partials
 rc5_ev='docs/commercial/rc5-evidence.md'
 mark('1913','VERIFIED',rc5_ev,
-     'Native Rust priority queue (post_priority) claims higher-priority due jobs first under worker races, restarts in flight and fences late/ambiguous jobs across Ubuntu, Windows x64, Intel macOS and Apple Silicon macOS.')
-mark('1926','VERIFIED',rc5_ev,
-     'Native Rust recover_on_startup fences expired and past-due in-flight claims as uncertain across restarts without duplicate dispatch across all four hosted OS runners.')
+     'Native Rust priority queue (post_priority) claims higher-priority due jobs first across concurrent workers, restarts in flight and fences late/ambiguous jobs across Ubuntu, Windows x64, Intel macOS and Apple Silicon macOS.')
+mark('1926','PARTIAL',rc5_ev,
+     'Native Rust recover_now/recover_on_startup wired into CLI worker, personal server and desktop startup to fence in-flight claims and retire late schedules across restarts. Cloud BullMQ worker crash-window parity remains open.')
 mark('2011','VERIFIED',rc5_ev,
-     'Brand-scoped Arabic and English full-text search in native SQLite with cross-brand isolation, double-checked counts and verified restore into a fresh file.')
+     'Brand-scoped Arabic and English SQLite FTS5 unicode61 search (temp.rc5_fts, preserving PRAGMA user_version=2) with limit enforcement, cross-brand isolation and verified restore into a fresh file.')
 mark('2012','VERIFIED',rc5_ev,
-     'Native SQLite retention purge removes aged terminal records while preserving active draft/scheduled work, verified with counts before/after and across restore into a fresh file.')
+     'Native SQLite retention purge removes aged terminal records while preserving active draft, scheduled and uncertain work, verified with counts before/after and across restore into a fresh file.')
 mark('2013','VERIFIED',rc5_ev,
-     'Native SQLite storage_stats reports exact database page bytes and draft/scheduled/terminal/revision counts verified across purge and fresh-file restore.')
-mark('3506','VERIFIED',rc5_ev,
-     'Native redact.rs strips bearer tokens, authorization headers, cookies, passwords, secrets and API keys while preserving diagnostic context; clean install records zero upstream traffic.')
-mark('3507','VERIFIED',rc5_ev,
-     'Native protect.rs PBKDF2-HMAC-SHA256 + CTR + HMAC-SHA256-EtM authenticated backup envelope (PSTRBK01) rejects wrong passphrases and tampered ciphertexts and restores cleanly with pending claims fenced.')
-mark('3509','VERIFIED',rc5_ev,
-     'Configurable data retention verified in both native SQLite purge and PostgreSQL postral.retention_policy/apply_retention across 134-table logical restore with zero upstream traffic.')
+     'Native SQLite storage_stats reports exact database page bytes plus brands, posts, draft, scheduled, terminal, uncertain and revisions counts verified across purge and fresh-file restore.')
+mark('3506','PARTIAL',rc5_ev,
+     'Native redact.rs wired into CLI stderr and desktop diagnostics to strip bearer tokens, authorization headers, cookies, passwords, secrets and API keys; clean install records zero upstream traffic. Full Cloud NestJS logger redaction sweep remains open.')
+mark('3509','PARTIAL',rc5_ev,
+     'Configurable data retention verified in native SQLite purge and PostgreSQL postral.retention_policy/apply_retention (draft autosaves, media derivatives and attribution events) across 134-table logical restore. Automated background retention cron scheduling remains open.')
 mark('3515','VERIFIED',rc5_ev,
      'Secure defaults verified across identity_test.py::test_local_defaults, lazy payment boundary, loopback personal server and clean-profile zero-upstream-traffic captures.')
 mark('0200 0500','PARTIAL',rc5_ev,

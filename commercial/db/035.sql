@@ -46,7 +46,7 @@ REVOKE ALL ON postral.client_pairing FROM PUBLIC;
 
 CREATE FUNCTION postral.apply_retention(tenant text, person text)
 RETURNS int LANGUAGE plpgsql AS $$
-DECLARE policy postral.retention_policy%ROWTYPE; removed int := 0;
+DECLARE policy postral.retention_policy%ROWTYPE; r1 int := 0; r2 int := 0; r3 int := 0;
 BEGIN
   IF postral.member_role(tenant,person) IS DISTINCT FROM 'SUPERADMIN' THEN
     RAISE EXCEPTION 'owner required' USING ERRCODE='42501';
@@ -58,9 +58,21 @@ BEGIN
     WHERE org=tenant AND autosave = true
       AND created_at < clock_timestamp() - (policy.draft_days * interval '1 day')
     RETURNING id
-  ) SELECT count(*) INTO removed FROM pruned;
-  INSERT INTO postral.audit(org,actor,action,target) VALUES(tenant,person,'retention-applied',removed::text);
-  RETURN removed;
+  ) SELECT count(*) INTO r1 FROM pruned;
+  WITH pruned_media AS (
+    DELETE FROM postral.media_derivative
+    WHERE org=tenant
+      AND created_at < clock_timestamp() - (policy.media_days * interval '1 day')
+    RETURNING id
+  ) SELECT count(*) INTO r2 FROM pruned_media;
+  WITH pruned_attr AS (
+    DELETE FROM postral.attribution_event
+    WHERE org=tenant
+      AND occurred_at < clock_timestamp() - (policy.analytics_days * interval '1 day')
+    RETURNING id
+  ) SELECT count(*) INTO r3 FROM pruned_attr;
+  INSERT INTO postral.audit(org,actor,action,target) VALUES(tenant,person,'retention-applied',(r1 + r2 + r3)::text);
+  RETURN r1 + r2 + r3;
 END $$;
 REVOKE ALL ON FUNCTION postral.apply_retention(text,text) FROM PUBLIC;
 

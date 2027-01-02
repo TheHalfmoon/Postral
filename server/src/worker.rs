@@ -60,6 +60,7 @@ pub fn start(dir: &Path) -> Result<(Worker, JoinHandle<()>), super::Error> {
     lock.try_lock()
         .map_err(|_| io::Error::other("Personal profile is already in use or cannot be locked"))?;
     let mut db = postral::open(&dir.join("personal.sqlite3")).map_err(io::Error::other)?;
+    let _ = postral::recover_now(&mut db).map_err(io::Error::other)?;
     let (queue, incoming) = mpsc::sync_channel::<Task>(16);
     let heartbeat = Arc::new(Mutex::new(None));
     let worker = Worker {

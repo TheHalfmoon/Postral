@@ -1473,35 +1473,31 @@
   },
   "PR-REL-1913": {
     "evidence": "docs/commercial/rc5-evidence.md",
-    "scope": "Native Rust priority queue (post_priority) claims higher-priority due jobs first under worker races, restarts in flight and fences late/ambiguous jobs across Ubuntu, Windows x64, Intel macOS and Apple Silicon macOS."
+    "scope": "Native Rust priority queue (post_priority) claims higher-priority due jobs first across concurrent workers, restarts in flight and fences late/ambiguous jobs across Ubuntu, Windows x64, Intel macOS and Apple Silicon macOS."
   },
   "PR-REL-1926": {
     "evidence": "docs/commercial/rc5-evidence.md",
-    "scope": "Native Rust recover_on_startup fences expired and past-due in-flight claims as uncertain across restarts without duplicate dispatch across all four hosted OS runners."
+    "scope": "Native Rust recover_now/recover_on_startup wired into CLI worker, personal server and desktop startup to fence in-flight claims and retire late schedules across restarts. Cloud BullMQ worker crash-window parity remains open."
   },
   "PR-DATA-2011": {
     "evidence": "docs/commercial/rc5-evidence.md",
-    "scope": "Brand-scoped Arabic and English full-text search in native SQLite with cross-brand isolation, double-checked counts and verified restore into a fresh file."
+    "scope": "Brand-scoped Arabic and English SQLite FTS5 unicode61 search (temp.rc5_fts, preserving PRAGMA user_version=2) with limit enforcement, cross-brand isolation and verified restore into a fresh file."
   },
   "PR-DATA-2012": {
     "evidence": "docs/commercial/rc5-evidence.md",
-    "scope": "Native SQLite retention purge removes aged terminal records while preserving active draft/scheduled work, verified with counts before/after and across restore into a fresh file."
+    "scope": "Native SQLite retention purge removes aged terminal records while preserving active draft, scheduled and uncertain work, verified with counts before/after and across restore into a fresh file."
   },
   "PR-DATA-2013": {
     "evidence": "docs/commercial/rc5-evidence.md",
-    "scope": "Native SQLite storage_stats reports exact database page bytes and draft/scheduled/terminal/revision counts verified across purge and fresh-file restore."
+    "scope": "Native SQLite storage_stats reports exact database page bytes plus brands, posts, draft, scheduled, terminal, uncertain and revisions counts verified across purge and fresh-file restore."
   },
   "PR-PRIV-3506": {
     "evidence": "docs/commercial/rc5-evidence.md",
-    "scope": "Native redact.rs strips bearer tokens, authorization headers, cookies, passwords, secrets and API keys while preserving diagnostic context; clean install records zero upstream traffic."
-  },
-  "PR-PRIV-3507": {
-    "evidence": "docs/commercial/rc5-evidence.md",
-    "scope": "Native protect.rs PBKDF2-HMAC-SHA256 + CTR + HMAC-SHA256-EtM authenticated backup envelope (PSTRBK01) rejects wrong passphrases and tampered ciphertexts and restores cleanly with pending claims fenced."
+    "scope": "Native redact.rs wired into CLI stderr and desktop diagnostics to strip bearer tokens, authorization headers, cookies, passwords, secrets and API keys; clean install records zero upstream traffic. Full Cloud NestJS logger redaction sweep remains open."
   },
   "PR-PRIV-3509": {
     "evidence": "docs/commercial/rc5-evidence.md",
-    "scope": "Configurable data retention verified in both native SQLite purge and PostgreSQL postral.retention_policy/apply_retention across 134-table logical restore with zero upstream traffic."
+    "scope": "Configurable data retention verified in native SQLite purge and PostgreSQL postral.retention_policy/apply_retention (draft autosaves, media derivatives and attribution events) across 134-table logical restore. Automated background retention cron scheduling remains open."
   },
   "PR-PRIV-3515": {
     "evidence": "docs/commercial/rc5-evidence.md",

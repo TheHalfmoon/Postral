@@ -122,7 +122,7 @@ fn diagnostic(stage: &str) {
     if cfg!(all(target_os = "macos", debug_assertions))
         && env::args_os().any(|a| a == "--verify-studio")
     {
-        eprintln!("STUDIO_STAGE {stage}");
+        eprintln!("STUDIO_STAGE {}", postral::redact::redact_line(stage));
     }
 }
 
@@ -135,7 +135,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     fs::create_dir_all(dir)?;
     #[cfg(not(target_os = "macos"))]
     let profile = dir.join("WebView2");
-    let db = Arc::new(Mutex::new(postral::open(&path).map_err(io::Error::other)?));
+    let mut conn = postral::open(&path).map_err(io::Error::other)?;
+    let _ = postral::recover_now(&mut conn).map_err(io::Error::other)?;
+    let db = Arc::new(Mutex::new(conn));
     let background = env::args_os().any(|arg| arg == "--background");
     let keep_running = !env::args_os().any(|arg| arg == "--exit-on-close");
 

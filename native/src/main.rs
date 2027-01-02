@@ -59,10 +59,13 @@ fn run() -> Result<(), String> {
             match cmd {
                 "mcp" => return agents::mcp(&mut db, arg(&a, 1)?),
                 "tick" => json!({"simulated":postral::tick(&mut db)?}),
-                "worker" => loop {
-                    postral::tick(&mut db)?;
-                    std::thread::sleep(std::time::Duration::from_secs(3));
-                },
+                "worker" => {
+                    let _ = postral::recover_now(&mut db)?;
+                    loop {
+                        postral::tick(&mut db)?;
+                        std::thread::sleep(std::time::Duration::from_secs(3));
+                    }
+                }
                 "json" => {
                     let mut data = Vec::new();
                     io::stdin()
@@ -85,7 +88,7 @@ fn run() -> Result<(), String> {
 }
 fn main() {
     if let Err(e) = run() {
-        eprintln!("{e}");
+        eprintln!("{}", postral::redact::redact_line(&e));
         std::process::exit(1)
     }
 }

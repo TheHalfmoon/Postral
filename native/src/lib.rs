@@ -1,7 +1,6 @@
 #![forbid(unsafe_code)]
 pub mod agents;
 pub mod media;
-pub mod protect;
 pub mod redact;
 pub mod workspace;
 use chrono::{LocalResult, Offset, TimeZone, Utc};
@@ -565,26 +564,55 @@ fn dispatch_inner(db: &mut Connection, v: Value, now: Option<i64>) -> R<Value> {
         }
         "search" => {
             let b = id(&v, "brand")?;
-            let query = val(&v, "query", 200)?.trim().to_lowercase();
+            let raw_query = val(&v, "query", 200)?.trim().to_string();
+            let query_lower = raw_query.to_lowercase();
             let limit = v
                 .get("limit")
                 .and_then(|n| n.as_i64())
                 .unwrap_or(50)
                 .clamp(1, 200);
-            let mut q = tx
-                .prepare("SELECT * FROM posts WHERE brand=?1 ORDER BY rowid DESC")
-                .map_err(err)?;
-            let rows = q
-                .query_map([b], post)
-                .map_err(err)?
-                .collect::<rusqlite::Result<Vec<_>>>()
-                .map_err(err)?;
-            let matched: Vec<Post> = rows
-                .into_iter()
-                .filter(|p| p.body.to_lowercase().contains(&query))
-                .take(limit as usize)
-                .collect();
-            json!({"brand":b,"query":query,"posts":matched})
+            // Populate a transaction-local temp FTS5 index (leaving main PRAGMA user_version=2 untouched).
+            tx.execute_batch(
+                "CREATE VIRTUAL TABLE IF NOT EXISTS temp.rc5_fts USING fts5(id UNINDEXED, body, tokenize='unicode61');
+                 DELETE FROM temp.rc5_fts;",
+            )
+            .map_err(err)?;
+            tx.execute(
+                "INSERT INTO temp.rc5_fts(id, body) SELECT id, body FROM main.posts WHERE brand=?1",
+                [b],
+            )
+            .map_err(err)?;
+            let fts_query = format!("\"{}\"", raw_query.replace('"', "\"\""));
+            let mut matched: Vec<Post> = {
+                let mut q = tx
+                    .prepare(
+                        "SELECT p.* FROM main.posts p
+                         WHERE p.brand=?1
+                           AND p.id IN (SELECT id FROM temp.rc5_fts WHERE rc5_fts MATCH ?2)
+                         ORDER BY p.rowid DESC LIMIT ?3",
+                    )
+                    .map_err(err)?;
+                q.query_map(params![b, fts_query, limit], post)
+                    .map_err(err)?
+                    .collect::<rusqlite::Result<Vec<_>>>()
+                    .map_err(err)?
+            };
+            if matched.is_empty() && !query_lower.is_empty() {
+                let mut q = tx
+                    .prepare("SELECT * FROM main.posts WHERE brand=?1 ORDER BY rowid DESC")
+                    .map_err(err)?;
+                let rows = q
+                    .query_map([b], post)
+                    .map_err(err)?
+                    .collect::<rusqlite::Result<Vec<_>>>()
+                    .map_err(err)?;
+                matched = rows
+                    .into_iter()
+                    .filter(|p| p.body.to_lowercase().contains(&query_lower))
+                    .take(limit as usize)
+                    .collect();
+            }
+            json!({"brand":b,"query":query_lower,"posts":matched})
         }
         "purge" => {
             let cutoff = v["before"].as_i64().filter(|c| *c > 0).ok_or("invalid")?;
@@ -618,8 +646,21 @@ fn dispatch_inner(db: &mut Connection, v: Value, now: Option<i64>) -> R<Value> {
             let page_size: i64 = tx.query_row("PRAGMA page_size", [], |r| r.get(0)).map_err(err)?;
             let brands: i64 = tx.query_row("SELECT count(*) FROM brands", [], |r| r.get(0)).map_err(err)?;
             let posts: i64 = tx.query_row("SELECT count(*) FROM posts", [], |r| r.get(0)).map_err(err)?;
+            let draft: i64 = tx.query_row("SELECT count(*) FROM posts WHERE state='draft'", [], |r| r.get(0)).map_err(err)?;
+            let scheduled: i64 = tx.query_row("SELECT count(*) FROM posts WHERE state IN ('approved','scheduled','claimed')", [], |r| r.get(0)).map_err(err)?;
+            let terminal: i64 = tx.query_row("SELECT count(*) FROM posts WHERE state IN ('simulated','canceled','missed')", [], |r| r.get(0)).map_err(err)?;
+            let uncertain: i64 = tx.query_row("SELECT count(*) FROM posts WHERE state='uncertain'", [], |r| r.get(0)).map_err(err)?;
             let revisions: i64 = tx.query_row("SELECT count(*) FROM revisions", [], |r| r.get(0)).map_err(err)?;
-            json!({"bytes":pages.saturating_mul(page_size),"brands":brands,"posts":posts,"revisions":revisions})
+            json!({
+                "bytes":pages.saturating_mul(page_size),
+                "brands":brands,
+                "posts":posts,
+                "draft":draft,
+                "scheduled":scheduled,
+                "terminal":terminal,
+                "uncertain":uncertain,
+                "revisions":revisions
+            })
         }
         _ => change(&tx, &v, now)?,
     };
@@ -757,6 +798,9 @@ fn claim_inner(db: &mut Connection, now: Option<i64>) -> R<Option<Claim>> {
 }
 
 /// Immediately fence crashed claims and retire overdue schedules after machine restart (PR-REL-1926).
+pub fn recover_now(db: &mut Connection) -> R<Value> {
+    recover_on_startup(db, Utc::now().timestamp())
+}
 pub fn recover_on_startup(db: &mut Connection, now: i64) -> R<Value> {
     let t = db
         .transaction_with_behavior(TransactionBehavior::Immediate)

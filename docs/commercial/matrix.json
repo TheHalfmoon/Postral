@@ -4479,8 +4479,8 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "POST /commercial/media/:id/crop sharp aspect-ratio cropping, postral.media_derivative storage and media.tsx Crop 1:1 action wired and type-checked.",
-      "gap": "Execute live sharp crop HTTP roundtrip and interactive crop box UI.",
+      "implementation": "POST /commercial/media/:id/crop sharp aspect-ratio cropping (1080x1080 square_1x1 verified in rc5-controller-test.cjs), postral.media_derivative storage and media.tsx Crop 1:1 action wired and type-checked.",
+      "gap": "Add interactive crop box UI and browser roundtrip across all aspect presets.",
       "dependencies": [
         "CW03"
       ],
@@ -4489,6 +4489,7 @@
       "evidence": [
         "commercial/db/033.sql",
         "commercial/db/rc5-contracts.sql",
+        "commercial/db/rc5-controller-test.cjs",
         "apps/backend/src/api/routes/commercial-media.routes.ts",
         "apps/frontend/src/components/commercial/media.tsx",
         "docs/commercial/rc5-evidence.md"
@@ -7125,7 +7126,7 @@
       "reference": "Postral target for Performance-sensitive components. Compare the same request and recovery on original and native implementations before cutover.",
       "url": "https://docs.postiz.com/self-host/architecture.md",
       "source": [],
-      "implementation": "Rust/C image bridge, zero-dependency PBKDF2/CTR/HMAC backup encryption (protect.rs), log redaction (redact.rs) and 100k-row SQLite benchmarks verified across 4 runner OSes.",
+      "implementation": "Rust/C image bridge, SQLite FTS5 search, log redaction (redact.rs), startup recovery (recover_now) and 100k-row SQLite benchmarks verified across 4 runner OSes.",
       "gap": "Benchmark end-to-end cutover parity against TypeScript workers.",
       "dependencies": [
         "CW02",
@@ -7134,7 +7135,7 @@
       "order": "CW09",
       "acceptance": "Performance-sensitive components — Compare the same request and recovery on original and native implementations before cutover.",
       "evidence": [
-        "native/src/protect.rs",
+        "native/src/lib.rs",
         "native/src/redact.rs",
         "evidence/P20/bench.json",
         "docs/commercial/rc5-evidence.md"
@@ -7397,7 +7398,7 @@
       "source": [
         "docker-compose.yaml"
       ],
-      "implementation": "postral.client_pairing and POST /commercial/pairings pair and revoke synthetic clients with SHA-256 token digests under SUPERADMIN scope, verified in rc5-contracts.sql and 134-table logical restore.",
+      "implementation": "postral.client_pairing and CommercialRc5Routes.createPairing/revokePairing pair and revoke synthetic clients with SHA-256 token digests under SUPERADMIN scope (403 outsider, 404 repeat/outsider revoke, replacement pairing), verified in rc5-controller-test.cjs and 134-table logical restore.",
       "gap": "Controlled PostgreSQL, API route and 134-table logical restore acceptance. Live external merchant, object storage or physical device pairing remain separate.",
       "dependencies": [
         "CW02",
@@ -7408,6 +7409,7 @@
       "evidence": [
         "commercial/db/035.sql",
         "commercial/db/rc5-contracts.sql",
+        "commercial/db/rc5-controller-test.cjs",
         "apps/backend/src/api/routes/commercial-rc5.routes.ts",
         "apps/frontend/src/components/commercial/workspace-tools.tsx",
         "docs/commercial/rc5-evidence.md"
@@ -7422,7 +7424,7 @@
       "source": [
         "docker-compose.yaml"
       ],
-      "implementation": "Partial unique index single_local_authority on postral.client_pairing rejects a second active local scheduler authority per organization (unique_violation), and restore.sh confirms distinct postral.instance_id() after logical restore.",
+      "implementation": "Partial unique index single_local_authority on postral.client_pairing rejects a second active local scheduler authority per organization (409 Conflict in rc5-controller-test.cjs and unique_violation in rc5-contracts.sql), allows replacement after revocation, and restore.sh confirms distinct postral.instance_id() after logical restore.",
       "gap": "Controlled PostgreSQL, API route and 134-table logical restore acceptance. Live external merchant, object storage or physical device pairing remain separate.",
       "dependencies": [
         "CW02",
@@ -7433,6 +7435,7 @@
       "evidence": [
         "commercial/db/035.sql",
         "commercial/db/rc5-contracts.sql",
+        "commercial/db/rc5-controller-test.cjs",
         "commercial/db/restore.sh",
         "docs/commercial/rc5-evidence.md"
       ],
@@ -11733,7 +11736,7 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "postral.grant_subscription and POST /commercial/operations/grant-subscription enforce platform-operator authorization, activate tier/expiry, reflect in operator_revenue_summary and survive 134-table logical restore.",
+      "implementation": "postral.grant_subscription and CommercialRc5Routes.grantSubscription (POST /commercial/operations/grant-subscription) enforce platform-operator authorization (403 on non-operator/wrong header), activate tier/expiry, reflect in operator_revenue_summary and survive 134-table logical restore.",
       "gap": "Controlled PostgreSQL, API route and 134-table logical restore acceptance. Live external merchant, object storage or physical device pairing remain separate.",
       "dependencies": [
         "CW01"
@@ -11743,6 +11746,7 @@
       "evidence": [
         "commercial/db/034.sql",
         "commercial/db/rc5-contracts.sql",
+        "commercial/db/rc5-controller-test.cjs",
         "apps/backend/src/api/routes/commercial-rc5.routes.ts",
         "docs/commercial/rc5-evidence.md"
       ],
@@ -11757,7 +11761,7 @@
         "libraries/nestjs-libraries/src/integrations/integration.manager.ts"
       ],
       "implementation": "GET /public/v1/integrations and MCP integrationList expose boolean reconnectSuggested computed from disabled, refreshNeeded and page-selection state.",
-      "gap": "Scoped Public API v1 invocation and revocation parity verified on isolated stacks. Live external provider actions remain separate.",
+      "gap": "Exercise true and false reconnectSuggested states across OAuth token expiry and page-selection workflows.",
       "dependencies": [
         "CW03",
         "CW04",
@@ -11770,7 +11774,7 @@
         "evidence/P05/paired.json",
         "docs/commercial/rc5-evidence.md"
       ],
-      "readiness": "VERIFIED"
+      "readiness": "PARTIAL"
     },
     {
       "id": "DELTA-MOLT",
@@ -11801,7 +11805,7 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "postral.purge_media and DELETE /commercial/media/:id enforce owner scope and active-contribution refusal, removing media_derivative, media_folder_item, workspace_media WebP payload bytes and public.\"Media\" transactionally across 134-table restore.",
+      "implementation": "postral.purge_media and CommercialMediaRoutes.remove (DELETE /commercial/media/:id) enforce owner scope, action header and 409 active-contribution refusal, removing media_derivative, media_folder_item, workspace_media WebP payload bytes and public.\"Media\" transactionally across controller tests and 134-table restore.",
       "gap": "Controlled PostgreSQL, API route and 134-table logical restore acceptance. Live external merchant, object storage or physical device pairing remain separate.",
       "dependencies": [
         "CW03"
@@ -11811,6 +11815,7 @@
       "evidence": [
         "commercial/db/033.sql",
         "commercial/db/rc5-contracts.sql",
+        "commercial/db/rc5-controller-test.cjs",
         "apps/backend/src/api/routes/commercial-media.routes.ts",
         "docs/commercial/rc5-evidence.md"
       ],
@@ -11825,7 +11830,7 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "postral.cancellation_feedback and POST /commercial/cancellation-feedback enforce SUPERADMIN owner checks, record structured exit reasons and retention offer states, and survive 134-table logical restore.",
+      "implementation": "postral.cancellation_feedback and CommercialRc5Routes.cancellationFeedback (POST /commercial/cancellation-feedback) enforce SUPERADMIN owner and expectedOrg checks (403/409), record structured exit reasons and retention offer states, and survive 134-table logical restore.",
       "gap": "Controlled PostgreSQL, API route and 134-table logical restore acceptance. Live external merchant, object storage or physical device pairing remain separate.",
       "dependencies": [
         "CW01"
@@ -11835,6 +11840,7 @@
       "evidence": [
         "commercial/db/034.sql",
         "commercial/db/rc5-contracts.sql",
+        "commercial/db/rc5-controller-test.cjs",
         "apps/backend/src/api/routes/commercial-rc5.routes.ts",
         "docs/commercial/rc5-evidence.md"
       ],

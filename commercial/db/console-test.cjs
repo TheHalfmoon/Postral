@@ -383,6 +383,7 @@ async function run(db) {
   await require('./documents-test.cjs')(db,billing,org,owner,member,rejected);
   await require('./campaign-test.cjs')(db,routes,controllerClass,rejected);
   await require('./writing-test.cjs')(db,routes,controllerClass,rejected);
+  await require('./rc5-controller-test.cjs')(db,org,owner,member,created.spaceId,rejected);
   console.log('PASS Cloud controller + Prisma · counts, redaction, operator grant, single audit record and revocation');
 }
 

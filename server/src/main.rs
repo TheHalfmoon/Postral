@@ -187,6 +187,10 @@ async fn command(
                 | "cancel"
                 | "reopen"
                 | "history"
+                | "set_priority"
+                | "search"
+                | "purge"
+                | "storage_stats"
         )
     ) {
         return Err(StatusCode::BAD_REQUEST);

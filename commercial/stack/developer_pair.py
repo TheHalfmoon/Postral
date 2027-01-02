@@ -222,8 +222,11 @@ def mutations(token,org):
     assert isinstance(slot.get('date'), str) and 'T' in slot['date']
     lc_draft,=cli(token,'draft','cli-linked','threads','2030-04-10T12:00:00Z',stdin='Lifecycle v1 draft')
     lc_id=lc_draft['postId']
-    send('PUT', '/posts/'+lc_id+'/settings', 200, {'settings': {'__type': 'threads'}})
+    send('PUT', '/posts/'+lc_id+'/settings', 200, {'settings': {'__type': 'threads', 'made_with_ai': True}})
+    assert json.loads(app.sql("""SELECT settings FROM "Post" WHERE id=:'id' AND "organizationId"=:'org'""",id=lc_id,org=org)).get('made_with_ai') is True
+    app.sql("""UPDATE "Post" SET state='QUEUE' WHERE id=:'id' AND "organizationId"=:'org'""",id=lc_id,org=org)
     send('PUT', '/posts/'+lc_id+'/status', 200, {'status': 'draft'})
+    assert app.sql("""SELECT state FROM "Post" WHERE id=:'id' AND "organizationId"=:'org'""",id=lc_id,org=org) == 'DRAFT'
     app.sql("""UPDATE "Post" SET "releaseId"='missing' WHERE id=:'id' AND "organizationId"=:'org'""",id=lc_id,org=org)
     rel_out = send('PUT', '/posts/'+lc_id+'/release-id', 200, {'releaseId': 'rel-rc5-1'})
     assert rel_out.get('releaseId') == 'rel-rc5-1'
@@ -234,7 +237,7 @@ def mutations(token,org):
         VALUES ('cli-disposable','Disposable',:'org','cli-disp','threads','social','',false,true)""",org=org)
     listed = send('GET', '/integrations', 200)
     disp_row, = [x for x in listed if x['id'] == 'cli-disposable']
-    assert isinstance(disp_row.get('reconnectSuggested'), bool)
+    assert disp_row.get('reconnectSuggested') is False
     send('DELETE', '/integrations/cli-disposable', 200)
     assert app.sql("""SELECT count(*) FROM "Integration" WHERE id='cli-disposable' AND "organizationId"=:'org' AND "deletedAt" IS NOT NULL""",org=org) == '1'
     send('DELETE', '/posts/'+lc_id, 200)
@@ -256,7 +259,7 @@ def mutations(token,org):
         assert before==redis('--scan','--pattern','connectLink:*')
         capture('scopedMutations',link=201,expiring=True,removed=200,group=200,softDeleted=True,revoked=[401,401,401])
         capture('scopedV1Lifecycle',findSlot=200,settings=200,status=200,releaseId='rel-rc5-1',
-                triggerUnknown=404,deleteChannel=200,reconnectFlag=True,revoked=[401]*6)
+                triggerUnknown=404,deleteChannel=200,reconnectFlag=False,revoked=[401]*6)
     return withdrawn
 
 

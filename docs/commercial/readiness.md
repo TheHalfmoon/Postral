@@ -4,7 +4,7 @@
 
 **الجاهزية التجارية** · عدد شروط الإطلاق التي لا تزال بحاجة إلى التحقق هو 13 من أصل 32. يتطلب تفعيل الدفع والنشر الفعلي وإطلاق الخدمة موافقة مستقلة.
 
-[RC4 queue](rc4-queue.jsonl) · [Publishing qualification](rc4-providers.json) · [RC3 results](rc3-results.md) · [RC3 evidence](rc3-evidence.md) · [Execution queue](execution.jsonl) · [RC2 results](rc2-results.md) · [Founder actions](founder-actions.md) · [Master plan](Plan.md) · [Independent review](review.md) · [Commercial matrix](matrix.json) · [Bilingual dashboard](dashboard.html) · [Evidence and active blockers](verification.md) · [Operating procedure](operations.md)
+[RC5 results](rc5-results.md) · [RC5 evidence](rc5-evidence.md) · [RC5 queue](rc5-queue.jsonl) · [RC5 EGM review](rc5-review.md) · [RC4 queue](rc4-queue.jsonl) · [Publishing qualification](rc4-providers.json) · [RC3 results](rc3-results.md) · [RC3 evidence](rc3-evidence.md) · [Execution queue](execution.jsonl) · [RC2 results](rc2-results.md) · [Founder actions](founder-actions.md) · [Master plan](Plan.md) · [Independent review](review.md) · [Commercial matrix](matrix.json) · [Bilingual dashboard](dashboard.html) · [Evidence and active blockers](verification.md) · [Operating procedure](operations.md)
 
 Open the dashboard from a checkout to search in English or Arabic. GitHub displays its HTML source.
 
@@ -16,11 +16,11 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 19 | 0 | 4 | 9 |
 | Customer journeys | 25 | 19 | 0 | 6 | 0 |
-| Capabilities | 516 | 168 | 230 | 2 | 116 |
+| Capabilities | 516 | 167 | 231 | 2 | 116 |
 
 ## Preserved V1 records
 
-The [original report](../progress.md#requirements) records 54 verified requirements out of 455. The [comparison register](../parity.md) has 56 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
+The [original report](../progress.md#requirements) records 50 verified requirements out of 455. The [comparison register](../parity.md) has 56 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
 
 ## Release gates
 
@@ -99,7 +99,7 @@ The [original report](../progress.md#requirements) records 54 verified requireme
 | CW04 · Subscriptions and limits | 53 | 6 | 47 | 0 | 0 |
 | CW05 · Public pages, onboarding and consoles | 51 | 39 | 3 | 0 | 9 |
 | CW06 · Content, media and approvals | 66 | 17 | 28 | 0 | 21 |
-| CW07 · Channels and publishing | 66 | 1 | 36 | 0 | 29 |
+| CW07 · Channels and publishing | 66 | 0 | 37 | 0 | 29 |
 | CW08 · Analytics, AI and developer tools | 124 | 73 | 30 | 0 | 21 |
 | CW09 · Community and native clients | 15 | 2 | 12 | 1 | 0 |
 | CW10 · Operations, costs and privacy | 77 | 2 | 49 | 1 | 25 |
@@ -350,7 +350,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-14-02 | Image uploads | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
 | CP-14-03 | Video uploads | PARTIAL | Complete the full registered check. Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate. |
 | CP-14-04 | Media folders | PARTIAL | Add interactive folder tree browser UI and cross-client media move tests. |
-| CP-14-05 | Image cropping | PARTIAL | Execute live sharp crop HTTP roundtrip and interactive crop box UI. |
+| CP-14-05 | Image cropping | PARTIAL | Add interactive crop box UI and browser roundtrip across all aspect presets. |
 | CP-14-06 | Image resizing | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
 | CP-14-07 | Image editing | OPEN | Complete end-to-end verification and close differences for Image editing. |
 | CP-14-08 | Video trimming | VERIFIED | Controlled quota, ownership and FFmpeg trim path only. Customer-facing editing and deployed processors remain separate. |
@@ -456,7 +456,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-f3489d254d5c | self-host / Skool | OPEN | Complete end-to-end verification and close differences for self-host / Skool. |
 | DOC-a88050a477ca | self-host / Whop | OPEN | Complete end-to-end verification and close differences for self-host / Whop. |
 | DOC-846cb9df6b7b | self-host / Tumblr | OPEN | Complete end-to-end verification and close differences for self-host / Tumblr. |
-| DELTA-RENEW | Expose channel refresh requirements | VERIFIED | Scoped Public API v1 invocation and revocation parity verified on isolated stacks. Live external provider actions remain separate. |
+| DELTA-RENEW | Expose channel refresh requirements | PARTIAL | Exercise true and false reconnectSuggested states across OAuth token expiry and page-selection workflows. |
 | DELTA-MOLT | Reconnect existing Moltbook accounts | OPEN | Complete end-to-end verification and close differences for Reconnect existing Moltbook accounts. |
 | DELTA-META | Handle provider-requested disconnection | OPEN | Complete end-to-end verification and close differences for Handle provider-requested disconnection. |
 
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `57492140978b`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `26a87f1a1a29`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.

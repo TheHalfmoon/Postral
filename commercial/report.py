@@ -83,7 +83,7 @@ def render_markdown(matrix, legacy, fingerprint):
         "Live payments, social publication and production deployment require separate authorization.", "",
         f"**الجاهزية التجارية** · عدد شروط الإطلاق التي لا تزال بحاجة إلى التحقق هو {outstanding} "
         f"من أصل {len(matrix['gates'])}. يتطلب تفعيل الدفع والنشر الفعلي وإطلاق الخدمة موافقة مستقلة.", "",
-        "[RC4 queue](rc4-queue.jsonl) · [Publishing qualification](rc4-providers.json) · [RC3 results](rc3-results.md) · [RC3 evidence](rc3-evidence.md) · [Execution queue](execution.jsonl) · [RC2 results](rc2-results.md) · [Founder actions](founder-actions.md) · [Master plan](Plan.md) · [Independent review](review.md) · [Commercial matrix](matrix.json) · "
+        "[RC5 results](rc5-results.md) · [RC5 evidence](rc5-evidence.md) · [RC5 queue](rc5-queue.jsonl) · [RC5 EGM review](rc5-review.md) · [RC4 queue](rc4-queue.jsonl) · [Publishing qualification](rc4-providers.json) · [RC3 results](rc3-results.md) · [RC3 evidence](rc3-evidence.md) · [Execution queue](execution.jsonl) · [RC2 results](rc2-results.md) · [Founder actions](founder-actions.md) · [Master plan](Plan.md) · [Independent review](review.md) · [Commercial matrix](matrix.json) · "
         "[Bilingual dashboard](dashboard.html) · [Evidence and active blockers](verification.md) · [Operating procedure](operations.md)", "",
         "Open the dashboard from a checkout to search in English or Arabic. GitHub displays its HTML source.", "",
         "## Commercial scope", "",
