@@ -224,6 +224,7 @@ def mutations(token,org):
     lc_id=lc_draft['postId']
     send('PUT', '/posts/'+lc_id+'/settings', 200, {'settings': {'__type': 'threads'}})
     send('PUT', '/posts/'+lc_id+'/status', 200, {'status': 'draft'})
+    app.sql("""UPDATE "Post" SET "releaseId"='missing' WHERE id=:'id' AND "organizationId"=:'org'""",id=lc_id,org=org)
     rel_out = send('PUT', '/posts/'+lc_id+'/release-id', 200, {'releaseId': 'rel-rc5-1'})
     assert rel_out.get('releaseId') == 'rel-rc5-1'
     trigger_miss = send('POST', '/integration-trigger/cli-linked', 404, {'methodName': 'nonexistentTool', 'data': {}})
@@ -237,6 +238,9 @@ def mutations(token,org):
     send('DELETE', '/integrations/cli-disposable', 200)
     assert app.sql("""SELECT count(*) FROM "Integration" WHERE id='cli-disposable' AND "organizationId"=:'org' AND "deletedAt" IS NOT NULL""",org=org) == '1'
     send('DELETE', '/posts/'+lc_id, 200)
+    assert app.sql("""SELECT count(*) FROM "Post" WHERE id=:'id' AND "organizationId"=:'org' AND "deletedAt" IS NOT NULL AND "releaseId"='rel-rc5-1'""",id=lc_id,org=org) == '1'
+    app.sql("""DELETE FROM "Post" WHERE id=:'id' AND "organizationId"=:'org';
+               DELETE FROM "Integration" WHERE id='cli-disposable' AND "organizationId"=:'org'""",id=lc_id,org=org)
     def withdrawn(kept,capture):
         before=redis('--scan','--pattern','connectLink:*')
         send('POST',link,401,payload)
