@@ -728,7 +728,7 @@ def row(key,label,category,link=None,paths=None,work=None,reference=None):
     }
     if key in rc5_v1:
         lc=paired_support['scopedV1Lifecycle']
-        assert lc==dict(deleteChannel=200,findSlot=200,reconnectFlag=lc.get('reconnectFlag'),releaseId='rel-rc5-1',revoked=[401]*6,settings=200,status=200,triggerUnknown=404) and isinstance(lc.get('reconnectFlag'),bool)
+        assert lc==dict(deleteChannel=200,findSlot=200,reconnectFlag=False,releaseId='rel-rc5-1',revoked=[401]*6,settings=200,status=200,triggerUnknown=404)
         status='VERIFIED'
         implementation=rc5_v1[key]
         gap='Scoped Public API v1 invocation and revocation parity verified on isolated stacks. Live external provider actions remain separate.'

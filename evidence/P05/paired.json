@@ -1,11 +1,11 @@
 {
   "reference": "b951c4a4d88371733c160b680253590bb045d373",
-  "candidate": "d0902532b9aa4a10aa6ef3776e71aa5e6cc2f81e",
-  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53330122551",
+  "candidate": "a1f936c0c874338ab8b89ed003ee0f55ff7d6761",
+  "url": "https://github.com/TheHalfmoon/Postral/actions/runs/53336438950",
   "jobs": {
-    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53330122551/job/165158469171",
-    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53330122551/job/165158469541",
-    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53330122551/job/165163385154"
+    "runtime (reference)": "https://github.com/TheHalfmoon/Postral/actions/runs/53336438950/job/165178669073",
+    "runtime (candidate)": "https://github.com/TheHalfmoon/Postral/actions/runs/53336438950/job/165178669373",
+    "compare": "https://github.com/TheHalfmoon/Postral/actions/runs/53336438950/job/165183933390"
   },
   "supporting": {
     "clipRecovery": {
@@ -1385,7 +1385,7 @@
     "scopedV1Lifecycle": {
       "deleteChannel": 200,
       "findSlot": 200,
-      "reconnectFlag": true,
+      "reconnectFlag": false,
       "releaseId": "rel-rc5-1",
       "revoked": [
         401,

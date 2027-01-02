@@ -1,8 +1,8 @@
 {
-  "revision": "d0902532b9aa4a10aa6ef3776e71aa5e6cc2f81e",
+  "revision": "a1f936c0c874338ab8b89ed003ee0f55ff7d6761",
   "checks": {
     "engineering": {
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53330115009",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53338533587",
       "attempt": 1,
       "passed": [
         "Install the verified Windows kit on a second host",
@@ -13,14 +13,14 @@
       ]
     },
     "cloud": {
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53330126762",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53336442853",
       "attempt": 1,
       "passed": [
         "retained-stack"
       ]
     },
     "source-recovery": {
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53330130540",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53336447206",
       "attempt": 1,
       "passed": [
         "archive",
@@ -28,7 +28,7 @@
       ]
     },
     "paired": {
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53330122551",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53336438950",
       "attempt": 1,
       "passed": [
         "compare",
@@ -37,7 +37,7 @@
       ]
     },
     "macos-clean": {
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53330930689",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53337446705",
       "attempt": 1,
       "passed": [
         "install"
@@ -45,14 +45,14 @@
       "platform": "macos-15-intel"
     },
     "intel-build": {
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53330118649",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53336434971",
       "attempt": 1,
       "passed": [
         "rehearsal (macos-15-intel)"
       ]
     },
     "arm64-clean": {
-      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53330926918",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53340500333",
       "attempt": 1,
       "passed": [
         "install"
