@@ -4,7 +4,7 @@
   --surface: #ffffff;
   --accent: #c5fa8a;
   --border: #d7dfd2;
-  color-scheme: light dark;
+  color-scheme: light;
   flex: 1;
   min-width: 0;
   overflow: auto;
@@ -15,13 +15,6 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
   border-radius: 20px;
-}
-:global(body.dark) .console {
-  --ink: #eef4ec;
-  --paper: #101718;
-  --surface: #182324;
-  --accent: #3d7a36;
-  --border: #2a3a3c;
 }
 .console > * { max-width: 72rem; margin: 0 auto 24px; }
 .console header, .row, .console form, .console nav {
