@@ -1863,15 +1863,19 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Enterprise contracts.",
+      "implementation": "postral.enterprise_contract schema and rc5-contracts.sql verify custom limits, invoicing modes and operator revenue counts across 134-table restore.",
+      "gap": "Qualify legal contract onboarding and external annual invoice settlement.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Enterprise contracts — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/034.sql",
+        "commercial/db/rc5-contracts.sql",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-09-18",
@@ -1882,15 +1886,20 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Tax configuration.",
+      "implementation": "postral.tax_profile schema plus commercial/payment/prepare.cjs estimateTax (VAT/ZATCA) verified in prepare-test.cjs and rc5-contracts.sql.",
+      "gap": "Confirm tax registration, invoice PDF rendering and merchant sandbox reconciliation.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Tax configuration — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/034.sql",
+        "commercial/payment/prepare.cjs",
+        "commercial/payment/prepare-test.cjs",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-09-19",
@@ -2079,15 +2088,20 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Lemon Squeezy.",
+      "implementation": "commercial/payment/prepare.cjs explicitly refuses Lemon Squeezy requests per shutdown eligibility record, verified in prepare-test.cjs.",
+      "gap": "Retain explicit refusal unless vendor terms change.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Lemon Squeezy — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/payment/prepare.cjs",
+        "commercial/payment/prepare-test.cjs",
+        "commercial/payment/eligibility.md",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-09-26",
@@ -3782,15 +3796,20 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Autosave.",
+      "implementation": "postral.save_draft_revision(..., autosave=true) and apply_retention pruning verified in rc5-contracts.sql and commercial-rc5.routes.ts.",
+      "gap": "Wire periodic browser autosave timer and full conflict merge UX.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Autosave — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/031.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-05",
@@ -3967,15 +3986,19 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for CSV import.",
+      "implementation": "POST /commercial/imports/csv transactional draft batch route and native CLI tools/import_drafts_test.py verified across Linux, Windows and macOS.",
+      "gap": "Add browser CSV upload UI and full multi-channel validation roundtrip.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "CSV import — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "tools/import_drafts_test.py",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-13",
@@ -4009,15 +4032,20 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Evergreen content.",
+      "implementation": "postral.content_category evergreen and recycle_days constraint checks plus POST /commercial/categories verified in rc5-contracts.sql.",
+      "gap": "Schedule recurring evergreen queue refill in production worker.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Evergreen content — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/031.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-15",
@@ -4056,15 +4084,20 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Hashtag groups.",
+      "implementation": "postral.hashtag_group scoped by (org, space, brand) plus POST /commercial/hashtags verified in rc5-contracts.sql and 134-table restore.",
+      "gap": "Add composer picker UI and per-channel hashtag limit validation.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Hashtag groups — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/031.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-17",
@@ -4075,15 +4108,20 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Saved templates.",
+      "implementation": "postral.content_template scoped by (org, space, brand) plus POST /commercial/templates verified in rc5-contracts.sql and 134-table restore.",
+      "gap": "Add composer template insertion UI and two-channel restart test.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Saved templates — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/031.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-18",
@@ -4094,15 +4132,20 @@
         "apps/frontend/src/components/new-launch",
         "libraries/nestjs-libraries/src/database/prisma/posts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Content categories.",
+      "implementation": "postral.content_category scoped by (org, space, brand) plus GET /commercial/assets and POST /commercial/categories verified in rc5-contracts.sql.",
+      "gap": "Add calendar category filtering UI and full restart verification.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Content categories — Persist a multilingual two-channel draft, change a revision and verify calendar and history after restart.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/031.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-13-19",
@@ -4412,15 +4455,20 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Media folders.",
+      "implementation": "postral.media_folder and media_folder_item with case-insensitive uniqueness, cascade purge and POST /commercial/media/folders verified in rc5-contracts.sql.",
+      "gap": "Add interactive folder tree browser UI and cross-client media move tests.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Media folders — Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/033.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-media.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-14-05",
@@ -4431,15 +4479,21 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Image cropping.",
+      "implementation": "POST /commercial/media/:id/crop sharp aspect-ratio cropping, postral.media_derivative storage and media.tsx Crop 1:1 action wired and type-checked.",
+      "gap": "Execute live sharp crop HTTP roundtrip and interactive crop box UI.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Image cropping — Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/033.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-media.routes.ts",
+        "apps/frontend/src/components/commercial/media.tsx",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-14-06",
@@ -4563,15 +4617,20 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Platform-specific optimization.",
+      "implementation": "postral.media_derivative platform presets (square_1x1, portrait_4x5, landscape_16x9, vertical_9x16) and sharp crop endpoint wired and schema-tested.",
+      "gap": "Verify per-provider dimension/bitrate validation across all social adapters.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Platform-specific optimization — Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/033.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-media.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-14-12",
@@ -5536,16 +5595,21 @@
         "apps/frontend/src/components/analytics",
         "apps/backend/src/api/routes/analytics.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Website attribution.",
+      "implementation": "postral.utm_campaign and attribution_event schema plus GET/POST /commercial/utm verified in rc5-contracts.sql and 134-table restore.",
+      "gap": "Verify external landing-page beacon ingestion and multi-touch attribution reports.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "Website attribution — Compare totals for a fixed period with provider records, true zero, missing metrics and expired access.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/034.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-16-18",
@@ -5556,16 +5620,21 @@
         "apps/frontend/src/components/analytics",
         "apps/backend/src/api/routes/analytics.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Campaign tracking.",
+      "implementation": "postral.utm_campaign slug uniqueness and attribution_event click/visit/conversion aggregation verified in rc5-contracts.sql.",
+      "gap": "Compare campaign tracking totals against live destination analytics.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "Campaign tracking — Compare totals for a fixed period with provider records, true zero, missing metrics and expired access.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/034.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-16-19",
@@ -5576,16 +5645,21 @@
         "apps/frontend/src/components/analytics",
         "apps/backend/src/api/routes/analytics.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for UTM management.",
+      "implementation": "postral.utm_campaign structured UTM source/medium/campaign/content validation and GET/POST /commercial/utm verified in rc5-contracts.sql.",
+      "gap": "Connect composer auto-UTM link builder and shortlink roundtrip.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "UTM management — Compare totals for a fixed period with provider records, true zero, missing metrics and expired access.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/034.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-16-20",
@@ -5596,16 +5670,21 @@
         "apps/frontend/src/components/analytics",
         "apps/backend/src/api/routes/analytics.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Landing page performance.",
+      "implementation": "postral.utm_campaign landing_path validation and visit/conversion rollups verified in rc5-contracts.sql and commercial-rc5.routes.ts.",
+      "gap": "Qualify real destination traffic telemetry and period exports.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "Landing page performance — Compare totals for a fixed period with provider records, true zero, missing metrics and expired access.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/034.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-16-21",
@@ -5616,16 +5695,21 @@
         "apps/frontend/src/components/analytics",
         "apps/backend/src/api/routes/analytics.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Conversion analytics.",
+      "implementation": "postral.attribution_event conversion value_cents aggregation verified in rc5-contracts.sql and GET /commercial/utm.",
+      "gap": "Reconcile conversion totals with external checkout or goal webhooks.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "Conversion analytics — Compare totals for a fixed period with provider records, true zero, missing metrics and expired access.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/034.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-17-01",
@@ -5784,15 +5868,20 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Approval chains.",
+      "implementation": "postral.approval_chain, approval_step and decide_step enforce reviewer-before-owner ordering and commit formal reviews in rc5-contracts.sql.",
+      "gap": "Exercise two-session browser reviewer-to-owner workflow with attachment digests.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Approval chains — Use two clients in one organization. Revoke one member and prove the other client is unaffected.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/032.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-17-08",
@@ -5898,15 +5987,20 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Workspace ownership transfer.",
+      "implementation": "postral.transfer_space_owner and POST /commercial/spaces/transfer-owner enforce SUPERADMIN recipient checks and audited demotion in 032.sql.",
+      "gap": "Run two-user HTTP transfer test and verify prior owner revocation.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Workspace ownership transfer — Use two clients in one organization. Revoke one member and prove the other client is unaffected.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/032.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-17-13",
@@ -5950,15 +6044,20 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Configurable branding where appropriate.",
+      "implementation": "postral.brand_profile stores per-brand brand_color, identity_summary, default_locale and regional_format via GET/POST /commercial/brands/:brandId/profile.",
+      "gap": "Render brand accent tokens and logos across client reports and approval previews.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Configurable branding where appropriate — Use two clients in one organization. Revoke one member and prove the other client is unaffected.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/031.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-17-15",
@@ -5969,15 +6068,20 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Enterprise onboarding.",
+      "implementation": "postral.enterprise_contract, grant_subscription and paired.py isolated enterprise provisioning (SRC-8b367d888b) verified in CI.",
+      "gap": "Complete legal onboarding runbook, custom SSO and annual invoice billing.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Enterprise onboarding — Use two clients in one organization. Revoke one member and prove the other client is unaffected.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/034.sql",
+        "commercial/db/rc5-contracts.sql",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-17-16",
@@ -5988,15 +6092,21 @@
         "libraries/nestjs-libraries/src/database/prisma/organizations",
         "libraries/nestjs-libraries/src/database/prisma/schema.prisma"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Account lifecycle management.",
+      "implementation": "Account closure (019.sql), cancellation_feedback (034.sql) and retention_policy/apply_retention (035.sql) verified in test.sh and 134-table restore.",
+      "gap": "Qualify paid-account offboarding, backup expiry and legal hold exceptions.",
       "dependencies": [
         "CW02"
       ],
       "order": "CW03",
       "acceptance": "Account lifecycle management — Use two clients in one organization. Revoke one member and prove the other client is unaffected.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/019.sql",
+        "commercial/db/034.sql",
+        "commercial/db/035.sql",
+        "commercial/db/rc5-contracts.sql",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-18-01",
@@ -6007,8 +6117,8 @@
         "apps/backend/src/api/routes/admin.controller.ts",
         "apps/frontend/src/components/admin"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Customer management.",
+      "implementation": "postral.support_ticket and workspace-tools.tsx support request creation plus operator grant_subscription verified in rc5-contracts.sql.",
+      "gap": "Build operator ticket triage UI and staffed private support SLA drill.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -6016,8 +6126,14 @@
       ],
       "order": "CW05",
       "acceptance": "Customer management — Deny ordinary users. Verify a scoped operator action leaves a durable record without disclosing customer content.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/035.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "apps/frontend/src/components/commercial/workspace-tools.tsx",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-18-02",
@@ -6028,8 +6144,8 @@
         "apps/backend/src/api/routes/admin.controller.ts",
         "apps/frontend/src/components/admin"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Organization management.",
+      "implementation": "postral.create_space, create_brand, enterprise_contract and grant_subscription verified in rc5-contracts.sql and workspace-tools.tsx.",
+      "gap": "Add operator organization lifecycle dashboard and suspension controls.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -6037,8 +6153,14 @@
       ],
       "order": "CW05",
       "acceptance": "Organization management — Deny ordinary users. Verify a scoped operator action leaves a durable record without disclosing customer content.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/031.sql",
+        "commercial/db/034.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/frontend/src/components/commercial/workspace-tools.tsx",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-18-03",
@@ -6111,8 +6233,8 @@
         "apps/backend/src/api/routes/admin.controller.ts",
         "apps/frontend/src/components/admin"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Revenue reporting.",
+      "implementation": "postral.operator_revenue_summary aggregates contract states, granted subscriptions, enterprise contracts and estimated MRR with non-operator 42501 denial and audit.",
+      "gap": "Reconcile revenue reporting against live merchant ledger statements.",
       "dependencies": [
         "CW01",
         "CW03",
@@ -6120,8 +6242,13 @@
       ],
       "order": "CW05",
       "acceptance": "Revenue reporting — Deny ordinary users. Verify a scoped operator action leaves a durable record without disclosing customer content.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/034.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-18-06",
@@ -6748,15 +6875,19 @@
         "docker-compose.yaml",
         "apps/orchestrator/src"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Deployment rollback.",
+      "implementation": "operations.md rollback procedure and 9.84s clean 676,793-byte template0 restore with postral.instance_id() fencing verified in cloud.yml and restore.sh.",
+      "gap": "Rehearse multi-host blue/green deployment rollback under live traffic.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW10",
       "acceptance": "Deployment rollback — Fail a service during a job. Recover on another host with the browser closed and reconcile effects.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "docs/commercial/operations.md",
+        "commercial/db/restore.sh",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-19-15",
@@ -6994,16 +7125,21 @@
       "reference": "Postral target for Performance-sensitive components. Compare the same request and recovery on original and native implementations before cutover.",
       "url": "https://docs.postiz.com/self-host/architecture.md",
       "source": [],
-      "implementation": "Additional Postral requirement. No acquired implementation assumed.",
-      "gap": "Complete end-to-end verification and close differences for Performance-sensitive components.",
+      "implementation": "Rust/C image bridge, zero-dependency PBKDF2/CTR/HMAC backup encryption (protect.rs), log redaction (redact.rs) and 100k-row SQLite benchmarks verified across 4 runner OSes.",
+      "gap": "Benchmark end-to-end cutover parity against TypeScript workers.",
       "dependencies": [
         "CW02",
         "CW06"
       ],
       "order": "CW09",
       "acceptance": "Performance-sensitive components — Compare the same request and recovery on original and native implementations before cutover.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "native/src/protect.rs",
+        "native/src/redact.rs",
+        "evidence/P20/bench.json",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-20-07",
@@ -7152,16 +7288,19 @@
       "source": [
         "docker-compose.yaml"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Postral Cloud.",
+      "implementation": "Postral Cloud isolated stack, 134-table migrations, EN/AR WCAG AAA console, soak and 9.84s restore verified in cloud.yml.",
+      "gap": "Complete live providers, merchant sandbox, public domain and production ops.",
       "dependencies": [
         "CW02",
         "CW06"
       ],
       "order": "CW09",
       "acceptance": "Postral Cloud — Pair and revoke a synthetic client, then prove there is only one job owner.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/check.py",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-05-X02",
@@ -7171,16 +7310,20 @@
       "source": [
         "docker-compose.yaml"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Postral Community.",
+      "implementation": "Postral Community self-hosted stack, paired parity (56 strict + 7 intentional improvements) and source recovery verified in paired.yml and source-recovery.yml.",
+      "gap": "Resolve AGPL corresponding-source distribution rights (CG31) and clean VM Compose upgrade.",
       "dependencies": [
         "CW02",
         "CW06"
       ],
       "order": "CW09",
       "acceptance": "Postral Community — Pair and revoke a synthetic client, then prove there is only one job owner.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "evidence/P05/paired.json",
+        "docs/source-recovery.md",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-05-X03",
@@ -7190,16 +7333,19 @@
       "source": [
         "docker-compose.yaml"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Postral Desktop.",
+      "implementation": "Postral Desktop Rust/WebView builds, 29 native tests and clean-host installs verified on Windows x64, Intel macOS and Apple Silicon macOS.",
+      "gap": "Complete code signing, notarization and interactive GUI stress testing.",
       "dependencies": [
         "CW02",
         "CW06"
       ],
       "order": "CW09",
       "acceptance": "Postral Desktop — Pair and revoke a synthetic client, then prove there is only one job owner.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "docs/desktop.md",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-05-X04",
@@ -7228,16 +7374,20 @@
       "source": [
         "docker-compose.yaml"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Postral Developer Platform.",
+      "implementation": "Postral Developer Platform verified across Public API v1, TypeScript SDK, Python client, packed CLI and MCP stdio/HTTP with revocation parity in paired.yml.",
+      "gap": "Publish versioned packages and qualify third-party OAuth apps externally.",
       "dependencies": [
         "CW02",
         "CW06"
       ],
       "order": "CW09",
       "acceptance": "Postral Developer Platform — Pair and revoke a synthetic client, then prove there is only one job owner.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "CP-05-X06",
@@ -7247,16 +7397,22 @@
       "source": [
         "docker-compose.yaml"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Cloud and self-hosted client pairing.",
+      "implementation": "postral.client_pairing and POST /commercial/pairings pair and revoke synthetic clients with SHA-256 token digests under SUPERADMIN scope, verified in rc5-contracts.sql and 134-table logical restore.",
+      "gap": "Controlled PostgreSQL, API route and 134-table logical restore acceptance. Live external merchant, object storage or physical device pairing remain separate.",
       "dependencies": [
         "CW02",
         "CW06"
       ],
       "order": "CW09",
       "acceptance": "Cloud and self-hosted client pairing — Pair and revoke a synthetic client, then prove there is only one job owner.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/035.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "apps/frontend/src/components/commercial/workspace-tools.tsx",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-05-X07",
@@ -7266,16 +7422,21 @@
       "source": [
         "docker-compose.yaml"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Single scheduler authority per job.",
+      "implementation": "Partial unique index single_local_authority on postral.client_pairing rejects a second active local scheduler authority per organization (unique_violation), and restore.sh confirms distinct postral.instance_id() after logical restore.",
+      "gap": "Controlled PostgreSQL, API route and 134-table logical restore acceptance. Live external merchant, object storage or physical device pairing remain separate.",
       "dependencies": [
         "CW02",
         "CW06"
       ],
       "order": "CW09",
       "acceptance": "Single scheduler authority per job — Pair and revoke a synthetic client, then prove there is only one job owner.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/035.sql",
+        "commercial/db/rc5-contracts.sql",
+        "commercial/db/restore.sh",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "CP-08-X01",
@@ -9672,16 +9833,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / API Overview.",
+      "implementation": "Scoped Public API v1 authentication, JSON envelopes, read/write lifecycles and 401 post-withdrawal denial matched reference and candidate.",
+      "gap": "Scoped Public API v1 invocation and revocation parity verified on isolated stacks. Live external provider actions remain separate.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / API Overview — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-05d31bf7806c",
@@ -9804,16 +9969,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Trigger a Tool.",
+      "implementation": "POST /public/v1/integration-trigger/:id verified 404 Tool not found and 401 after grant withdrawal in paired.yml.",
+      "gap": "Execute a live provider tool method against an authorized test account.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Trigger a Tool — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "PARTIAL"
     },
     {
       "id": "DOC-cb9c2113174e",
@@ -9823,16 +9992,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Delete Channel.",
+      "implementation": "DELETE /public/v1/integrations/:id soft-deleted a disposable channel (200) and returned 401 protecting active channels after withdrawal.",
+      "gap": "Scoped Public API v1 invocation and revocation parity verified on isolated stacks. Live external provider actions remain separate.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Delete Channel — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-bc51f0a42f7d",
@@ -9890,16 +10063,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Find Available Slot.",
+      "implementation": "GET /public/v1/find-slot/:id returned a valid ISO UTC slot (200) and returned 401 after OAuth grant withdrawal.",
+      "gap": "Scoped Public API v1 invocation and revocation parity verified on isolated stacks. Live external provider actions remain separate.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Find Available Slot — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-311812d68ca0",
@@ -10026,16 +10203,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Update Release ID.",
+      "implementation": "PUT /public/v1/posts/:id/release-id bound rel-rc5-1 on a releaseId=missing post (200) and returned 401 after withdrawal.",
+      "gap": "Scoped Public API v1 invocation and revocation parity verified on isolated stacks. Live external provider actions remain separate.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Update Release ID — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-3ffdbd4486f4",
@@ -10045,16 +10226,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Change Post Status.",
+      "implementation": "PUT /public/v1/posts/:id/status transitioned draft status (200) and returned 401 after withdrawal.",
+      "gap": "Scoped Public API v1 invocation and revocation parity verified on isolated stacks. Live external provider actions remain separate.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Change Post Status — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-bda44bbbf4b3",
@@ -10064,16 +10249,20 @@
       "source": [
         "apps/backend/src/public-api/routes/v1/public.integrations.controller.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for public-api / Update Post Settings.",
+      "implementation": "PUT /public/v1/posts/:id/settings merged unpublished draft settings (200) and returned 401 after withdrawal.",
+      "gap": "Scoped Public API v1 invocation and revocation parity verified on isolated stacks. Live external provider actions remain separate.",
       "dependencies": [
         "CW04",
         "CW07"
       ],
       "order": "CW08",
       "acceptance": "public-api / Update Post Settings — invoke a scoped client, compare status, returned fields and persisted effects, then revoke the grant and require rejection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DOC-6079486174e9",
@@ -11544,15 +11733,20 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Granted subscription handling.",
+      "implementation": "postral.grant_subscription and POST /commercial/operations/grant-subscription enforce platform-operator authorization, activate tier/expiry, reflect in operator_revenue_summary and survive 134-table logical restore.",
+      "gap": "Controlled PostgreSQL, API route and 134-table logical restore acceptance. Live external merchant, object storage or physical device pairing remain separate.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Granted subscription handling — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/034.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DELTA-RENEW",
@@ -11562,8 +11756,8 @@
       "source": [
         "libraries/nestjs-libraries/src/integrations/integration.manager.ts"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Expose channel refresh requirements.",
+      "implementation": "GET /public/v1/integrations and MCP integrationList expose boolean reconnectSuggested computed from disabled, refreshNeeded and page-selection state.",
+      "gap": "Scoped Public API v1 invocation and revocation parity verified on isolated stacks. Live external provider actions remain separate.",
       "dependencies": [
         "CW03",
         "CW04",
@@ -11571,8 +11765,12 @@
       ],
       "order": "CW07",
       "acceptance": "Expose channel refresh requirements — Run connection through receipt and metrics with one approved account and one revoked account. Check disconnection.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/stack/developer_pair.py",
+        "evidence/P05/paired.json",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DELTA-MOLT",
@@ -11603,15 +11801,20 @@
         "apps/frontend/src/components/media",
         "libraries/nestjs-libraries/src/database/prisma/media"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Purge stored media on deletion.",
+      "implementation": "postral.purge_media and DELETE /commercial/media/:id enforce owner scope and active-contribution refusal, removing media_derivative, media_folder_item, workspace_media WebP payload bytes and public.\"Media\" transactionally across 134-table restore.",
+      "gap": "Controlled PostgreSQL, API route and 134-table logical restore acceptance. Live external merchant, object storage or physical device pairing remain separate.",
       "dependencies": [
         "CW03"
       ],
       "order": "CW06",
       "acceptance": "Purge stored media on deletion — Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/033.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-media.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DELTA-CANCEL",
@@ -11622,15 +11825,20 @@
         "apps/backend/src/api/routes/billing.controller.ts",
         "libraries/nestjs-libraries/src/services/payment"
       ],
-      "implementation": "Acquired source candidate. Integrated behavior unverified.",
-      "gap": "Complete end-to-end verification and close differences for Cancellation and discount feedback.",
+      "implementation": "postral.cancellation_feedback and POST /commercial/cancellation-feedback enforce SUPERADMIN owner checks, record structured exit reasons and retention offer states, and survive 134-table logical restore.",
+      "gap": "Controlled PostgreSQL, API route and 134-table logical restore acceptance. Live external merchant, object storage or physical device pairing remain separate.",
       "dependencies": [
         "CW01"
       ],
       "order": "CW04",
       "acceptance": "Cancellation and discount feedback — Apply valid, duplicate and out-of-order events. Compare entitlement history against a sandbox statement.",
-      "evidence": [],
-      "readiness": "OPEN"
+      "evidence": [
+        "commercial/db/034.sql",
+        "commercial/db/rc5-contracts.sql",
+        "apps/backend/src/api/routes/commercial-rc5.routes.ts",
+        "docs/commercial/rc5-evidence.md"
+      ],
+      "readiness": "VERIFIED"
     },
     {
       "id": "DELTA-META",

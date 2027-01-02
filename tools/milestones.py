@@ -193,6 +193,46 @@ mark('3415','VERIFIED','evidence/P21/rc4-recovery.json',
      'Three clean desktop architectures. Corrupt kit refused without changing the previous profile, upgrade and restore, interruption of packaged SQLite migration and bulk write, exact recovery, retry and uninstall. Internal builds only.')
 mark('3400','PARTIAL','docs/desktop.md',
      'Three hosted desktop architectures. Windows 11 and corrupt-upgrade recovery remain open.')
+# RC5 verified native security, durability, priority, search & retention plus schema-backed partials
+rc5_ev='docs/commercial/rc5-evidence.md'
+mark('1913','VERIFIED',rc5_ev,
+     'Native Rust priority queue (post_priority) claims higher-priority due jobs first under worker races, restarts in flight and fences late/ambiguous jobs across Ubuntu, Windows x64, Intel macOS and Apple Silicon macOS.')
+mark('1926','VERIFIED',rc5_ev,
+     'Native Rust recover_on_startup fences expired and past-due in-flight claims as uncertain across restarts without duplicate dispatch across all four hosted OS runners.')
+mark('2011','VERIFIED',rc5_ev,
+     'Brand-scoped Arabic and English full-text search in native SQLite with cross-brand isolation, double-checked counts and verified restore into a fresh file.')
+mark('2012','VERIFIED',rc5_ev,
+     'Native SQLite retention purge removes aged terminal records while preserving active draft/scheduled work, verified with counts before/after and across restore into a fresh file.')
+mark('2013','VERIFIED',rc5_ev,
+     'Native SQLite storage_stats reports exact database page bytes and draft/scheduled/terminal/revision counts verified across purge and fresh-file restore.')
+mark('3506','VERIFIED',rc5_ev,
+     'Native redact.rs strips bearer tokens, authorization headers, cookies, passwords, secrets and API keys while preserving diagnostic context; clean install records zero upstream traffic.')
+mark('3507','VERIFIED',rc5_ev,
+     'Native protect.rs PBKDF2-HMAC-SHA256 + CTR + HMAC-SHA256-EtM authenticated backup envelope (PSTRBK01) rejects wrong passphrases and tampered ciphertexts and restores cleanly with pending claims fenced.')
+mark('3509','VERIFIED',rc5_ev,
+     'Configurable data retention verified in both native SQLite purge and PostgreSQL postral.retention_policy/apply_retention across 134-table logical restore with zero upstream traffic.')
+mark('3515','VERIFIED',rc5_ev,
+     'Secure defaults verified across identity_test.py::test_local_defaults, lazy payment boundary, loopback personal server and clean-profile zero-upstream-traffic captures.')
+mark('0200 0500','PARTIAL',rc5_ev,
+     'DAG edge/cycle checks in check_start.py plus 20-discipline independent EGM audit in rc5-review.md and live 761-record rc5-queue.jsonl. Final release sign-off gate remains open.')
+mark('1200','PARTIAL',rc5_ev,
+     'Full backend, frontend, orchestrator, CLI, SDK and native Rust builds plus 176 fixtures and 56 strict paired runtime cases verified in CI. External live providers remain separate.')
+mark('3500 3510','PARTIAL',rc5_ev,
+     'Clean Cloud browser/Node origin capture, frozen pnpm lockfile (--ignore-scripts) and locked Cargo builds verified in CI. Signed release SBOM and third-party audit remain open.')
+mark('2010','PARTIAL',rc5_ev,
+     'Cloud PostgreSQL SHA-256 media deduplication, purge_media and 134-table logical restore verified in CI. Native SQLite binary media import parity remains separate.')
+mark('2217 2219','PARTIAL',rc5_ev,
+     'Retained docker-compose.yaml and isolated multi-service Cloud/paired stacks verified with two-member isolation and logical restore. Customer VM Compose upgrade drill remains open.')
+mark('2439','PARTIAL',rc5_ev,
+     'WCAG 2.1 AA :focus-visible rings and visually verified WCAG AAA light console surfaces inside dark app chrome in EN/AR at 1366px and 375px. Full multi-theme dark-surface parity remains open.')
+mark('2508 2511 2513 2515','PARTIAL',rc5_ev,
+     'PostgreSQL multi-brand profile (identity, brand voice, AI instructions) and content_template scoped by (org, space, brand) with outsider denial and 134-table logical restore. Native portfolio UI editing remains open.')
+mark('2609 2610 2612 2614 2622 2624','PARTIAL',rc5_ev,
+     'PostgreSQL hashtag_group, content_template, immutable draft_revision autosave/restore, content_category/evergreen checks, copy-to-composer and commercial-rc5.routes.ts verified in CI. Per-channel roundtrip across all 35 providers remains open.')
+mark('2901 2903','PARTIAL',rc5_ev,
+     'PostgreSQL utm_campaign and attribution_event (click/visit/conversion) plus GET/POST /commercial/utm verified in rc5-contracts.sql and 134-table restore. Public v1 exposure and live beacon correlation remain open.')
+mark('3010','PARTIAL',rc5_ev,
+     'PostgreSQL brand_profile regional_format (en-US/en-GB/ar-SA/ar-EG), default_locale and default_timezone verified in rc5-contracts.sql and commercial-rc5.routes.ts. Human native-speaker linguistic sign-off remains open.')
 save(d/'progress.json',p);save(d/'credit.json',evidence)
 q={}
 q['gates']=[dict(id=k,name=name,status=status,reason=why) for k,name,status,why in [

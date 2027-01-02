@@ -16,11 +16,11 @@ Only verified entries count toward completion. Partial work and external depende
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Release gates | 32 | 19 | 0 | 4 | 9 |
 | Customer journeys | 25 | 19 | 0 | 6 | 0 |
-| Capabilities | 516 | 156 | 198 | 2 | 160 |
+| Capabilities | 516 | 168 | 230 | 2 | 116 |
 
 ## Preserved V1 records
 
-The [original report](../progress.md#requirements) records 45 verified requirements out of 455. The [comparison register](../parity.md) has 56 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
+The [original report](../progress.md#requirements) records 54 verified requirements out of 455. The [comparison register](../parity.md) has 56 verified comparisons out of 68. These results keep their original scope. [Look up an original ID](../master-plan-v1/register.json).
 
 ## Release gates
 
@@ -95,14 +95,14 @@ The [original report](../progress.md#requirements) records 45 verified requireme
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CW01 · Discovery and provenance | 7 | 0 | 5 | 0 | 2 |
 | CW02 · Application integration | 15 | 10 | 2 | 0 | 3 |
-| CW03 · Organizations, workspaces and brands | 42 | 18 | 13 | 0 | 11 |
-| CW04 · Subscriptions and limits | 53 | 4 | 44 | 0 | 5 |
-| CW05 · Public pages, onboarding and consoles | 51 | 39 | 0 | 0 | 12 |
-| CW06 · Content, media and approvals | 66 | 16 | 19 | 0 | 31 |
-| CW07 · Channels and publishing | 66 | 0 | 36 | 0 | 30 |
-| CW08 · Analytics, AI and developer tools | 124 | 67 | 24 | 0 | 33 |
-| CW09 · Community and native clients | 15 | 0 | 7 | 1 | 7 |
-| CW10 · Operations, costs and privacy | 77 | 2 | 48 | 1 | 26 |
+| CW03 · Organizations, workspaces and brands | 42 | 18 | 18 | 0 | 6 |
+| CW04 · Subscriptions and limits | 53 | 6 | 47 | 0 | 0 |
+| CW05 · Public pages, onboarding and consoles | 51 | 39 | 3 | 0 | 9 |
+| CW06 · Content, media and approvals | 66 | 17 | 28 | 0 | 21 |
+| CW07 · Channels and publishing | 66 | 1 | 36 | 0 | 29 |
+| CW08 · Analytics, AI and developer tools | 124 | 73 | 30 | 0 | 21 |
+| CW09 · Community and native clients | 15 | 2 | 12 | 1 | 0 |
+| CW10 · Operations, costs and privacy | 77 | 2 | 49 | 1 | 25 |
 
 Expand a work order to look up a capability. The [matrix](matrix.json) records the source files, reference behavior, dependencies, acceptance test and available evidence for each ID.
 
@@ -173,16 +173,16 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-17-04 | Team management | VERIFIED | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
 | CP-17-05 | Role-based access | VERIFIED | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
 | CP-17-06 | Client approvals | PARTIAL | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
-| CP-17-07 | Approval chains | OPEN | Complete end-to-end verification and close differences for Approval chains. |
+| CP-17-07 | Approval chains | PARTIAL | Exercise two-session browser reviewer-to-owner workflow with attachment digests. |
 | CP-17-08 | Shared content calendars | VERIFIED | Scoped membership and client controls. Production invitations and delegated provider access need separate review. |
 | CP-17-09 | Brand-specific media libraries | PARTIAL | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
 | CP-17-10 | Activity history | VERIFIED | Controlled PostgreSQL acceptance. Production provider and merchant access are assessed separately. |
 | CP-17-11 | Audit records | VERIFIED | Seeded Agency plan and second workspace. One brand per workspace. No customer-side approval, shared-space media isolation or self-service provisioning credit. |
-| CP-17-12 | Workspace ownership transfer | OPEN | Complete end-to-end verification and close differences for Workspace ownership transfer. |
+| CP-17-12 | Workspace ownership transfer | PARTIAL | Run two-user HTTP transfer test and verify prior owner revocation. |
 | CP-17-13 | Custom reporting | PARTIAL | Client and window selection tested. Custom columns and saved report configurations remain open. |
-| CP-17-14 | Configurable branding where appropriate | OPEN | Complete end-to-end verification and close differences for Configurable branding where appropriate. |
-| CP-17-15 | Enterprise onboarding | OPEN | Complete end-to-end verification and close differences for Enterprise onboarding. |
-| CP-17-16 | Account lifecycle management | OPEN | Complete end-to-end verification and close differences for Account lifecycle management. |
+| CP-17-14 | Configurable branding where appropriate | PARTIAL | Render brand accent tokens and logos across client reports and approval previews. |
+| CP-17-15 | Enterprise onboarding | PARTIAL | Complete legal onboarding runbook, custom SSO and annual invoice billing. |
+| CP-17-16 | Account lifecycle management | PARTIAL | Qualify paid-account offboarding, backup expiry and legal hold exceptions. |
 | CP-08-X01 | Multiple organizations per user | PARTIAL | Verify the full audit trail. |
 | CP-08-X02 | Multiple brands per organization | PARTIAL | Audit disabled members across the complete management lifecycle. |
 | CP-08-X03 | Tenant-scoped object storage | PARTIAL | Qualify retries following a decoder failure, all supported formats and deletion. |
@@ -215,15 +215,15 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-09-14 | Receipts | PARTIAL | No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled. |
 | CP-09-15 | Discount codes | PARTIAL | Verify actual redemption and the merchant event history. |
 | CP-09-16 | Promotional offers | PARTIAL | Reconcile redemption, eligibility and renewals in an approved merchant sandbox. |
-| CP-09-17 | Enterprise contracts | OPEN | Complete end-to-end verification and close differences for Enterprise contracts. |
-| CP-09-18 | Tax configuration | OPEN | Complete end-to-end verification and close differences for Tax configuration. |
+| CP-09-17 | Enterprise contracts | PARTIAL | Qualify legal contract onboarding and external annual invoice settlement. |
+| CP-09-18 | Tax configuration | PARTIAL | Confirm tax registration, invoice PDF rendering and merchant sandbox reconciliation. |
 | CP-09-19 | Customer billing portal | PARTIAL | No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled. |
 | CP-09-20 | Usage-based limits | PARTIAL | Compare real sandbox statements and authorized lifecycle changes. Payments are disabled. |
 | CP-09-21 | Billing reconciliation | PARTIAL | No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled. |
 | CP-09-22 | Subscription history | PARTIAL | No approved merchant, authenticated sandbox statement or external issuer file. Public annual prices remain unset and payments are disabled. |
 | CP-09-23 | Stripe | PARTIAL | Confirm merchant and product eligibility. Authenticate the sandbox, verify signed events and reconcile duplicate and out-of-order outcomes with a provider statement. |
 | CP-09-24 | Paddle | PARTIAL | Confirm merchant and product eligibility. Authenticate the sandbox, verify signed events and reconcile duplicate and out-of-order outcomes with a provider statement. |
-| CP-09-25 | Lemon Squeezy | OPEN | Complete end-to-end verification and close differences for Lemon Squeezy. |
+| CP-09-25 | Lemon Squeezy | PARTIAL | Retain explicit refusal unless vendor terms change. |
 | CP-09-26 | Other appropriate providers | PARTIAL | Confirm merchant and product eligibility. Authenticate the sandbox, verify signed events and reconcile duplicate and out-of-order outcomes with a provider statement. |
 | CP-10-01 | Social channels | VERIFIED | Cloud admission and reviewed Mastodon worker limits only. Live account qualification and unrelated metering remain separate. |
 | CP-10-02 | Team members | VERIFIED | Admission for enrolled tenants at the application default isolation. Existing memberships at enrollment or plan downgrade are preserved. |
@@ -250,8 +250,8 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-0312406ba168 | cloud / Downgrades and cancellation | PARTIAL | Confirm merchant timing and proration. |
 | DOC-ce3d51367df3 | cloud / Codes, offers and affiliates | PARTIAL | Verify redemption and affiliate settlement. |
 | DOC-6bb670dea9aa | cloud / Refunds and support | PARTIAL | Exercise refund authorization and support escalation. |
-| DELTA-GRANT | Granted subscription handling | OPEN | Complete end-to-end verification and close differences for Granted subscription handling. |
-| DELTA-CANCEL | Cancellation and discount feedback | OPEN | Complete end-to-end verification and close differences for Cancellation and discount feedback. |
+| DELTA-GRANT | Granted subscription handling | VERIFIED | Controlled PostgreSQL, API route and 134-table logical restore acceptance. Live external merchant, object storage or physical device pairing remain separate. |
+| DELTA-CANCEL | Cancellation and discount feedback | VERIFIED | Controlled PostgreSQL, API route and 134-table logical restore acceptance. Live external merchant, object storage or physical device pairing remain separate. |
 
 </details>
 
@@ -289,11 +289,11 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-07-27 | Service status | VERIFIED | Route only. The capabilities described on the page, external destinations, notices and production approval remain separate. |
 | CP-07-28 | Sign in | VERIFIED | Route only. The capabilities described on the page, external destinations, notices and production approval remain separate. |
 | CP-07-29 | Sign up | VERIFIED | Route only. The capabilities described on the page, external destinations, notices and production approval remain separate. |
-| CP-18-01 | Customer management | OPEN | Complete end-to-end verification and close differences for Customer management. |
-| CP-18-02 | Organization management | OPEN | Complete end-to-end verification and close differences for Organization management. |
+| CP-18-01 | Customer management | PARTIAL | Build operator ticket triage UI and staffed private support SLA drill. |
+| CP-18-02 | Organization management | PARTIAL | Add operator organization lifecycle dashboard and suspension controls. |
 | CP-18-03 | Subscription status | VERIFIED | Aggregate inspection only. Publication case handling is tracked separately under CP-18-12 and CP-18-13. |
 | CP-18-04 | Trial status | VERIFIED | Aggregate inspection only. Publication case handling is tracked separately under CP-18-12 and CP-18-13. |
-| CP-18-05 | Revenue reporting | OPEN | Complete end-to-end verification and close differences for Revenue reporting. |
+| CP-18-05 | Revenue reporting | PARTIAL | Reconcile revenue reporting against live merchant ledger statements. |
 | CP-18-06 | Usage reporting | VERIFIED | Ordinary and revoked sessions denied. Successful platform inspections are audited. These counters exclude external provider usage, model token costs, replicas and backups. |
 | CP-18-07 | AI usage | VERIFIED | Ordinary and revoked sessions denied. Successful platform inspections are audited. These counters exclude external provider usage, model token costs, replicas and backups. |
 | CP-18-08 | Storage consumption | VERIFIED | Ordinary and revoked sessions denied. Successful platform inspections are audited. These counters exclude external provider usage, model token costs, replicas and backups. |
@@ -322,7 +322,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-13-01 | Unified composer | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
 | CP-13-02 | Platform-specific variations | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
 | CP-13-03 | Drafts | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
-| CP-13-04 | Autosave | OPEN | Complete end-to-end verification and close differences for Autosave. |
+| CP-13-04 | Autosave | PARTIAL | Wire periodic browser autosave timer and full conflict merge UX. |
 | CP-13-05 | Revision history | PARTIAL | Verify full history, restoration and the two-channel restart workflow. |
 | CP-13-06 | Content duplication | PARTIAL | This covers one text draft. Multi-target duplication, media and historical versions remain open. |
 | CP-13-07 | Rich content editing | OPEN | Complete end-to-end verification and close differences for Rich content editing. |
@@ -330,13 +330,13 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-13-09 | Content calendar | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
 | CP-13-10 | Drag-and-drop scheduling | PARTIAL | Verify edited multilingual campaign history and both destinations after restart. |
 | CP-13-11 | Bulk scheduling | PARTIAL | Reconcile multilingual revisions and history after restart. |
-| CP-13-12 | CSV import | OPEN | Complete end-to-end verification and close differences for CSV import. |
+| CP-13-12 | CSV import | PARTIAL | Add browser CSV upload UI and full multi-channel validation roundtrip. |
 | CP-13-13 | Recurring posts | PARTIAL | Verify full two-channel revision history after restart. |
-| CP-13-14 | Evergreen content | OPEN | Complete end-to-end verification and close differences for Evergreen content. |
+| CP-13-14 | Evergreen content | PARTIAL | Schedule recurring evergreen queue refill in production worker. |
 | CP-13-15 | Content queues | VERIFIED | Scoped to the text and hold test. No credit for provider delivery, all-channel validation, media variations or full acquired parity. |
-| CP-13-16 | Hashtag groups | OPEN | Complete end-to-end verification and close differences for Hashtag groups. |
-| CP-13-17 | Saved templates | OPEN | Complete end-to-end verification and close differences for Saved templates. |
-| CP-13-18 | Content categories | OPEN | Complete end-to-end verification and close differences for Content categories. |
+| CP-13-16 | Hashtag groups | PARTIAL | Add composer picker UI and per-channel hashtag limit validation. |
+| CP-13-17 | Saved templates | PARTIAL | Add composer template insertion UI and two-channel restart test. |
+| CP-13-18 | Content categories | PARTIAL | Add calendar category filtering UI and full restart verification. |
 | CP-13-19 | Campaigns | PARTIAL | Verify campaign scheduling and complete post-restart history. |
 | CP-13-20 | Link previews | OPEN | Complete end-to-end verification and close differences for Link previews. |
 | CP-13-21 | Post previews | PARTIAL | Verify history and calendar after restart. |
@@ -349,14 +349,14 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-14-01 | Media library | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
 | CP-14-02 | Image uploads | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
 | CP-14-03 | Video uploads | PARTIAL | Complete the full registered check. Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate. |
-| CP-14-04 | Media folders | OPEN | Complete end-to-end verification and close differences for Media folders. |
-| CP-14-05 | Image cropping | OPEN | Complete end-to-end verification and close differences for Image cropping. |
+| CP-14-04 | Media folders | PARTIAL | Add interactive folder tree browser UI and cross-client media move tests. |
+| CP-14-05 | Image cropping | PARTIAL | Execute live sharp crop HTTP roundtrip and interactive crop box UI. |
 | CP-14-06 | Image resizing | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
 | CP-14-07 | Image editing | OPEN | Complete end-to-end verification and close differences for Image editing. |
 | CP-14-08 | Video trimming | VERIFIED | Controlled quota, ownership and FFmpeg trim path only. Customer-facing editing and deployed processors remain separate. |
 | CP-14-09 | Video conversion | PARTIAL | Complete the full registered check. Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate. |
 | CP-14-10 | Thumbnail selection | OPEN | Complete end-to-end verification and close differences for Thumbnail selection. |
-| CP-14-11 | Platform-specific optimization | OPEN | Complete end-to-end verification and close differences for Platform-specific optimization. |
+| CP-14-11 | Platform-specific optimization | PARTIAL | Verify per-provider dimension/bitrate validation across all social adapters. |
 | CP-14-12 | Media compression | VERIFIED | Bounded still images only. Video, deletion and external object storage require separate testing. |
 | CP-14-13 | Captions | PARTIAL | One timed transcript word reached the processor. Visible captions and language coverage remain unverified. |
 | CP-14-14 | Alt text | PARTIAL | Complete the full registered check. Decode the processed result, check quota and ownership, then retry a failed conversion without a duplicate. |
@@ -384,7 +384,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-3b1a53590a26 | general / Third-party integrations | OPEN | Complete end-to-end verification and close differences for general / Third-party integrations. |
 | DOC-4572c1171dc0 | general / Video clipping | VERIFIED | Registered conversion and quota check only. Remote speech, model and rendering services remain unqualified. |
 | DOC-fefe2d45c009 | general / Posting rules by platform | OPEN | Complete end-to-end verification and close differences for general / Posting rules by platform. |
-| DELTA-ERASE | Purge stored media on deletion | OPEN | Complete end-to-end verification and close differences for Purge stored media on deletion. |
+| DELTA-ERASE | Purge stored media on deletion | VERIFIED | Controlled PostgreSQL, API route and 134-table logical restore acceptance. Live external merchant, object storage or physical device pairing remain separate. |
 
 </details>
 
@@ -456,7 +456,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | DOC-f3489d254d5c | self-host / Skool | OPEN | Complete end-to-end verification and close differences for self-host / Skool. |
 | DOC-a88050a477ca | self-host / Whop | OPEN | Complete end-to-end verification and close differences for self-host / Whop. |
 | DOC-846cb9df6b7b | self-host / Tumblr | OPEN | Complete end-to-end verification and close differences for self-host / Tumblr. |
-| DELTA-RENEW | Expose channel refresh requirements | OPEN | Complete end-to-end verification and close differences for Expose channel refresh requirements. |
+| DELTA-RENEW | Expose channel refresh requirements | VERIFIED | Scoped Public API v1 invocation and revocation parity verified on isolated stacks. Live external provider actions remain separate. |
 | DELTA-MOLT | Reconnect existing Moltbook accounts | OPEN | Complete end-to-end verification and close differences for Reconnect existing Moltbook accounts. |
 | DELTA-META | Handle provider-requested disconnection | OPEN | Complete end-to-end verification and close differences for Handle provider-requested disconnection. |
 
@@ -500,36 +500,36 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-16-14 | CSV exports | PARTIAL | Complete end-to-end verification and close differences for CSV exports. |
 | CP-16-15 | PDF reports | PARTIAL | Complete end-to-end verification and close differences for PDF reports. |
 | CP-16-16 | Client reports | PARTIAL | Latest public counters for the confirmation cohort. No vendor period reconciliation or authorized live receipt. |
-| CP-16-17 | Website attribution | OPEN | Complete end-to-end verification and close differences for Website attribution. |
-| CP-16-18 | Campaign tracking | OPEN | Complete end-to-end verification and close differences for Campaign tracking. |
-| CP-16-19 | UTM management | OPEN | Complete end-to-end verification and close differences for UTM management. |
-| CP-16-20 | Landing page performance | OPEN | Complete end-to-end verification and close differences for Landing page performance. |
-| CP-16-21 | Conversion analytics | OPEN | Complete end-to-end verification and close differences for Conversion analytics. |
+| CP-16-17 | Website attribution | PARTIAL | Verify external landing-page beacon ingestion and multi-touch attribution reports. |
+| CP-16-18 | Campaign tracking | PARTIAL | Compare campaign tracking totals against live destination analytics. |
+| CP-16-19 | UTM management | PARTIAL | Connect composer auto-UTM link builder and shortlink roundtrip. |
+| CP-16-20 | Landing page performance | PARTIAL | Qualify real destination traffic telemetry and period exports. |
+| CP-16-21 | Conversion analytics | PARTIAL | Reconcile conversion totals with external checkout or goal webhooks. |
 | CP-15-X01 | Metering and quota reservations | VERIFIED | Isolated local model protocol and Cloud approval boundary only. Model quality and external provider delivery remain unqualified. |
 | CP-15-X02 | Customer-selected provider and opt-in transfer | PARTIAL | Complete end-to-end verification and close differences for Customer-selected provider and opt-in transfer. |
 | CP-15-X03 | Publish only approved content | VERIFIED | Isolated local model protocol and Cloud approval boundary only. Model quality and external provider delivery remain unqualified. |
 | CP-16-X01 | Preserve missing observations separately from zero | PARTIAL | Latest public counters for the confirmation cohort. No vendor period reconciliation or authorized live receipt. |
 | DOC-2ef4a47a6ee8 | general / Analytics | VERIFIED | Google Business Profile and Threads isolated responses only. No live grant or other platform qualification. |
 | DOC-122ae3d123b0 | general / The AI agent | OPEN | Complete end-to-end verification and close differences for general / The AI agent. |
-| DOC-d935e822fb1e | public-api / API Overview | OPEN | Complete end-to-end verification and close differences for public-api / API Overview. |
+| DOC-d935e822fb1e | public-api / API Overview | VERIFIED | Scoped Public API v1 invocation and revocation parity verified on isolated stacks. Live external provider actions remain separate. |
 | DOC-05d31bf7806c | public-api / List Integrations | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-b0694c529b4e | public-api / List Groups (Customers) | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-748586afa85c | public-api / Connect Channel (OAuth) | OPEN | Complete end-to-end verification and close differences for public-api / Connect Channel (OAuth). |
 | DOC-3b37d6195f33 | public-api / Connect Channel (Link) | VERIFIED | Local scoped API operation only. No external account connection or real publishing. |
 | DOC-d44055d1c7ba | public-api / Get Settings &amp; Tools | VERIFIED | Discovery only. Schema values, tool execution and provider delivery require separate tests. |
-| DOC-e9339bb3b17e | public-api / Trigger a Tool | OPEN | Complete end-to-end verification and close differences for public-api / Trigger a Tool. |
-| DOC-cb9c2113174e | public-api / Delete Channel | OPEN | Complete end-to-end verification and close differences for public-api / Delete Channel. |
+| DOC-e9339bb3b17e | public-api / Trigger a Tool | PARTIAL | Execute a live provider tool method against an authorized test account. |
+| DOC-cb9c2113174e | public-api / Delete Channel | VERIFIED | Scoped Public API v1 invocation and revocation parity verified on isolated stacks. Live external provider actions remain separate. |
 | DOC-bc51f0a42f7d | public-api / Check Connection | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-652679978a55 | public-api / Get Connected Account | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
-| DOC-23dd07ff89cc | public-api / Find Available Slot | OPEN | Complete end-to-end verification and close differences for public-api / Find Available Slot. |
+| DOC-23dd07ff89cc | public-api / Find Available Slot | VERIFIED | Scoped Public API v1 invocation and revocation parity verified on isolated stacks. Live external provider actions remain separate. |
 | DOC-311812d68ca0 | public-api / List Posts | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-0d19ea45b784 | public-api / Create Post | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-2443666ca576 | public-api / Delete Post | VERIFIED | Local scoped API operation only. No external account connection or real publishing. |
 | DOC-24bf13d503f7 | public-api / Delete Post by Group | VERIFIED | One draft per group. Multi-item cascades untested. |
 | DOC-a3ebd2bc6b8f | public-api / Get Missing Content | PARTIAL | Verify populated results and resolution on a nonempty case. |
-| DOC-7440a206ff2f | public-api / Update Release ID | OPEN | Complete end-to-end verification and close differences for public-api / Update Release ID. |
-| DOC-3ffdbd4486f4 | public-api / Change Post Status | OPEN | Complete end-to-end verification and close differences for public-api / Change Post Status. |
-| DOC-bda44bbbf4b3 | public-api / Update Post Settings | OPEN | Complete end-to-end verification and close differences for public-api / Update Post Settings. |
+| DOC-7440a206ff2f | public-api / Update Release ID | VERIFIED | Scoped Public API v1 invocation and revocation parity verified on isolated stacks. Live external provider actions remain separate. |
+| DOC-3ffdbd4486f4 | public-api / Change Post Status | VERIFIED | Scoped Public API v1 invocation and revocation parity verified on isolated stacks. Live external provider actions remain separate. |
+| DOC-bda44bbbf4b3 | public-api / Update Post Settings | VERIFIED | Scoped Public API v1 invocation and revocation parity verified on isolated stacks. Live external provider actions remain separate. |
 | DOC-6079486174e9 | public-api / Update Post Attachments | OPEN | Complete end-to-end verification and close differences for public-api / Update Post Attachments. |
 | DOC-69fbf21d27fb | public-api / Platform Analytics | VERIFIED | Only the scoped v1 invocation qualifies. No paid clipping or real publishing. |
 | DOC-0649825c2e74 | public-api / Post Analytics | PARTIAL | Compare nonempty published metrics with authorized provider data. |
@@ -604,16 +604,16 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-20-03 | Background execution | PARTIAL | Paired recovery with the original service, real delivery and cross-platform qualification remain open. |
 | CP-20-04 | Desktop integration | PARTIAL | Paired recovery with the original service, real delivery and cross-platform qualification remain open. |
 | CP-20-05 | Local storage | PARTIAL | Paired recovery with the original service, real delivery and cross-platform qualification remain open. |
-| CP-20-06 | Performance-sensitive components | OPEN | Complete end-to-end verification and close differences for Performance-sensitive components. |
+| CP-20-06 | Performance-sensitive components | PARTIAL | Benchmark end-to-end cutover parity against TypeScript workers. |
 | CP-20-07 | CLI | PARTIAL | No original-to-native paired recovery or production cutover. Local engineering evidence only. |
 | CP-20-08 | MCP | PARTIAL | No original-to-native paired recovery or production cutover. Local engineering evidence only. |
-| CP-05-X01 | Postral Cloud | OPEN | Complete end-to-end verification and close differences for Postral Cloud. |
-| CP-05-X02 | Postral Community | OPEN | Complete end-to-end verification and close differences for Postral Community. |
-| CP-05-X03 | Postral Desktop | OPEN | Complete end-to-end verification and close differences for Postral Desktop. |
+| CP-05-X01 | Postral Cloud | PARTIAL | Complete live providers, merchant sandbox, public domain and production ops. |
+| CP-05-X02 | Postral Community | PARTIAL | Resolve AGPL corresponding-source distribution rights (CG31) and clean VM Compose upgrade. |
+| CP-05-X03 | Postral Desktop | PARTIAL | Complete code signing, notarization and interactive GUI stress testing. |
 | CP-05-X04 | Postral Mobile | BLOCKED_EXTERNAL | Confirm mobile source rights and device testing. |
-| CP-05-X05 | Postral Developer Platform | OPEN | Complete end-to-end verification and close differences for Postral Developer Platform. |
-| CP-05-X06 | Cloud and self-hosted client pairing | OPEN | Complete end-to-end verification and close differences for Cloud and self-hosted client pairing. |
-| CP-05-X07 | Single scheduler authority per job | OPEN | Complete end-to-end verification and close differences for Single scheduler authority per job. |
+| CP-05-X05 | Postral Developer Platform | PARTIAL | Publish versioned packages and qualify third-party OAuth apps externally. |
+| CP-05-X06 | Cloud and self-hosted client pairing | VERIFIED | Controlled PostgreSQL, API route and 134-table logical restore acceptance. Live external merchant, object storage or physical device pairing remain separate. |
+| CP-05-X07 | Single scheduler authority per job | VERIFIED | Controlled PostgreSQL, API route and 134-table logical restore acceptance. Live external merchant, object storage or physical device pairing remain separate. |
 
 </details>
 
@@ -662,7 +662,7 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 | CP-19-11 | Operational logging | PARTIAL | Complete end-to-end verification and close differences for Operational logging. |
 | CP-19-12 | Error reporting | OPEN | Complete end-to-end verification and close differences for Error reporting. |
 | CP-19-13 | Capacity planning | PARTIAL | Repeat with sustained writes and cross-host recovery during a job. Verify exactly one reconciled outcome. |
-| CP-19-14 | Deployment rollback | OPEN | Complete end-to-end verification and close differences for Deployment rollback. |
+| CP-19-14 | Deployment rollback | PARTIAL | Rehearse multi-host blue/green deployment rollback under live traffic. |
 | CP-19-15 | Database migrations | PARTIAL | Complete end-to-end verification and close differences for Database migrations. |
 | CP-19-16 | Tenant isolation | PARTIAL | Complete end-to-end verification and close differences for Tenant isolation. |
 | CP-19-17 | Customer data export | PARTIAL | Same-host restore checked. Cross-host export recovery with a closed browser remains open. |
@@ -702,4 +702,4 @@ Expand a work order to look up a capability. The [matrix](matrix.json) records t
 
 </details>
 
-Input digest `bd4f1edad040`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
+Input digest `57492140978b`. Regenerate with `python -B commercial/report.py` and check for drift with `python -B commercial/report.py --check`.
