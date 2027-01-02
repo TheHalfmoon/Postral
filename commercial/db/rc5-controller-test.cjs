@@ -83,17 +83,21 @@ module.exports = async function rc5ControllerChecks(db, org, owner, outsider, sp
     VALUES(${op.id},'rc5-ctrl-op@example.invalid','LOCAL',0,now(),true,true)
     ON CONFLICT (id) DO UPDATE SET "isSuperAdmin"=true, activated=true, "deletedAt"=NULL`;
 
-  // 1. DELTA-GRANT & CP-18-05 (operator-only grant + revenue summary, persisted for restore.sh)
+  // 1. DELTA-GRANT & CP-18-05 (operator-only grant on org 'a' + 403/409 negatives + revenue summary, persisted for restore.sh)
+  const grantTarget = 'a';
   const grantEnds = new Date(Date.now() + 60 * 86400_000).toISOString();
   await rejected(403, () => rc5.grantSubscription(owner, 'grant-subscription', {
-    targetOrg: org.id, plan: 'business', endsAt: grantEnds, reason: 'Unauthorized attempt',
+    targetOrg: grantTarget, plan: 'business', endsAt: grantEnds, reason: 'Unauthorized attempt',
   }));
   await rejected(403, () => rc5.grantSubscription(op, 'wrong-action', {
-    targetOrg: org.id, plan: 'business', endsAt: grantEnds, reason: 'Wrong action header',
+    targetOrg: grantTarget, plan: 'business', endsAt: grantEnds, reason: 'Wrong action header',
+  }));
+  await rejected(409, () => rc5.grantSubscription(op, 'grant-subscription', {
+    targetOrg: 'no-such-contract-org', plan: 'business', endsAt: grantEnds, reason: 'Missing contract org',
   }));
   await rejected(403, () => rc5.operatorRevenue(owner));
   const granted = await rc5.grantSubscription(op, 'grant-subscription', {
-    targetOrg: org.id, plan: 'business', endsAt: grantEnds, reason: 'RC5 controller qualification grant',
+    targetOrg: grantTarget, plan: 'business', endsAt: grantEnds, reason: 'RC5 controller qualification grant',
   });
   assert.match(granted.grantId, /^[0-9a-f-]{36}$/);
   const rev = await rc5.operatorRevenue(op);
