@@ -1,5 +1,5 @@
 import {
-  BadRequestException, Body, ConflictException, Controller, ForbiddenException,
+  BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException,
   Get, Header, Headers, HttpException, NotFoundException, Param, Post, Query,
   StreamableFile, UploadedFile, UseGuards, UseInterceptors,
 } from '@nestjs/common';
@@ -193,5 +193,88 @@ export class CommercialMediaRoutes {
       throw new NotFoundException();
     }
     return new StreamableFile(Buffer.from(row.payload), { type: 'image/webp' });
+  }
+
+  @Delete('/:id')
+  @Header('Cache-Control', 'private, no-store')
+  async remove(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,
+               @Param('id') id: string, @Headers('x-postral-action') action: string,
+               @Query('spaceId') spaceId?: string) {
+    enabled();
+    if (action !== 'media-delete') throw new ForbiddenException();
+    if (!uuid.safeParse(id).success || !uuid.safeParse(spaceId).success) {
+      throw new BadRequestException();
+    }
+    try {
+      const [row] = await this.db.$queryRaw<{ purged: boolean }[]>`
+        SELECT postral.purge_media(${org.id},${user.id},${spaceId}::uuid,${id}) AS purged`;
+      if (!row?.purged) throw new NotFoundException();
+      return { id, purged: true };
+    } catch (error) {
+      const code = (error as { meta?: { code?: string } }).meta?.code;
+      if (code === '42501') throw new ForbiddenException();
+      if (code === '23514') throw new ConflictException('Media is bound to an active contribution');
+      throw error;
+    }
+  }
+
+  @Post('/folders')
+  @Header('Cache-Control', 'private, no-store')
+  async createFolder(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,
+                     @Headers('x-postral-action') action: string, @Body() input: unknown) {
+    enabled();
+    if (action !== 'media-folder') throw new ForbiddenException();
+    const parsed = z.object({
+      expectedOrg: z.string().min(1).max(128), spaceId: uuid,
+      name: z.string().trim().min(1).max(64).regex(/^[^<>\x00-\x1f\x7f]+$/),
+      parentId: uuid.optional(),
+    }).strict().safeParse(input);
+    if (!parsed.success) throw new BadRequestException();
+    if (parsed.data.expectedOrg !== org.id) throw new ConflictException();
+    const [row] = await this.db.$queryRaw<{ id: string }[]>`
+      INSERT INTO postral.media_folder(org,space,parent_id,name)
+      SELECT ${org.id},${parsed.data.spaceId}::uuid,${parsed.data.parentId ?? null}::uuid,${parsed.data.name}
+      WHERE postral.owner_at(${org.id},${user.id},${parsed.data.spaceId}::uuid)
+      RETURNING id::text AS id`;
+    if (!row) throw new ForbiddenException();
+    return row;
+  }
+
+  @Post('/:id/crop')
+  @Header('Cache-Control', 'private, no-store')
+  async crop(@GetOrgFromRequest() org: Tenant, @GetUserFromRequest() user: Principal,
+             @Param('id') id: string, @Headers('x-postral-action') action: string,
+             @Body() input: unknown) {
+    enabled();
+    if (action !== 'media-crop') throw new ForbiddenException();
+    if (!uuid.safeParse(id).success) throw new BadRequestException();
+    const presets: Record<string, { width: number; height: number }> = {
+      square_1x1: { width: 1080, height: 1080 },
+      portrait_4x5: { width: 1080, height: 1350 },
+      landscape_16x9: { width: 1280, height: 720 },
+      vertical_9x16: { width: 1080, height: 1920 },
+    };
+    const parsed = z.object({
+      expectedOrg: z.string().min(1).max(128), spaceId: uuid,
+      preset: z.enum(['square_1x1', 'portrait_4x5', 'landscape_16x9', 'vertical_9x16']),
+    }).strict().safeParse(input);
+    if (!parsed.success) throw new BadRequestException();
+    if (parsed.data.expectedOrg !== org.id) throw new ConflictException();
+    const [source] = await this.db.$queryRaw<{ payload: Uint8Array }[]>`
+      SELECT w.payload FROM postral.workspace_media w
+      WHERE w.org=${org.id} AND w.space=${parsed.data.spaceId}::uuid AND w.media=${id}
+        AND postral.owner_at(w.org,${user.id},w.space)`;
+    if (!source) throw new NotFoundException();
+    const dim = presets[parsed.data.preset];
+    const { data, info } = await sharp(Buffer.from(source.payload))
+      .resize({ width: dim.width, height: dim.height, fit: 'cover', position: 'centre' })
+      .webp({ quality: 86 }).timeout({ seconds: 8 }).toBuffer({ resolveWithObject: true });
+    const digest = createHash('sha256').update(data).digest();
+    await this.db.$executeRaw`
+      INSERT INTO postral.media_derivative(org,space,media,preset,status,mime,width,height,digest,payload)
+      VALUES(${org.id},${parsed.data.spaceId}::uuid,${id},${parsed.data.preset},'ready','image/webp',${info.width},${info.height},${digest},${data})
+      ON CONFLICT(org,space,media,preset) DO UPDATE SET
+        status='ready', width=excluded.width, height=excluded.height, digest=excluded.digest, payload=excluded.payload, created_at=clock_timestamp()`;
+    return { mediaId: id, preset: parsed.data.preset, width: info.width, height: info.height, digest: digest.toString('hex') };
   }
 }

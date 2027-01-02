@@ -19,7 +19,7 @@ type Asset = {
   createdAt: string;
 };
 type Props = { orgId: string; ar: boolean; spaces: Space[] };
-type Action = 'upload' | 'preview' | 'download';
+type Action = 'upload' | 'preview' | 'download' | 'delete' | 'crop';
 type Issue = 'file' | 'limit' | 'scope' | 'list' | 'upload' | 'read';
 
 function validAsset(item: Asset, spaceId: string) {
@@ -234,6 +234,31 @@ function Files({
         setFile(undefined);
         if (input.current) input.current.value = '';
         setVersion((v) => v + 1);
+      } else if (action === 'delete' && asset) {
+        const response = await request(
+          mediaUrl + '/' + encodeURIComponent(asset.id) + '?spaceId=' + encodeURIComponent(spaceId),
+          { ...options, method: 'DELETE', headers: { 'x-postral-action': 'media-delete' } }
+        );
+        if (operation.signal.aborted) return;
+        if (response.status === 403 || response.status === 404 || response.status === 409) {
+          clearScope();
+          return;
+        }
+        if (response.status !== 200) throw Error();
+        if (preview?.id === asset.id) setPreview(undefined);
+        setVersion((v) => v + 1);
+      } else if (action === 'crop' && asset) {
+        const response = await request(
+          mediaUrl + '/' + encodeURIComponent(asset.id) + '/crop',
+          {
+            ...options, method: 'POST',
+            headers: { 'x-postral-action': 'media-crop', 'Content-Type': 'application/json' },
+            body: JSON.stringify({ expectedOrg: orgId, spaceId, preset: 'square_1x1' }),
+          }
+        );
+        if (operation.signal.aborted) return;
+        if (response.status !== 201 && response.status !== 200) throw Error();
+        setSaved({ name: asset.name + ' (1:1)', duplicate: false });
       } else if (asset) {
         const response = await request(
           mediaUrl + '/' + encodeURIComponent(asset.id),
@@ -394,6 +419,24 @@ function Files({
                     onClick={() => perform('download', asset)}
                   >
                     {t('Download WebP', 'تنزيل WebP')}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.secondary}
+                    data-testid="media-crop"
+                    disabled={!!busy}
+                    onClick={() => perform('crop', asset)}
+                  >
+                    {t('Crop 1:1', 'قص ١:١')}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.secondary}
+                    data-testid="media-delete"
+                    disabled={!!busy}
+                    onClick={() => perform('delete', asset)}
+                  >
+                    {t('Delete', 'حذف')}
                   </button>
                 </div>
               </div>

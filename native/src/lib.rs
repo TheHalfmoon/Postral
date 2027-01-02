@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 pub mod agents;
 pub mod media;
+pub mod protect;
+pub mod redact;
 pub mod workspace;
 use chrono::{LocalResult, Offset, TimeZone, Utc};
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Row, TransactionBehavior, params};
@@ -535,6 +537,90 @@ fn dispatch_inner(db: &mut Connection, v: Value, now: Option<i64>) -> R<Value> {
             let items=q.query_map([b,key],|r|Ok(json!({"event":r.get::<_,String>(0)?,"at":r.get::<_,i64>(1)?,"rev":r.get::<_,i64>(2)?}))).map_err(err)?.collect::<rusqlite::Result<Vec<_>>>().map_err(err)?;
             json!(items)
         }
+        "set_priority" => {
+            let b = id(&v, "brand")?;
+            let key = id(&v, "id")?;
+            let priority = v["priority"]
+                .as_i64()
+                .filter(|p| (-10..=10).contains(p))
+                .ok_or("invalid")?;
+            one(&tx, b, key)?;
+            tx.execute_batch(
+                "CREATE TABLE IF NOT EXISTS post_priority(
+                   brand TEXT NOT NULL,
+                   id TEXT NOT NULL,
+                   priority INTEGER NOT NULL CHECK(priority BETWEEN -10 AND 10),
+                   PRIMARY KEY(brand,id),
+                   FOREIGN KEY(brand,id) REFERENCES posts(brand,id) ON DELETE CASCADE
+                 )",
+            )
+            .map_err(err)?;
+            tx.execute(
+                "INSERT INTO post_priority(brand,id,priority) VALUES(?1,?2,?3)
+                 ON CONFLICT(brand,id) DO UPDATE SET priority=excluded.priority",
+                params![b, key, priority],
+            )
+            .map_err(err)?;
+            json!({"brand":b,"id":key,"priority":priority})
+        }
+        "search" => {
+            let b = id(&v, "brand")?;
+            let query = val(&v, "query", 200)?.trim().to_lowercase();
+            let limit = v
+                .get("limit")
+                .and_then(|n| n.as_i64())
+                .unwrap_or(50)
+                .clamp(1, 200);
+            let mut q = tx
+                .prepare("SELECT * FROM posts WHERE brand=?1 ORDER BY rowid DESC")
+                .map_err(err)?;
+            let rows = q
+                .query_map([b], post)
+                .map_err(err)?
+                .collect::<rusqlite::Result<Vec<_>>>()
+                .map_err(err)?;
+            let matched: Vec<Post> = rows
+                .into_iter()
+                .filter(|p| p.body.to_lowercase().contains(&query))
+                .take(limit as usize)
+                .collect();
+            json!({"brand":b,"query":query,"posts":matched})
+        }
+        "purge" => {
+            let cutoff = v["before"].as_i64().filter(|c| *c > 0).ok_or("invalid")?;
+            let dry_run = v.get("dryRun").and_then(|x| x.as_bool()).unwrap_or(false);
+            let eligible: i64 = tx
+                .query_row(
+                    "SELECT count(*) FROM posts WHERE state IN ('simulated','canceled','missed') AND at>0 AND at<?1",
+                    [cutoff],
+                    |r| r.get(0),
+                )
+                .map_err(err)?;
+            if !dry_run && eligible > 0 {
+                tx.execute(
+                    "DELETE FROM revisions WHERE EXISTS(
+                       SELECT 1 FROM posts p WHERE p.brand=revisions.brand AND p.id=revisions.id
+                         AND p.state IN ('simulated','canceled','missed') AND p.at>0 AND p.at<?1
+                     )",
+                    [cutoff],
+                )
+                .map_err(err)?;
+                tx.execute(
+                    "DELETE FROM posts WHERE state IN ('simulated','canceled','missed') AND at>0 AND at<?1",
+                    [cutoff],
+                )
+                .map_err(err)?;
+            }
+            json!({"eligible":eligible,"purged":if dry_run { 0 } else { eligible },"dryRun":dry_run})
+        }
+        "storage_stats" => {
+            let pages: i64 = tx.query_row("PRAGMA page_count", [], |r| r.get(0)).map_err(err)?;
+            let page_size: i64 = tx.query_row("PRAGMA page_size", [], |r| r.get(0)).map_err(err)?;
+            let brands: i64 = tx.query_row("SELECT count(*) FROM brands", [], |r| r.get(0)).map_err(err)?;
+            let posts: i64 = tx.query_row("SELECT count(*) FROM posts", [], |r| r.get(0)).map_err(err)?;
+            let revisions: i64 = tx.query_row("SELECT count(*) FROM revisions", [], |r| r.get(0)).map_err(err)?;
+            json!({"bytes":pages.saturating_mul(page_size),"brands":brands,"posts":posts,"revisions":revisions})
+        }
         _ => change(&tx, &v, now)?,
     };
     tx.commit().map_err(err)?;
@@ -626,14 +712,33 @@ fn claim_inner(db: &mut Connection, now: Option<i64>) -> R<Option<Claim>> {
     )
     .map_err(err)?;
     let lease = now.checked_add(LEASE_SECONDS).ok_or("invalid time")?;
-    let out = t
+    let has_priority: bool = t
         .query_row(
-            "UPDATE posts SET state='claimed',lease=?2,attempt=?3,rev=rev+1
+            "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type='table' AND name='post_priority')",
+            [],
+            |r| r.get(0),
+        )
+        .map_err(err)?;
+    let query_sql = if has_priority {
+        "UPDATE posts SET state='claimed',lease=?2,attempt=?3,rev=rev+1
+         WHERE rowid=(SELECT p.rowid FROM posts p
+           LEFT JOIN post_priority pp ON pp.brand=p.brand AND pp.id=p.id
+           WHERE p.state='scheduled' AND p.at<=?1
+           AND NOT EXISTS (SELECT 1 FROM posts q WHERE q.state='claimed'
+                           AND q.brand=p.brand AND q.account=p.account)
+           ORDER BY coalesce(pp.priority,0) DESC, p.at, p.rowid LIMIT 1)
+         RETURNING brand,id,attempt,rev,lease"
+    } else {
+        "UPDATE posts SET state='claimed',lease=?2,attempt=?3,rev=rev+1
          WHERE rowid=(SELECT p.rowid FROM posts p WHERE p.state='scheduled' AND p.at<=?1
            AND NOT EXISTS (SELECT 1 FROM posts q WHERE q.state='claimed'
                            AND q.brand=p.brand AND q.account=p.account)
            ORDER BY p.at,p.rowid LIMIT 1)
-         RETURNING brand,id,attempt,rev,lease",
+         RETURNING brand,id,attempt,rev,lease"
+    };
+    let out = t
+        .query_row(
+            query_sql,
             params![now, lease, Uuid::new_v4().to_string()],
             |r| {
                 Ok(Claim {
@@ -649,6 +754,32 @@ fn claim_inner(db: &mut Connection, now: Option<i64>) -> R<Option<Claim>> {
         .map_err(err)?;
     t.commit().map_err(err)?;
     Ok(out)
+}
+
+/// Immediately fence crashed claims and retire overdue schedules after machine restart (PR-REL-1926).
+pub fn recover_on_startup(db: &mut Connection, now: i64) -> R<Value> {
+    let t = db
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .map_err(err)?;
+    let uncertain = t
+        .execute(
+            "UPDATE posts SET state='uncertain',lease=NULL,rev=rev+1 WHERE state='claimed'",
+            [],
+        )
+        .map_err(err)?;
+    let missed = t
+        .execute(
+            "UPDATE posts SET state='missed',rev=rev+1 WHERE state='scheduled' AND at<?1",
+            [now.saturating_sub(GRACE_SECONDS)],
+        )
+        .map_err(err)?;
+    let pending: i64 = t
+        .query_row("SELECT count(*) FROM posts WHERE state='scheduled'", [], |r| {
+            r.get(0)
+        })
+        .map_err(err)?;
+    t.commit().map_err(err)?;
+    Ok(json!({"uncertain":uncertain,"missed":missed,"pending":pending}))
 }
 pub fn finish(db: &Connection, c: &Claim, now: i64) -> R<()> {
     finish_claim(db, c, Some(now))

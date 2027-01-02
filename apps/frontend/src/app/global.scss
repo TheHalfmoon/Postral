@@ -16,8 +16,13 @@ body {
   color: var(--new-btn-text);
 }
 
-body * {
-  outline: none !important;
+body *:focus:not(:focus-visible) {
+  outline: none;
+}
+
+body *:focus-visible {
+  outline: 3px solid #278bcc;
+  outline-offset: 2px;
 }
 
 .box {
@@ -541,7 +546,7 @@ html[dir='rtl'] .lbox {
   direction: ltr !important;
 }
 
-html[dir='rtl'] [dir='ltr']:not(bdi):not(time) {
+html[dir='rtl'] [dir='ltr']:not(bdi):not(time):not(input):not(textarea):not(code):not(strong):not(small) {
   direction: rtl !important;
 }
 //

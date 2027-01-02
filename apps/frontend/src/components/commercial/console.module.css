@@ -1,8 +1,10 @@
 .console {
   --ink: #113536;
   --paper: #f7f7ed;
+  --surface: #ffffff;
   --accent: #c5fa8a;
   --border: #d7dfd2;
+  color-scheme: light dark;
   flex: 1;
   min-width: 0;
   overflow: auto;
@@ -13,6 +15,13 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
   border-radius: 20px;
+}
+:global(body.dark) .console {
+  --ink: #eef4ec;
+  --paper: #101718;
+  --surface: #182324;
+  --accent: #3d7a36;
+  --border: #2a3a3c;
 }
 .console > * { max-width: 72rem; margin: 0 auto 24px; }
 .console header, .row, .console form, .console nav {
@@ -45,8 +54,8 @@
 .console :focus-visible { outline: 3px solid #278bcc; outline-offset: 3px; }
 .console a { color: inherit; text-decoration: underline; text-underline-offset: .25em; }
 .console [role=alert] { padding: 1rem; background: #ffe4d5; color: #702c14; }
-.console section, .metric { padding: clamp(14px, 2.5vw, 28px); border-radius: 18px; background: white; }
-.console .banner { background: var(--ink); color: var(--paper); }
+.console section, .metric { padding: clamp(14px, 2.5vw, 28px); border-radius: 18px; background: var(--surface); }
+.console .banner { background: #113536; color: #f7f7ed; }
 .console p { margin-top: 10px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: 12px; }
 .metric { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; border: 1px solid var(--border); }

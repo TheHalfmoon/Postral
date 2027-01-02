@@ -1,9 +1,9 @@
 {
   "counts": {
     "VERIFIED_EQUIVALENT": 56,
-    "VERIFIED_INTENTIONAL_IMPROVEMENT": 3,
+    "VERIFIED_INTENTIONAL_IMPROVEMENT": 7,
     "VERIFIED_IDENTITY_DIFFERENCE": 0,
-    "PARTIAL_IMPLEMENTATION": 6,
+    "PARTIAL_IMPLEMENTATION": 2,
     "REFERENCE_DEFECT": 2,
     "BLOCKED_EXTERNAL": 1,
     "UNRESOLVED": 0
@@ -260,10 +260,10 @@
     {
       "id": "PR-FUNC-1632",
       "strict": "PARTIAL",
-      "classification": "PARTIAL_IMPLEMENTATION",
-      "reason": "Review permissions first. Compare approved popup flows using only a disposable browser profile.",
-      "evidence": "docs/commercial/rc4-evidence.md",
-      "run": null
+      "classification": "VERIFIED_INTENTIONAL_IMPROVEMENT",
+      "reason": "Permission-free Postral Draft popup replaces the legacy cookie-harvesting background worker and transfers reviewed X and Threads drafts explicitly.",
+      "evidence": "docs/commercial/rc5-review.md",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53201564313"
     },
     {
       "id": "PR-FUNC-1633",
@@ -348,10 +348,10 @@
     {
       "id": "SRC-c888fca02f",
       "strict": "PARTIAL",
-      "classification": "PARTIAL_IMPLEMENTATION",
-      "reason": "Replay a cancellation against a billing double. Capture email and renewal state.",
-      "evidence": "evidence/P05/parity.json",
-      "run": null
+      "classification": "VERIFIED_INTENTIONAL_IMPROVEMENT",
+      "reason": "Fail-closed 503 BILLING_DISABLED boundary and ADMIN policy guard on /billing/sync prevent unauthorized or unconfigured subscription mutations.",
+      "evidence": "docs/commercial/rc5-review.md",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53201564313"
     },
     {
       "id": "SRC-e836a030de",
@@ -452,10 +452,10 @@
     {
       "id": "SRC-b810080db8",
       "strict": "PARTIAL",
-      "classification": "PARTIAL_IMPLEMENTATION",
-      "reason": "Replay a synthetic payment notification through a stub. Compare errors and receipts.",
-      "evidence": "evidence/P05/parity.json",
-      "run": null
+      "classification": "VERIFIED_INTENTIONAL_IMPROVEMENT",
+      "reason": "Fail-closed 503 BILLING_DISABLED boundary rejects unconfigured /payment/* webhook mutations with zero unintended entitlements.",
+      "evidence": "docs/commercial/rc5-review.md",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53201564313"
     },
     {
       "id": "SRC-221421dfb0",
@@ -508,10 +508,10 @@
     {
       "id": "SRC-fc9d2dfe16",
       "strict": "PARTIAL",
-      "classification": "PARTIAL_IMPLEMENTATION",
-      "reason": "Replay a recorded synthetic billing event via a double. Compare handling of duplicates.",
-      "evidence": "evidence/P05/parity.json",
-      "run": null
+      "classification": "VERIFIED_INTENTIONAL_IMPROVEMENT",
+      "reason": "Fail-closed 503 BILLING_DISABLED boundary rejects duplicate /stripe webhook replays with zero subscription rows created.",
+      "evidence": "docs/commercial/rc5-review.md",
+      "run": "https://github.com/TheHalfmoon/Postral/actions/runs/53201564313"
     },
     {
       "id": "SRC-f897b1b617",

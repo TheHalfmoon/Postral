@@ -80,6 +80,9 @@ export class PermissionsService {
       for (const [action, section] of requestedPermission) {
         if (section === Sections.ADMIN && isAdmin) can(action, section);
         if (section === Sections.TEAM_MEMBERS && options.team_members && isAdmin) can(action, section);
+        if (section === Sections.AUTO_POST && options.autoPost) can(action, section);
+        if (section === Sections.WEBHOOKS && options.webhooks > 0) can(action, section);
+        if (section === Sections.AI && options.ai) can(action, section);
         // Admission counts approved scheduled roots in the Cloud trigger.
         if (section === Sections.POSTS_PER_MONTH && scheduled > 0) can(action, section);
         if (section === Sections.CHANNEL && options.channel > 0) {

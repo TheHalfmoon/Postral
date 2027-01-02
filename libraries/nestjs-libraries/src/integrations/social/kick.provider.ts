@@ -6,7 +6,10 @@ import {
 } from '@postral/nestjs-libraries/integrations/social/social.integrations.interface';
 import { makeId } from '@postral/nestjs-libraries/services/make.is';
 import { makeSecureId } from '@postral/nestjs-libraries/services/make.secure.id';
-import { SocialAbstract } from '@postral/nestjs-libraries/integrations/social.abstract';
+import {
+  BadBody,
+  SocialAbstract,
+} from '@postral/nestjs-libraries/integrations/social.abstract';
 import dayjs from 'dayjs';
 import { Integration } from '@prisma/client';
 import { KickDto } from '@postral/nestjs-libraries/dtos/posts/providers-settings/kick.dto';
@@ -178,13 +181,23 @@ export class KickProvider extends SocialAbstract implements SocialProvider {
     });
 
     const data = await response.json();
+    const messageId = data.data?.message_id || data.message_id;
+    const sent = Boolean(data.data?.is_sent || data.is_sent);
+    if (!sent || !messageId) {
+      throw new BadBody(
+        'kick',
+        JSON.stringify(data),
+        '{}',
+        'Kick did not confirm message delivery'
+      );
+    }
 
     return [
       {
         id: firstPost.id,
-        postId: data.data?.message_id || data.message_id || makeId(10),
+        postId: String(messageId),
         releaseURL: `https://kick.com/${integration.profile || 'channel'}`,
-        status: data.data?.is_sent || data.is_sent ? 'posted' : 'error',
+        status: 'posted',
       },
     ];
   }
@@ -215,13 +228,23 @@ export class KickProvider extends SocialAbstract implements SocialProvider {
     });
 
     const data = await response.json();
+    const messageId = data.data?.message_id || data.message_id;
+    const sent = Boolean(data.data?.is_sent || data.is_sent);
+    if (!sent || !messageId) {
+      throw new BadBody(
+        'kick',
+        JSON.stringify(data),
+        '{}',
+        'Kick did not confirm reply delivery'
+      );
+    }
 
     return [
       {
         id: commentPost.id,
-        postId: data.data?.message_id || data.message_id || makeId(10),
+        postId: String(messageId),
         releaseURL: `https://kick.com/${integration.profile || 'channel'}`,
-        status: data.data?.is_sent || data.is_sent ? 'posted' : 'error',
+        status: 'posted',
       },
     ];
   }

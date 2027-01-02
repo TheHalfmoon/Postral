@@ -46,6 +46,30 @@ class QueueTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             q.triage.baseline(rows)
 
+    def test_rc5_queue_and_rc4_preservation(self):
+        rows = q.tasks(self.a, self.b, self.p)
+        rc4_path = q.OUT / 'rc4-queue.jsonl'
+        self.assertEqual(q.triage.sha256(rc4_path.read_bytes()).hexdigest(), q.triage.RC4_QUEUE_SHA256)
+        rc5 = q.triage.review_rc5(rows, self.a, self.b, self.p)
+        self.assertEqual(len(rc5), 761)
+        self.assertEqual(len({r['id'] for r in rc5}), 761)
+        priorities = [r['priorityRank'] for r in rc5]
+        self.assertEqual(priorities, sorted(priorities))
+        self.assertEqual(priorities.count(1), 316)
+        self.assertEqual(priorities.count(2), 198)
+        self.assertEqual(priorities.count(3), 87)
+        self.assertEqual(priorities.count(4), 160)
+        for row in rc5:
+            self.assertTrue(row['relevantSourceFiles'])
+            self.assertTrue(row['expectedCustomerResult'])
+            self.assertTrue(row['acceptanceProcedure'])
+            self.assertNotEqual(row['implementationOwner'], row['independentVerificationOwner'])
+            if row['status'] == 'VERIFIED':
+                self.assertIsNone(row['rc5Classification'])
+                self.assertIsNone(row['missingBehavior'])
+            else:
+                self.assertIn(row['rc5Classification'], q.triage.RC5_CLASSES)
+
     def test_source_inventory_boundaries(self):
         for p in ('../private','/tmp/data','Z:/system','..\\private'):
             with self.assertRaises(ValueError):

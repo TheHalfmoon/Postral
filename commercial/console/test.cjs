@@ -149,6 +149,10 @@ function mount(responses, operator = false, location) {
       '@postral/helpers/utils/custom.fetch': { useFetch: () => request },
       './clients.module.css': {},
     }),
+    './workspace-tools': load('components/commercial/workspace-tools.tsx', {
+      '@postral/helpers/utils/custom.fetch': { useFetch: () => request },
+      './console.module.css': {},
+    }),
     './console.module.css': {},
   }, {}, location);
   render(React.createElement(AccountConsole, { operator }));
@@ -716,6 +720,10 @@ function mountPlanner({
     './clients': load('components/commercial/clients.tsx', {
       '@postral/helpers/utils/custom.fetch': { useFetch: () => request },
       './clients.module.css': {},
+    }),
+    './workspace-tools': load('components/commercial/workspace-tools.tsx', {
+      '@postral/helpers/utils/custom.fetch': { useFetch: () => request },
+      './console.module.css': {},
     }),
     './console.module.css': {},
   });

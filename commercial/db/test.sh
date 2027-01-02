@@ -160,6 +160,7 @@ sql -v after_restart=1 -f commercial/db/ai.sql
 sql -f commercial/db/events.sql
 sql -f commercial/db/reconciliation.sql
 sql -f commercial/db/annual.sql
+sql -f commercial/db/rc5-contracts.sql
 echo "PASS subscription transactions after PostgreSQL restart"
 (
   cd "$lab"

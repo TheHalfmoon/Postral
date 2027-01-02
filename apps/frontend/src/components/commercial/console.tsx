@@ -10,6 +10,7 @@ import { WorkspaceMedia } from './media';
 import { Subscription, type SubscriptionSnapshot } from './subscription';
 import { ClientReports } from './clients';
 import { Team } from './team';
+import { WorkspaceTools } from './workspace-tools';
 
 type Overview = {
   orgId: string;
@@ -221,6 +222,7 @@ export function AccountConsole({ operator = false }: { operator?: boolean }) {
         <Planner key={data.orgId} orgId={data.orgId} ar={ar} onChange={() => setActivity(v => v + 1)} />
         <PublishingHistory key={'history-' + data.orgId} orgId={data.orgId} ar={ar} activity={activity} />
         <WorkspaceMedia key={'media-' + data.orgId} orgId={data.orgId} ar={ar} spaces={data.spaces.filter(s => s.role === 'owner')} />
+        <WorkspaceTools key={'tools-' + data.orgId} orgId={data.orgId} ar={ar} spaces={data.spaces.filter(s => s.role === 'owner')} onCreated={() => setRefresh(r => r + 1)} />
       </>}
       <Preferences key={'preferences-' + data.orgId} org={data.orgId} ar={ar} />
       {owner && <CloseAccount key={'close-' + owner.orgId} orgId={owner.orgId} name={owner.name} ar={ar} />}

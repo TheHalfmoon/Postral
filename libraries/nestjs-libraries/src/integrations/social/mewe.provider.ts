@@ -6,7 +6,11 @@ import {
 } from '@postral/nestjs-libraries/integrations/social/social.integrations.interface';
 import { makeId } from '@postral/nestjs-libraries/services/make.is';
 import { makeSecureId } from '@postral/nestjs-libraries/services/make.secure.id';
-import { SocialAbstract } from '@postral/nestjs-libraries/integrations/social.abstract';
+import {
+  BadBody,
+  RefreshToken,
+  SocialAbstract,
+} from '@postral/nestjs-libraries/integrations/social.abstract';
 import dayjs from 'dayjs';
 import { Integration } from '@prisma/client';
 import { MeweDto } from '@postral/nestjs-libraries/dtos/posts/providers-settings/mewe.dto';
@@ -279,13 +283,27 @@ export class MeweProvider extends SocialAbstract implements SocialProvider {
     if (!postResponse.ok) {
       const errorText = await postResponse.text();
       const handleError = this.handleErrors(errorText);
-      if (handleError) {
-        throw new Error(handleError.value);
+      if (handleError?.type === 'refresh-token') {
+        throw new RefreshToken('mewe', errorText, '{}', handleError.value);
       }
-      throw new Error('Failed to create MeWe post');
+      if (handleError?.type === 'bad-body') {
+        throw new BadBody('mewe', errorText, '{}', handleError.value);
+      }
+      throw new Error(handleError?.value || 'Failed to create MeWe post');
     }
 
-    const postId = makeId(12);
+    let postId = `mewe-204-${firstPost.id}`;
+    if (postResponse.status !== 204) {
+      const raw = await postResponse.text().catch(() => '');
+      try {
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed?.postId || parsed?.id) {
+          postId = String(parsed.postId || parsed.id);
+        }
+      } catch {
+        // Retain deterministic 204/opaque confirmation marker when body is not JSON.
+      }
+    }
 
     const releaseURL = postType === 'timeline' ? `https://mewe.com/${integration.profile}/posts` : `https://mewe.com/group/${firstPost.settings.group}`;
 

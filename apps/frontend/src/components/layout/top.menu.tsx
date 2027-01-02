@@ -290,6 +290,11 @@ export const TopMenu: FC<{ cloudPreview?: boolean }> = ({ cloudPreview = false }
         }
       </div>
       <div className="flex flex-col minCustom:gap-[20px] custom:gap-[8px] blurMe">
+        {cloudPreview && (
+          <MenuItem path="/studio" label={ar ? 'الاستوديو' : 'AI Studio'}
+            icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.7" aria-hidden="true"><path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3z" /></svg>} />
+        )}
         {cloudPreview && user?.isSuperAdmin && (
           <MenuItem path="/admin/operations" label={ar ? 'العمليات' : 'Operations'}
             icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"

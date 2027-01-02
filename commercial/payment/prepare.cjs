@@ -37,8 +37,25 @@ function prepare(binding, observed, requestId) {
     case 'moyasar':
       return {path:'/v1/subscriptions',type:'application/json',
         body:JSON.stringify({plan_id:priceId,given_id:requestId,trial_days:0,success_url:success})};
+    case 'lemonsqueezy':
+      // Excluded from new enrollment per eligibility.md (provider shutdown notice 31 March 2027).
+      throw new Error('Provider excluded from new enrollment: lemonsqueezy');
     default:
       throw new Error('Unsupported test provider');
   }
 }
-module.exports={prepare};
+
+function estimateTax(amountCents, rateBps, inclusive = false) {
+  check(Number.isSafeInteger(amountCents) && amountCents >= 0);
+  check(Number.isSafeInteger(rateBps) && rateBps >= 0 && rateBps <= 3000);
+  check(typeof inclusive === 'boolean');
+  if (rateBps === 0) return { netCents: amountCents, taxCents: 0, totalCents: amountCents };
+  if (inclusive) {
+    const netCents = Math.round((amountCents * 10000) / (10000 + rateBps));
+    return { netCents, taxCents: amountCents - netCents, totalCents: amountCents };
+  }
+  const taxCents = Math.floor((amountCents * rateBps) / 10000);
+  return { netCents: amountCents, taxCents, totalCents: amountCents + taxCents };
+}
+
+module.exports={prepare,estimateTax};

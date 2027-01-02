@@ -62,10 +62,11 @@ import { CommercialRoutes } from './routes/commercial.routes';
 
 import { CommercialBillingRoutes } from './routes/commercial-billing.routes';
 import { CommercialMediaRoutes } from './routes/commercial-media.routes';
+import { CommercialRc5Routes } from './routes/commercial-rc5.routes';
 import { StudioRoutes } from './routes/studio.routes';
 
 const authenticatedController = [
-  ...(process.env.POSTRAL_CLOUD_PREVIEW === '1' ? [CommercialRoutes, CommercialBillingRoutes, CommercialMediaRoutes, StudioRoutes] : []),
+  ...(process.env.POSTRAL_CLOUD_PREVIEW === '1' ? [CommercialRoutes, CommercialBillingRoutes, CommercialMediaRoutes, CommercialRc5Routes, StudioRoutes] : []),
   UsersController,
   AnalyticsController,
   IntegrationsController,

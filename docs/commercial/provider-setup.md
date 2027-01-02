@@ -243,7 +243,7 @@ Review of public documentation found [metered X access](https://docs.x.com/x-api
 - Approve one disposable account for consent and revocation. Grant only the permissions being tested. Verify expiration, reconnection, isolated delivery, receipt ownership and dated metrics before requesting any live write. Keep credentials in the test host's secret manager. Use the offline harness until account and cost eligibility are confirmed.
 - Method **customFields**. Nostr private key.
 - Callback **Verify connection method before registration**. Follow the common webhook policy above.
-- Configuration **No direct adapter environment keys**.
+- Configuration **NOSTR_RELAYS**.
 - Sandbox **Unconfirmed**. Cost **Confirm price and quota**.
 
 ## pinterest

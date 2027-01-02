@@ -2,7 +2,7 @@
   "apps/backend/src/api/api.module.ts": [
     {
       "old": "const authenticatedController = [",
-      "new": "import { CommercialRoutes } from './routes/commercial.routes';\n\nimport { CommercialBillingRoutes } from './routes/commercial-billing.routes';\nimport { CommercialMediaRoutes } from './routes/commercial-media.routes';\nimport { StudioRoutes } from './routes/studio.routes';\n\nconst authenticatedController = [\n  ...(process.env.POSTRAL_CLOUD_PREVIEW === '1' ? [CommercialRoutes, CommercialBillingRoutes, CommercialMediaRoutes, StudioRoutes] : []),"
+      "new": "import { CommercialRoutes } from './routes/commercial.routes';\n\nimport { CommercialBillingRoutes } from './routes/commercial-billing.routes';\nimport { CommercialMediaRoutes } from './routes/commercial-media.routes';\nimport { CommercialRc5Routes } from './routes/commercial-rc5.routes';\nimport { StudioRoutes } from './routes/studio.routes';\n\nconst authenticatedController = [\n  ...(process.env.POSTRAL_CLOUD_PREVIEW === '1' ? [CommercialRoutes, CommercialBillingRoutes, CommercialMediaRoutes, CommercialRc5Routes, StudioRoutes] : []),"
     }
   ],
   "apps/backend/src/main.ts": [
@@ -60,7 +60,7 @@
     },
     {
       "old": "        {secondMenu\n          .filter((f) => {",
-      "new": "        {cloudPreview && user?.isSuperAdmin && (\n          <MenuItem path=\"/admin/operations\" label={ar ? 'العمليات' : 'Operations'}\n            icon={<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\"\n              strokeWidth=\"1.7\" aria-hidden=\"true\"><path d=\"M2 12h5l3-8 4 16 3-8h5\" /></svg>} />\n        )}\n        {secondMenu\n          .map(f => cloudPreview && f.path === '/billing'\n            ? { ...f, name: ar ? 'المؤسسة' : 'Organization', requireBilling: false, role: undefined }\n            : f)\n          .filter((f) => {"
+      "new": "        {cloudPreview && (\n          <MenuItem path=\"/studio\" label={ar ? 'الاستوديو' : 'AI Studio'}\n            icon={<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\"\n              strokeWidth=\"1.7\" aria-hidden=\"true\"><path d=\"M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3z\" /></svg>} />\n        )}\n        {cloudPreview && user?.isSuperAdmin && (\n          <MenuItem path=\"/admin/operations\" label={ar ? 'العمليات' : 'Operations'}\n            icon={<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\"\n              strokeWidth=\"1.7\" aria-hidden=\"true\"><path d=\"M2 12h5l3-8 4 16 3-8h5\" /></svg>} />\n        )}\n        {secondMenu\n          .map(f => cloudPreview && f.path === '/billing'\n            ? { ...f, name: ar ? 'المؤسسة' : 'Organization', requireBilling: false, role: undefined }\n            : f)\n          .filter((f) => {"
     }
   ]
 }

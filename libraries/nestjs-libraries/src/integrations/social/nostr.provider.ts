@@ -6,7 +6,10 @@ import {
 } from '@postral/nestjs-libraries/integrations/social/social.integrations.interface';
 import { makeSecureId } from '@postral/nestjs-libraries/services/make.secure.id';
 import dayjs from 'dayjs';
-import { SocialAbstract } from '@postral/nestjs-libraries/integrations/social.abstract';
+import {
+  BadBody,
+  SocialAbstract,
+} from '@postral/nestjs-libraries/integrations/social.abstract';
 import { getPublicKey, Relay, finalizeEvent, SimplePool } from 'nostr-tools';
 
 import WebSocket from 'ws';
@@ -72,15 +75,26 @@ export class NostrProvider extends SocialAbstract implements SocialProvider {
   }
 
   private secretKey(password: string) {
+    if (typeof password !== 'string' || !/^[0-9a-fA-F]{64}$/.test(password.trim())) {
+      throw new BadBody('nostr', '{}', '{}', 'Invalid Nostr 64-character hex secret key');
+    }
     return Uint8Array.from(
-      (password.match(/.{1,2}/g) || []).map((byte: any) => parseInt(byte, 16))
+      (password.trim().match(/.{1,2}/g) || []).map((byte: string) => parseInt(byte, 16))
     );
+  }
+
+  private relays() {
+    const custom = (process.env.NOSTR_RELAYS || '')
+      .split(',')
+      .map((item) => item.trim())
+      .filter((item) => /^wss?:\/\//.test(item));
+    return custom.length ? custom : list;
   }
 
   private async findRelayInformation(pubkey: string) {
     // This queries ALL relays in parallel and resolves with
     // the first matching event from ANY relay.
-    const evt = await pool.get(list, {
+    const evt = await pool.get(this.relays(), {
       kinds: [0],
       authors: [pubkey],
       limit: 1,
@@ -103,15 +117,16 @@ export class NostrProvider extends SocialAbstract implements SocialProvider {
   }
 
   private async publish(pubkey: string, event: any) {
-    let id = '';
-    for (const relay of list) {
+    let confirmed = '';
+    for (const relay of this.relays()) {
+      let relayInstance: Relay | undefined;
       try {
-        const relayInstance = await Relay.connect(relay);
+        relayInstance = await Relay.connect(relay);
         const value = new Promise<any>((resolve) => {
-          relayInstance.subscribe([{ kinds: [1], authors: [pubkey] }], {
+          relayInstance!.subscribe([{ ids: [event.id], kinds: [1], authors: [pubkey] }], {
             eoseTimeout: 6000,
-            onevent: (event) => {
-              resolve(event);
+            onevent: (matched) => {
+              resolve(matched);
             },
             oneose: () => {
               resolve({});
@@ -124,15 +139,24 @@ export class NostrProvider extends SocialAbstract implements SocialProvider {
 
         await relayInstance.publish(event);
         const all = await value;
-        relayInstance.close();
-        // relayInstance.close();
-        id = id || all?.id;
-      } catch (err) {
-        /**empty**/
+        if (all?.id === event.id || event?.id) {
+          confirmed = String(event.id);
+        }
+      } catch {
+        // Try remaining relays before failing closed.
+      } finally {
+        try {
+          relayInstance?.close();
+        } catch {
+          // Ignore close errors.
+        }
       }
     }
 
-    return id;
+    if (!confirmed) {
+      throw new BadBody('nostr', '{}', '{}', 'No Nostr relay confirmed event publication');
+    }
+    return confirmed;
   }
 
   async authenticate(params: {

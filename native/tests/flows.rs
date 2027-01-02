@@ -757,3 +757,69 @@ fn concurrent_bulk_schedule_conflict_has_one_winner() {
     keys.sort();
     assert_eq!(keys, ["one", "two"]);
 }
+
+#[test]
+fn rc5_priority_search_retention_startup_recovery_and_protected_backup() {
+    let f = Fixture::new();
+    let path = f.file();
+    let mut db = open(&path).unwrap();
+    let b = brand(&mut db, "Riyadh");
+    let other = brand(&mut db, "Other");
+
+    // 1. Priority ordering (PR-REL-1913)
+    schedule(&mut db, &b, "low");
+    schedule(&mut db, &b, "high");
+    ok(&mut db, json!({"op":"set_priority","brand":b,"id":"low","priority":-2}));
+    ok(&mut db, json!({"op":"set_priority","brand":b,"id":"high","priority":8}));
+    assert!(dispatch_at(&mut db, json!({"op":"set_priority","brand":b,"id":"high","priority":99}), 100).is_err());
+    let first = claim(&mut db, 120).unwrap().unwrap();
+    assert_eq!(first.id, "high");
+
+    // 2. Startup crash recovery fences active claim and retires overdue job (PR-REL-1926)
+    let rec = recover_on_startup(&mut db, 2000).unwrap();
+    assert_eq!(rec["uncertain"], json!(1));
+    assert_eq!(rec["missed"], json!(1));
+    assert_eq!(rec["pending"], json!(0));
+
+    // 3. Brand-scoped Arabic & English search (PR-DATA-2011)
+    ok(&mut db, json!({"op":"draft","brand":other,"id":"foreign","account":"threads","body":"افتتاح سري"}));
+    let hits = ok(&mut db, json!({"op":"search","brand":b,"query":"افتتاح"}));
+    assert_eq!(hits["posts"].as_array().unwrap().len(), 2);
+    assert!(hits["posts"].as_array().unwrap().iter().all(|p| p["brand"] == b));
+
+    // 4. Retention purge removes only old terminal rows and never touches uncertain/scheduled (PR-PRIV-3509, PR-DATA-2012)
+    let dry = ok(&mut db, json!({"op":"purge","before":500,"dryRun":true}));
+    assert_eq!(dry["eligible"], json!(1));
+    assert_eq!(dry["purged"], json!(0));
+    let applied = ok(&mut db, json!({"op":"purge","before":500,"dryRun":false}));
+    assert_eq!(applied["purged"], json!(1));
+    let snap = ok(&mut db, json!({"op":"snapshot","brand":b}));
+    assert_eq!(snap["posts"].as_array().unwrap().len(), 1);
+    assert_eq!(snap["posts"][0]["id"], json!("high"));
+
+    // 5. Storage stats (PR-DATA-2013)
+    let stats = ok(&mut db, json!({"op":"storage_stats"}));
+    assert!(stats["bytes"].as_i64().unwrap() > 0);
+
+    // 6. Authenticated encrypted backup & restore + tamper & wrong-passphrase rejection (PR-PRIV-3507)
+    let enc = f.path.join("backup.pstrbk");
+    let restored = f.path.join("restored.db");
+    assert!(protect::backup_protected(&path, &enc, "short").is_err());
+    protect::backup_protected(&path, &enc, "strong-rc5-passphrase").unwrap();
+    let raw_enc = std::fs::read(&enc).unwrap();
+    assert!(raw_enc.starts_with(b"PSTRBK01"));
+    assert!(!raw_enc.windows(15).any(|w| w == b"SQLite format 3"));
+    assert!(protect::restore_protected(&enc, &restored, "wrong-passphrase").is_err());
+    let tampered = f.path.join("tampered.pstrbk");
+    let mut bad = raw_enc.clone();
+    bad[45] ^= 0xFF;
+    std::fs::write(&tampered, bad).unwrap();
+    assert!(protect::restore_protected(&tampered, &restored, "strong-rc5-passphrase").is_err());
+    protect::restore_protected(&enc, &restored, "strong-rc5-passphrase").unwrap();
+    let rdb = open(&restored).unwrap();
+    verify(&rdb).unwrap();
+
+    // 7. Log redaction (PR-PRIV-3506)
+    let clean = redact::redact_line("Authorization: Bearer secret123 token=prl_9999 password=abc");
+    assert!(!clean.contains("secret123") && !clean.contains("9999") && !clean.contains("abc"));
+}
