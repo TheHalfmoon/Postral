@@ -7,7 +7,7 @@ CREATE TABLE postral.media_folder (
   org text NOT NULL,
   space uuid NOT NULL,
   parent_id uuid,
-  name text NOT NULL CHECK(length(btrim(name)) BETWEEN 1 AND 64 AND name !~ '[<>[:cntrl:]]'),
+  name text NOT NULL CHECK(length(btrim(name)) >= 1 AND length(btrim(name)) <= 64 AND name !~ '[<>[:cntrl:]]'),
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   UNIQUE(org,space,id),
   FOREIGN KEY(org,space) REFERENCES postral.space(org,id) ON DELETE CASCADE,

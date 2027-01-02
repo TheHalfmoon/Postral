@@ -4,7 +4,7 @@ BEGIN;
 
 CREATE TABLE postral.enterprise_contract (
   org text PRIMARY KEY REFERENCES postral.contract(org) ON DELETE CASCADE,
-  contract_ref text NOT NULL CHECK(length(btrim(contract_ref)) BETWEEN 3 AND 64 AND contract_ref !~ '[<>[:cntrl:]]'),
+  contract_ref text NOT NULL CHECK(length(btrim(contract_ref)) >= 3 AND length(btrim(contract_ref)) <= 64 AND contract_ref !~ '[<>[:cntrl:]]'),
   custom_channels int NOT NULL CHECK(custom_channels BETWEEN 1 AND 10000),
   custom_members int NOT NULL CHECK(custom_members BETWEEN 1 AND 1000),
   custom_storage_gib int NOT NULL CHECK(custom_storage_gib BETWEEN 1 AND 10000),
@@ -32,7 +32,7 @@ CREATE TABLE postral.granted_subscription (
   org text NOT NULL REFERENCES postral.contract(org) ON DELETE CASCADE,
   plan text NOT NULL CHECK(plan IN ('creator','professional','business','agency','enterprise')),
   granted_by text NOT NULL REFERENCES public."User"(id) ON DELETE RESTRICT,
-  reason text NOT NULL CHECK(length(btrim(reason)) BETWEEN 3 AND 200 AND reason !~ '[<>[:cntrl:]]'),
+  reason text NOT NULL CHECK(length(btrim(reason)) >= 3 AND length(btrim(reason)) <= 200 AND reason !~ '[<>[:cntrl:]]'),
   starts_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   ends_at timestamptz NOT NULL,
   revoked_at timestamptz,
