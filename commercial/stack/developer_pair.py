@@ -223,7 +223,7 @@ def mutations(token,org):
     lc_draft,=cli(token,'draft','cli-linked','threads','2030-04-10T12:00:00Z',stdin='Lifecycle v1 draft')
     lc_id=lc_draft['postId']
     send('PUT', '/posts/'+lc_id+'/settings', 200, {'settings': {'__type': 'threads'}})
-    send('PUT', '/posts/'+lc_id+'/status', 200, {'status': 'DRAFT'})
+    send('PUT', '/posts/'+lc_id+'/status', 200, {'status': 'draft'})
     rel_out = send('PUT', '/posts/'+lc_id+'/release-id', 200, {'releaseId': 'rel-rc5-1'})
     assert rel_out.get('releaseId') == 'rel-rc5-1'
     trigger_miss = send('POST', '/integration-trigger/cli-linked', 404, {'methodName': 'nonexistentTool', 'data': {}})
@@ -244,7 +244,7 @@ def mutations(token,org):
         send('DELETE','/posts/group/'+group(kept),401)
         send('GET','/find-slot/cli-linked',401)
         send('PUT','/posts/'+kept+'/settings',401,{'settings':{'__type':'threads'}})
-        send('PUT','/posts/'+kept+'/status',401,{'status':'DRAFT'})
+        send('PUT','/posts/'+kept+'/status',401,{'status':'draft'})
         send('PUT','/posts/'+kept+'/release-id',401,{'releaseId':'rel-denied'})
         send('POST','/integration-trigger/cli-linked',401,{'methodName':'nonexistentTool','data':{}})
         send('DELETE','/integrations/cli-linked',401)

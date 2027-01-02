@@ -19,7 +19,7 @@ DECLARE
 BEGIN
   -- 1. Multi-workspace & multi-brand creation + brand profile + assets (031.sql)
   SELECT plan, state, ends INTO old_plan, old_state, old_ends FROM postral.contract WHERE org='a';
-  UPDATE postral.contract SET plan='business' WHERE org='a';
+  UPDATE postral.contract SET plan='business', state='active', ends=greatest(ends, clock_timestamp() + interval '30 days') WHERE org='a';
   SELECT id INTO sid1 FROM postral.space WHERE org='a' ORDER BY name LIMIT 1;
   sid2 := postral.create_space('a', 'owner', 'Client Studio Two');
   bid1 := postral.create_brand('a', 'owner', sid1, 'Riyadh Editorial');

@@ -7,7 +7,7 @@
     "typescript": "5.5.4",
     "twitterText": "3.1.0"
   },
-  "inventorySha256": "4be96679120909e931ec062a9b67716d708ac53eec5c598e12fe4727470510ff",
+  "inventorySha256": "156922f50cfde1970cefd1c85f52415b343bf241c3fa2d38fd0983cc9f61f8a2",
   "summary": {
     "rows": 68,
     "rowsWithFixtures": 68,
@@ -19,8 +19,8 @@
       "CONTRACT_DIFFERENCE": 1
     },
     "sources": {
-      "namespaceOnly": 181,
-      "changed": 74,
+      "namespaceOnly": 178,
+      "changed": 77,
       "same": 55,
       "missing": 21
     },
@@ -1036,8 +1036,8 @@
         "libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts"
       ],
       "counts": {
-        "namespaceOnly": 82,
-        "changed": 26,
+        "namespaceOnly": 79,
+        "changed": 29,
         "same": 14
       },
       "scope": [
@@ -8875,7 +8875,7 @@
     "apps/backend/src/services/auth/permissions/permissions.service.ts": {
       "result": "changed",
       "reference": "9f9ff9275b0111a6c15f8143c95e0e2495dfc40bbf6067b10492a9131dfc9c28",
-      "current": "88235fc7e791c2464319727ca3f918e86f558348a26574c516124017dda8cbbb"
+      "current": "d5ec4cb3e2b4e8997fa600cb5a8ea04dac664b0b9993d3d21643d70843cfd046"
     },
     "apps/backend/src/services/auth/permissions/subscription.exception.ts": {
       "result": "namespaceOnly",
@@ -10116,9 +10116,9 @@
       "current": "96500e54284d27b67e73344d7b6562a97d322d3bf64af71a7efab8ba1819e771"
     },
     "libraries/nestjs-libraries/src/integrations/social/kick.provider.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "e29e299f2186495d330eddc6ece677f7d9f3cd3ba6a9336113e9d22bb9e1b8c6",
-      "current": "755b3d1d2a32d9d4fee34bbe9c088a98031c004423786d5046a311e9c1b5cdb8"
+      "current": "b21fe48808ba2ca5a37693446e232a1128219827cd7ed0ebc9e378c14162effe"
     },
     "libraries/nestjs-libraries/src/integrations/social/lemmy.provider.ts": {
       "result": "namespaceOnly",
@@ -10156,9 +10156,9 @@
       "current": "4da885cbe5ad624c3d03d9260ab4799048212c5bced5e69f45270a6088af3dbf"
     },
     "libraries/nestjs-libraries/src/integrations/social/mewe.provider.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "923c96d76cef4a4faedce1acb88c0b790b920b7b1c3de6ba7deadb4098e95437",
-      "current": "866ff6f98d086b04c2ae61c8d79e098b7c1d958a99f16a83a357c505ed5451f3"
+      "current": "87546a76bdb3ee6271e2fb0866bf9d85bb085aeebfc43ee0260a1833bc161b7b"
     },
     "libraries/nestjs-libraries/src/integrations/social/moltbook.provider.ts": {
       "result": "namespaceOnly",
@@ -10166,9 +10166,9 @@
       "current": "9c4939d752cec82f54d994393e74ce70c73d4b4c8ab4f3ef6083c43fe1c199da"
     },
     "libraries/nestjs-libraries/src/integrations/social/nostr.provider.ts": {
-      "result": "namespaceOnly",
+      "result": "changed",
       "reference": "522c214be4f97204886a756cd2e0de2a993340bcedcac77e837ffc7ba9c23f35",
-      "current": "1946f03efdb91174f39a741f5ff74d4ed09e78b3bbd71862a66bc90dea04a7de"
+      "current": "cba2a353b8014864bf9391ecdbf8414cd6b1ffa85f6d0153f1a69150678c9d42"
     },
     "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts": {
       "result": "changed",
